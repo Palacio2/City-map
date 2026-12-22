@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaUser, FaEnvelope, FaLock } from 'react-icons/fa';
-import useAuthRedirect from '@/shared/hooks/useAuthRedirect';
+import useAuthRedirect from '../hooks/useAuthRedirect';
 import { AuthInput } from '../components/AuthInput';
 import { AuthDivider } from '../components/AuthDivider';
 import { SocialLoginButton } from '../components/SocialLoginButton';

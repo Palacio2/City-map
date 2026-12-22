@@ -4,10 +4,10 @@ import { FaBars, FaTimes } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
 import { useAuth } from '@/features/auth/context/AuthContext';
-import { useTheme } from '../providers/ThemeContext';
+import { useTheme } from '@/shared/theme/ThemeContext';
 import Loader from '@/shared/ui/Loader';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
-import { useUserConsent } from '@/shared/hooks/useUserConsent';
+import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
 import { STORAGE_KEYS } from '@/shared/config/constants';
 import GlobalBanner from './GlobalBanner';
 

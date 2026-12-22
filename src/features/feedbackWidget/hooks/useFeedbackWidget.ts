@@ -5,7 +5,7 @@ import { supabase } from '@/shared/api/supabaseClient';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import { contactsAPI } from '@/features/contacts/api/contactsAPI';
 import { useTranslation } from 'react-i18next';
-import { useUserConsent } from '@/shared/hooks/useUserConsent';
+import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
 import { useScreenshot } from '@/shared/hooks/useScreenshot';
 import type { FeedbackFormState, FeedbackPayload, FeedbackType } from '../types';
 

@@ -36,6 +36,19 @@ export default tseslint.config(
       'react-hooks/exhaustive-deps': 'error'
     },
   },
+  // Dependencies point one way: app -> pages -> features -> shared.
+  {
+    files: ['src/shared/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['@/app/*', '@/pages/*', '@/features/*'], message: 'shared must not depend on upper layers.' }] }] },
+  },
+  {
+    files: ['src/features/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['@/app/*', '@/pages/*'], message: 'features must not depend on app or pages.' }] }] },
+  },
+  {
+    files: ['src/features/admin/core/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['@/app/*', '@/pages/*', '@/features/admin/features/*', '@/features/admin/shell/*'], message: 'admin/core must not depend on admin sections.' }] }] },
+  },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

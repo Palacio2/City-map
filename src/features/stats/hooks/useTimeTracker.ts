@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
-import { updateUserTime } from '@/features/stats/api/statsApi';
+import { updateUserTime } from '../api/statsApi';
 
 const SEND_INTERVAL = 5 * 60 * 1000; // 5 хвилин
 
 export const useTimeTracker = (): void => {
   const { isFree } = useSubscription();
   const lastSentTimeRef = useRef<number>(Date.now());
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (isFree) return;

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { TranslateFn } from '@/shared/types/i18n.types';
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,7 +11,7 @@ import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import { AdminUser } from '@/features/admin/core/types/admin.types';
 import { createGiftCommands } from '../utils/giftCommands';
 
-export function useUsersManager(_currentAdmin: AdminUser | null | undefined, t: (k: string, options?: Record<string, unknown>) => string) {
+export function useUsersManager(_currentAdmin: AdminUser | null | undefined, t: TranslateFn) {
     const giftCommand = useMemo(() => createGiftCommands(_currentAdmin?.id,
         (action, payload) => adminUsersAPI.manageFinance(action, payload)), [_currentAdmin?.id]);
     const { showConfirm, showAlert } = useModals();

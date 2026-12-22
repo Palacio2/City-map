@@ -1,3 +1,4 @@
+import type { TranslateFn } from '@/shared/types/i18n.types';
 import React, { useState } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { FaTag, FaPlus, FaTrash, FaPercent } from 'react-icons/fa';
@@ -14,7 +15,7 @@ interface PromoCodesModalProps {
     isOpen: boolean;
     onClose: () => void;
     adminUsersAPI: AdminUsersAPI;
-    t: (key: string, options?: Record<string, unknown>) => string;
+    t: TranslateFn;
 }
 
 const PromoCodesModal = ({ isOpen, onClose, adminUsersAPI, t }: PromoCodesModalProps) => {

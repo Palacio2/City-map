@@ -1,4 +1,4 @@
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '../context/SubscriptionContext';
 import { FEATURES_CONFIG } from '@/shared/config/features';
 import { FaLock } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';

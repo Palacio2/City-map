@@ -1,3 +1,4 @@
+import type { TranslateFn } from '@/shared/types/i18n.types';
 import BaseModal from '@/features/admin/core/ui/BaseModal';
 import { Button } from '@/features/admin/core/ui/Button';
 import { FaLayerGroup, FaCheck } from 'react-icons/fa';
@@ -12,7 +13,7 @@ interface AdminTabsModalProps {
     toggleTabSelection: (key: string) => void;
     saveTabAssignments: () => void;
     processingId: string | null;
-    t: (key: string, options?: Record<string, unknown>) => string;
+    t: TranslateFn;
 }
 
 export default function AdminTabsModal({

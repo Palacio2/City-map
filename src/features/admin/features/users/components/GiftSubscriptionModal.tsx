@@ -1,3 +1,4 @@
+import type { TranslateFn } from '@/shared/types/i18n.types';
 import { useState } from 'react';
 import { FaGift, FaCrown, FaUserShield, FaTrash } from 'react-icons/fa';
 import BaseModal from '@/features/admin/core/ui/BaseModal';
@@ -11,7 +12,7 @@ interface GiftSubscriptionModalProps {
     selectedUser: { id: string; email: string; [key: string]: unknown } | null;
     onGrant: (userId: string, planName: string, days: number) => Promise<unknown>;
     onRevoke?: (userId: string) => Promise<unknown>;
-    t: (key: string, options?: Record<string, unknown>) => string;
+    t: TranslateFn;
 }
 
 const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevoke, t }: GiftSubscriptionModalProps) => {

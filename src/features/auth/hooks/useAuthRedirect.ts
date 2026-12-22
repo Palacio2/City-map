@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/features/auth/context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function useAuthRedirect() {
   const { isAuthenticated, isLoading } = useAuth();

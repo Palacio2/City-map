@@ -1,3 +1,4 @@
+import type { TranslateFn } from '@/shared/types/i18n.types';
 import React, { useMemo } from 'react';
 import { FaMapMarkerAlt, FaSave, FaGlobe, FaCheck } from 'react-icons/fa';
 import BaseModal from '@/features/admin/core/ui/BaseModal';
@@ -15,7 +16,7 @@ interface CityAssignmentModalProps {
     setAdminCities: React.Dispatch<React.SetStateAction<string[]>>;
     saveCityAssignments: () => void;
     processingId: string | null;
-    t: (key: string, options?: Record<string, unknown>) => string;
+    t: TranslateFn;
 }
 
 const CityAssignmentModal = ({

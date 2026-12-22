@@ -5,7 +5,7 @@ import { FaChevronDown, FaChartBar, FaMapMarkerAlt, FaHistory, FaBookmark, FaCal
 import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
 import { FEATURES_CONFIG } from '@/shared/config/features';
 import StatsCards from './StatsCards/StatsCards';
-import { RequireSubscription } from '@/shared/components/guards';
+import { RequireSubscription } from '@/features/subscription/components/RequireSubscription';
 import WeeklyChart from './WeeklyChart/WeeklyChart';
 import PopularDistricts from './PopularDistricts/PopularDistricts';
 import TrackedDistricts from './TrackedDistricts/TrackedDistricts';

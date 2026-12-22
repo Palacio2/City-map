@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
+import type { TranslateFn } from '@/shared/types/i18n.types';
 import PromoCodesModal from './PromoCodesModal';
 import type { AdminUsersAPI } from '../types';
 
@@ -10,7 +11,7 @@ vi.mock('@/features/admin/core/context/ModalContext', () => ({ useModals: () => 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 const mount = (manageFinance: AdminUsersAPI['manageFinance']) => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>
-    <PromoCodesModal isOpen onClose={vi.fn()} adminUsersAPI={{ manageFinance }} t={key => key} />
+    <PromoCodesModal isOpen onClose={vi.fn()} adminUsersAPI={{ manageFinance }} t={((key: string) => key) as TranslateFn} />
   </QueryClientProvider>,
 );
 it('continues after an empty filtered page instead of hiding later City-map codes', async () => {

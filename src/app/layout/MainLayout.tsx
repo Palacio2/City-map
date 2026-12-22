@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/context/AuthContext';
 import Header from './Header';
 import Loader from '@/shared/ui/Loader';
-import { useUserConsent } from '@/shared/hooks/useUserConsent';
-import { useTimeTracker } from '@/shared/hooks/useTimeTracker';
+import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
+import { useTimeTracker } from '@/features/stats/hooks/useTimeTracker';
 
 const Footer = lazy(() => import('./Footer'));
 const RodoModal = lazy(() => import('@/features/consent/components/RodoModal'));
