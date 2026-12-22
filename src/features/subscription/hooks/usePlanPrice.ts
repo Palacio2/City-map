@@ -10,7 +10,7 @@ export const usePlanPrice = (plan: PlanName | undefined): string => {
   if (!data || !plan) return '';
 
   const format = (amount: number, currency: string) =>
-    new Intl.NumberFormat(i18n.resolvedLanguage, { style: 'currency', currency, minimumFractionDigits: amount % 1 ? 2 : 0 }).format(amount);
+    new Intl.NumberFormat(i18n.resolvedLanguage, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: amount % 1 ? 2 : 0 }).format(amount);
   if (plan === 'free') return format(0, data.premium.currency);
   const { amount, currency, interval } = data[plan];
   return `${format(amount, currency)} / ${t(`subscription.interval.${interval}`)}`;

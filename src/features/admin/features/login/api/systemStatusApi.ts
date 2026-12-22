@@ -1,3 +1,4 @@
+import { pingLocal } from '@/shared/api/httpClient';
 import { supabase } from '@/shared/api/supabaseClient';
 
 export interface ServiceStatus {
@@ -21,10 +22,7 @@ export const systemStatusApi = {
     return !error;
   }),
 
-  pingGateway: () => measure(async () => {
-    const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/health`, { method: 'GET' });
-    return res.ok;
-  }),
+  pingGateway: () => measure(pingLocal),
 
   getPlatformStats: async () => {
     const [cities, districts, users] = await Promise.all([

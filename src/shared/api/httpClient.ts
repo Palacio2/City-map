@@ -1,6 +1,11 @@
 import { supabase } from './supabaseClient';
 
+/** Ends with "/api"; a tunnel in front of a local server answers with its own page without the header. */
 const LOCAL_API_URL = import.meta.env.VITE_API_URL || '';
+const TUNNEL_HEADERS = { 'ngrok-skip-browser-warning': 'true' };
+
+export const pingLocal = async (): Promise<boolean> =>
+  (await fetch(`${LOCAL_API_URL}/health`, { headers: TUNNEL_HEADERS })).ok;
 
 /** Authenticated request to the Node parser server. */
 export const requestLocal = async (endpoint: string, method: string = 'GET', body: Record<string, unknown> | null = null, isText: boolean = false, signal?: AbortSignal) => {
@@ -12,7 +17,7 @@ export const requestLocal = async (endpoint: string, method: string = 'GET', bod
     signal,
     headers: {
       'Content-Type': 'application/json',
-      'ngrok-skip-browser-warning': 'true',
+      ...TUNNEL_HEADERS,
       ...(token && { 'Authorization': `Bearer ${token}` })
     }
   };
