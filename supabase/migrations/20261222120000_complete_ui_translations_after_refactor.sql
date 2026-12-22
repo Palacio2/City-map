@@ -135,7 +135,21 @@ insert into public.translations as t(translation_key,uk,en,pl) values
 ('subscription.features.popular_districts_monitor','Моніторинг популярних районів','Popular district monitoring','Monitorowanie popularnych dzielnic'),
 ('subscription.features.growth_tracking','Відстеження динаміки цін','Price trend tracking','Śledzenie dynamiki cen'),
 ('admin_map.tab.empty_desc','Оберіть місто, щоб побачити межі районів та об''єкти інфраструктури','Select a city to see district boundaries and infrastructure','Wybierz miasto, aby zobaczyć granice dzielnic i infrastrukturę'),
-('admin_parser.console.parsing_in_progress','Йде обробка об''єктів...','Processing objects...','Trwa przetwarzanie obiektów...')
+('admin_parser.console.parsing_in_progress','Йде обробка об''єктів...','Processing objects...','Trwa przetwarzanie obiektów...'),
+('admin_panel.sections.analytics','Аналітика','Analytics','Analityka'),
+('admin_panel.sections.data_content','Дані та контент','Data and content','Dane i treści'),
+('admin_panel.sections.users','Користувачі','Users','Użytkownicy'),
+('admin_panel.sections.system','Система','System','System'),
+('admin_panel.tips.title_1','Безпека входу','Secure sign-in','Bezpieczne logowanie'),
+('admin_panel.tips.item_1_1','Не передавайте пароль і коди підтвердження','Never share your password or verification codes','Nie udostępniaj hasła ani kodów weryfikacyjnych'),
+('admin_panel.tips.item_1_2','Завершуйте сеанс на чужому комп''ютері','Sign out on shared computers','Wyloguj się na cudzym komputerze'),
+('admin_panel.tips.title_2','Робота з даними','Working with data','Praca z danymi'),
+('admin_panel.tips.item_2_1','Перевіряйте результати парсера перед збереженням','Review parser results before saving','Sprawdź wyniki parsera przed zapisaniem'),
+('admin_panel.tips.item_2_2','Публікуйте район лише із заповненими показниками','Publish a district only when its metrics are filled in','Publikuj dzielnicę dopiero po uzupełnieniu danych'),
+('admin_panel.tips.title_3','Контроль змін','Tracking changes','Kontrola zmian'),
+('admin_panel.tips.item_3_1','Дії адміністраторів видно в аудиті логів','Admin actions are listed in the audit log','Działania administratorów widać w dzienniku audytu'),
+('admin_panel.tips.item_3_2','Видалення не можна скасувати','Deletion cannot be undone','Usunięcia nie można cofnąć'),
+('stats.comparison.rating','Рейтинг','Rating','Ocena')
 on conflict(translation_key) do update set
 uk=case when nullif(btrim(t.uk),'') is null or t.uk in (t.translation_key,'delete') or t.uk like 'єктів%' then excluded.uk else t.uk end,
 en=case when nullif(btrim(t.en),'') is null or t.en in (t.translation_key,'delete') then excluded.en else t.en end,

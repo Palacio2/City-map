@@ -1,5 +1,5 @@
 import React, { useMemo, useCallback } from 'react';
-import { MapContainer, TileLayer, GeoJSON, Marker, Tooltip } from 'react-leaflet';
+import { MapContainer, GeoJSON, Marker, Tooltip } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import { Map as LeafletMap } from 'leaflet';
 import type { Layer } from 'leaflet';
@@ -7,6 +7,7 @@ import type { GeoJsonObject, Feature } from 'geojson';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+import { BaseTileLayer } from '@/shared/ui/BaseTileLayer';
 import { useIsDarkMode } from '../hooks/useIsDarkMode';
 import { createEmojiIcon } from '../utils/emojiIcon';
 import { escapeHtml } from '../utils/escapeHtml';
@@ -41,10 +42,7 @@ export const LeafletGeoViewer: React.FC<LeafletGeoViewerProps> = ({
     mapRef
 }) => {
     const isDarkMode = useIsDarkMode();
-    const tileUrl = isDarkMode
-        ? "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png"
-        : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-        
+
     const showPolygons = activeLayer === 'polygons' || activeLayer === 'all';
     const showMarkers = activeLayer === 'markers' || activeLayer === 'all';
 
@@ -104,7 +102,7 @@ export const LeafletGeoViewer: React.FC<LeafletGeoViewerProps> = ({
             zoomControl={!isAddingMode}
             ref={mapRef as React.Ref<LeafletMap>}
         >
-            <TileLayer url={tileUrl} maxZoom={19} />
+            <BaseTileLayer variant={isDarkMode ? 'dark_all' : 'voyager'} />
             {renderPolygons}
             
             <MarkerClusterGroup chunkedLoading={true} maxClusterRadius={50} showCoverageOnHover={false}>

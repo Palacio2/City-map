@@ -6,7 +6,7 @@ Code layout and layer rules: [docs/ARCHITECTURE.uk.md](docs/ARCHITECTURE.uk.md).
 
 ## Development
 
-Use Node.js 24 or newer. Install dependencies with `npm ci` and `npm ci --prefix server`. Configure local environment variables outside Git, then run `npm run dev`. Frontend configuration is validated in `src/shared/config/env.ts`; backend configuration is in `server/config/env.js`.
+Use Node.js 24 or newer. Install dependencies with `npm ci` and `npm ci --prefix server`. Configure local environment variables outside Git, then run `npm run dev`. Frontend configuration is validated in `src/shared/config/env.ts`; backend configuration is in `server/config/env.js`. Maps use OpenStreetMap tiles by default; set the optional public `VITE_CARTO_BASEMAPS_KEY` (free key from carto.com/basemaps/apikey) to use the CARTO style.
 
 Never place a Supabase secret/service-role key or Stripe private key in a `VITE_*` variable. The Stripe account is shared: billing operations must remain scoped to City-map ownership.
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { MapContainer, TileLayer, Marker } from 'react-leaflet';
+import { MapContainer, Marker } from 'react-leaflet';
 import { FaCompass, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { BaseTileLayer } from '@/shared/ui/BaseTileLayer';
 import { useIsDarkMode } from '@/features/admin/core/hooks/useIsDarkMode';
 import { useMapCities } from '@/features/admin/features/map/hooks/useMapCities';
 import { createCityIcon } from '../utils/cityIcon';
@@ -23,10 +24,6 @@ export default function BackgroundMap() {
     setCityIndex((prev) => (prev + 1) % cities.length);
   };
 
-  const tileUrl = isDarkMode
-    ? "https://{s}.basemaps.cartocdn.com/rastertiles/dark_nolabels/{z}/{x}/{y}{r}.png"
-    : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png";
-
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-auto z-0">
       <div className="w-full h-full opacity-90 transition-opacity duration-500">
@@ -37,11 +34,10 @@ export default function BackgroundMap() {
             scrollWheelZoom={false}
             dragging={false}
             zoomControl={false}
-            attributionControl={false}
             doubleClickZoom={false}
             className="w-full h-full"
           >
-            <TileLayer url={tileUrl} maxZoom={19} />
+            <BaseTileLayer variant={isDarkMode ? 'dark_nolabels' : 'voyager_nolabels'} />
             {cities.map((city, index) => (
               <Marker
                 key={city.name}

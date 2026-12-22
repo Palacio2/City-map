@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { MapContainer, TileLayer, GeoJSON } from 'react-leaflet';
+import { MapContainer, GeoJSON } from 'react-leaflet';
+import { BaseTileLayer } from '@/shared/ui/BaseTileLayer';
 import type { GeoJsonObject } from 'geojson';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
@@ -73,7 +74,7 @@ export default function DistrictGeoMapModal({ isOpen, onClose, districtId, distr
             </button>
           )}
           <MapContainer center={[52, 19]} zoom={6} className="w-full h-full z-0" zoomControl={true} maxZoom={18}>
-            <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
+            <BaseTileLayer variant="voyager" />
             <MapUpdater geoData={geoData} />
             {Boolean(geoData?.geojson) && <GeoJSON data={geoData!.geojson as GeoJsonObject} style={GEOJSON_STYLE} />}
             <MapMarkers pois={filteredPois} config={config} />
