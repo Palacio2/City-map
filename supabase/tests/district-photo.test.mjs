@@ -8,7 +8,7 @@ import { districtPhotoPath } from '../functions/_shared/districtPhoto.ts';
 const id='11111111-1111-4111-8111-111111111111';
 const filename=`${id}-123.webp`;
 const base='https://fixture.supabase.co';
-let handler, visible=true, failed=false, storageError=false, signs=0;
+let handler, visible=true, failed=false, storageError=false, signs=0, singleton=false;
 globalThis.Deno={env:{get:()=>base},serve:value=>{handler=value;}};
 const source=`${base}/storage/v1/object/public/district-photos/${filename}`;
 globalThis.photoDb={
@@ -16,7 +16,8 @@ globalThis.photoDb={
     assert.equal(table,'districts'); const conditions={};
     const q={select:()=>q,eq:(key,value)=>{conditions[key]=value;return q;},maybeSingle:async()=>{
       assert.deepEqual(conditions,{id,is_available:true,'cities.is_available':true});
-      return {data:visible?{district_photos:[{photo_url:source,is_main:true}]}:null,error:failed?new Error('private detail'):null};
+      const photo={photo_url:source,is_main:true};
+      return {data:visible?{district_photos:singleton?photo:[photo]}:null,error:failed?new Error('private detail'):null};
     }};return q;
   },
   storage:{from:bucket=>{assert.equal(bucket,'district-photos');return {createSignedUrl:async(path,ttl)=>{
@@ -36,6 +37,12 @@ test('photo locators reject foreign projects, buckets, districts and signed URLs
   assert.equal(districtPhotoPath(filename,id),filename);
   assert.equal(districtPhotoPath(source.replace('.webp','.jpg'),id),filename.replace('.webp','.jpg'));
   for(const value of [source.replace('fixture.supabase.co','evil.invalid'),source.replace('district-photos','avatars'),source+'?token=old',`../${filename}`,source.replace(id,'22222222-2222-4222-8222-222222222222')]) assert.equal(districtPhotoPath(value,id),null);
+});
+
+test('one-to-one photo relation from the deployed schema is signed',async()=>{
+  singleton=true;
+  try {assert.equal((await request()).status,302);}
+  finally {singleton=false;signs=0;}
 });
 test('visible photo gets a short-lived redirect; hidden districts/cities and failures never sign',async()=>{
   const response=await request();assert.equal(response.status,302);assert.equal(signs,1);
