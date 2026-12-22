@@ -6,7 +6,7 @@ import {
   FaDatabase, FaMobile, FaMapMarkedAlt, FaHeart, FaCity, FaCheckCircle, FaArrowRight
 } from 'react-icons/fa';
 import type { IconType } from 'react-icons';
-import SeoMeta from '@seo/SeoMeta';
+import SeoMeta from '@/shared/seo/SeoMeta';
 
 interface DataSource {
   title: string;

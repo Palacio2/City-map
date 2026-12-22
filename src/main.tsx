@@ -1,9 +1,9 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
-import { ThemeProvider } from './components/layout/ThemeContext';
-import './index.css';
-import './i18n/i18n';
+import App from '@/app/App';
+import { ThemeProvider } from '@/app/providers/ThemeContext';
+import '@/app/styles/index.css';
+import '@/shared/i18n/i18n';
 import * as Sentry from '@sentry/react';
 
 if (import.meta.env.MODE === 'production') {

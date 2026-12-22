@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaMapSigns, FaArrowLeft } from 'react-icons/fa';
-import SeoMeta from '@seo/SeoMeta';
+import SeoMeta from '@/shared/seo/SeoMeta';
 
 export default function NotFoundPage() {
   const { t } = useTranslation('db');

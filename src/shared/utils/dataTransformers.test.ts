@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { transformDistrictsForDisplay } from './dataTransformers';
-import type { DynamicDistrictConfig } from '@config/districtFields';
+import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 
 describe('release regression: dynamic categories and numeric precision', () => {
   it('preserves summary values and the general category together', () => {

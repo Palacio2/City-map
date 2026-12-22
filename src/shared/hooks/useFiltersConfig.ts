@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import type { DynamicDistrictConfig } from '@config/districtFields';
-import { supabase } from '@supabaseClient';
+import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
+import { supabase } from '@/shared/api/supabaseClient';
 
 const fetchFiltersConfig = async (signal: AbortSignal): Promise<DynamicDistrictConfig> => {
   const { data, error } = await supabase.functions.invoke<DynamicDistrictConfig>('get-filters-config', {

@@ -2,7 +2,7 @@ import { act, render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, it } from 'vitest';
 import { useGoogleAnalytics } from './useGoogleAnalytics';
-import { setAnalyticsConsent } from '../utils/analyticsConsent';
+import { setAnalyticsConsent } from '@/shared/utils/analyticsConsent';
 
 const target = window as Window & { dataLayer?: unknown[][] };
 function Tracker({ id }: { id: string }) { useGoogleAnalytics(id); return null; }

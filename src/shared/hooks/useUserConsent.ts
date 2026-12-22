@@ -1,9 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
-import { supabase } from '@supabaseClient';
-import { userConsentApi } from '@api/userConsentApi';
-import { useAuth } from '@auth/context/AuthContext';
-import { STORAGE_KEYS } from '@config/constants';
+import { supabase } from '@/shared/api/supabaseClient';
+import { userConsentApi } from '@/shared/api/userConsentApi';
+import { useAuth } from '@/features/auth/context/AuthContext';
+import { STORAGE_KEYS } from '@/shared/config/constants';
 
 const SAFE_ROUTES = ['/terms', '/about', '/faq', '/contacts', '/payment-success', '/login', '/forgot-password', '/auth/reset-password', '/profile/password', '/auth/callback'];
 

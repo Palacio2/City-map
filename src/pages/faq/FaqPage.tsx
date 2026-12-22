@@ -5,7 +5,7 @@ import {
   FaChevronDown, FaQuestionCircle, FaEnvelope,
   FaLayerGroup, FaCreditCard, FaDatabase, FaUser
 } from 'react-icons/fa';
-import SeoMeta from '@seo/SeoMeta';
+import SeoMeta from '@/shared/seo/SeoMeta';
 
 interface FaqItem {
   q: string;

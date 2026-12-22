@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import SeoMeta from '@seo/SeoMeta';
+import SeoMeta from '@/shared/seo/SeoMeta';
 
 const UPDATE_DATE = '2025-06-20';
 

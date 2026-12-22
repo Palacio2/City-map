@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { fetchDistrictsByIds, fetchDistrictsWithFilters, fetchDistrictSearch } from './districtsApi';
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
-vi.mock('@supabaseClient', () => ({ supabase: { functions: { invoke } } }));
+vi.mock('./supabaseClient', () => ({ supabase: { functions: { invoke } } }));
 beforeEach(() => invoke.mockReset());
 
 it('uses the Supabase transport for map loading and preserves cancellation', async () => {

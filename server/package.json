@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
-    "extract": "node ../src/pages/admin/features/translations/extract-keys.mjs",
+    "extract": "node ../scripts/extract-keys.mjs",
     "test": "node --test middleware/*.test.js services/*.test.js controllers/*.test.js"
   },
   "engines": {

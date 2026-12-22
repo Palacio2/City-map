@@ -36,7 +36,7 @@ const ARGS = process.argv.slice(2);
 const DRY_RUN = ARGS.includes('--dry-run');
 const NO_DELETE = ARGS.includes('--no-delete');
 
-const MANIFEST_PATH = path.resolve(__dirname, '../src/i18n/dynamicKeysManifest.ts');
+const MANIFEST_PATH = path.resolve(__dirname, '../src/shared/i18n/dynamicKeysManifest.ts');
 const COLLECTOR_PATH = path.resolve(__dirname, './collect_translation_keys.mjs');
 
 // ─── SUPABASE ─────────────────────────────────────────────────────────────────

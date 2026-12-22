@@ -1,4 +1,4 @@
-import type { DistrictFieldType } from '@config/districtFields';
+import type { DistrictFieldType } from '@/shared/config/districtFields';
 
 export type FieldValue = string | number | boolean | null;
 

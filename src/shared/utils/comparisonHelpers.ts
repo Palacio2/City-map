@@ -1,8 +1,8 @@
 import React from 'react';
 import { TFunction } from 'i18next';
-import { DistrictCategory } from '@config/districtFields';
-import { extractRating } from '@utils/dataTransformers';
-import { formatPrice, formatNumber, getCurrencyInfo } from '@utils/formatters';
+import { DistrictCategory } from '@/shared/config/districtFields';
+import { extractRating } from './dataTransformers';
+import { formatPrice, formatNumber, getCurrencyInfo } from './formatters';
 import type { RowDef } from '@/shared/types/comparison.types';
 
 export type { RowDef };

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ANALYTICS_CONSENT_EVENT, hasAnalyticsConsent } from '../utils/analyticsConsent';
+import { ANALYTICS_CONSENT_EVENT, hasAnalyticsConsent } from '@/shared/utils/analyticsConsent';
 
 type AnalyticsWindow = Window & {
   dataLayer?: unknown[][];

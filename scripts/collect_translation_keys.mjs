@@ -25,7 +25,7 @@ const __dirname = path.dirname(__filename);
 // ─── НАЛАШТУВАННЯ ────────────────────────────────────────────────────────────
 
 const SRC_DIR = path.resolve(__dirname, '../src');
-const OUT_PATH = path.resolve(__dirname, '../src/i18n/dynamicKeysManifest.ts');
+const OUT_PATH = path.resolve(__dirname, '../src/shared/i18n/dynamicKeysManifest.ts');
 
 const ARGS = process.argv.slice(2);
 const DRY_RUN = ARGS.includes('--dry-run');

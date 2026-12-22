@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { DynamicDistrictConfig } from '@config/districtFields';
+import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 import { UserAccess, getVisibleConfig } from './accessPolicy';
 import type {
   FieldValue, GeneralStats, TransformedFieldData,

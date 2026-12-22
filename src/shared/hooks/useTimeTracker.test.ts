@@ -1,10 +1,10 @@
 import { renderHook, act } from '@testing-library/react';
 import { it, expect, vi, afterEach } from 'vitest';
 import { useTimeTracker } from './useTimeTracker';
-import { updateUserTime } from '@stats/api/statsApi';
+import { updateUserTime } from '@/features/stats/api/statsApi';
 
-vi.mock('@subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ isFree: false }) }));
-vi.mock('@stats/api/statsApi', () => ({ updateUserTime: vi.fn(async () => {}) }));
+vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ isFree: false }) }));
+vi.mock('@/features/stats/api/statsApi', () => ({ updateUserTime: vi.fn(async () => {}) }));
 afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
 
 it('does not count hidden time and resumes counting on visibility', () => {

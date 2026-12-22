@@ -1,4 +1,4 @@
-import { DynamicDistrictConfig } from '@config/districtFields';
+import { DynamicDistrictConfig } from '@/shared/config/districtFields';
 import { UserAccess } from '@/shared/types/access.types';
 
 export type { UserAccess };
