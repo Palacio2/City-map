@@ -6,18 +6,24 @@ Deno.serve(async req => {
   if (req.method !== 'GET') return new Response(null, { status: 405, headers: corsHeaders });
   const id = new URL(req.url).searchParams.get('id') ?? '';
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return new Response(null, { status: 400, headers: corsHeaders });
+  let stage = 'client';
   try {
     const db = getDistrictDataClient();
+    stage = 'district';
     const { data, error } = await db.from('districts')
       .select('id, district_photos(photo_url,is_main), cities!inner(is_available)')
       .eq('id', id).eq('is_available', true).eq('cities.is_available', true).maybeSingle();
     if (error) throw error;
     const photos = data?.district_photos ?? [];
     const photo = photos.find(item => item.is_main) ?? photos[0];
+    stage = 'storage';
     const signed = await signDistrictPhoto(db, photo?.photo_url, id);
     if (!signed) return new Response(null, { status: 404, headers: corsHeaders });
     return new Response(null, { status: 302, headers: { ...corsHeaders, Location: signed } });
-  } catch {
+  } catch (error) {
+    const code = error && typeof error === 'object' && 'code' in error && typeof error.code === 'string'
+      && /^[A-Z0-9_]{1,20}$/.test(error.code) ? error.code : 'UNAVAILABLE';
+    console.error('District photo failed', { stage, code });
     return new Response(null, { status: 503, headers: corsHeaders });
   }
 });
