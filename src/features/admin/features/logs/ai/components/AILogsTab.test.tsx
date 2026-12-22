@@ -1,12 +1,11 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import AiLogsTab from './AiLogsTab';
 
 const mockToggleAi = vi.fn();
 const mockFetchData = vi.fn();
 
-vi.mock('@/features/admin/core/context/AdminContext', () => ({
+vi.mock('@/features/admin/core/context/useAdmin', () => ({
   useAdmin: vi.fn()
 }));
 
@@ -25,9 +24,11 @@ vi.mock('../hooks/useAiLogs', () => ({
   useAiLogs: vi.fn()
 }));
 
-import { useAdmin } from '@/features/admin/core/context/AdminContext';
+import { useAdmin } from '@/features/admin/core/context/useAdmin';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import { useAiLogs } from '../hooks/useAiLogs';
+
+const mocked = (hook: unknown) => hook as Mock;
 
 describe('AILogsTab Access Control', () => {
   const baseLogs = [
@@ -36,7 +37,7 @@ describe('AILogsTab Access Control', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (useAiLogs as any).mockReturnValue({
+    mocked(useAiLogs).mockReturnValue({
       aiEnabled: true,
       logs: baseLogs,
       loading: false,
@@ -47,10 +48,10 @@ describe('AILogsTab Access Control', () => {
   });
 
   it('should render power off button for user with ai.toggle permission', () => {
-    (useAdmin as any).mockReturnValue({
+    mocked(useAdmin).mockReturnValue({
       currentAdmin: { role: 'admin', allowed_tabs: ['ai', 'ai.toggle'] }
     });
-    (useActionGuard as any).mockReturnValue({
+    mocked(useActionGuard).mockReturnValue({
       canDo: (action: string) => action === 'ai.toggle'
     });
 
@@ -61,10 +62,10 @@ describe('AILogsTab Access Control', () => {
   });
 
   it('should not render power off button for user without ai.toggle permission', () => {
-    (useAdmin as any).mockReturnValue({
+    mocked(useAdmin).mockReturnValue({
       currentAdmin: { role: 'admin', allowed_tabs: ['ai'] }
     });
-    (useActionGuard as any).mockReturnValue({
+    mocked(useActionGuard).mockReturnValue({
       canDo: () => false
     });
 
@@ -75,10 +76,10 @@ describe('AILogsTab Access Control', () => {
   });
 
   it('should render logs correctly', () => {
-    (useAdmin as any).mockReturnValue({
+    mocked(useAdmin).mockReturnValue({
       currentAdmin: { role: 'super_admin', allowed_tabs: ['ai'] }
     });
-    (useActionGuard as any).mockReturnValue({
+    mocked(useActionGuard).mockReturnValue({
       canDo: () => true
     });
 
@@ -87,6 +88,15 @@ describe('AILogsTab Access Control', () => {
     expect(screen.getByText('test@test.com')).toBeInTheDocument();
     expect(screen.getByText('admin_ai.tab.type_system')).toBeInTheDocument();
   });
+
+  it('does not claim that AI is active when the status could not be loaded', () => {
+    mocked(useActionGuard).mockReturnValue({ canDo: () => true });
+    mocked(useAiLogs).mockReturnValue({ aiEnabled: true, logs: [], loading: false, isError: true, saving: false });
+
+    render(<AiLogsTab />);
+
+    expect(screen.getByText('common.error')).toBeInTheDocument();
+    expect(screen.queryByText('admin_ai.tab.status_active')).not.toBeInTheDocument();
+    expect(screen.getByText('admin_ai.tab.turn_off').closest('button')).toBeDisabled();
+  });
 });
-
-

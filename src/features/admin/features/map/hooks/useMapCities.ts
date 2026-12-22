@@ -1,79 +1,58 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '@/shared/api/supabaseClient';
+import { mapCitiesApi } from '../api/mapCitiesApi';
+import { readCityCoordsCache, writeCityCoordsCache } from '../utils/cityCoordsCache';
+import type { MapCity } from '../types';
 
-export interface MapCity {
-  name: string;
-  coords: [number, number];
-  zoom?: number;
-}
+export type { MapCity };
+
+const CITY_ZOOM = 14;
+// Nominatim allows at most one request per second.
+const GEOCODING_DELAY_MS = 1000;
 
 export function useMapCities() {
-  const [cities, setCities] = useState<MapCity[]>([]);
-  const [loading, setLoading] = useState(true);
+    const [cities, setCities] = useState<MapCity[]>([]);
+    const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let isMounted = true;
+    useEffect(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
 
-    async function fetchCities() {
-      try {
-        const { data: dbCities, error } = await supabase
-          .from('cities')
-          .select('name')
-          .eq('is_available', true);
-
-        if (error) throw error;
-
-        if (dbCities && dbCities.length > 0) {
-          const finalCities: MapCity[] = [];
-          const cachedCoordsStr = localStorage.getItem('city_coords_cache');
-          const cachedCoords = cachedCoordsStr ? JSON.parse(cachedCoordsStr) : {};
-          let cacheUpdated = false;
-
-          for (const city of dbCities) {
-            // 1. Check localStorage cache
-            if (cachedCoords[city.name]) {
-              finalCities.push({ name: city.name, coords: cachedCoords[city.name], zoom: 14 });
-              continue;
-            }
-
-            // 3. Fetch from Nominatim (with delay to avoid rate limiting)
+        async function fetchCities() {
             try {
-              const res = await fetch(`https://nominatim.openstreetmap.org/search?city=${encodeURIComponent(city.name)}&format=json&limit=1`);
-              const data = await res.json();
-              if (data && data.length > 0) {
-                const coords: [number, number] = [parseFloat(data[0].lat), parseFloat(data[0].lon)];
-                cachedCoords[city.name] = coords;
-                cacheUpdated = true;
-                finalCities.push({ name: city.name, coords, zoom: 14 });
-              }
-              // Be nice to Nominatim
-              await new Promise(r => setTimeout(r, 1000));
+                const names = await mapCitiesApi.getAvailableCityNames();
+                const cache = readCityCoordsCache();
+                const finalCities: MapCity[] = [];
+
+                for (const name of names) {
+                    if (signal.aborted) return;
+                    if (cache[name]) {
+                        finalCities.push({ name, coords: cache[name], zoom: CITY_ZOOM });
+                        continue;
+                    }
+                    try {
+                        const coords = await mapCitiesApi.geocodeCity(name, signal);
+                        if (coords) {
+                            cache[name] = coords;
+                            writeCityCoordsCache(cache);
+                            finalCities.push({ name, coords, zoom: CITY_ZOOM });
+                        }
+                        await new Promise(resolve => setTimeout(resolve, GEOCODING_DELAY_MS));
+                    } catch {
+                        // Ignore geocoding errors, just skip the city
+                    }
+                }
+
+                if (!signal.aborted && finalCities.length > 0) setCities(finalCities);
             } catch {
-              // Ignore geocoding errors, just skip the city
+                // The map is decorative: without cities it is simply not shown.
+            } finally {
+                if (!signal.aborted) setLoading(false);
             }
-          }
-
-          if (cacheUpdated) {
-            localStorage.setItem('city_coords_cache', JSON.stringify(cachedCoords));
-          }
-
-          if (isMounted && finalCities.length > 0) {
-            setCities(finalCities);
-          }
         }
-      } catch {
-        // Fallback to constants on error
-      } finally {
-        if (isMounted) setLoading(false);
-      }
-    }
 
-    fetchCities();
+        fetchCities();
+        return () => controller.abort();
+    }, []);
 
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  return { cities, loading };
+    return { cities, loading };
 }

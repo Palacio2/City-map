@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { FaSearch, FaMap, FaChartLine, FaClock } from 'react-icons/fa';
-import { DashboardStats } from '../../hooks/useStatsData';
+import type { StatsCardsProps } from '../../types';
+import { clickableProps } from '../../utils/clickable';
 
 const formatDuration = (seconds: number | undefined, t: TFunction) => {
   if (!seconds) return `0 ${t('stats.labels.hours')} 0 ${t('stats.labels.minutes')}`;
@@ -9,14 +10,6 @@ const formatDuration = (seconds: number | undefined, t: TFunction) => {
   const minutes = Math.floor((seconds % 3600) / 60);
   return `${hours} ${t('stats.labels.hours')} ${minutes} ${t('stats.labels.minutes')}`;
 };
-
-interface StatsCardsProps {
-  stats: DashboardStats | null;
-  onSearchesClick: () => void;
-  onSavedClick: () => void;
-  onCompareClick: () => void;
-  showCompare: boolean;
-}
 
 export default function StatsCards({ stats, onSearchesClick, onSavedClick, onCompareClick, showCompare }: StatsCardsProps) {
   const { t } = useTranslation('db');
@@ -64,7 +57,7 @@ export default function StatsCards({ stats, onSearchesClick, onSavedClick, onCom
         <div 
           key={item.label}
           className={`bg-surface rounded-2xl p-4 sm:p-5 md:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 md:gap-5 border border-borderClient transition-all shadow-xs hover:shadow-md dark:bg-white/5 dark:border-white/10 overflow-hidden relative ${item.onClick ? 'cursor-pointer hover:-translate-y-1 hover:border-accent dark:hover:bg-white/10 dark:hover:border-accent dark:hover:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] group' : ''}`}
-          onClick={item.onClick}
+          {...(item.onClick && clickableProps(item.onClick))}
         >
           <div className={`w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-xl sm:rounded-2xl flex items-center justify-center text-lg sm:text-xl md:text-2xl shrink-0 transition-transform duration-300 border ${item.colorClass} ${item.onClick ? 'group-hover:scale-110' : ''}`}>
             <item.icon />

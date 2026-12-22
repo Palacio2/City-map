@@ -11,5 +11,5 @@ export interface FeedbackMessage {
     screen_size?: string;
     browser_info?: string;
     os_info?: string;
-    status?: 'new' | 'reviewed' | 'resolved';
+    status?: 'new' | 'in_progress' | 'resolved';
 }

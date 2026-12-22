@@ -1,5 +1,5 @@
-import { ReactNode, ElementType } from 'react';
-
+import type { ReactNode, ElementType } from 'react';
+import type { Database } from '@/shared/types/database.types';
 
 export interface CollapsibleSectionProps {
   id: string;
@@ -46,8 +46,17 @@ export interface WeeklyActivityData {
   date: string;
   searches: number;
   comparisons?: number;
-  dayLabel?: string;
 }
+export type PopularDistrictStat = Database['public']['Functions']['get_popular_districts_stats']['Returns'][number];
+
+export interface StatsCardsProps {
+  stats: DashboardStats | null;
+  onSearchesClick: () => void;
+  onSavedClick: () => void;
+  onCompareClick: () => void;
+  showCompare: boolean;
+}
+
 export interface DashboardStats {
   lastActive: string | null;
   favoriteDistrict?: FavoriteDistrictData;

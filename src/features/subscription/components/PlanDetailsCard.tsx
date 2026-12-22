@@ -2,13 +2,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaCheck, FaTimes, FaLock } from 'react-icons/fa';
 import { subscriptionPlans } from '../config/subscriptionPlans';
-
-interface PlanDetailsCardProps {
-  readonly selectedPlan: string;
-  readonly isThisPlanActive: boolean;
-  readonly hasActivePaidSubscription: boolean;
-  readonly onPlanSelection: () => void;
-}
+import type { PlanDetailsCardProps } from '../types';
 
 export const PlanDetailsCard = memo(({
   selectedPlan,

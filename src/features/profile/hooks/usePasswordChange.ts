@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,21 +8,32 @@ import { updatePassword } from '../api/profileApi';
 import { getChangePasswordSchema } from '../validation';
 import type { ChangePasswordFormValues } from '../validation';
 import type { StatusMessage } from '../types';
+import { useSuccessTimer } from './useSuccessTimer';
 
-export const usePasswordChange = (onSuccessClose?: () => void) => {
+const NO_MESSAGE: StatusMessage = { type: '', text: '' };
+const HIDDEN = { new: false, confirm: false };
+
+export const usePasswordChange = (isOpen: boolean, onSuccessClose: () => void) => {
   const { t } = useTranslation('db');
-  const navigate = useNavigate();
-  const [statusMessage, setStatusMessage] = useState<StatusMessage>({ type: '', text: '' });
-  const [isTipsOpen, setIsTipsOpen] = useState<boolean>(false);
-  const [showPasswords, setShowPasswords] = useState({ new: false, confirm: false });
-  const closeTimer = useRef<ReturnType<typeof setTimeout>>();
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  const [statusMessage, setStatusMessage] = useState<StatusMessage>(NO_MESSAGE);
+  const [showPasswords, setShowPasswords] = useState(HIDDEN);
+  const scheduleClose = useSuccessTimer(isOpen);
 
   const form = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(getChangePasswordSchema(t)),
     mode: 'onTouched',
     defaultValues: { newPassword: '', confirmPassword: '' }
   });
+
+  const { reset } = form;
+
+  // The sheet stays mounted while hidden: do not keep typed passwords or an old result in it.
+  useEffect(() => {
+    if (isOpen) return;
+    reset();
+    setStatusMessage(NO_MESSAGE);
+    setShowPasswords(HIDDEN);
+  }, [isOpen, reset]);
 
   const togglePasswordVisibility = (field: 'new' | 'confirm') => {
     setShowPasswords(prev => ({ ...prev, [field]: !prev[field] }));
@@ -35,15 +45,8 @@ export const usePasswordChange = (onSuccessClose?: () => void) => {
     },
     onSuccess: () => {
       setStatusMessage({ type: 'success', text: t('profile.password_page.success') });
-      form.reset();
-      clearTimeout(closeTimer.current);
-      closeTimer.current = setTimeout(() => {
-        if (onSuccessClose) {
-          onSuccessClose();
-        } else {
-          navigate('/profile');
-        }
-      }, 1500);
+      reset();
+      scheduleClose(onSuccessClose);
     },
     onError: (error: unknown) => {
       setStatusMessage({ type: 'error', text: mapSupabaseError(error, t) });
@@ -51,7 +54,7 @@ export const usePasswordChange = (onSuccessClose?: () => void) => {
   });
 
   const onSubmit = form.handleSubmit((data) => {
-    setStatusMessage({ type: '', text: '' });
+    setStatusMessage(NO_MESSAGE);
     mutation.mutate(data);
   });
 
@@ -67,8 +70,6 @@ export const usePasswordChange = (onSuccessClose?: () => void) => {
     onSubmit,
     statusMessage,
     isSaving: mutation.isPending,
-    isTipsOpen,
-    setIsTipsOpen,
     showPasswords,
     togglePasswordVisibility,
     parsedTips

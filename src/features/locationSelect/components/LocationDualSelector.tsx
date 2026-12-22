@@ -13,10 +13,13 @@ export const LocationDualSelector = ({
   onSubmit,
   isLoadingCountries,
   isLoadingCities,
+  isCountriesError,
+  isCitiesError,
 }: LocationDualSelectorProps) => {
   const { t } = useTranslation('db');
 
   const isFormDisabled = isLoadingCountries || isLoadingCities;
+  const availableCityCount = cityOptions.filter(option => !option.disabled).length;
   const canSubmit = Boolean(selectedCountry && selectedCity && !isFormDisabled);
 
   return (
@@ -37,6 +40,7 @@ export const LocationDualSelector = ({
                 : t('stats.placeholders.select_country', 'Оберіть країну...')
             }
             icon={<FaGlobe />}
+            hasError={isCountriesError}
           />
         </div>
 
@@ -61,9 +65,10 @@ export const LocationDualSelector = ({
                 : t('stats.placeholders.select_city', 'Оберіть місто...')
             }
             icon={<FaCity />}
+            hasError={isCitiesError}
             badge={
-              selectedCountry && cityOptions.length > 0
-                ? `${cityOptions.length} доступно`
+              selectedCountry && availableCityCount > 0
+                ? `${availableCityCount} доступно`
                 : undefined
             }
           />

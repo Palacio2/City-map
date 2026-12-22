@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '@/app/App';
-import { ThemeProvider } from '@/shared/theme/ThemeContext';
+import { ThemeProvider } from '@/shared/theme/ThemeProvider';
 import '@/app/styles/index.css';
 import '@/shared/i18n/i18n';
 import * as Sentry from '@sentry/react';

@@ -44,3 +44,12 @@ it('reapplies changed field permissions to cached POIs immediately', async () =>
   expect(result.current.activeFilters).toEqual([]);
   expect(fixture.get).toHaveBeenCalledTimes(1);
 });
+it('reports a failed request as an error and recovers on retry', async () => {
+  const { wrapper } = setup();
+  fixture.get.mockRejectedValueOnce(new Error('offline'));
+  const { result } = renderHook(() => useGeoMapData('district', true), { wrapper });
+  await waitFor(() => expect(result.current.error?.message).toBe('offline'));
+  await act(async () => { await result.current.refetch(); });
+  await waitFor(() => expect(result.current.error).toBeNull());
+  expect(result.current.filteredPois).toHaveLength(1);
+});

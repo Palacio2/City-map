@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { fetchCountries, fetchCitiesByCountry, createSelectOptions } from '../api/cityCountryApi';
+import { fetchCountries, fetchCitiesByCountry } from '../api/cityCountryApi';
+import { createSelectOptions } from '../utils/selectOptions';
 import type { UseCityCountryDataReturn } from '../types';
 
 export function useCityCountryData(selectedCountry: string): UseCityCountryDataReturn {
@@ -8,7 +9,6 @@ export function useCityCountryData(selectedCountry: string): UseCityCountryDataR
     data: countries = [],
     isLoading: isLoadingCountries,
     isError: isCountriesError,
-    refetch: refetchCountries,
   } = useQuery({
     queryKey: ['countries'],
     queryFn: fetchCountries,
@@ -37,13 +37,11 @@ export function useCityCountryData(selectedCountry: string): UseCityCountryDataR
   }, [cities]);
 
   return {
-    countries,
-    cities,
     countryOptions,
     cityOptions,
     isLoadingCountries,
     isLoadingCities,
-    isError: isCountriesError || isCitiesError,
-    refetchCountries,
+    isCountriesError,
+    isCitiesError,
   };
 }

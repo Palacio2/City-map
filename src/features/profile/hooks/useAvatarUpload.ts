@@ -1,11 +1,13 @@
 import { type ChangeEvent } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getSignedAvatarUrl, uploadAvatarFile, removeAvatarFile, updateUserAvatarUrl } from '../api/storageApi';
-import { mapSupabaseError } from '@/shared/utils/errorHandler';
+import { AVATAR_EXTENSIONS, AVATAR_MAX_BYTES } from '../config/avatar';
+import { errorTextOr } from '../utils/errorText';
 
-export const useAvatarUpload = (uid: string | null, filePath: string | null, onUploadSuccess: (url: string) => void) => {
+export const useAvatarUpload = (uid: string | null, filePath: string | null) => {
   const { t } = useTranslation('db');
+  const queryClient = useQueryClient();
 
   const { data: signedUrl, isLoading: isLoadingUrl } = useQuery({
     queryKey: ['avatar', filePath],
@@ -17,9 +19,10 @@ export const useAvatarUpload = (uid: string | null, filePath: string | null, onU
   const uploadMutation = useMutation({
     mutationFn: async (file: File) => {
       if (!uid) throw new Error('UID is missing');
-      const fileExt = file.name.split('.').pop();
-      const newFilePath = `${uid}/${Date.now()}.${fileExt}`;
-      
+      const extension = AVATAR_EXTENSIONS[file.type];
+      if (!extension || file.size > AVATAR_MAX_BYTES) throw new Error('Unsupported avatar file');
+      const newFilePath = `${uid}/${Date.now()}.${extension}`;
+
       await uploadAvatarFile(newFilePath, file);
       try {
         await updateUserAvatarUrl(newFilePath);
@@ -28,28 +31,21 @@ export const useAvatarUpload = (uid: string | null, filePath: string | null, onU
         throw error;
       }
       if (filePath && filePath !== newFilePath) await removeAvatarFile(filePath).catch(() => undefined);
-      return newFilePath;
     },
-    onSuccess: (newPath) => {
-      onUploadSuccess(newPath);
-    },
-    onError: (error: unknown) => {
-      const errorMessage = mapSupabaseError(error, t);
-      return errorMessage || t('profile.edit_page.errors.avatar_load_error');
-    }
+    // The profile holds the avatar path, so the new picture appears only after it is read again.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['userProfile'] }),
   });
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files.length > 0) {
-      uploadMutation.mutate(event.target.files[0]);
-    }
+    const file = event.target.files?.[0];
+    if (file) uploadMutation.mutate(file);
     event.target.value = '';
   };
 
   return {
     signedUrl,
     isProcessing: uploadMutation.isPending || isLoadingUrl,
-    error: uploadMutation.error ? (mapSupabaseError(uploadMutation.error, t) || t('profile.edit_page.errors.avatar_load_error')) : null,
+    error: uploadMutation.error ? errorTextOr(uploadMutation.error, t, t('profile.edit_page.errors.avatar_load_error')) : null,
     handleFileChange
   };
 };

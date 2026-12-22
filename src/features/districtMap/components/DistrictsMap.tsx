@@ -1,9 +1,13 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { countActiveFilters } from '@/features/filters/utils/filterLogic';
 import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
-import { DistrictCard } from './DistrictCard';
 import type { DistrictsMapProps } from '../types';
+import { DistrictCard } from './DistrictCard';
+import { Pagination } from './Pagination';
+
+const ITEMS_PER_PAGE = 12; // Ідеально кратно для 2, 3 та 4 колонок
 
 export const DistrictsMap = ({
   districts,
@@ -16,16 +20,15 @@ export const DistrictsMap = ({
   const { country, city } = useParams<{ country: string; city: string }>();
   const { isFree } = useSubscription();
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 12; // Ідеально кратно для 2, 3 та 4 колонок
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
   const paginatedDistricts = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    return districts.slice(startIndex, startIndex + itemsPerPage);
+    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+    return districts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [districts, currentPage]);
 
-  const totalPages = Math.ceil(districts.length / itemsPerPage);
-  const hasActiveFilters = Object.keys(selectedFilters).length > 0;
+  const totalPages = Math.ceil(districts.length / ITEMS_PER_PAGE);
+  const hasActiveFilters = countActiveFilters(selectedFilters) > 0;
   const shownCount = districts.length;
   const filteredTotal = totalCount || shownCount;
   const dbTotal = originalTotal || filteredTotal;
@@ -46,8 +49,9 @@ export const DistrictsMap = ({
       {/* Верхня інформаційна панель */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 sm:mb-4 shrink-0 pb-2.5 sm:pb-3.5 border-b border-borderClient px-4 sm:px-0">
         <div>
+          {/* The router has already decoded the params. */}
           <h1 className="text-textMain font-heading text-lg sm:text-2xl font-bold tracking-tight m-0">
-            {decodeURIComponent(city || '')}, {decodeURIComponent(country || '')}
+            {city}, {country}
           </h1>
         </div>
         {districts.length > 0 && (
@@ -95,29 +99,7 @@ export const DistrictsMap = ({
 
             {/* Пагінація */}
             {totalPages > 1 && (
-              <div className="flex justify-center items-center gap-3 pt-3 mt-1 border-t border-borderClient bg-surface shrink-0 px-4 sm:px-0">
-                <button
-                  type="button"
-                  className="w-8 h-8 rounded-full border border-borderClient flex items-center justify-center text-textMain text-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed hover:not-disabled:border-accent hover:not-disabled:bg-accent hover:not-disabled:text-white cursor-pointer"
-                  onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
-                  disabled={currentPage === 1}
-                  aria-label="Previous page"
-                >
-                  ←
-                </button>
-                <span className="font-semibold text-xs text-textSecondary">
-                  {currentPage} / {totalPages}
-                </span>
-                <button
-                  type="button"
-                  className="w-8 h-8 rounded-full border border-borderClient flex items-center justify-center text-textMain text-sm transition-all disabled:opacity-30 disabled:cursor-not-allowed hover:not-disabled:border-accent hover:not-disabled:bg-accent hover:not-disabled:text-white cursor-pointer"
-                  onClick={() => setCurrentPage(p => Math.min(p + 1, totalPages))}
-                  disabled={currentPage === totalPages}
-                  aria-label="Next page"
-                >
-                  →
-                </button>
-              </div>
+              <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
             )}
           </div>
         </div>

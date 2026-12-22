@@ -10,6 +10,11 @@ export interface DistrictRowData {
     lastUpdated?: string | Date;
 }
 
+export interface AttentionDistrict extends DistrictRowData {
+    isOutdated?: boolean;
+    isProblematic?: boolean;
+}
+
 export interface DashboardStats {
     totalCountries: number;
     totalCities: number;

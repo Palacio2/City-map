@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { adminScraperApi } from '../api/adminScraperApi';
 import { useCrudManager } from '@/features/admin/core/hooks/useCrudManager';
-import { SelectOption } from '@/shared/ui/CustomSelect';
-import { ScraperRule } from '../types';
+import type { SelectOption } from '@/shared/ui/CustomSelect';
+import type { ScraperRule, ScraperRuleForm } from '../types';
 
-const initialForm = {
+const initialForm: ScraperRuleForm = {
     country_code: 'PL',
     platform: 'otodom',
     type: 'sale',
@@ -18,17 +18,12 @@ const initialForm = {
     is_active: true
 };
 
-export type ScraperRuleForm = typeof initialForm & { id?: string | number };
-
 export function useScraperManager() {
     const { t } = useTranslation('db');
 
     const crud = useCrudManager<ScraperRuleForm>({
         queryKey: ['scraperRules'],
-        fetchFn: async () => {
-            const rules = await adminScraperApi.getRules();
-            return rules as unknown as ScraperRuleForm[];
-        },
+        fetchFn: adminScraperApi.getRules,
         createFn: adminScraperApi.insertRule,
         updateFn: adminScraperApi.updateRule,
         deleteFn: adminScraperApi.deleteRule,
@@ -36,24 +31,20 @@ export function useScraperManager() {
         entityName: 'scraper_rule'
     });
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value, type } = e.target;
-        const checked = (e.target as HTMLInputElement).checked;
-        const parsedValue = (type === 'number') ? Number(value) : value;
-        crud.setFormData({ ...crud.formData, [name]: type === 'checkbox' ? checked : parsedValue });
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { name, value, type, checked } = e.target;
+        const nextValue = type === 'checkbox' ? checked : type === 'number' ? Number(value) : value;
+        crud.setFormData(prev => ({ ...prev, [name]: nextValue }));
     };
 
     const handleSelectChange = (name: string, value: unknown) => {
         crud.setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleEdit = (item: ScraperRule | ScraperRuleForm) => {
-        crud.handleEdit(item as ScraperRuleForm);
-    };
-
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        crud.saveMutation.mutate(crud.formData);
+        // The input only looks uppercase; the scraper matches the stored code exactly.
+        crud.saveMutation.mutate({ ...crud.formData, country_code: crud.formData.country_code.trim().toUpperCase() });
     };
 
     const typeOptions: SelectOption[] = [
@@ -63,7 +54,7 @@ export function useScraperManager() {
 
     return {
         t,
-        rules: crud.items,
+        rules: crud.items as ScraperRule[],
         isModalOpen: crud.isModalOpen,
         setIsModalOpen: crud.setIsModalOpen,
         isLoading: crud.isLoading || crud.saveMutation.isPending,
@@ -72,7 +63,7 @@ export function useScraperManager() {
         typeOptions,
         handleInputChange,
         handleSelectChange,
-        handleEdit,
+        handleEdit: (rule: ScraperRule) => crud.handleEdit(rule),
         handleAddNew: crud.handleAddNew,
         handleDelete: crud.handleDelete,
         handleSubmit

@@ -1,6 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import AuditLogsTab from './AuditLogsTab';
 
 vi.mock('react-i18next', () => ({
@@ -16,6 +15,8 @@ vi.mock('../hooks/useAuditLogs', () => ({
 
 import { useAuditLogs } from '../hooks/useAuditLogs';
 
+const mocked = (hook: unknown) => hook as Mock;
+
 describe('AuditLogsTab', () => {
   const baseLogs = [
     { 
@@ -30,7 +31,7 @@ describe('AuditLogsTab', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (useAuditLogs as any).mockReturnValue({
+    mocked(useAuditLogs).mockReturnValue({
       logs: baseLogs,
       loading: false,
       adminMap: { 'admin123': 'admin@test.com' },
@@ -53,7 +54,7 @@ describe('AuditLogsTab', () => {
   });
 
   it('should render loading state when loading', () => {
-    (useAuditLogs as any).mockReturnValue({
+    mocked(useAuditLogs).mockReturnValue({
       logs: [],
       loading: true,
       adminMap: {},
@@ -68,7 +69,7 @@ describe('AuditLogsTab', () => {
   });
 
   it('should render empty state when no logs', () => {
-    (useAuditLogs as any).mockReturnValue({
+    mocked(useAuditLogs).mockReturnValue({
       logs: [],
       loading: false,
       adminMap: {},
@@ -82,5 +83,3 @@ describe('AuditLogsTab', () => {
     expect(screen.getByText('admin_audit.tab.empty')).toBeInTheDocument();
   });
 });
-
-

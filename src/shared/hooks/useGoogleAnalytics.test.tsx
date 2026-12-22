@@ -31,3 +31,9 @@ it('does not track recovery pages', () => {
   expect(target.dataLayer?.filter(row => row[0] === 'event')).toHaveLength(0);
   expect(document.querySelector('script[src*="G-RECOVERY3"]')).toBeNull();
 });
+it('queues commands as Arguments objects, the only form gtag.js executes', () => {
+  setAnalyticsConsent(true);
+  render(<MemoryRouter><Tracker id="G-QUEUE4" /></MemoryRouter>);
+  expect(target.dataLayer?.length).toBeGreaterThan(0);
+  for (const row of target.dataLayer!) expect(Object.prototype.toString.call(row)).toBe('[object Arguments]');
+});

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { isPaidPlan } from '@/features/subscription/config/subscriptionPlans';
 import { processPayment } from '../api/paymentApi';
 import type { PaymentResponse } from '../types';
 export function useCheckout(
@@ -20,7 +21,7 @@ export function useCheckout(
     };
   }, [planKey, promoCode]);
   const start = useCallback(async () => {
-    if (pending.current || !planKey || !['weekly', 'premium', 'realtor'].includes(planKey)) return;
+    if (pending.current || !isPaidPlan(planKey)) return;
     const code = promoCode.trim().toUpperCase();
     if (code && !/^[A-Z0-9]{1,64}$/.test(code)) { setError('payment.errors.invalid_promo'); return; }
     const current = generation.current.value;

@@ -31,6 +31,7 @@ export default function MfaVerifyForm({
 
       <input
         type="text"
+        aria-label={t('admin_panel.login.six_digit')}
         value={mfaCode}
         onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ''))}
         required

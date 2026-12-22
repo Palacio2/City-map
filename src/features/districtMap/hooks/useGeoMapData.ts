@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
 import { processPoiNormalization } from '../utils/poiParser';
@@ -30,11 +30,12 @@ const getFilteredPois = (pois: PoiData[], isRealtor: boolean, isFree: boolean, c
 
 export const useGeoMapData = (districtId: string | number | undefined, isOpen: boolean) => {
   const { isFree, isRealtor } = useSubscription();
-  const { config } = useFiltersConfig();
+  const queryClient = useQueryClient();
+  const { config, error: configError } = useFiltersConfig();
   const [selection, setSelection] = useState<{ key: string; values: string[] } | null>(null);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
 
-  const { data: rawGeoData, isLoading } = useQuery<ProcessedGeoData | null>({
+  const { data: rawGeoData, isPending, error, refetch: refetchGeoData } = useQuery<ProcessedGeoData | null>({
     queryKey: ['geoData', districtId, isFree, isRealtor],
     queryFn: async ({ signal }) => {
       if (!districtId) return null;
@@ -55,6 +56,13 @@ export const useGeoMapData = (districtId: string | number | undefined, isOpen: b
     enabled: isOpen && !!districtId && !!config,
     staleTime: 10 * 60 * 1000,
   });
+
+  // The request waits for the config: a failed config is an error, not a district without data.
+  const blockingConfigError = config ? null : configError;
+  const isLoading = isOpen && !!districtId && isPending && !blockingConfigError;
+  const refetch = () => blockingConfigError
+    ? queryClient.refetchQueries({ queryKey: ['filtersConfig'] })
+    : refetchGeoData();
 
   const geoData = useMemo(() => rawGeoData ? {
     ...rawGeoData, poi_data: getFilteredPois(rawGeoData.poi_data, isRealtor, isFree, config),
@@ -91,6 +99,8 @@ export const useGeoMapData = (districtId: string | number | undefined, isOpen: b
   return {
     geoData,
     isLoading,
+    error: blockingConfigError ?? (rawGeoData ? null : error),
+    refetch,
     availableTypes,
     filteredPois,
     activeFilters,

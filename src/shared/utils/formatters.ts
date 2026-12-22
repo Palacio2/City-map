@@ -48,7 +48,6 @@ export const formatNumber = (value: unknown, locale: string = 'pl-PL'): string =
   if (typeof value !== 'number' && typeof value !== 'string') return '';
   const num = Number(value);
   if (!Number.isFinite(num) || String(value).trim() === '') return '';
-  if (Number.isNaN(num)) return String(value || '');
   return getNumberFormatter(locale).format(num);
 };
 
@@ -56,7 +55,6 @@ export const formatPrice = (value: unknown, info?: CurrencyInfo): string => {
   if (typeof value !== 'number' && typeof value !== 'string') return '';
   const num = Number(value);
   if (!Number.isFinite(num) || String(value).trim() === '') return '';
-  if (Number.isNaN(num)) return String(value || '');
   const currency = info || { code: 'PLN', locale: 'pl-PL', symbol: 'zł' };
   return getNumberFormatter(currency.locale, {
     style: 'currency',
@@ -89,7 +87,6 @@ export const formatAirQuality = (value: unknown, t: (key: string) => string): st
   if (typeof value !== 'number' && typeof value !== 'string') return '';
   const numValue = Number(value);
   if (!Number.isFinite(numValue) || String(value).trim() === '') return '';
-  if (Number.isNaN(numValue)) return String(value);
   let aqiEnum = 'medium';
   if (numValue <= 50) aqiEnum = 'good';
   else if (numValue > 100) aqiEnum = 'bad';

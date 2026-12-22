@@ -1,20 +1,8 @@
-import type { TranslateFn } from '@/shared/types/i18n.types';
 import BaseModal from '@/features/admin/core/ui/BaseModal';
 import { Button } from '@/features/admin/core/ui/Button';
 import { FaLayerGroup, FaCheck } from 'react-icons/fa';
 import { ADMIN_PERMISSIONS_CONFIG } from '@/features/admin/core/config/adminRoles';
-import { AdminUser } from '@/features/admin/core/types/admin.types';
-
-interface AdminTabsModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    selectedAdmin: AdminUser | null;
-    adminTabs: string[];
-    toggleTabSelection: (key: string) => void;
-    saveTabAssignments: () => void;
-    processingId: string | null;
-    t: TranslateFn;
-}
+import type { AdminTabsModalProps } from '../types/modals.types';
 
 export default function AdminTabsModal({
     isOpen,
@@ -82,6 +70,7 @@ export default function AdminTabsModal({
                                         >
                                             <button
                                                 type="button"
+                                                aria-pressed={isSelected}
                                                 onClick={() => toggleTabSelection(tab.id)}
                                                 className="flex items-start gap-2.5 p-3 w-full text-left cursor-pointer"
                                             >
@@ -110,6 +99,7 @@ export default function AdminTabsModal({
                                                             <button 
                                                                 key={action.id}
                                                                 type="button"
+                                                                aria-pressed={isActionSelected}
                                                                 onClick={(e) => {
                                                                     e.stopPropagation();
                                                                     toggleTabSelection(action.id);

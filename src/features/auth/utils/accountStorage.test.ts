@@ -18,3 +18,7 @@ it('keeps same-owner settings across reloads and clears them on logout', () => {
   prepareAccountStorage('A'); expect(window.localStorage.getItem('geo_analyzer_export_settings')).toBe('phone-A');
   prepareAccountStorage(null); expect(window.localStorage.getItem('geo_analyzer_export_settings')).toBeNull();
 });
+it('does not show the previous account\'s recent locations to the next one', () => {
+  prepareAccountStorage('A'); window.localStorage.setItem('geo_analyzer_recent_locations', '[{"city":"Krakow"}]');
+  prepareAccountStorage('B'); expect(window.localStorage.getItem('geo_analyzer_recent_locations')).toBeNull();
+});

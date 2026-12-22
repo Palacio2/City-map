@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { FaLandmark, FaLaptopCode, FaPalette, FaWater, FaCity, FaArrowRight, FaMapMarkerAlt } from 'react-icons/fa';
 import type { LocationCardProps } from '../types';
 
@@ -19,7 +19,7 @@ const getIcon = (type?: string): ReactNode => {
 };
 
 export const LocationCard = ({ item, onClick }: LocationCardProps) => {
-  const displayTag = item.fallbackTag || (item.districtsCount ? `${item.districtsCount} районів` : null);
+  const displayTag = item.districtsCount ? `${item.districtsCount} районів` : null;
 
   return (
     <button

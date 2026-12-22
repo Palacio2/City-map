@@ -1,74 +1,26 @@
 import { useState, useMemo } from 'react';
-import { FaRobot, FaPowerOff, FaTools, FaUser, FaSyncAlt } from 'react-icons/fa';
+import { FaRobot, FaPowerOff, FaSyncAlt } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import DataTable from '@/features/admin/core/ui/DataTable';
 import { Button } from '@/features/admin/core/ui/Button';
 import { Badge } from '@/features/admin/core/ui/Badge';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
-import { useAiLogs, AiLogItem } from '../hooks/useAiLogs';
+import { useAiLogs } from '../hooks/useAiLogs';
+import { useAiLogsColumns } from '../hooks/useAiLogsColumns';
 
 export default function AiLogsTab() {
-    const { t, i18n } = useTranslation('db');
+    const { t } = useTranslation('db');
     const { canDo } = useActionGuard();
     const canManageAi = canDo('ai.toggle');
     const [activeFilter, setActiveFilter] = useState<'all' | 'system' | 'chat'>('all');
-    const { aiEnabled, logs, loading, saving, toggleAi, fetchData } = useAiLogs(canManageAi);
+    const { aiEnabled, logs, loading, isError, saving, toggleAi, fetchData } = useAiLogs(canManageAi);
 
     const filteredLogs = useMemo(() => {
         if (activeFilter === 'all') return logs;
-        return logs.filter((log: AiLogItem) => log.log_type === activeFilter);
+        return logs.filter((log) => log.log_type === activeFilter);
     }, [logs, activeFilter]);
 
-    const columns = useMemo(() => [
-        {
-            header: t('admin_ai.tab.col_time'),
-            render: (log: AiLogItem) => (
-                <span className="whitespace-nowrap text-textMuted text-[11px] font-mono">
-                    {log.created_at ? new Date(log.created_at).toLocaleString(i18n.language === 'uk' ? 'uk-UA' : i18n.language) : '-'}
-                </span>
-            )
-        },
-        {
-            header: t('admin_ai.tab.col_type'),
-            render: (log: AiLogItem) => log.log_type === 'system'
-                ? <Badge variant="danger" icon={FaTools}>{t('admin_ai.tab.type_system')}</Badge>
-                : <Badge variant="success" icon={FaRobot}>{t('admin_ai.tab.type_chat')}</Badge>
-        },
-        {
-            header: t('admin_ai.tab.col_user'),
-            render: (log: AiLogItem) => (
-                <div className="flex items-center gap-1.5 text-textMain text-xs font-medium">
-                    <FaUser className="text-textMuted text-[10px]" />
-                    <span className="truncate max-w-[180px]" title={log.user_email || ''}>
-                        {log.user_email || t('admin_ai.tab.unknown_user')}
-                    </span>
-                </div>
-            )
-        },
-        {
-            header: t('admin_ai.tab.col_details'),
-            render: (log: AiLogItem) => log.log_type === 'system' ? (
-                <Badge variant={log.system_action === 'enabled_ai' ? "success" : "danger"}>
-                    {log.system_action === 'enabled_ai' ? t('admin_ai.tab.ai_enabled') : t('admin_ai.tab.ai_disabled')}
-                </Badge>
-            ) : (
-                <div className="max-w-xl flex flex-col gap-1.5 py-1">
-                    {log.prompt && (
-                        <div className="bg-main px-3 py-2 rounded-lg border border-border text-textMain text-xs leading-relaxed font-normal">
-                            <span className="text-[10px] text-textMuted uppercase font-mono block mb-0.5">{t('admin_ai.tab.prompt')}:</span>
-                            {log.prompt}
-                        </div>
-                    )}
-                    {log.response && (
-                        <div className="bg-surface border border-border px-3 py-2 rounded-lg text-textMuted text-xs leading-relaxed">
-                            <span className="text-[10px] text-primary uppercase font-mono block mb-0.5">{t('admin_ai.tab.response')}:</span>
-                            {log.response.length > 180 ? `${log.response.substring(0, 180)}...` : log.response}
-                        </div>
-                    )}
-                </div>
-            )
-        }
-    ], [t, i18n.language]);
+    const columns = useAiLogsColumns();
 
     const getFilterClass = (filterName: 'all' | 'system' | 'chat') => 
         `px-2.5 py-1 rounded-sm text-xs font-medium transition-colors ${
@@ -99,9 +51,11 @@ export default function AiLogsTab() {
                             <h2 className="m-0 text-base font-semibold text-textMain tracking-tight">
                                 {t('admin_ai.tab.global_status')}
                             </h2>
-                            <Badge variant={aiEnabled ? 'success' : 'danger'}>
-                                {aiEnabled ? t('admin_ai.tab.status_active') : t('admin_ai.tab.status_disabled')}
-                            </Badge>
+                            {!isError && (
+                                <Badge variant={aiEnabled ? 'success' : 'danger'}>
+                                    {aiEnabled ? t('admin_ai.tab.status_active') : t('admin_ai.tab.status_disabled')}
+                                </Badge>
+                            )}
                         </div>
                         <p className="m-0 text-textMuted text-xs mt-0.5">
                             {t('admin_ai.tab.global_desc')}
@@ -114,7 +68,7 @@ export default function AiLogsTab() {
                         variant={aiEnabled ? 'danger' : 'primary'}
                         size="sm"
                         onClick={toggleAi}
-                        disabled={saving}
+                        disabled={saving || isError}
                     >
                         <FaPowerOff className="text-xs" />
                         <span>
@@ -151,7 +105,7 @@ export default function AiLogsTab() {
                 <DataTable
                     columns={columns}
                     data={filteredLogs}
-                    emptyMessage={t('admin_ai.tab.empty_history')}
+                    emptyMessage={isError ? t('common.error') : t('admin_ai.tab.empty_history')}
                 />
             </div>
         </div>

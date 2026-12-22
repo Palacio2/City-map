@@ -16,6 +16,8 @@ export default function FavoritesPage() {
   const {
     favorites,
     isLoading,
+    hasError,
+    reload,
     rows,
     selectedDistrict,
     selectedCategory,
@@ -53,7 +55,12 @@ export default function FavoritesPage() {
         )}
       </header>
 
-      {favorites.length === 0 ? (
+      {hasError ? (
+        <div role="alert" className="flex flex-col items-center justify-center py-20 px-4 text-center bg-surface border border-borderClient rounded-3xl shadow-xs">
+          <p className="text-textSecondary max-w-md mx-auto mb-8">{t('stats.errors.unknown')}</p>
+          <button type="button" className="ui-button-primary" onClick={reload}>{t('stats.actions.retry')}</button>
+        </div>
+      ) : favorites.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 px-4 text-center bg-surface border border-borderClient rounded-3xl shadow-xs">
           <span className="text-6xl mb-6 grayscale opacity-40">🏙️</span>
           <h2 className="font-heading text-2xl font-bold text-textMain mb-3">

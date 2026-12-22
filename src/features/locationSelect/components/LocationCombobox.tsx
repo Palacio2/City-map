@@ -1,6 +1,9 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaTimes, FaChevronDown, FaCheck } from 'react-icons/fa';
+import { FaTimes, FaChevronDown } from 'react-icons/fa';
 import { useComboboxFilter } from '../hooks/useComboboxFilter';
+import { LocationOptionsList } from './LocationOptionsList';
+import { optionId } from '../utils/optionId';
 import type { LocationComboboxProps } from '../types';
 
 export const LocationCombobox = ({
@@ -13,8 +16,10 @@ export const LocationCombobox = ({
   id,
   label,
   badge,
+  hasError = false,
 }: LocationComboboxProps) => {
   const { t } = useTranslation('db');
+  const listId = useId();
 
   const {
     isOpen,
@@ -68,6 +73,8 @@ export const LocationCombobox = ({
           role="combobox"
           aria-expanded={isOpen}
           aria-autocomplete="list"
+          aria-controls={listId}
+          aria-activedescendant={isOpen && highlightedIndex >= 0 ? optionId(listId, highlightedIndex) : undefined}
           disabled={disabled}
           placeholder={placeholder}
           value={isOpen ? search : selectedLabel}
@@ -78,6 +85,13 @@ export const LocationCombobox = ({
           }}
           onFocus={() => {
             if (!disabled) {
+              setSearch('');
+              setIsOpen(true);
+            }
+          }}
+          onClick={() => {
+            // The field keeps focus after Enter or Escape, so focusing cannot reopen the list.
+            if (!isOpen) {
               setSearch('');
               setIsOpen(true);
             }
@@ -102,7 +116,7 @@ export const LocationCombobox = ({
                 clearSelection();
               }}
               className="w-7 h-7 flex items-center justify-center rounded-lg text-textSecondary hover:text-danger hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
-              title="Clear"
+              title={t('stats.actions.clear_selection')}
             >
               <FaTimes className="text-xs" />
             </button>
@@ -126,65 +140,14 @@ export const LocationCombobox = ({
 
       {/* Dropdown Options List */}
       {isOpen && !disabled && (
-        <div className="absolute top-[calc(100%+6px)] left-0 w-full z-[300] bg-surface border border-borderClient rounded-2xl shadow-xl backdrop-blur-xl overflow-hidden animate-fadeIn">
-          <ul className="max-h-60 overflow-y-auto p-1.5 scrollbar-thin">
-            {filteredOptions.length > 0 ? (
-              filteredOptions.map((opt, index) => {
-                const isSelected = opt.value === value;
-                const isHighlighted = index === highlightedIndex;
-
-                return (
-                  <li
-                    key={opt.value}
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => {
-                      if (!opt.disabled) {
-                        selectOption(opt.value);
-                      }
-                    }}
-                    className={`
-                      px-3.5 py-2.5 rounded-xl text-sm font-medium cursor-pointer transition-colors flex items-center justify-between
-                      ${
-                        opt.disabled
-                          ? 'opacity-40 cursor-not-allowed bg-black/5 dark:bg-white/5'
-                          : isSelected
-                          ? 'bg-primary-subtle text-primary font-semibold'
-                          : isHighlighted
-                          ? 'bg-hover text-textMain'
-                          : 'text-textMain hover:bg-hover'
-                      }
-                    `}
-                  >
-                    <div className="flex flex-col">
-                      <span className="leading-snug">{opt.label}</span>
-                      {opt.sublabel && (
-                        <span className="text-[11px] text-textSecondary">
-                          {opt.sublabel}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      {opt.disabled && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-black/10 dark:bg-white/10 text-textSecondary">
-                          {t('select.unavailable')}
-                        </span>
-                      )}
-                      {isSelected && (
-                        <FaCheck className="text-xs text-primary shrink-0" />
-                      )}
-                    </div>
-                  </li>
-                );
-              })
-            ) : (
-              <li className="px-4 py-6 text-center text-textSecondary text-sm font-medium">
-                {t('select.no_results')}
-              </li>
-            )}
-          </ul>
-        </div>
+        <LocationOptionsList
+          id={listId}
+          options={filteredOptions}
+          value={value}
+          highlightedIndex={highlightedIndex}
+          hasError={hasError}
+          onSelect={selectOption}
+        />
       )}
     </div>
   );

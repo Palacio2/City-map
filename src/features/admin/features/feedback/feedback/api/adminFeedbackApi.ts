@@ -1,4 +1,4 @@
-import { invokeAdminApi } from "@/features/admin/core/api/adminGeoApi";
+import { invokeAdminApi } from "@/features/admin/core/api/adminApiClient";
 import type { FeedbackMessage } from '../types';
 
 export const adminFeedbackApi = {

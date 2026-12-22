@@ -1,31 +1,14 @@
-import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaCheckCircle, FaEnvelope, FaRedo } from 'react-icons/fa';
-import { useMutation } from '@tanstack/react-query';
-import { resendConfirmation } from '../api/authApi';
+import { useResendConfirmation } from '../hooks/useResendConfirmation';
 import type { LocationState } from '../types';
 
 export default function RegisterSuccess() {
   const { t } = useTranslation('db');
   const location = useLocation();
-  const state = location.state as LocationState;
-  const email = state?.email;
-  const [resendStatus, setResendStatus] = useState<'success' | 'error' | ''>('');
-
-  const mutation = useMutation({
-    mutationFn: async (targetEmail: string) => {
-      await resendConfirmation(targetEmail);
-    },
-    onSuccess: () => setResendStatus('success'),
-    onError: () => setResendStatus('error')
-  });
-
-  const handleResendEmail = () => {
-    if (!email) return;
-    setResendStatus('');
-    mutation.mutate(email);
-  };
+  const email = (location.state as LocationState | null)?.email;
+  const { resend, isPending, isSuccess, isError } = useResendConfirmation(email);
 
   return (
     <>
@@ -50,8 +33,8 @@ export default function RegisterSuccess() {
               </div>
             )}
             
-            {resendStatus === 'success' && <p className="text-[var(--success-color,#10b981)] font-bold m-0">{t('auth.forgot_password.success_title')}</p>}
-            {resendStatus === 'error' && <p className="text-[var(--danger-color,#ef4444)] font-bold m-0">{t('auth.errors.generic')}</p>}
+            {isSuccess && <p className="text-[var(--success-color,#10b981)] font-bold m-0">{t('auth.forgot_password.success_title')}</p>}
+            {isError && <p className="text-[var(--danger-color,#ef4444)] font-bold m-0">{t('auth.errors.generic')}</p>}
             
             <div className="flex flex-col items-center gap-4 mt-6 w-full">
               <Link 
@@ -63,11 +46,11 @@ export default function RegisterSuccess() {
               {email && (
                 <button 
                   type="button"
-                  onClick={handleResendEmail} 
-                  disabled={mutation.isPending} 
+                  onClick={resend} 
+                  disabled={isPending} 
                   className="inline-flex items-center justify-center gap-2 py-4 px-6 bg-transparent text-textSecondary border-2 border-borderClient rounded-2xl font-bold text-[14px] cursor-pointer transition-all no-underline w-full hover:not-disabled:border-textMain hover:not-disabled:text-textMain hover:not-disabled:bg-body disabled:opacity-60 disabled:cursor-not-allowed uppercase font-heading tracking-wider"
                 >
-                  {mutation.isPending 
+                  {isPending 
                     ? <><span className="w-5 h-5 border-2 border-transparent border-t-current rounded-full animate-spin" /> {t('auth.forgot_password.sending')}</> 
                     : <><FaRedo /> {t('auth.register_success.resend_btn')}</>
                   }

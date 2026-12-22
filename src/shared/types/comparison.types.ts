@@ -1,4 +1,4 @@
-import React from 'react';
+import type { ReactNode } from 'react';
 import type { TransformedDistrict } from './district.types';
 
 export interface RowDef {
@@ -6,5 +6,5 @@ export interface RowDef {
   title?: string;
   label?: string;
   key?: string;
-  format?: (v: unknown, d: TransformedDistrict) => React.ReactNode;
+  format?: (v: unknown, d: TransformedDistrict) => ReactNode;
 }

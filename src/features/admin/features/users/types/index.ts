@@ -1,3 +1,5 @@
+import type { AdminUser } from '@/features/admin/core/types/admin.types';
+
 export interface UserRow {
     id: string;
     email: string;
@@ -14,6 +16,24 @@ export interface CityData {
     name: string;
     countryName?: string;
     [key: string]: unknown;
+}
+
+/** The account a modal acts on: only its identity is needed. */
+export type SelectedAccount = Pick<AdminUser, 'id' | 'email'>;
+
+export type UserFilterId = 'all' | 'super_admin' | 'admin' | 'user' | 'realtor' | 'premium';
+export type UserCounts = Record<UserFilterId, number>;
+
+export interface PromoCode {
+    id: string;
+    code: string;
+    times_redeemed?: number;
+    coupon?: { percent_off?: number; duration?: string };
+}
+
+export interface PromoCodesPage {
+    codes: PromoCode[];
+    nextCursor: string | null;
 }
 
 export interface AdminUsersAPI {

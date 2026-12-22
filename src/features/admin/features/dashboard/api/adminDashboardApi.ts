@@ -1,4 +1,4 @@
-import { invokeAdminApi } from '@/features/admin/core/api/adminGeoApi';
+import { invokeAdminApi } from '@/features/admin/core/api/adminApiClient';
 import { DashboardStatsResponse } from '../types';
 
 export const adminDashboardApi = {

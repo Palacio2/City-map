@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock('../api/adminFeedbackApi', () => ({ adminFeedbackApi: mocks }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('@/features/admin/core/context/ModalContext', () => ({ useModals: () => ({ showConfirm: mocks.confirm, showAlert: mocks.alert }) }));
+vi.mock('@/features/admin/core/context/useModals', () => ({ useModals: () => ({ showConfirm: mocks.confirm, showAlert: mocks.alert }) }));
 vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({ useActionLogger: () => ({ withLogging: mocks.withLogging }) }));
 
 let client: QueryClient;

@@ -3,15 +3,13 @@ import type { FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { FaTimes, FaRobot } from 'react-icons/fa';
-import { useAiPreferences } from '../hooks/useAiPreferences';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 import type { AiAssistantModalProps, AiPreferences } from '../types';
 
-export default function AiAssistantModal({ isOpen, onClose, onSuccess }: AiAssistantModalProps) {
+export default function AiAssistantModal({ isOpen, onClose, onSave }: AiAssistantModalProps) {
   const { t } = useTranslation('db');
-  const { savePreferences } = useAiPreferences();
 
-  const [prefs, setPrefs] = useState<Partial<AiPreferences>>({
+  const [prefs, setPrefs] = useState<AiPreferences>({
     city: '',
     budget: '',
     purpose: 'living'
@@ -23,9 +21,7 @@ export default function AiAssistantModal({ isOpen, onClose, onSuccess }: AiAssis
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    savePreferences(prefs as AiPreferences);
-    onClose();
-    onSuccess();
+    onSave(prefs);
   };
 
   const modalContent = (
@@ -44,6 +40,7 @@ export default function AiAssistantModal({ isOpen, onClose, onSuccess }: AiAssis
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-textSecondary hover:bg-hover hover:text-danger transition-colors cursor-pointer"
+            aria-label={t('common.close')}
           >
             <FaTimes />
           </button>
@@ -51,9 +48,10 @@ export default function AiAssistantModal({ isOpen, onClose, onSuccess }: AiAssis
 
         <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-bold text-textMain">{t('ia.assistant.modal.city_label')}</label>
+            <label htmlFor="ai-city" className="text-sm font-bold text-textMain">{t('ia.assistant.modal.city_label')}</label>
             <input
               type="text"
+              id="ai-city"
               value={prefs.city}
               onChange={e => setPrefs(prev => ({ ...prev, city: e.target.value }))}
               placeholder={t('ia.assistant.modal.city_placeholder')}
@@ -63,8 +61,9 @@ export default function AiAssistantModal({ isOpen, onClose, onSuccess }: AiAssis
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-bold text-textMain">{t('ia.assistant.modal.purpose_label')}</label>
+            <label htmlFor="ai-purpose" className="text-sm font-bold text-textMain">{t('ia.assistant.modal.purpose_label')}</label>
             <select
+              id="ai-purpose"
               value={prefs.purpose}
               onChange={e => setPrefs(prev => ({ ...prev, purpose: e.target.value }))}
               className="w-full px-4 py-3 rounded-xl border border-borderClient bg-body text-textMain focus:outline-hidden focus:border-accent cursor-pointer"
@@ -77,9 +76,10 @@ export default function AiAssistantModal({ isOpen, onClose, onSuccess }: AiAssis
           </div>
 
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-bold text-textMain">{t('ia.assistant.modal.budget_label')}</label>
+            <label htmlFor="ai-budget" className="text-sm font-bold text-textMain">{t('ia.assistant.modal.budget_label')}</label>
             <input
               type="text"
+              id="ai-budget"
               value={prefs.budget}
               onChange={e => setPrefs(prev => ({ ...prev, budget: e.target.value }))}
               placeholder={t('ia.assistant.modal.budget_placeholder')}

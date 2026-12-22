@@ -1,49 +1,16 @@
-import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/context/AuthContext';
-import { supabase } from '@/shared/api/supabaseClient';
+
+const ADMIN_ROLES = ['admin', 'super_admin'];
 
 export default function AdminRoute({ children }: { readonly children: ReactNode }) {
-  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
-  const [isAdmin, setIsAdmin] = useState<boolean>(false);
-  const [isChecking, setIsChecking] = useState<boolean>(true);
+  if (isLoading) return null;
 
-  useEffect(() => {
-    let mounted = true;
-
-    const verifyAdmin = async () => {
-      if (isAuthenticated && user) {
-        try {
-          const { data } = await supabase.auth.getSession();
-          const currentRole = data?.session?.user?.app_metadata?.role || user?.app_metadata?.role;
-          
-          if (mounted) {
-            setIsAdmin(currentRole === 'admin' || currentRole === 'super_admin');
-          }
-        } catch {
-          if (mounted) setIsAdmin(false);
-        }
-      }
-      if (mounted) setIsChecking(false);
-    };
-
-    if (!authLoading) {
-      verifyAdmin();
-    }
-
-    return () => { mounted = false; };
-  }, [authLoading, isAuthenticated, user]);
-
-  if (authLoading || isChecking) return null;
-
-  if (!isAuthenticated) {
-    // Не редіректимо на /login — AdminPanel покаже свій LoginTab
-    return <>{children}</>;
-  }
-
-  if (!isAdmin) {
+  // Не редіректимо гостя на /login — AdminPanel покаже свій LoginTab
+  if (isAuthenticated && !ADMIN_ROLES.includes(user?.app_metadata?.role)) {
     return <Navigate to="/" replace />;
   }
 

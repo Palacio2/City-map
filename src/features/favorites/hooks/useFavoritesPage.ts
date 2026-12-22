@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useFavorites } from '../context/FavoritesContext';
+import { useFavorites } from '../context/useFavorites';
 import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
 
 const getColumnsCount = (width: number): number => {
@@ -9,13 +9,12 @@ const getColumnsCount = (width: number): number => {
 };
 
 export const useFavoritesPage = () => {
-  const { favorites, isLoading, toggleFavorite } = useFavorites();
+  const { favorites, isLoading, hasError, reload, toggleFavorite } = useFavorites();
   const [selectedDistrict, setSelectedDistrict] = useState<TransformedDistrict | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [columns, setColumns] = useState<number>(1);
+  const [columns, setColumns] = useState(() => getColumnsCount(window.innerWidth));
 
   useEffect(() => {
-    setColumns(getColumnsCount(window.innerWidth));
     const handleResize = () => setColumns(getColumnsCount(window.innerWidth));
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
@@ -32,7 +31,8 @@ export const useFavoritesPage = () => {
   }, []);
 
   const handleRemove = useCallback((id: string | number) => {
-    toggleFavorite({ id } as Partial<TransformedDistrict> & { id: string | number });
+    // The list itself restores the district when the request fails.
+    toggleFavorite({ id }).catch((err) => { console.error('Failed to remove favorite:', err); });
   }, [toggleFavorite]);
 
   const closeModal = useCallback(() => {
@@ -41,7 +41,7 @@ export const useFavoritesPage = () => {
   }, []);
 
   const rows = useMemo(() => {
-    const chunked = [];
+    const chunked: TransformedDistrict[][] = [];
     for (let i = 0; i < favorites.length; i += columns) {
       chunked.push(favorites.slice(i, i + columns));
     }
@@ -51,6 +51,8 @@ export const useFavoritesPage = () => {
   return {
     favorites,
     isLoading,
+    hasError,
+    reload,
     rows,
     selectedDistrict,
     selectedCategory,

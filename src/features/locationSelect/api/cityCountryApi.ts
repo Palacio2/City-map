@@ -1,5 +1,5 @@
 import { supabase } from '@/shared/api/supabaseClient';
-import type { Country, City, SelectOption, PopularCityItem } from '../types';
+import type { Country, City, PopularCityItem } from '../types';
 
 const EDGE_FUNCTION_NAME = 'cityCountrySelect';
 
@@ -58,31 +58,5 @@ export const fetchPopularCities = async (country?: string): Promise<PopularCityI
     is_available: item.is_available as boolean | undefined,
     districtsCount: item.districtsCount as number | undefined,
     visits: item.visits as number | undefined,
-    fallbackTag: item.districtsCount ? `${item.districtsCount} районів` : undefined,
   }));
-};
-
-export const createSelectOptions = (
-  items: Array<{ value: string; name?: string; label?: string; is_available?: boolean }>
-): SelectOption[] => {
-  if (!Array.isArray(items)) return [];
-
-  const available: SelectOption[] = [];
-  const unavailable: SelectOption[] = [];
-
-  items.forEach((item) => {
-    const option: SelectOption = {
-      label: item.label || item.name || item.value,
-      value: item.value,
-      disabled: item.is_available === false,
-    };
-
-    if (item.is_available !== false) {
-      available.push(option);
-    } else {
-      unavailable.push(option);
-    }
-  });
-
-  return [...available, ...unavailable];
 };

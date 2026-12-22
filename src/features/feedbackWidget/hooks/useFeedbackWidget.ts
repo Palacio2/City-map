@@ -1,102 +1,90 @@
-import { useState, useEffect, useRef } from 'react';
-import type { FormEvent, RefObject } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import type { FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { supabase } from '@/shared/api/supabaseClient';
-import { useAuth } from '@/features/auth/context/AuthContext';
-import { contactsAPI } from '@/features/contacts/api/contactsAPI';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/features/auth/context/AuthContext';
 import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
 import { useScreenshot } from '@/shared/hooks/useScreenshot';
-import type { FeedbackFormState, FeedbackPayload, FeedbackType } from '../types';
+import { feedbackApi } from '../api/feedbackApi';
+import { useFeedbackHint } from './useFeedbackHint';
+import type { FeedbackFormState, FeedbackType } from '../types';
+
+const EMPTY_FORM: FeedbackFormState = { type: 'data_error', message: '' };
+const SUCCESS_VISIBLE_MS = 3000;
+const CLOSE_ANIMATION_MS = 400;
 
 export const useFeedbackWidget = () => {
   const { t } = useTranslation('db');
   const { session } = useAuth();
   const { showRodoModal } = useUserConsent();
   const { isCapturing, screenshotFile, screenshotPreview, captureScreen, removeScreenshot } = useScreenshot();
+  const { showHint, setShowHint } = useFeedbackHint(showRodoModal);
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isClosing, setIsClosing] = useState<boolean>(false);
-  const [showHint, setShowHint] = useState<boolean>(false);
   const [sent, setSent] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [formData, setFormData] = useState<FeedbackFormState>(EMPTY_FORM);
 
   const widgetRef = useRef<HTMLDivElement>(null);
 
-  const [formData, setFormData] = useState<FeedbackFormState>({
-    type: 'data_error',
-    message: ''
-  });
-
   const submitMutation = useMutation({
     mutationFn: async () => {
-      let uploadedScreenshotUrl = null;
+      let screenshotPath: string | null = null;
       if (screenshotFile) {
         if (!session?.user.id) throw new Error('Sign in to attach a screenshot');
-        const fileName = `${session.user.id}/${crypto.randomUUID()}.jpg`;
-        const { error: uploadError } = await supabase.storage
-          .from('feedback_images')
-          .upload(fileName, screenshotFile);
-
-        if (uploadError) throw uploadError;
-        uploadedScreenshotUrl = fileName;
+        screenshotPath = await feedbackApi.uploadScreenshot(session.user.id, screenshotFile);
       }
 
-      const payload: FeedbackPayload = {
+      return feedbackApi.submit({
         email: session?.user?.email,
         message: formData.message,
         type: formData.type,
         user_id: session?.user?.id,
         page_url: globalThis.location.origin + globalThis.location.pathname,
-        screenshot_url: uploadedScreenshotUrl,
+        screenshot_url: screenshotPath,
         screen_size: `${globalThis.innerWidth}x${globalThis.innerHeight}`,
         browser_info: navigator.userAgent
-      };
-
-      return contactsAPI.submitFeedback(payload);
+      });
     },
     onSuccess: () => {
       setSent(true);
       setErrorMsg('');
-      setTimeout(() => {
-        closeWithAnimation();
-        setTimeout(() => {
-          setSent(false);
-          setFormData({ type: 'data_error', message: '' });
-          removeScreenshot();
-        }, 300);
-      }, 3000);
     },
     onError: () => {
       setErrorMsg(t('feedback.errors.submit_failed'));
     }
   });
 
-  useEffect(() => {
-    if (showRodoModal) return;
-    const hintShown = sessionStorage.getItem('feedback_hint_shown');
-    if (!hintShown) {
-      const timer = setTimeout(() => {
-        setShowHint(true);
-        sessionStorage.setItem('feedback_hint_shown', 'true');
-      }, 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [showRodoModal]);
+  const resetSentForm = useCallback(() => {
+    setSent(false);
+    setFormData(EMPTY_FORM);
+    removeScreenshot();
+  }, [removeScreenshot]);
 
-  const closeWithAnimation = () => {
-    setIsClosing(true);
-    setTimeout(() => {
+  // Leave the thank-you message on screen for a moment. If the widget was closed
+  // while sending, wait: the user has not seen the result yet.
+  useEffect(() => {
+    if (!sent || !isOpen) return;
+    const timer = setTimeout(() => setIsClosing(true), SUCCESS_VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [sent, isOpen]);
+
+  useEffect(() => {
+    if (!isClosing) return;
+    const timer = setTimeout(() => {
       setIsOpen(false);
       setIsClosing(false);
       setShowHint(false);
       setErrorMsg('');
-    }, 400);
-  };
+      if (sent) resetSentForm();
+    }, CLOSE_ANIMATION_MS);
+    return () => clearTimeout(timer);
+  }, [isClosing, sent, resetSentForm, setShowHint]);
 
   const toggleModal = () => {
     if (isOpen) {
-      closeWithAnimation();
+      setIsClosing(true);
     } else {
       setIsOpen(true);
       setShowHint(false);
@@ -106,7 +94,7 @@ export const useFeedbackWidget = () => {
   const handleCapture = async () => {
     try {
       setErrorMsg('');
-      await captureScreen(widgetRef as unknown as RefObject<HTMLElement>);
+      await captureScreen(widgetRef);
     } catch {
       setErrorMsg(t('feedback.errors.screenshot_failed'));
     }
@@ -133,8 +121,7 @@ export const useFeedbackWidget = () => {
   };
 
   return {
-    session,
-    showRodoModal,
+    isAvailable: Boolean(session) && !showRodoModal,
     isOpen,
     isClosing,
     showHint,
@@ -151,7 +138,6 @@ export const useFeedbackWidget = () => {
     handleSubmit,
     removeScreenshot,
     updateType,
-    updateMessage,
-    t
+    updateMessage
   };
 };

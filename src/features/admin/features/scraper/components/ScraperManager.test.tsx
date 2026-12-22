@@ -91,4 +91,13 @@ describe('ScraperManager Access Control Logic', () => {
     expect(screen.getByTestId('col-admin_scraper.table.type')).toBeInTheDocument();
     expect(screen.getByTestId('col-admin_scraper.table.status')).toBeInTheDocument();
   });
+
+  it('should not claim that there are no rules while they are loading', () => {
+    mockUseActionGuard.mockReturnValue({ canDo: () => true });
+    mockUseScraperManager.mockReturnValue({ ...baseLogic, rules: [], isLoading: true });
+
+    render(<ScraperManager />);
+
+    expect(screen.getByTestId('empty-msg')).toHaveTextContent('common.loading');
+  });
 });

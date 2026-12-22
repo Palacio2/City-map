@@ -100,7 +100,7 @@ export function useComboboxFilter({
             selectOption(opt.value);
           }
         }
-      } else if (e.key === 'Escape') {
+      } else if (e.key === 'Escape' || e.key === 'Tab') {
         setIsOpen(false);
         setSearch('');
         setHighlightedIndex(-1);

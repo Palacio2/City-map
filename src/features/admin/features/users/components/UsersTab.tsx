@@ -1,23 +1,18 @@
-import { useState } from 'react';
-import { adminUsersAPI } from '../api/adminUsersAPI';
-import { 
-    FaUsers, FaSyncAlt, FaTag
-} from 'react-icons/fa';
+import { FaUsers, FaTag } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
-import React from 'react';
 import DataTable from '@/features/admin/core/ui/DataTable';
 import { Button } from '@/features/admin/core/ui/Button';
-import { SearchInput } from '@/features/admin/core/ui/SearchInput';
 import { Loader } from '@/features/admin/core/ui/Loader';
 import { useAdmin } from '@/features/admin/core/context/AdminContext';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
+import { adminUsersAPI } from '../api/adminUsersAPI';
+import { useUsersColumns } from '../hooks/useUsersColumns';
 import { useUsersManager } from '../hooks/useUsersManager';
+import AdminTabsModal from './AdminTabsModal';
 import CityAssignmentModal from './CityAssignmentModal';
 import GiftSubscriptionModal from './GiftSubscriptionModal';
 import PromoCodesModal from './PromoCodesModal';
-import AdminTabsModal from './AdminTabsModal';
-import { UserRow } from '../types';
-import { useUsersColumns } from '../hooks/useUsersColumns';
+import UsersToolbar from './UsersToolbar';
 
 export default function UsersTab() {
     const { t } = useTranslation('db');
@@ -25,26 +20,7 @@ export default function UsersTab() {
     const { canDo } = useActionGuard();
     const logic = useUsersManager(currentAdmin, t);
 
-    const [copiedId, setCopiedId] = useState<string | null>(null);
-
-    const handleCopyId = (id: string, e: React.MouseEvent) => {
-        e.stopPropagation();
-        navigator.clipboard.writeText(id);
-        setCopiedId(id);
-        setTimeout(() => setCopiedId(null), 1800);
-    };
-
-    // Розділені вкладки фільтрації з лічильниками
-    const filterTabs = [
-        { id: 'all', label: t('admin_users.tab.filter_all'), count: logic.userCounts.all },
-        { id: 'super_admin', label: t('admin_users.tab.filter_super'), count: logic.userCounts.super_admin },
-        { id: 'admin', label: t('admin_users.tab.filter_admins'), count: logic.userCounts.admin },
-        { id: 'user', label: t('admin_users.tab.filter_users'), count: logic.userCounts.user },
-        { id: 'realtor', label: t('admin_users.tab.filter_realtor'), count: logic.userCounts.realtor },
-        { id: 'premium', label: t('admin_users.tab.filter_premium'), count: logic.userCounts.premium }
-    ];
-
-    const columns = useUsersColumns({ logic, currentAdmin, canDo, copiedId, handleCopyId });
+    const columns = useUsersColumns({ logic, currentAdmin, canDo });
 
     return (
         <div className="flex flex-col gap-4 sm:gap-6 w-full pb-8 flex-1 h-full animate-fadeIn">
@@ -85,52 +61,15 @@ export default function UsersTab() {
             </div>
 
             {/* Панель фільтрації та пошуку */}
-            <div className="flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3 bg-surface p-2.5 sm:p-3 rounded-2xl border border-border shadow-2xs">
-                {/* Окремі сегментовані фільтри */}
-                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0 touch-pan-x">
-                    {filterTabs.map(tab => {
-                        const isActive = logic.filterTab === tab.id;
-                        return (
-                            <button
-                                key={tab.id}
-                                type="button"
-                                onClick={() => logic.setFilterTab(tab.id)}
-                                className={`px-4 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 border ${
-                                    isActive
-                                        ? 'bg-primary border-primary text-white shadow-md shadow-primary/20'
-                                        : 'bg-transparent border-transparent text-textMuted hover:text-textMain hover:bg-surface hover:border-border'
-                                }`}
-                            >
-                                <span>{tab.label}</span>
-                                <span className={`font-mono text-[11px] px-1.5 rounded-full ${
-                                    isActive ? 'bg-white/20 text-white' : 'bg-black/5 dark:bg-white/10 text-textMuted'
-                                }`}>
-                                    {tab.count}
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
-
-                {/* Пошук та кнопка оновлення */}
-                <div className="flex items-center gap-2 w-full lg:w-auto">
-                    <SearchInput
-                        value={logic.searchTerm}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => logic.setSearchTerm(e.target.value)}
-                        placeholder={t('admin_users.tab.search_placeholder')}
-                        className="w-full sm:w-72"
-                    />
-                    <button 
-                        type="button"
-                        onClick={() => logic.fetchUsers()} 
-                        disabled={logic.loading}
-                        className="p-2.5 text-textMuted hover:text-textMain bg-main/50 hover:bg-hover border border-border rounded-xl transition-colors shadow-2xs cursor-pointer shrink-0 disabled:opacity-40"
-                        title={t('common.refresh')}
-                    >
-                        <FaSyncAlt className={`text-xs ${logic.loading ? 'animate-spin text-primary' : ''}`} />
-                    </button>
-                </div>
-            </div>
+            <UsersToolbar
+                counts={logic.userCounts}
+                filterTab={logic.filterTab}
+                searchTerm={logic.searchTerm}
+                loading={logic.loading}
+                onFilterChange={logic.setFilterTab}
+                onSearchChange={logic.setSearchTerm}
+                onRefresh={logic.fetchUsers}
+            />
 
             {/* Таблиця користувачів */}
             <div className="bg-surface rounded-2xl sm:rounded-3xl border border-border shadow-2xs overflow-hidden overflow-x-auto">
@@ -139,10 +78,15 @@ export default function UsersTab() {
                         <Loader variant="pulse" size="lg" />
                         <span>{t('common.loading')}</span>
                     </div>
+                ) : logic.error ? (
+                    <div role="alert" className="py-20 flex flex-col items-center justify-center gap-3 text-textMuted text-xs font-semibold">
+                        <span>{t('common.error')}: {logic.error}</span>
+                        <Button variant="cancel" size="sm" onClick={logic.fetchUsers}>{t('common.refresh')}</Button>
+                    </div>
                 ) : (
                     <DataTable
                         columns={columns}
-                        data={logic.processedUsers as unknown as UserRow[]}
+                        data={logic.processedUsers}
                         emptyMessage={t('admin_users.tab.empty')}
                     />
                 )}
@@ -154,6 +98,7 @@ export default function UsersTab() {
                 onClose={() => logic.setCityModalOpen(false)}
                 selectedAdmin={logic.selectedAdmin}
                 availableCities={logic.availableCities}
+                citiesFailed={logic.citiesFailed}
                 adminCities={logic.adminCities}
                 toggleCitySelection={logic.toggleCitySelection}
                 setAdminCities={logic.setAdminCities}
@@ -191,4 +136,3 @@ export default function UsersTab() {
         </div>
     );
 }
-

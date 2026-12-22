@@ -1,42 +1,23 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaArrowLeft, FaCheckCircle } from 'react-icons/fa';
+import { useTranslation } from 'react-i18next';
+import { FaArrowLeft } from 'react-icons/fa';
 import Loader from '@/shared/ui/Loader';
 import { useBillingHistory } from '../hooks/useBillingHistory';
-import { SubscriptionCard } from './SubscriptionCard';
-import { BillingTable } from './BillingTable';
+import { useSheetTransition } from '../hooks/useSheetTransition';
+import type { ProfileModalProps } from '../types';
+import { BillingHistorySection } from './BillingHistorySection';
 import { CancelModal } from './CancelModal';
-import type { BillingHistoryModalProps } from '../types';
+import { SubscriptionCard } from './SubscriptionCard';
 
-export const BillingHistoryModal = ({ isOpen, onClose }: BillingHistoryModalProps) => {
+export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
+  const { t } = useTranslation('db');
   const navigate = useNavigate();
-  const [isClosing, setIsClosing] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    if (isOpen) {
-      setIsClosing(false);
-    }
-    return () => {
-      if (closeTimer.current !== null) clearTimeout(closeTimer.current);
-      closeTimer.current = null;
-    };
-  }, [isOpen]);
-
-  const handleClose = () => {
-    if (closeTimer.current !== null || isCancelling) return;
-    toggleModal(false);
-    setIsClosing(true);
-    closeTimer.current = setTimeout(() => {
-      closeTimer.current = null;
-      setIsClosing(false);
-      onClose();
-    }, 400); // Wait for slide-down animation
-  };
-
+  const { isVisible, isClosing, close } = useSheetTransition(isOpen, onClose);
   const {
     history,
     totalCount,
+    totalPages,
     currentPage,
     isLoading,
     isError,
@@ -44,20 +25,23 @@ export const BillingHistoryModal = ({ isOpen, onClose }: BillingHistoryModalProp
     cancellationError,
     isCancelling,
     subscription,
-    expandedItems,
     confirmCancellation,
     selectSubscriptionForCancellation,
     toggleModal,
-    toggleRow,
-    setPage,
-    t
+    setPage
   } = useBillingHistory(isOpen);
+
+  const handleClose = () => {
+    if (isCancelling) return;
+    toggleModal(false);
+    close();
+  };
 
   useEffect(() => {
     if (!isOpen) toggleModal(false);
   }, [isOpen, toggleModal]);
 
-  if (!isOpen && !isClosing) return null;
+  if (!isVisible) return null;
 
   return (
     <>
@@ -67,7 +51,7 @@ export const BillingHistoryModal = ({ isOpen, onClose }: BillingHistoryModalProp
         {/* Dark Backdrop */}
         <div 
           className="absolute inset-0 bg-black/60 backdrop-blur-xs z-0 cursor-pointer" 
-          aria-label="Close modal" 
+          aria-hidden="true" 
           onClick={handleClose}
         />
 
@@ -81,6 +65,7 @@ export const BillingHistoryModal = ({ isOpen, onClose }: BillingHistoryModalProp
             <button 
               type="button"
               onClick={handleClose}
+              aria-label={t('common.back')}
               className="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-full bg-surface shadow-xs border border-border text-textSecondary hover:text-textMain hover:bg-hover transition-all cursor-pointer"
             >
               <FaArrowLeft />
@@ -111,58 +96,13 @@ export const BillingHistoryModal = ({ isOpen, onClose }: BillingHistoryModalProp
               </div>
             ) : (
               <div className="mt-6">
-                
-                <section className="flex flex-col gap-3">
-                  <div className="flex justify-between items-center mb-1">
-                    <h3 className="font-sans text-lg sm:text-xl m-0 text-textMain font-bold tracking-tight">
-                      {t('billing.history_title')}
-                    </h3>
-                    <div className="text-[0.75rem] text-textSecondary flex items-center gap-1.5 bg-black/5 dark:bg-black/20 px-2.5 py-1 rounded-full border border-transparent font-medium">
-                      <FaCheckCircle className="text-success" /> {totalCount} {t('billing.transactions')}
-                    </div>
-                  </div>
-                  
-                  <div className="bg-surface rounded-2xl border border-black/5 dark:border-white/5 overflow-hidden shadow-card sm:min-h-[340px] flex flex-col">
-                    <div className="hidden sm:grid grid-cols-[1fr_1fr_1fr_1fr] px-5 py-3 bg-black/[0.02] dark:bg-white/[0.02] border-b border-black/5 dark:border-white/5 font-sans font-bold text-[0.65rem] uppercase tracking-widest text-textSecondary shrink-0">
-                      <span>{t('billing.table.date')}</span>
-                      <span>{t('billing.table.plan')}</span>
-                      <span>{t('billing.table.amount')}</span>
-                      <span className="text-right">{t('billing.table.status')}</span>
-                    </div>
-                    
-                    <div className="flex-1">
-                      <BillingTable
-                        history={history}
-                        expandedItems={expandedItems}
-                        onToggleRow={toggleRow}
-                      />
-                    </div>
-                  </div>
-                  
-                  {Math.ceil(totalCount / 5) > 1 && (
-                    <div className="flex justify-center items-center gap-3 mt-4 shrink-0">
-                      <button
-                        type="button"
-                        className="bg-surface border border-borderClient text-textMain px-3 py-1.5 rounded-md font-sans text-[0.7rem] font-bold uppercase transition-all cursor-pointer hover:not-disabled:border-primary hover:not-disabled:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
-                        disabled={currentPage === 1}
-                        onClick={() => setPage(currentPage - 1)}
-                      >
-                        {t('billing.actions.prev')}
-                      </button>
-                      <span className="font-sans text-[0.85rem] font-bold text-textSecondary bg-black/5 dark:bg-black/20 px-3 py-1 rounded-md border border-transparent">
-                        {currentPage} / {Math.ceil(totalCount / 5)}
-                      </span>
-                      <button
-                        type="button"
-                        className="bg-surface border border-borderClient text-textMain px-3 py-1.5 rounded-md font-sans text-[0.7rem] font-bold uppercase transition-all cursor-pointer hover:not-disabled:border-primary hover:not-disabled:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
-                        disabled={currentPage === Math.ceil(totalCount / 5)}
-                        onClick={() => setPage(currentPage + 1)}
-                      >
-                        {t('billing.actions.next')}
-                      </button>
-                    </div>
-                  )}
-                </section>
+                <BillingHistorySection
+                  history={history}
+                  totalCount={totalCount}
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                />
               </div>
             )}
           </div>

@@ -1,7 +1,5 @@
-import { DynamicDistrictConfig } from '@/shared/config/districtFields';
-import { UserAccess } from '@/shared/types/access.types';
-
-export type { UserAccess };
+import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
+import type { UserAccess } from '@/shared/types/access.types';
 
 export const getVisibleConfig = (
   config: DynamicDistrictConfig | null, 

@@ -1,28 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import LocationSelect from '@/features/locationSelect/components/LocationSelect';
 import FiltersPanel from '@/features/filters/components/FiltersPanel';
-import DistrictDetailsModal from '../components/DistrictDetailsModal';
-import { Button } from '@/shared/ui/Button';
-import { useDistrictMap } from '../hooks/useDistrictMap';
-import { DistrictsMap } from '../components/DistrictsMap';
 import SeoMeta from '@/shared/seo/SeoMeta';
-
-interface ErrorDisplayProps {
-  readonly error: Error | null;
-  readonly onRetry: () => void;
-}
-
-const ErrorDisplay = ({ error, onRetry }: ErrorDisplayProps) => {
-  const { t } = useTranslation('db');
-  return (
-    <div className="flex-1 min-h-[300px] md:min-h-[50dvh] bg-surface rounded-xl border border-borderClient flex flex-col items-center justify-center shadow-glass animate-fadeIn p-4 text-center">
-      <p className="text-danger font-medium mb-6">{error?.message || String(error)}</p>
-      <Button variant="primary" onClick={onRetry} className="w-auto px-8">
-        {t('district.actions.retry')}
-      </Button>
-    </div>
-  );
-};
+import DistrictDetailsModal from '../components/DistrictDetailsModal';
+import { DistrictsMap } from '../components/DistrictsMap';
+import { ErrorDisplay } from '../components/ErrorDisplay';
+import { useDistrictMap } from '../hooks/useDistrictMap';
 
 export default function DistrictMap() {
   const { t } = useTranslation('db');
@@ -65,7 +48,7 @@ export default function DistrictMap() {
             </p>
           </div>
         ) : error ? (
-          <ErrorDisplay error={error as Error} onRetry={refetch} />
+          <ErrorDisplay error={error} onRetry={refetch} />
         ) : (
           <DistrictsMap
             key={listKey}

@@ -1,3 +1,6 @@
+import type { IconType } from 'react-icons';
+import type { SubscriptionData } from '@/features/subscription/types';
+
 export interface UserProfile {
   id: string;
   full_name: string;
@@ -9,6 +12,8 @@ export interface UserProfile {
 export interface ProfileEditPayload {
   full_name: string;
   phone?: string;
+  /** Set only when the address changes. */
+  email?: string;
 }
 
 export interface StatusMessage {
@@ -39,12 +44,10 @@ export interface ProfileHeaderProps {
 }
 
 export interface QuickActionsProps {
-  onEditClick?: () => void;
-  onChangePasswordClick?: () => void;
-  onBillingClick?: () => void;
+  readonly onEditClick: () => void;
+  readonly onChangePasswordClick: () => void;
+  readonly onBillingClick: () => void;
 }
-
-import type { SubscriptionData } from '@/features/subscription/types';
 
 export interface SubscriptionCardProps {
   readonly subscription: SubscriptionData | null;
@@ -54,31 +57,18 @@ export interface SubscriptionCardProps {
   readonly error?: string | null;
 }
 
-export interface ProfileEditModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-export interface PasswordChangeModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-export interface BillingHistoryModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+export interface ProfileModalProps {
+  readonly isOpen: boolean;
+  readonly onClose: () => void;
 }
 
 export interface BillingTableProps {
   readonly history: BillingItem[];
-  readonly expandedItems: Record<string, boolean>;
-  readonly onToggleRow: (id: string) => void;
 }
 
 export interface AvatarUploadProps {
   readonly uid: string | null;
   readonly url: string | null;
-  readonly onUpload: (url: string) => void;
 }
 
 export interface CancelModalProps {
@@ -87,3 +77,17 @@ export interface CancelModalProps {
   readonly isProcessing: boolean;
   readonly error?: string | null;
 }
+
+export interface BillingHistorySectionProps {
+  readonly history: BillingItem[];
+  readonly totalCount: number;
+  readonly currentPage: number;
+  readonly totalPages: number;
+  readonly onPageChange: (page: number) => void;
+}
+
+export type QuickActionProps = {
+  readonly icon: IconType;
+  readonly iconClass: string;
+  readonly label: string;
+} & ({ readonly to: string } | { readonly onClick: () => void });

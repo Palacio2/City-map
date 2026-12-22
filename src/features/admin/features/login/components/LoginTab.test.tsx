@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import LoginTab from './LoginTab';
@@ -9,7 +8,7 @@ vi.mock('react-i18next', () => ({
   })
 }));
 
-vi.mock('@/features/admin/core/hooks/useAdminAuth', () => ({
+vi.mock('../hooks/useAdminAuth', () => ({
   useAdminAuth: vi.fn()
 }));
 
@@ -21,7 +20,7 @@ vi.mock('./AdminSidebarInfo', () => ({
   default: () => <div data-testid="sidebar-info" />
 }));
 
-import { useAdminAuth } from '@/features/admin/core/hooks/useAdminAuth';
+import { useAdminAuth } from '../hooks/useAdminAuth';
 
 describe('LoginTab', () => {
   const mockHandleLoginSubmit = vi.fn();
@@ -36,7 +35,7 @@ describe('LoginTab', () => {
   });
 
   const setupMock = (step: 'credentials' | 'mfa_setup' | 'mfa_verify', error: string | null = null) => {
-    (useAdminAuth as any).mockReturnValue({
+    vi.mocked(useAdminAuth).mockReturnValue({
       step,
       email: 'test@example.com',
       setEmail: mockSetEmail,
@@ -87,5 +86,3 @@ describe('LoginTab', () => {
     expect(screen.getByPlaceholderText('000 000')).toBeInTheDocument();
   });
 });
-
-

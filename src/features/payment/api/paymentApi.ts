@@ -16,9 +16,10 @@ async function request(body: unknown, signal?: AbortSignal) {
       body: JSON.stringify(body),
     },
   );
-  const data = await response.json();
+  // A gateway failure may answer with HTML instead of JSON.
+  const data = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(typeof data.error === 'string' ? data.error : 'payment.errors.create_failed');
+    throw new Error(typeof data?.error === 'string' ? data.error : 'payment.errors.create_failed');
   }
   return data;
 }

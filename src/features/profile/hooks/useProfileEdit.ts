@@ -1,21 +1,23 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { isValidPhoneNumber } from 'react-phone-number-input';
 import { mapSupabaseError } from '@/shared/utils/errorHandler';
-import { getProfile, updateProfile, updateEmail } from '../api/profileApi';
+import { updateProfile } from '../api/profileApi';
 import { getProfileEditSchema } from '../validation';
 import type { ProfileEditFormValues } from '../validation';
 import type { StatusMessage } from '../types';
+import { useProfile } from './useProfile';
+import { useSuccessTimer } from './useSuccessTimer';
 
-export const useProfileEdit = (onSuccessClose?: () => void) => {
+const NO_MESSAGE: StatusMessage = { type: '', text: '' };
+
+export const useProfileEdit = (isOpen: boolean, onSuccessClose: () => void) => {
   const { t } = useTranslation('db');
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [statusMessage, setStatusMessage] = useState<StatusMessage>({ type: '', text: '' });
+  const [statusMessage, setStatusMessage] = useState<StatusMessage>(NO_MESSAGE);
   const [originalEmail, setOriginalEmail] = useState<string>('');
 
   const form = useForm<ProfileEditFormValues>({
@@ -24,10 +26,13 @@ export const useProfileEdit = (onSuccessClose?: () => void) => {
     defaultValues: { name: '', email: '', phone: '' }
   });
 
-  const { data: profile } = useQuery({
-    queryKey: ['userProfile'],
-    queryFn: getProfile,
-  });
+  const { profile } = useProfile();
+  const scheduleClose = useSuccessTimer(isOpen);
+
+  // The sheet stays mounted while hidden: an old result must not greet the next edit.
+  useEffect(() => {
+    if (!isOpen) setStatusMessage(NO_MESSAGE);
+  }, [isOpen]);
 
   useEffect(() => {
     if (profile) {
@@ -42,28 +47,24 @@ export const useProfileEdit = (onSuccessClose?: () => void) => {
 
   const mutation = useMutation({
     mutationFn: async (data: ProfileEditFormValues) => {
-      await updateProfile({ full_name: data.name.trim(), phone: data.phone });
-      if (data.email.trim() !== originalEmail) {
-        await updateEmail(data.email.trim());
-        return 'email_updated';
-      }
-      return 'success';
+      const email = data.email.trim();
+      const isEmailChanged = email !== originalEmail;
+      await updateProfile({
+        full_name: data.name.trim(),
+        phone: data.phone,
+        ...(isEmailChanged ? { email } : {})
+      });
+      return { email, isEmailChanged };
     },
-    onSuccess: (result, variables) => {
+    onSuccess: ({ email, isEmailChanged }) => {
       queryClient.invalidateQueries({ queryKey: ['userProfile'] });
-      
-      if (result === 'email_updated') {
+
+      if (isEmailChanged) {
         setStatusMessage({ type: 'success', text: t('profile.edit_page.email_update_sent') });
-        setOriginalEmail(variables.email.trim());
+        setOriginalEmail(email);
       } else {
         setStatusMessage({ type: 'success', text: t('profile.edit_page.success') });
-        setTimeout(() => {
-          if (onSuccessClose) {
-            onSuccessClose();
-          } else {
-            navigate('/profile');
-          }
-        }, 1500);
+        scheduleClose(onSuccessClose);
       }
     },
     onError: (error: unknown) => {
@@ -72,7 +73,7 @@ export const useProfileEdit = (onSuccessClose?: () => void) => {
   });
 
   const onSubmit = form.handleSubmit((data) => {
-    setStatusMessage({ type: '', text: '' });
+    setStatusMessage(NO_MESSAGE);
     
     if (data.phone && !isValidPhoneNumber(data.phone)) {
       setStatusMessage({ type: 'error', text: t('profile.edit_page.errors.phone_invalid') });

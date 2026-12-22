@@ -8,7 +8,8 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock('@/features/admin/core/api/adminGeoApi', () => ({ adminGeoApi: { getMapData: vi.fn() } }));
 vi.mock('@/features/admin/core/hooks/useDynamicFields', () => ({ useDynamicFields: () => ({ fieldsConfig: [] }) }));
 vi.mock('@/features/admin/core/ui/BaseModal', () => ({ default: ({ isOpen, children }: { isOpen: boolean; children: ReactNode }) => isOpen ? <div>{children}</div> : null }));
-vi.mock('@/features/admin/core/utils/mapHelpers', () => ({ parseAndFixGeoJSON: (v: unknown) => v, assignColorsToFeatures: (v: unknown) => v }));
+vi.mock('@/features/admin/core/utils/geoJson', () => ({ parseAndFixGeoJSON: (v: unknown) => v }));
+vi.mock('@/features/admin/core/utils/featureColors', () => ({ assignColorsToFeatures: (v: unknown) => v }));
 vi.mock('@/features/admin/core/ui/LeafletGeoViewer', () => ({ LeafletGeoViewer: ({ mapData }: { mapData: { name: string }[] }) => <div data-testid="map-data">{mapData.map(d => d.name).join(',')}</div> }));
 const deferred = () => {
   let resolve!: (data: { data: { name: string }[] }) => void;

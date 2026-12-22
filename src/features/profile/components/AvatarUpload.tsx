@@ -1,11 +1,12 @@
 import { FaCamera, FaSpinner } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { AVATAR_ACCEPT } from '../config/avatar';
 import { useAvatarUpload } from '../hooks/useAvatarUpload';
 import type { AvatarUploadProps } from '../types';
 
-export const AvatarUpload = ({ uid, url, onUpload }: AvatarUploadProps) => {
+export const AvatarUpload = ({ uid, url }: AvatarUploadProps) => {
   const { t } = useTranslation('db');
-  const { signedUrl, isProcessing, error, handleFileChange } = useAvatarUpload(uid, url, onUpload);
+  const { signedUrl, isProcessing, error, handleFileChange } = useAvatarUpload(uid, url);
 
   return (
     <div className="flex flex-col items-center gap-2">
@@ -17,15 +18,16 @@ export const AvatarUpload = ({ uid, url, onUpload }: AvatarUploadProps) => {
             {isProcessing ? <FaSpinner className="animate-spin" /> : <FaCamera />}
           </div>
         )}
-        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 transition-opacity duration-200 cursor-pointer group-hover:opacity-100">
+        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 transition-opacity duration-200 cursor-pointer group-hover:opacity-100 focus-within:opacity-100">
           <label className="text-white text-xl cursor-pointer w-full h-full flex items-center justify-center" htmlFor="avatar-upload-input">
             {isProcessing ? '...' : <FaCamera />}
           </label>
           <input
-            className="hidden"
+            className="sr-only"
             type="file"
             id="avatar-upload-input"
-            accept="image/*"
+            accept={AVATAR_ACCEPT}
+            aria-label={t('profile.labels.avatar')}
             onChange={handleFileChange}
             disabled={isProcessing}
           />

@@ -1,15 +1,8 @@
 import { forwardRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import type { IconType } from 'react-icons';
 import { handleKeyDown, sanitizeInput } from '../utils';
-
-interface AuthInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  readonly label: string;
-  readonly icon: IconType;
-  readonly error?: string;
-  readonly blockType?: 'auth' | 'name';
-}
+import type { AuthInputProps } from '../types';
 
 export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
   ({ label, icon: Icon, error, type, blockType, onChange, onKeyDown, ...props }, ref) => {

@@ -1,39 +1,40 @@
-import { useState, useEffect } from 'react';
-import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
-import { supabase } from '@/shared/api/supabaseClient';
+import { useState, useEffect, useMemo, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import imageCompression from 'browser-image-compression';
 import { useTranslation } from 'react-i18next';
-import { useModals } from '@/features/admin/core/context/ModalContext';
+import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
+import { geoQueryKeys } from '../config/geoQueryKeys';
+import { useModals } from '@/features/admin/core/context/useModals';
 import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
-import { Entity } from '../types';
-import { NormalizedPoiPoint } from '@/features/admin/core/types/geo.types';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
+import type { NormalizedPoiPoint } from '@/features/admin/core/types/geo.types';
+import { manualEditorApi } from '../api/manualEditorApi';
+import type { Entity } from '../types';
+import { getCompleteness } from '../utils/completeness';
+import { clearDistrictDraft, readDistrictDraft, updateDistrictDraft } from '../utils/districtDraft';
 
-export const useManualEditor = (
-    _selectedCountry: Entity | null, 
-    _selectedCity: Entity | null, 
-    selectedDistrict: Entity | null, 
-    setSelectedDistrict: (d: Entity | null) => void
-) => {
+// photo_url is sent only together with a new upload: the loaded value is outdated after the first one.
+const READ_ONLY_FIELDS = ['id', 'district_id', 'city_id', 'created_at', 'updated_at', 'photo_url', 'photo_preview_url'];
+const GIS_FIELDS = ['geojson', 'poi_data'];
+
+export const useManualEditor = (selectedDistrict: Entity | null, setSelectedDistrict: (d: Entity | null) => void) => {
     const { t } = useTranslation('db');
     const { showAlert } = useModals();
     const { withLogging } = useActionLogger();
     const { canDo } = useActionGuard();
-    
+    const queryClient = useQueryClient();
+
     const [formData, setFormData] = useState<Record<string, unknown>>({});
     const [photoFile, setPhotoFile] = useState<File | null>(null);
     const [photoPreview, setPhotoPreview] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [isMapEditorOpen, setIsMapEditorOpen] = useState(false);
+    const lastPhotoRequest = useRef(0);
+    const districtId = selectedDistrict?.id;
 
-    const updateFormDataWithDraft = (updater: Record<string, unknown> | ((prev: Record<string, unknown>) => Record<string, unknown>)) => {
-        setFormData(prev => {
-            const nextState = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
-            if (selectedDistrict?.id) {
-                localStorage.setItem(`draft_district_${selectedDistrict.id}`, JSON.stringify(nextState));
-            }
-            return nextState;
-        });
+    const updateFormData = (changes: Record<string, unknown>) => {
+        setFormData(prev => ({ ...prev, ...changes }));
+        if (districtId) updateDistrictDraft(districtId, changes);
     };
 
     useEffect(() => {
@@ -42,25 +43,15 @@ export const useManualEditor = (
         setPhotoFile(null);
         setPhotoPreview(null);
         setIsMapEditorOpen(false);
-        if (!selectedDistrict?.id) return;
+        if (!districtId) return;
         setLoading(true);
 
         const loadData = async () => {
             try {
-                const data = await adminGeoApi.getDistrictData(selectedDistrict.id);
+                const data = await adminGeoApi.getDistrictData(districtId);
                 if (!active) return;
                 if (data) {
-                    const draft = localStorage.getItem(`draft_district_${selectedDistrict.id}`);
-                    if (draft) {
-                        try {
-                            const parsedDraft = JSON.parse(draft);
-                            setFormData({ ...data, ...parsedDraft });
-                        } catch { 
-                            setFormData(data); 
-                        }
-                    } else {
-                        setFormData(data);
-                    }
+                    setFormData({ ...data, ...readDistrictDraft(districtId) });
                     setPhotoPreview((data.photo_preview_url as string) || null);
                 } else {
                     setSelectedDistrict(null);
@@ -69,100 +60,71 @@ export const useManualEditor = (
                 if (!active) return;
                 console.error(err);
                 const msg = err instanceof Error ? err.message : 'Unknown error';
-                if (msg.includes('Район не знайдено') || msg.includes('Cannot coerce')) {
-                    setSelectedDistrict(null);
-                    showAlert(t('common.error'), 'Район не знайдено або немає доступу', 'error');
-                } else {
-                    setSelectedDistrict(null);
-                    showAlert(t('common.error'), msg, 'error');
-                }
-            } finally { if (active) setLoading(false); }
+                const isMissing = msg.includes('Район не знайдено') || msg.includes('Cannot coerce');
+                setSelectedDistrict(null);
+                showAlert(t('common.error'), isMissing ? t('admin_manual.editor.not_found', 'Район не знайдено або немає доступу') : msg, 'error');
+            } finally {
+                if (active) setLoading(false);
+            }
         };
         loadData();
         return () => { active = false; };
-    }, [selectedDistrict?.id, setSelectedDistrict, showAlert, t]);
+    }, [districtId, setSelectedDistrict, showAlert, t]);
 
     useEffect(() => () => {
         if (photoPreview?.startsWith('blob:')) URL.revokeObjectURL(photoPreview);
     }, [photoPreview]);
 
-    const handleFieldChange = (key: string, value: unknown) => {
-        updateFormDataWithDraft({ [key]: value });
-    };
-
     const handleSave = async () => {
-        if (!selectedDistrict || loading) return;
+        if (!districtId || loading) return;
         setLoading(true);
         try {
-            const payloadToSave = { ...formData };
-            delete payloadToSave.id;
-            delete payloadToSave.district_id;
-            delete payloadToSave.city_id;
-            delete payloadToSave.created_at;
-            delete payloadToSave.updated_at;
-            delete payloadToSave.photo_preview_url;
-            if (!canDo('manual.gis')) {
-                delete payloadToSave.geojson;
-                delete payloadToSave.poi_data;
-            }
+            const excluded = canDo('manual.gis') ? READ_ONLY_FIELDS : [...READ_ONLY_FIELDS, ...GIS_FIELDS];
+            const payload = Object.fromEntries(Object.entries(formData).filter(([key]) => !excluded.includes(key)));
+            if (photoFile) payload.photo_url = await manualEditorApi.uploadDistrictPhoto(districtId, photoFile);
 
-            if (photoFile) {
-                const fileName = `${selectedDistrict.id}-${Date.now()}.webp`;
-                const { error: uploadError } = await supabase.storage.from('district-photos').upload(fileName, photoFile, { contentType: 'image/webp' });
-                if (uploadError) throw uploadError;
-                const { data: urlData } = supabase.storage.from('district-photos').getPublicUrl(fileName);
-                payloadToSave.photo_url = urlData.publicUrl;
-            }
+            await withLogging('update_district_data', () => manualEditorApi.saveDistrict(districtId, payload), { districtId, payload });
 
-            const { error } = await withLogging('update_district_data', () => supabase.functions.invoke('admin-district-manage', {
-                body: { action: 'save', districtId: selectedDistrict.id, payload: payloadToSave }
-            }), { districtId: selectedDistrict.id, payload: payloadToSave });
-            
-            if (error) throw error;
-            
-            localStorage.removeItem(`draft_district_${selectedDistrict.id}`);
+            clearDistrictDraft(districtId);
             setPhotoFile(null);
+            // The sidebar shows whether each district is published.
+            queryClient.invalidateQueries({ queryKey: geoQueryKeys.districts() });
             showAlert(t('common.success'), t('admin_manual.editor.save_success'), 'success');
         } catch (e: unknown) {
-            const msg = e instanceof Error ? e.message : 'Error';
-            showAlert(t('common.error'), msg, 'error');
+            showAlert(t('common.error'), e instanceof Error ? e.message : 'Error', 'error');
         } finally {
             setLoading(false);
         }
     };
 
     const handleCancel = () => {
-        if (selectedDistrict) localStorage.removeItem(`draft_district_${selectedDistrict.id}`);
+        if (districtId) clearDistrictDraft(districtId);
         setSelectedDistrict(null);
-    };
-
-    const handleSaveMapData = (newPois: NormalizedPoiPoint[], updatedCounts: Record<string, number>) => {
-        updateFormDataWithDraft({ poi_data: newPois, ...updatedCounts });
     };
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) {
-            try {
-                const compressedFile = await imageCompression(file, { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true, fileType: 'image/webp' });
-                setPhotoFile(compressedFile);
-                setPhotoPreview(URL.createObjectURL(compressedFile));
-            } catch (error) {
-                console.error("Compression error:", error);
-            }
+        if (!file) return;
+        const request = ++lastPhotoRequest.current;
+        try {
+            const compressedFile = await imageCompression(file, { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true, fileType: 'image/webp' });
+            if (request !== lastPhotoRequest.current) return;
+            setPhotoFile(compressedFile);
+            setPhotoPreview(URL.createObjectURL(compressedFile));
+        } catch (error) {
+            console.error('Compression error:', error);
+            showAlert(t('common.error'), error instanceof Error ? error.message : 'Error', 'error');
         }
     };
 
-    const completeness = {
-        geo: formData.geojson ? 'green' : 'red',
-        photo: photoPreview ? 'green' : 'red',
-        pop: (formData.population && Number(formData.population) > 0) ? 'green' : 'red',
-        prices: ((formData.average_property_price && Number(formData.average_property_price) > 0) || (formData.average_rent_price && Number(formData.average_rent_price) > 0)) ? 'green' : 'red',
-        infra: (formData.poi_data as unknown[])?.length > 0 ? 'green' : 'yellow'
-    };
+    const completeness = useMemo(() => getCompleteness(formData, photoPreview), [formData, photoPreview]);
 
     return {
-        formData, photoPreview, loading, isMapEditorOpen, setIsMapEditorOpen,
-        handleFieldChange, handleSaveMapData, handleFileChange, handleSave, handleCancel, completeness
+        formData, photoPreview, loading, completeness, handleFileChange, handleSave, handleCancel,
+        // The map editor copies points when it opens, so it has to wait for the data.
+        isMapEditorOpen: isMapEditorOpen && !loading,
+        setIsMapEditorOpen,
+        handleFieldChange: (key: string, value: unknown) => updateFormData({ [key]: value }),
+        handleSaveMapData: (pois: NormalizedPoiPoint[], counts: Record<string, number>) => updateFormData({ poi_data: pois, ...counts })
     };
 };

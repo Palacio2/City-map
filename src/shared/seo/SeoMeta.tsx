@@ -1,5 +1,4 @@
 import { Helmet } from 'react-helmet-async';
-import { useTranslation } from 'react-i18next';
 
 interface SeoMetaProps {
   readonly title: string;
@@ -7,10 +6,8 @@ interface SeoMetaProps {
 }
 
 export default function SeoMeta({ title, description }: SeoMetaProps) {
-  const { i18n } = useTranslation();
   return (
     <Helmet>
-      <html lang={i18n.language || 'uk'} />
       <title>{title}</title>
       <meta name="description" content={description} />
       <meta property="og:title" content={title} />

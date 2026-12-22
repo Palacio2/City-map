@@ -10,20 +10,20 @@ vi.mock('react-i18next', () => ({
 }));
 
 const mockUseAdmin = vi.fn();
-vi.mock('@/features/admin/core/context/AdminContext', () => ({
+vi.mock('@/features/admin/core/context/useAdmin', () => ({
   useAdmin: () => mockUseAdmin()
 }));
 
 const mockUseModals = vi.fn();
-vi.mock('@/features/admin/core/context/ModalContext', () => ({
+vi.mock('@/features/admin/core/context/useModals', () => ({
   useModals: () => mockUseModals()
 }));
 
 vi.mock('@tanstack/react-query', () => ({
   useQuery: ({ queryKey }: { queryKey: string[] }) => {
-    if (queryKey[0] === 'countries') return { data: [{ id: '1', name: 'Ukraine' }] };
-    if (queryKey[0] === 'cities') return { data: [{ id: '1', name: 'Kyiv' }] };
-    if (queryKey[0] === 'districts') return { data: [{ id: '1', name: 'Obolon' }] };
+    if (queryKey.includes('countries')) return { data: [{ id: '1', name: 'Ukraine' }] };
+    if (queryKey.includes('cities')) return { data: [{ id: '1', name: 'Kyiv' }] };
+    if (queryKey.includes('districts')) return { data: [{ id: '1', name: 'Obolon' }] };
     return { data: [] };
   },
   useMutation: () => ({ mutate: vi.fn(), isPending: false }),

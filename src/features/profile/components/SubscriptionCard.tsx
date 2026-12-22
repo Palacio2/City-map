@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '@/shared/utils/formatters';
 import type { SubscriptionCardProps } from '../types';
 
 export const SubscriptionCard = ({ subscription, onManage, onCancel, isCancelling, error }: SubscriptionCardProps) => {
-  const { t } = useTranslation('db');
+  const { t, i18n } = useTranslation('db');
   if (!subscription) return null;
   const plan = subscription.isExpired ? 'free' : subscription.plan || 'free';
   const active = ['active', 'trialing'].includes(subscription.status ?? '') && plan !== 'free';
   const paid = subscription.paidSubscriptions ?? [];
-  const displayDate = (value: string) => new Date(value).toLocaleDateString();
+  const displayDate = (value: string) => formatDate(value, i18n.resolvedLanguage);
 
   return (
     <section className="bg-surface rounded-2xl p-5 md:p-8 shadow-xs flex flex-col gap-5">

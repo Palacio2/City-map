@@ -1,10 +1,11 @@
 import { useNavigate, Link } from 'react-router-dom';
 import { FaSun, FaMoon, FaHeart, FaGlobe, FaUser } from 'react-icons/fa';
 import { useLanguageDropdown } from './hooks/useLanguageDropdown';
-import { type HeaderMobileProps, SUPPORTED_LANGUAGES } from './types';
+import { ICON_BUTTON_CLASS, SUPPORTED_LANGUAGES } from './config';
+import type { HeaderMobileProps } from './types';
 
 const HeaderMobile = ({
-  theme, toggleTheme, isAuthenticated, user, isPremium, isRealtor, hasConsent, handleAiClick, handleAuthClick, onClose, iconBtnClass
+  theme, toggleTheme, isAuthenticated, user, isPremium, canUseAi, handleAiClick, handleAuthClick, onClose
 }: HeaderMobileProps) => {
   const { t, showLanguageDropdown, setShowLanguageDropdown, langRef, changeLanguage } = useLanguageDropdown();
   const navigate = useNavigate();
@@ -14,18 +15,18 @@ const HeaderMobile = ({
       
       {/* Mobile Icons Row */}
       <div className="flex flex-row items-center justify-around gap-2 bg-surface p-2 rounded-[1.25rem] border border-borderClient shadow-xs">
-        <button type="button" className={iconBtnClass} onClick={toggleTheme} title={theme === 'dark' ? t('header.light_mode') : t('header.dark_mode')}>
+        <button type="button" className={ICON_BUTTON_CLASS} onClick={toggleTheme} title={theme === 'dark' ? t('header.light_mode') : t('header.dark_mode')}>
           {theme === 'dark' ? <FaSun className="text-lg" /> : <FaMoon className="text-lg" />}
         </button>
         
         {isAuthenticated && isPremium && (
-          <button type="button" className={iconBtnClass} onClick={() => { navigate('/favorites'); onClose(); }} title={t('header.favorites_title')}>
+          <button type="button" className={ICON_BUTTON_CLASS} onClick={() => { navigate('/favorites'); onClose(); }} title={t('header.favorites_title')}>
             <FaHeart className="text-lg text-danger" />
           </button>
         )}
         
         <div className="relative shrink-0" ref={langRef}>
-          <button type="button" className={`${iconBtnClass} ${showLanguageDropdown ? 'border-accent text-accent' : ''}`} onClick={() => setShowLanguageDropdown(!showLanguageDropdown)} title={t('header.language_title')}>
+          <button type="button" className={`${ICON_BUTTON_CLASS} ${showLanguageDropdown ? 'border-accent text-accent' : ''}`} onClick={() => setShowLanguageDropdown(!showLanguageDropdown)} title={t('header.language_title')}>
             <FaGlobe className="text-lg" />
           </button>
           {showLanguageDropdown && (
@@ -39,8 +40,8 @@ const HeaderMobile = ({
           )}
         </div>
         
-        {isAuthenticated && isRealtor && hasConsent && (
-          <button type="button" className={`${iconBtnClass} group`} onClick={() => { handleAiClick(); onClose(); }} title={t('header.ai_assistant')}>
+        {canUseAi && (
+          <button type="button" className={`${ICON_BUTTON_CLASS} group`} onClick={() => { handleAiClick(); onClose(); }} title={t('header.ai_assistant')}>
             <span className="font-heading font-extrabold text-[15px] tracking-wide group-hover:text-accent transition-colors">AI</span>
           </button>
         )}

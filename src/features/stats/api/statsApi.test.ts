@@ -53,3 +53,9 @@ it('propagates database failure to the caller instead of reporting successful tr
   const failure=new Error('Unavailable');mock.rpc.mockResolvedValue({error:failure});
   await expect(updateUserTime(30_000)).rejects.toBe(failure);
 });
+it('logs a database error returned by an activity write instead of hiding it',async()=>{
+  const failure={message:'Unavailable'};mock.rpc.mockResolvedValue({error:failure});
+  const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+  await trackDistrictVisit({id:'district'} as unknown as TransformedDistrict);
+  expect(log).toHaveBeenCalledWith('Failed to track visit:',failure);log.mockRestore();
+});

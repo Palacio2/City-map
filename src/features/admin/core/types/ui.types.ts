@@ -1,3 +1,29 @@
+export interface RawFieldItem {
+    id: string;
+    field_code: string;
+    admin_label: string;
+    data_type?: string;
+    ui_component?: string;
+    icon?: string;
+    source_type?: string;
+    osm_key?: string;
+    osm_value?: string;
+    parser_config?: Record<string, unknown>;
+    is_visible_form?: boolean;
+    is_visible_table?: boolean;
+    ui_group?: string;
+    sort_order?: number;
+    is_active?: boolean;
+}
+
+export interface RawGroupItem {
+    id: string;
+    label_key: string;
+    icon?: string;
+    bg_color?: string;
+    sort_order?: number;
+}
+
 export interface FormattedFieldItem {
     id: string;
     key: string;
@@ -16,9 +42,38 @@ export interface FormattedFieldItem {
     sort_order?: number;
 }
 
+export type AlertType = 'info' | 'error' | 'success' | 'warning';
+
+type ConfirmVariant = 'primary' | 'cancel' | 'danger' | 'success' | 'warning';
+
+export interface ConfirmOptions {
+    confirmText?: string;
+    cancelText?: string;
+    confirmVariant?: ConfirmVariant;
+}
+
+export interface ConfirmState {
+    id: number;
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: (() => void | Promise<void>) | null;
+    confirmText: string;
+    cancelText: string;
+    confirmVariant: ConfirmVariant;
+    isLoading: boolean;
+}
+
+export interface AlertState {
+    isOpen: boolean;
+    title: string;
+    message: string;
+    type: AlertType;
+}
+
 export interface ModalContextType {
-    showConfirm: (title: string, message: string, onConfirm: () => void | Promise<void>, options?: Record<string, unknown>) => void;
-    showAlert: (title: string, message: string, type?: 'info' | 'error' | 'success' | 'warning') => void;
+    showConfirm: (title: string, message: string, onConfirm: () => void | Promise<void>, options?: ConfirmOptions) => void;
+    showAlert: (title: string, message: string, type?: AlertType) => void;
 }
 
 export interface DynamicFormRendererProps {

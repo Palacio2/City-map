@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
 import { useTranslation } from 'react-i18next';
-import { useModals } from '@/features/admin/core/context/ModalContext';
+import { useModals } from '@/features/admin/core/context/useModals';
 import { adminNotificationsApi } from '../api/adminNotificationsApi';
-import type { NotificationItem } from '@/features/admin/core/types/ui.types';
-
-export type { NotificationItem };
 
 export const useNotifications = () => {
     const { t } = useTranslation('db');
@@ -15,11 +13,9 @@ export const useNotifications = () => {
     const [newMessage, setNewMessage] = useState('');
     const [newType, setNewType] = useState('info');
 
-    const { data: notifications = [], refetch, isLoading: loading } = useQuery<NotificationItem[]>({
-        queryKey: ['notifications'],
-        queryFn: async () => {
-            return await adminNotificationsApi.getAll() as NotificationItem[];
-        }
+    const { data: notifications = [], refetch, isLoading: loading, isLoadingError: isError } = useQuery({
+        queryKey: adminQueryKeys.notifications,
+        queryFn: adminNotificationsApi.getAll
     });
 
     const createMutation = useAdminMutation({
@@ -29,26 +25,23 @@ export const useNotifications = () => {
         onSuccess: () => {
             setNewMessage('');
             setNewType('info');
-            queryClient.invalidateQueries({ queryKey: ['notifications'] });
+            queryClient.invalidateQueries({ queryKey: adminQueryKeys.notifications });
             showAlert(t('common.success'), t('admin_notifications.alerts.created'), 'success');
         },
-        
     });
 
     const statusMutation = useAdminMutation({
         mutationFn: async ({ id, currentStatus }: { id: string; currentStatus: boolean }) => {
             await adminNotificationsApi.updateStatus(id, !currentStatus);
         },
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
-        
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: adminQueryKeys.notifications }),
     });
 
     const deleteMutation = useAdminMutation({
         mutationFn: async (id: string) => {
             await adminNotificationsApi.delete(id);
         },
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['notifications'] }),
-        
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: adminQueryKeys.notifications }),
     });
 
     const handleCreate = () => {
@@ -67,7 +60,7 @@ export const useNotifications = () => {
     };
 
     return {
-        notifications, loading, creating: createMutation.isPending,
+        notifications, loading, isError, creating: createMutation.isPending,
         newMessage, setNewMessage, newType, setNewType,
         handleCreate, toggleStatus, deleteNotification, refetch
     };

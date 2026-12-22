@@ -1,30 +1,40 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchAllComments, hideComment, deleteComment, DistrictComment } from '@/features/stats/api/commentsApi';
-import { useModals } from '@/features/admin/core/context/ModalContext';
+import { fetchAllComments, hideComment, deleteComment } from '@/features/stats/api/commentsApi';
 import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
-import { adminUsersAPI } from '@/features/admin/features/users/api/adminUsersAPI';
-import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
-
+import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
+import { useAdmin } from '@/features/admin/core/context/useAdmin';
+import { useModals } from '@/features/admin/core/context/useModals';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
-
-import { useAdmin } from '@/features/admin/core/context/AdminContext';
+import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
+import { adminUsersAPI } from '@/features/admin/features/users/api/adminUsersAPI';
+import type { AdminComment, CommentAuthors } from '../types';
+import { filterComments } from '../utils/filterComments';
+
+const NO_AUTHORS: CommentAuthors = {};
 
 export const useComments = () => {
     const { t } = useTranslation('db');
     const { showConfirm, showAlert } = useModals();
     const { withLogging } = useActionLogger();
     const { currentAdmin } = useAdmin();
-    const { isSuperAdmin } = useActionGuard();
+    const { canDo, isSuperAdmin } = useActionGuard();
+    const canSeeUsers = canDo('users');
     const adminCityIds = useMemo(() => currentAdmin?.cities || [], [currentAdmin?.cities]);
     const queryClient = useQueryClient();
 
-    const [selectedCity, setSelectedCity] = useState<string>('');
+    const [selectedCity, setCity] = useState<string>('');
     const [selectedDistrict, setSelectedDistrict] = useState<string>('');
 
-    const { data: citiesData = [] } = useQuery<{id: string, name: string}[]>({
+    // A district belongs to one city, so it cannot stay selected when the city changes.
+    const setSelectedCity = (cityId: string) => {
+        setCity(cityId);
+        setSelectedDistrict('');
+    };
+
+    const { data: citiesData = [] } = useQuery({
         queryKey: ['citiesList'],
         queryFn: async () => {
             const data = await adminGeoApi.getCitiesList();
@@ -37,43 +47,42 @@ export const useComments = () => {
         return citiesData.filter(c => adminCityIds.includes(c.id));
     }, [citiesData, isSuperAdmin, adminCityIds]);
 
-    const { data: districts = [], isLoading: districtsLoading } = useQuery<{id: string, name: string}[]>({
+    const { data: districts = [], isLoading: districtsLoading } = useQuery({
         queryKey: ['districtsList', selectedCity],
-        queryFn: () => adminGeoApi.getDistricts(selectedCity) as Promise<{id: string, name: string}[]>,
+        queryFn: () => adminGeoApi.getDistricts(selectedCity),
         enabled: !!selectedCity
     });
 
-    const { data: commentsData, isLoading, refetch: loadData } = useQuery({
-        queryKey: ['allComments'],
+    const { data: commentsData, isLoading, isLoadingError: isError, refetch: loadData } = useQuery({
+        queryKey: adminQueryKeys.comments,
         queryFn: async () => {
-            const [commentsRes, usersRes] = await Promise.all([
-                fetchAllComments(),
-                adminUsersAPI.getUsers()
+            const [comments, users] = await Promise.all([
+                fetchAllComments() as Promise<AdminComment[]>,
+                // Author emails are optional: a moderator may have no access to the users list.
+                canSeeUsers ? adminUsersAPI.getUsers().catch(error => {
+                    console.error('Failed to load comment authors', error);
+                    return [];
+                }) : []
             ]);
-            const map: Record<string, { email: string, role: string }> = {};
-            if (usersRes && Array.isArray(usersRes)) {
-                usersRes.forEach((u: { id: string, email: string, role: string }) => { 
-                    map[u.id] = { email: u.email, role: u.role }; 
-                });
-            }
-            return { comments: (commentsRes || []) as DistrictComment[], usersMap: map };
+            const usersMap: CommentAuthors = {};
+            users.forEach(u => { usersMap[u.id] = { email: u.email, role: u.role }; });
+            return { comments, usersMap };
         }
     });
 
-    // Беремо напряму без створення нового масиву
     const comments = commentsData?.comments;
-    const usersMap = commentsData?.usersMap || {};
+    const usersMap = commentsData?.usersMap ?? NO_AUTHORS;
 
     const toggleMutation = useAdminMutation({
         mutationFn: ({ id, hidden }: { id: string, hidden: boolean }) =>
             withLogging('toggle_comment_visibility', () => hideComment(id, hidden), { id, hidden }),
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['allComments'] })
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: adminQueryKeys.comments })
     });
 
     const deleteMutation = useAdminMutation({
         mutationFn: (id: string) => withLogging('delete_comment', () => deleteComment(id), { id }),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['allComments'] });
+            queryClient.invalidateQueries({ queryKey: adminQueryKeys.comments });
             showAlert(t('common.success'), t('admin_comments.tab.delete_success'), 'success');
         }
     });
@@ -91,33 +100,17 @@ export const useComments = () => {
         );
     };
 
-    const filteredComments = useMemo(() => {
-        let safeComments = comments || [];
-        
-        // 1. Filter out comments from cities the user does not have access to
-        if (!isSuperAdmin) {
-            safeComments = safeComments.filter(c => {
-                // Now comments have `districts` object with `city_id` from our updated Edge Function join
-                const commentWithDistrict = c as DistrictComment & { districts?: { city_id: string } };
-                const cityId = commentWithDistrict.districts?.city_id;
-                return cityId && adminCityIds.includes(cityId);
-            });
-        }
-
-        // 2. Filter by dropdown selection
-        if (!selectedCity && !selectedDistrict) return safeComments;
-        if (selectedDistrict) return safeComments.filter((c) => c.district_id === selectedDistrict);
-        if (selectedCity && districts.length > 0) {
-            const validDistrictIds = new Set(districts.map((d) => d.id));
-            return safeComments.filter((c) => validDistrictIds.has(c.district_id));
-        }
-        return safeComments;
-    }, [comments, selectedCity, selectedDistrict, districts, isSuperAdmin, adminCityIds]);
+    const filteredComments = useMemo(() => filterComments(comments ?? [], {
+        allowedCityIds: isSuperAdmin ? null : adminCityIds,
+        selectedCity,
+        selectedDistrict
+    }), [comments, selectedCity, selectedDistrict, isSuperAdmin, adminCityIds]);
 
     return {
         comments: filteredComments,
         usersMap,
         loading: isLoading,
+        isError,
         loadData,
         handleToggleHide,
         handleDelete,

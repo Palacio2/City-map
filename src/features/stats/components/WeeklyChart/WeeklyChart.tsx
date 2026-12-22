@@ -1,41 +1,21 @@
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
-import { WeeklyActivityData } from '../../hooks/useStatsData';
+import type { WeeklyActivityData } from '../../types';
+import { formatWeekday, getChartScale } from '../../utils/weeklyChart';
 
-interface WeeklyChartProps {
-  data?: WeeklyActivityData[];
-}
-
-export default function WeeklyChart({ data = [] }: WeeklyChartProps) {
+export default function WeeklyChart({ data = [] }: { data?: WeeklyActivityData[] }) {
   const { t, i18n } = useTranslation('db');
   const { isRealtor } = useSubscription();
-
-  const chartData = useMemo(() => {
-    if (!data || data.length === 0) return [];
-    return data.map(item => {
-      const dateObj = new Date(item.date);
-      const dayLabel = dateObj.toLocaleDateString(i18n.language || 'uk-UA', { weekday: 'short' });
-      return { ...item, dayLabel };
-    });
-  }, [data, i18n.language]);
-
-  const scale = useMemo(() => {
-    if (!chartData.length) return 1;
-    const maxVal = Math.max(...chartData.map(d => 
-      isRealtor ? Math.max(d.searches || 0, d.comparisons || 0) : d.searches || 0
-    ));
-    return maxVal > 0 ? 90 / maxVal : 1;
-  }, [chartData, isRealtor]);
+  const scale = getChartScale(data, isRealtor);
 
   return (
     <div className="w-full">
       <div className="flex justify-between gap-1 sm:gap-2 md:gap-3 mb-6 h-[220px] items-stretch pt-10 overflow-x-auto pb-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        {chartData.length > 0 ? (
-          chartData.map((day, index) => (
-            <div key={index} className="flex flex-col-reverse items-center gap-3 flex-1 h-full relative min-w-[30px] sm:min-w-[40px]">
+        {data.length > 0 ? (
+          data.map((day) => (
+            <div key={day.date} className="flex flex-col-reverse items-center gap-3 flex-1 h-full relative min-w-[30px] sm:min-w-[40px]">
               <div className="text-[0.65rem] sm:text-[0.75rem] md:text-[0.8rem] font-semibold text-textSecondary h-5 flex items-center justify-center uppercase tracking-widest shrink-0">
-                {day.dayLabel}
+                {formatWeekday(day.date, i18n.language || 'uk-UA')}
               </div>
               <div className="flex items-end justify-center gap-1 md:gap-1.5 w-full flex-1 min-h-0 border-b border-dashed border-borderClient dark:border-white/10 pb-1 relative">
                 

@@ -1,23 +1,12 @@
-import { useCallback, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { subscriptionPlans } from '@/features/subscription/config/subscriptionPlans';
-import { useCheckout } from '../hooks/useCheckout';
-import type { PaymentLocationState, PaymentResponse } from '../types';
+import { usePaymentPage } from '../hooks/usePaymentPage';
 
 export default function Payment() {
-  const { state } = useLocation(), navigate = useNavigate(), { t } = useTranslation('db');
-  const planKey = (state as PaymentLocationState | null)?.planKey;
-  const [promoCode, setPromoCode] = useState('');
-  const ready = useCallback((result: PaymentResponse) => {
-    if (result.completed) {
-      navigate('/payment-success?session_id=' + encodeURIComponent(result.sessionId));
-    } else if (result.url) window.location.assign(result.url);
-  }, [navigate]);
-  const { start, isLoading, error } = useCheckout(planKey, ready, promoCode);
-  if (!planKey || !['weekly', 'premium', 'realtor'].includes(planKey)) {
-    return <Navigate to='/subscription' replace />;
-  }
+  const { t } = useTranslation('db');
+  const { planKey, promoCode, changePromoCode, start, goBack, isLoading, error } = usePaymentPage();
+  if (!planKey) return <Navigate to='/subscription' replace />;
   const plan = subscriptionPlans[planKey];
   return (
     <main className='min-h-screen pt-28 pb-16 px-4 bg-body flex justify-center'>
@@ -40,7 +29,7 @@ export default function Payment() {
         <label htmlFor='checkout-promo' className='block mb-2'>{t('payment.checkout.promo_label')}</label>
         <input id='checkout-promo' type='text' value={promoCode} maxLength={64}
           autoComplete='off' spellCheck={false} disabled={isLoading}
-          onChange={event => setPromoCode(event.target.value.toUpperCase())}
+          onChange={event => changePromoCode(event.target.value)}
           className='w-full p-3 mb-6 rounded-xl border border-borderClient bg-surface text-textMain' />
         {error && (
           <p role='alert' className='text-danger mb-4'>
@@ -60,7 +49,7 @@ export default function Payment() {
         <button
           type='button'
           disabled={isLoading}
-          onClick={() => navigate('/subscription')}
+          onClick={goBack}
           className='mt-4 w-full'
         >
           {t('payment.actions.back')}

@@ -1,8 +1,9 @@
 import { supabase } from '@/shared/api/supabaseClient';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import { fetchDistrictsByIds } from '@/shared/api/districtsApi';
+import type { DistrictData } from '@/shared/types/district.types';
 
 export const favoritesApi = {
-  getFavorites: async (): Promise<TransformedDistrict[]> => {
+  getFavorites: async (): Promise<DistrictData[]> => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) throw new Error('Unauthorized');
     
@@ -14,11 +15,7 @@ export const favoritesApi = {
     if (error) throw new Error(error.message);
     if (!data || data.length === 0) return [];
 
-    const ids = data.map((item: { district_id: string | number }) => item.district_id as string);
-    const { fetchDistrictsByIds } = await import('@/shared/api/districtsApi');
-    const districtsData = await fetchDistrictsByIds(ids);
-
-    return districtsData.map((dist) => dist as unknown as TransformedDistrict);
+    return fetchDistrictsByIds(data.map(item => item.district_id));
   },
   addFavorite: async (districtId: string | number): Promise<void> => {
     const { data: { session } } = await supabase.auth.getSession();

@@ -14,15 +14,12 @@ export const getProfile = async (): Promise<UserProfile> => {
   };
 };
 
-export const updateProfile = async (payload: ProfileEditPayload): Promise<void> => {
+/** One request, so a rejected email cannot leave the other fields half saved. */
+export const updateProfile = async ({ full_name, phone, email }: ProfileEditPayload): Promise<void> => {
   const { error } = await supabase.auth.updateUser({
-    data: { full_name: payload.full_name, phone: payload.phone }
+    ...(email ? { email } : {}),
+    data: { full_name, phone }
   });
-  if (error) throw error;
-};
-
-export const updateEmail = async (email: string): Promise<void> => {
-  const { error } = await supabase.auth.updateUser({ email });
   if (error) throw error;
 };
 

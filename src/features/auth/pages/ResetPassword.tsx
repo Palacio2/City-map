@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { PasswordChangeModal } from '@/features/profile/components/PasswordChangeModal';
 
 // Supabase consumes the recovery fragment before exposing the verified session.

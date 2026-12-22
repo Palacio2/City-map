@@ -83,4 +83,10 @@ describe('FeedbackTab', () => {
     fireEvent.click(refreshBtn);
     expect(mockRefetch).toHaveBeenCalled();
   });
+
+  it('shows an error instead of an empty list when loading fails', () => {
+    mockUseFeedback.mockReturnValue({ loading: false, isError: true, filter: 'all', filteredMessages: [] });
+    renderComponent();
+    expect(screen.getByTestId('empty-msg')).toHaveTextContent('common.error');
+  });
 });

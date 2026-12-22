@@ -2,35 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { publicConfigApi } from '../api/publicConfigApi';
-import { FormattedFieldItem } from '../types/ui.types';
-
-interface RawFieldItem {
-    id: string;
-    field_code: string;
-    admin_label: string;
-    data_type?: string;
-    ui_component?: string;
-    icon?: string;
-    source_type?: string;
-    osm_key?: string;
-    osm_value?: string;
-    parser_config?: Record<string, unknown>;
-    is_visible_form?: boolean;
-    is_visible_table?: boolean;
-    ui_group?: string;
-    sort_order?: number;
-    is_active?: boolean;
-}
-
-interface RawGroupItem {
-    id: string;
-    label_key: string;
-    icon?: string;
-    bg_color?: string;
-    sort_order?: number;
-}
-
 import { adminQueryKeys } from '../api/adminQueryKeys';
+import type { FormattedFieldItem, RawFieldItem, RawGroupItem } from '../types/ui.types';
 
 const EMPTY_ARRAY: Record<string, unknown>[] = [];
 

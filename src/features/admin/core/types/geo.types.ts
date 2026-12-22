@@ -1,4 +1,3 @@
-// From utils/mapHelpers.tsx
 export interface GeoFeatureData {
     id?: string | number;
     geojson?: {
@@ -29,21 +28,3 @@ export interface MapFitBoundsProps {
 }
 
 export type NormalizedPoiPoint = [number, number, string, string];
-
-// From config/countryConfig.ts
-export interface CountryFeatures {
-    hasOtodom: boolean;
-    hasGus: boolean;
-    hasOlx: boolean;
-    hasDerzhstat: boolean;
-    hasWaqi: boolean;
-    hasOsm: boolean;
-}
-
-export interface CountryConfigItem {
-    id: string;
-    name?: string;
-    defaultCenter: [number, number];
-    defaultZoom: number;
-    features: CountryFeatures;
-}

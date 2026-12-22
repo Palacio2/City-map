@@ -1,19 +1,10 @@
-import type { TranslateFn } from '@/shared/types/i18n.types';
 import { useState } from 'react';
 import { FaGift, FaCrown, FaUserShield, FaTrash } from 'react-icons/fa';
 import BaseModal from '@/features/admin/core/ui/BaseModal';
 import { Button } from '@/features/admin/core/ui/Button';
 import { Input, FormGroup } from '@/features/admin/core/ui/Input';
 import { CustomSelect, SelectOption } from '@/shared/ui/CustomSelect';
-
-interface GiftSubscriptionModalProps {
-    isOpen: boolean;
-    onClose: () => void;
-    selectedUser: { id: string; email: string; [key: string]: unknown } | null;
-    onGrant: (userId: string, planName: string, days: number) => Promise<unknown>;
-    onRevoke?: (userId: string) => Promise<unknown>;
-    t: TranslateFn;
-}
+import type { GiftSubscriptionModalProps } from '../types/modals.types';
 
 const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevoke, t }: GiftSubscriptionModalProps) => {
     const [planName, setPlanName] = useState('premium');

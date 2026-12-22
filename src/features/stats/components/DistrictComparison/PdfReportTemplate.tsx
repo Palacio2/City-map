@@ -1,70 +1,14 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DynamicDistrictConfig } from '@/shared/config/districtFields'; 
-import { getValue, formatPrice, formatNumber, formatDate, getCurrencyInfo } from '@/shared/utils/formatters';
-import { extractBaseVal, extractRating, TransformedDistrict } from '@/shared/utils/dataTransformers';
-import { ExportCustomData } from './ExportSettingsModal';
 import { FaPhone, FaGlobe } from 'react-icons/fa';
-import { buildCategoryRows, safeStringify, RowDef } from '@/shared/utils/comparisonHelpers';
-
-const LOW_IS_BETTER = new Set([
-  'average_sale_price_sqm',
-  'average_rent_price',
-  'filterData.general.unemploymentRate',
-  'filterData.safety.crimeLevel',
-  'filterData.utilities.costPerSqm'
-]);
-
-const getBestValue = (key: string, districts: TransformedDistrict[]) => {
-  const values = districts.map(d => {
-     if (['average_sale_price_sqm', 'average_rent_price', 'population'].includes(key)) {
-        return extractBaseVal(d, key);
-     }
-     if (key.startsWith('rating_')) {
-        return extractRating(d, key.replace('rating_', ''));
-     }
-     return getValue(d, key);
-  }).filter(v => typeof v === 'number' && !Number.isNaN(v)) as number[];
-  
-  if (values.length === 0) return null;
-  return LOW_IS_BETTER.has(key) ? Math.min(...values) : Math.max(...values);
-};
-
-interface PdfReportTemplateProps {
-  readonly districts: TransformedDistrict[];
-  readonly customData: ExportCustomData | null;
-  readonly config: DynamicDistrictConfig | null;
-}
+import { safeStringify } from '@/shared/utils/comparisonHelpers';
+import { formatDate } from '@/shared/utils/formatters';
+import type { PdfReportTemplateProps } from '../../types/comparison';
+import { buildComparisonRows, getBestValue, getRowValue } from '../../utils/comparison';
 
 export default function PdfReportTemplate({ districts, customData, config }: PdfReportTemplateProps) {
   const { t, i18n } = useTranslation('db');
-
-  const rows = useMemo(() => {
-    if (!districts.length) return [];
-    
-    const baseRows: RowDef[] = [
-      { 
-         label: t(['common.fields.propertyPricePerSqm', 'propertyPricePerSqm'], { defaultValue: 'propertyPricePerSqm' }), 
-         key: 'average_sale_price_sqm', 
-         format: (_, d) => formatPrice(extractBaseVal(d, 'average_sale_price_sqm'), getCurrencyInfo(d.country)) 
-      },
-      { 
-         label: t(['common.fields.average_rent_price', 'average_rent_price'], { defaultValue: 'average_rent_price' }), 
-         key: 'average_rent_price', 
-         format: (_, d) => formatPrice(extractBaseVal(d, 'average_rent_price'), getCurrencyInfo(d.country)) 
-      },
-      { 
-         label: t(['common.fields.population', 'population'], { defaultValue: 'population' }), 
-         key: 'population', 
-         format: (_, d) => formatNumber(extractBaseVal(d, 'population')) 
-      },
-    ];
-
-    if (!config) return baseRows;
-
-    const categoryRows = Object.values(config).flatMap(cat => buildCategoryRows(cat.key, cat, t));
-    return [...baseRows, ...categoryRows];
-  }, [districts, config, t]);
+  const rows = useMemo(() => buildComparisonRows(config, t), [config, t]);
 
   if (!districts.length) return null;
 
@@ -72,7 +16,7 @@ export default function PdfReportTemplate({ districts, customData, config }: Pdf
 
   let agencyHeaderContent = null;
   if (logo) {
-    agencyHeaderContent = <img src={logo as string} alt="Agency Logo" className="max-h-[50px] max-w-[150px] object-contain" crossOrigin="anonymous" />;
+    agencyHeaderContent = <img src={logo} alt="Agency Logo" className="max-h-[50px] max-w-[150px] object-contain" crossOrigin="anonymous" />;
   } else if (agencyName) {
     agencyHeaderContent = <div className="text-lg font-bold text-[#4a5568] uppercase">{agencyName}</div>;
   }
@@ -132,15 +76,7 @@ export default function PdfReportTemplate({ districts, customData, config }: Pdf
                     {row.label}
                   </td>
                   {districts.map((d) => {
-                    let rawVal = null;
-                    if (['average_sale_price_sqm', 'average_rent_price', 'population'].includes(row.key || '')) {
-                        rawVal = extractBaseVal(d, row.key!);
-                    } else if (row.key?.startsWith('rating_')) {
-                        rawVal = extractRating(d, row.key.replace('rating_', ''));
-                    } else {
-                        rawVal = row.key ? getValue(d, row.key) : null;
-                    }
-                    
+                    const rawVal = getRowValue(d, row.key);
                     const isWinner = rawVal !== null && bestVal !== null && rawVal === bestVal && typeof rawVal === 'number';
                     const displayVal = row.format ? row.format(rawVal, d) : safeStringify(rawVal);
 

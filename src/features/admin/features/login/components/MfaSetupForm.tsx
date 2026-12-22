@@ -37,10 +37,11 @@ export default function MfaSetupForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] font-bold text-center uppercase tracking-wider text-[#61574f]">
+        <label htmlFor="admin-mfa-code" className="text-[10px] font-bold text-center uppercase tracking-wider text-[#61574f]">
           {t('admin_panel.login.six_digit')}
         </label>
         <input
+          id="admin-mfa-code"
           type="text"
           value={mfaCode}
           onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ''))}

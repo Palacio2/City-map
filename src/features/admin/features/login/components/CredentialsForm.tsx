@@ -25,7 +25,7 @@ export default function CredentialsForm({
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-3.5 animate-fadeIn">
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] font-bold text-[#61574f] dark:text-[#b8ada2] uppercase tracking-wider">
+        <label htmlFor="admin-email" className="text-[10px] font-bold text-[#61574f] dark:text-[#b8ada2] uppercase tracking-wider">
           {t('admin_panel.login.email')}
         </label>
         <div className="relative">
@@ -33,6 +33,7 @@ export default function CredentialsForm({
             <FaEnvelope className="text-xs" />
           </div>
           <input
+            id="admin-email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -45,7 +46,7 @@ export default function CredentialsForm({
 
       <div className="flex flex-col gap-1">
         <div className="flex justify-between items-center">
-          <label className="text-[10px] font-bold text-[#61574f] dark:text-[#b8ada2] uppercase tracking-wider">
+          <label htmlFor="admin-password" className="text-[10px] font-bold text-[#61574f] dark:text-[#b8ada2] uppercase tracking-wider">
             {t('admin_panel.login.password')}
           </label>
           <a href="#forgot" className="text-[11px] font-semibold text-[#c25e26] hover:underline">
@@ -57,6 +58,7 @@ export default function CredentialsForm({
             <FaLock className="text-xs" />
           </div>
           <input
+            id="admin-password"
             type={showPassword ? "text" : "password"}
             value={password}
             onChange={(e) => setPassword(e.target.value)}

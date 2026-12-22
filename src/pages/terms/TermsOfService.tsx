@@ -2,15 +2,10 @@ import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import SeoMeta from '@/shared/seo/SeoMeta';
+import { safeParse } from '@/shared/utils/jsonParser';
+import type { TermsSection } from './types';
 
 const UPDATE_DATE = '2025-06-20';
-
-interface TermsSection {
-  title: string;
-  content: string[];
-}
-
-import { safeParse } from '@/shared/utils/jsonParser';
 
 export default function TermsOfService() {
   const { t, i18n } = useTranslation('db');
@@ -28,7 +23,8 @@ export default function TermsOfService() {
   const formattedDate = new Date(UPDATE_DATE).toLocaleDateString(i18n.language, {
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
+    timeZone: 'UTC' // A date-only string is UTC midnight; local formatting shifts it west of Greenwich.
   });
 
   return (

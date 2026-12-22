@@ -1,0 +1,72 @@
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
+import { useModals } from '@/features/admin/core/context/ModalContext';
+import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
+import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
+import type { TranslateFn } from '@/shared/types/i18n.types';
+import { adminUsersAPI } from '../api/adminUsersAPI';
+
+interface ManageUserRequest {
+    action: string;
+    targetUserId: string;
+    payload?: Record<string, unknown>;
+}
+
+/** Audited changes to one account, and the confirmations for the ones made straight from the table. */
+export function useUserManagement(t: TranslateFn) {
+    const { showConfirm, showAlert } = useModals();
+    const queryClient = useQueryClient();
+    const { withLogging } = useActionLogger();
+    const [processingId, setProcessingId] = useState<string | null>(null);
+
+    const mutation = useAdminMutation({
+        mutationFn: ({ action, targetUserId, payload }: ManageUserRequest) => withLogging(
+            `users_manage_${action}`,
+            () => adminUsersAPI.updateUser(targetUserId, action, payload),
+            { targetUserId, payload }
+        ),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: adminQueryKeys.users });
+            queryClient.invalidateQueries({ queryKey: adminQueryKeys.adminProfile });
+        },
+        onSettled: () => setProcessingId(null)
+    });
+
+    const manageUser = (request: ManageUserRequest, onSuccess?: () => void) => {
+        setProcessingId(request.targetUserId);
+        mutation.mutate(request, { onSuccess });
+    };
+
+    const handleRoleChange = (userId: string, newRole: string) => {
+        showConfirm(
+            t('admin_users.confirm.role_title'),
+            t('admin_users.confirm.role_desc'),
+            () => manageUser({ action: 'update_role', targetUserId: userId, payload: { role: newRole } }),
+            { confirmText: t('admin_users.confirm.change_role_btn'), confirmVariant: 'primary' }
+        );
+    };
+
+    const handleDeleteUser = (userId: string, userEmail: string) => {
+        showConfirm(
+            t('admin_users.confirm.delete_title'),
+            t('admin_users.confirm.delete_desc', { email: userEmail }),
+            () => manageUser({ action: 'delete_user', targetUserId: userId }),
+            { confirmText: t('admin_users.confirm.delete_btn'), confirmVariant: 'danger' }
+        );
+    };
+
+    const handleTerminateSessions = (userId: string) => {
+        showConfirm(
+            t('admin_users.confirm.terminate_title'),
+            t('admin_users.confirm.terminate_desc'),
+            () => manageUser(
+                { action: 'terminate_sessions', targetUserId: userId },
+                () => showAlert(t('common.success'), t('admin_users.confirm.terminate_success'), 'success')
+            ),
+            { confirmText: t('admin_users.confirm.terminate_btn'), confirmVariant: 'danger' }
+        );
+    };
+
+    return { processingId, manageUser, handleRoleChange, handleDeleteUser, handleTerminateSessions };
+}

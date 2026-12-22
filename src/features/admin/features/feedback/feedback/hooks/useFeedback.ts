@@ -1,9 +1,8 @@
 import { useState, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-
 import { adminFeedbackApi } from '../api/adminFeedbackApi';
 import { useTranslation } from 'react-i18next';
-import { useModals } from '@/features/admin/core/context/ModalContext';
+import { useModals } from '@/features/admin/core/context/useModals';
 import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
@@ -15,8 +14,8 @@ export const useFeedback = (canDelete: boolean) => {
     const { withLogging } = useActionLogger();
     const [filter, setFilter] = useState('all');
 
-    const { data: messages = [], isLoading: loading, refetch } = useQuery<import('../types').FeedbackMessage[]>({
-        queryKey: ['feedbackMessages'],
+    const { data: messages = [], isLoading: loading, isLoadingError: isError, refetch } = useQuery({
+        queryKey: adminQueryKeys.feedbackMessages,
         queryFn: adminFeedbackApi.getMessages,
         // Refresh before the server's 15-minute attachment URLs expire.
         refetchInterval: 10 * 60 * 1000,
@@ -55,7 +54,7 @@ export const useFeedback = (canDelete: boolean) => {
     const handleStatusChange = (id: string, newStatus: string) => statusMutation.mutate({ id, newStatus });
 
     const filteredMessages = useMemo(() => {
-        return messages.filter((msg: import('../types').FeedbackMessage) => {
+        return messages.filter((msg) => {
             if (filter === 'all') return true;
             if (filter === 'contact') return msg.type === 'contact';
             if (filter === 'bug') return msg.type ? ['critical', 'data_error', 'ui_bug'].includes(msg.type) : false;
@@ -65,7 +64,7 @@ export const useFeedback = (canDelete: boolean) => {
     }, [messages, filter]);
 
     return {
-        loading, filter, setFilter, filteredMessages,
+        loading, isError, filter, setFilter, filteredMessages,
         handleDelete, handleStatusChange, refetch
     };
 };

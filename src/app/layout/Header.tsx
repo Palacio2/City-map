@@ -1,64 +1,23 @@
-import { useEffect, useState, useCallback, memo, lazy, Suspense } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { memo } from 'react';
+import { Link } from 'react-router-dom';
 import { FaBars, FaTimes } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
-import { useAuth } from '@/features/auth/context/AuthContext';
-import { useTheme } from '@/shared/theme/ThemeContext';
+import { useAiAssistant } from '@/features/aiAssistant/hooks/useAiAssistant';
 import Loader from '@/shared/ui/Loader';
-import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
-import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
-import { STORAGE_KEYS } from '@/shared/config/constants';
 import GlobalBanner from './GlobalBanner';
-
-import HeaderNav from './header/HeaderNav';
+import HeaderAiAssistant from './header/HeaderAiAssistant';
 import HeaderDesktop from './header/HeaderDesktop';
 import HeaderMobile from './header/HeaderMobile';
-const AiAssistantModal = lazy(() => import('@/features/aiAssistant/components/AiAssistantModal'));
-const AiSidebar = lazy(() => import('@/features/aiAssistant/components/AiSidebar'));
+import HeaderNav from './header/HeaderNav';
+import { useHeader } from './header/hooks/useHeader';
 
 const Header = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
   const { t } = useTranslation('db');
-
-  const { isPremium, isRealtor } = useSubscription();
-  const { theme, toggleTheme } = useTheme();
-  const { isAuthenticated, user, isLoading, signOut } = useAuth();
-  const { hasConsent } = useUserConsent();
-
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
-  const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(false);
-  const [hasOpenedAi, setHasOpenedAi] = useState(false);
-
-  useBodyScrollLock(isMenuOpen);
-
-  useEffect(() => {
-    setIsMenuOpen(false);
-  }, [location]);
-
-  const handleAiClick = useCallback(() => {
-    setHasOpenedAi(true);
-    const hasPrefs = localStorage.getItem(STORAGE_KEYS.AI_PREFS);
-    if (hasPrefs) setIsAiSidebarOpen(true);
-    else setIsAiModalOpen(true);
-  }, []);
-
-  const openAiSettings = useCallback(() => {
-    setIsAiSidebarOpen(false);
-    setIsAiModalOpen(true);
-  }, []);
-
-  const handleAuthClick = useCallback(async () => {
-    if (isAuthenticated) {
-      await signOut();
-      navigate('/');
-    } else {
-      navigate('/login');
-    }
-    setIsMenuOpen(false);
-  }, [isAuthenticated, signOut, navigate]);
+  const {
+    theme, toggleTheme, isAuthenticated, user, isLoading, isPremium, canUseAi,
+    isMenuOpen, openMenu, closeMenu, handleAuthClick
+  } = useHeader();
+  const assistant = useAiAssistant();
 
   if (isLoading) {
     return (
@@ -67,8 +26,6 @@ const Header = () => {
       </div>
     );
   }
-
-  const iconBtnClass = "flex items-center justify-center w-12 h-12 lg:w-10 lg:h-10 rounded-xl lg:rounded-full bg-surface lg:bg-transparent border border-borderClient shadow-[0_2px_10px_rgba(0,0,0,0.02)] lg:shadow-none text-textMain hover:border-accent hover:text-accent lg:hover:bg-accent/10 transition-all cursor-pointer outline-hidden shrink-0";
 
   return (
     <>
@@ -87,7 +44,7 @@ const Header = () => {
               <button
                 type="button"
                 className="text-2xl text-textMain p-2 hover:text-accent transition-colors bg-transparent border-none cursor-pointer outline-hidden"
-                onClick={() => setIsMenuOpen(true)}
+                onClick={openMenu}
                 aria-label={t('header.toggle_menu')}
               >
                 <FaBars />
@@ -98,7 +55,7 @@ const Header = () => {
             <button
               type="button"
               className={`fixed inset-0 w-full h-[100dvh] border-none appearance-none cursor-default bg-black/60 backdrop-blur-xs z-[1090] lg:hidden transition-opacity duration-300 ${isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`}
-              onClick={() => setIsMenuOpen(false)}
+              onClick={closeMenu}
               aria-label={t('header.close_menu')}
               tabIndex={-1}
             />
@@ -119,7 +76,8 @@ const Header = () => {
                 <button
                   type="button"
                   className="flex items-center justify-center w-10 h-10 rounded-full bg-body border border-borderClient text-textSecondary hover:text-textMain hover:bg-borderClient transition-colors cursor-pointer outline-hidden"
-                  onClick={() => setIsMenuOpen(false)}
+                  onClick={closeMenu}
+                  aria-label={t('header.close_menu')}
                 >
                   <FaTimes />
                 </button>
@@ -128,7 +86,7 @@ const Header = () => {
               <HeaderNav
                 isAuthenticated={isAuthenticated}
                 user={user}
-                onLinkClick={() => setIsMenuOpen(false)}
+                onLinkClick={closeMenu}
               />
 
               <HeaderDesktop
@@ -136,11 +94,9 @@ const Header = () => {
                 toggleTheme={toggleTheme}
                 isAuthenticated={isAuthenticated}
                 isPremium={isPremium}
-                isRealtor={isRealtor}
-                hasConsent={hasConsent}
-                handleAiClick={handleAiClick}
+                canUseAi={canUseAi}
+                handleAiClick={assistant.open}
                 handleAuthClick={handleAuthClick}
-                iconBtnClass={iconBtnClass}
               />
 
               <HeaderMobile
@@ -149,12 +105,10 @@ const Header = () => {
                 isAuthenticated={isAuthenticated}
                 user={user}
                 isPremium={isPremium}
-                isRealtor={isRealtor}
-                hasConsent={hasConsent}
-                handleAiClick={handleAiClick}
+                canUseAi={canUseAi}
+                handleAiClick={assistant.open}
                 handleAuthClick={handleAuthClick}
-                onClose={() => setIsMenuOpen(false)}
-                iconBtnClass={iconBtnClass}
+                onClose={closeMenu}
               />
 
             </div>
@@ -162,19 +116,7 @@ const Header = () => {
         </div>
       </header>
 
-      <Suspense fallback={null}>
-      {isAiModalOpen && <AiAssistantModal
-        isOpen={isAiModalOpen}
-        onClose={() => setIsAiModalOpen(false)}
-        onSuccess={() => setIsAiSidebarOpen(true)}
-      />}
-      {hasOpenedAi && isAuthenticated && isRealtor && hasConsent && <AiSidebar
-        key={user?.id}
-        isOpen={isAiSidebarOpen}
-        onClose={() => setIsAiSidebarOpen(false)}
-        onOpenSettings={openAiSettings}
-      />}
-      </Suspense>
+      <HeaderAiAssistant assistant={assistant} canUseAi={canUseAi} userId={user?.id} />
     </>
   );
 };

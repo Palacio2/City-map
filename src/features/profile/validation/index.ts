@@ -4,6 +4,7 @@ const LATIN_NAME_REGEX = /^[a-zA-Z\s-]+$/;
 
 export const getProfileEditSchema = (t: (key: string) => string) => z.object({
   name: z.string()
+    .trim()
     .min(1, t('profile.errors.name_required'))
     .max(30, t('profile.errors.name_long'))
     .regex(LATIN_NAME_REGEX, t('profile.errors.name_latin_only')),
@@ -15,6 +16,9 @@ export const getProfileEditSchema = (t: (key: string) => string) => z.object({
 
 export const getChangePasswordSchema = (t: (key: string) => string) => z.object({
   newPassword: z.string()
+    // The sign-in and registration fields accept only these characters, so any other
+    // password (a space, a Cyrillic letter) would lock its owner out.
+    .regex(/^[\x21-\x7E]*$/, t('auth.errors.password_weak'))
     .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/, t('auth.errors.password_weak')),
   confirmPassword: z.string().min(1, t('auth.errors.required'))
 }).refine((d) => d.newPassword === d.confirmPassword, {

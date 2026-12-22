@@ -1,65 +1,25 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
-import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
-import BaseModal from '@/features/admin/core/ui/BaseModal';
-import { useDynamicFields } from '@/features/admin/core/hooks/useDynamicFields';
-import { assignColorsToFeatures, parseAndFixGeoJSON } from '@/features/admin/core/utils/mapHelpers';
 import { FaMapMarkedAlt } from 'react-icons/fa';
+import BaseModal from '@/features/admin/core/ui/BaseModal';
 import { LeafletGeoViewer } from '@/features/admin/core/ui/LeafletGeoViewer';
-import { GeoFeatureData, NormalizedPoiPoint } from '@/features/admin/core/types/geo.types';
-import { FormattedFieldItem } from '@/features/admin/core/types/ui.types';
+import { useCityMap } from '../hooks/useCityMap';
+import type { Entity } from '../types';
 
 interface CityMapModalProps {
     isOpen: boolean;
     onClose: () => void;
-    city: { id: string; name: string; [key: string]: unknown } | null;
+    city: Entity | null;
 }
 
 export default function CityMapModal({ isOpen, onClose, city }: CityMapModalProps) {
-    const { t } = useTranslation('db');
-    const { fieldsConfig } = useDynamicFields();
-    const [mapData, setMapData] = useState<GeoFeatureData[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [activeLayer, setActiveLayer] = useState<'polygons' | 'markers' | 'all'>('polygons');
-    
-    const getLabelForKey = useCallback((key: string) => {
-        return fieldsConfig?.find((f: FormattedFieldItem) => f.key === key || f.key === `${key}_count`)?.label || key;
-    }, [fieldsConfig]);
-    
-    useEffect(() => {
-        let active = true;
-        setMapData([]);
-        if (!isOpen || !city) return;
-        setActiveLayer('polygons');
-        
-        const loadData = async () => {
-            setLoading(true);
-            try {
-                const res = await adminGeoApi.getMapData(city.id) as { data?: GeoFeatureData[] } | GeoFeatureData[];
-                const dataArray = Array.isArray(res) ? res : (res?.data || []);
-                const validData = dataArray.map(parseAndFixGeoJSON).filter(Boolean) as GeoFeatureData[];
-                if (active) setMapData(assignColorsToFeatures(validData));
-            } catch (error) {
-                console.error(error);
-            } finally {
-                if (active) setLoading(false);
-            }
-        };
-        loadData();
-        return () => { active = false; };
-    }, [city, isOpen]);
-    
-    const allPois = useMemo(() => {
-        return mapData.flatMap(dist => dist.poi_data || []) as NormalizedPoiPoint[];
-    }, [mapData]);
-    
+    const { t, fieldsConfig, mapData, pois, loading, activeLayer, setActiveLayer, getLabelForKey } = useCityMap(isOpen, city);
+
     const titleContent = (
         <div className="flex items-center gap-2">
             <FaMapMarkedAlt className="text-primary text-sm" />
             <span className="text-sm font-bold text-textMain">{city?.name} — {t('admin_map.tab.overview')}</span>
         </div>
     );
-    
+
     return (
         <BaseModal isOpen={isOpen} onClose={onClose} title={titleContent} maxWidth="85vw" noPadding>
             <div className="h-[80vh] w-full relative bg-main overflow-hidden">
@@ -90,7 +50,7 @@ export default function CityMapModal({ isOpen, onClose, city }: CityMapModalProp
                 ) : (
                     <LeafletGeoViewer
                         mapData={mapData}
-                        pois={allPois}
+                        pois={pois}
                         activeLayer={activeLayer}
                         fieldsConfig={fieldsConfig}
                         getLabelForKey={getLabelForKey}

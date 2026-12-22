@@ -31,6 +31,7 @@ describe('NotificationsTab Access Control', () => {
         { id: '1', message: 'Test message', type: 'info', is_active: true, created_at: new Date().toISOString() }
       ],
       loading: false,
+      isError: false,
       newMessage: '',
       setNewMessage: vi.fn(),
       newType: 'info',
@@ -90,5 +91,15 @@ describe('NotificationsTab Access Control', () => {
     
     // The delete button uses title 'admin_notifications.tab.delete_title'
     expect(screen.queryByTitle('admin_notifications.tab.delete_title')).not.toBeInTheDocument();
+  });
+
+  it('shows an error instead of an empty list when loading fails', () => {
+    vi.mocked(useActionGuard).mockReturnValue({ isSuperAdmin: false, canDo: () => false });
+    vi.mocked(useNotifications).mockReturnValue({ ...useNotifications(), notifications: [], isError: true });
+
+    render(<NotificationsTab />);
+
+    expect(screen.getByText('common.error')).toBeInTheDocument();
+    expect(screen.queryByText('admin_notifications.tab.empty')).not.toBeInTheDocument();
   });
 });

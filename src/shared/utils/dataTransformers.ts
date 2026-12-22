@@ -1,29 +1,15 @@
-import { z } from 'zod';
 import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
-import { UserAccess, getVisibleConfig } from './accessPolicy';
+import type { UserAccess } from '@/shared/types/access.types';
+import { getVisibleConfig } from './accessPolicy';
 import type {
   FieldValue, GeneralStats, TransformedFieldData,
   TransformedCategory, TransformedFilterData,
   DistrictData, TransformedDistrict
 } from '@/shared/types/district.types';
 
-const RawDistrictDataSchema = z.object({
-  district_filter_data: z.union([
-    z.array(z.record(z.string(), z.unknown())),
-    z.record(z.string(), z.unknown())
-  ]).optional().nullable(),
-  district_data: z.union([
-    z.array(z.record(z.string(), z.unknown())),
-    z.record(z.string(), z.unknown())
-  ]).optional().nullable(),
-  filterData: z.record(z.string(), z.object({
-    fields: z.record(z.string(), z.object({ value: z.unknown() }).passthrough()).optional().nullable(),
-    rating: z.unknown().optional().nullable(),
-    qualityRating: z.unknown().optional().nullable()
-  }).passthrough()).optional().nullable(),
-}).passthrough();
-
+// Compatibility re-exports: import types from shared/types and extractors from ./districtExtractors.
 export type { FieldValue, GeneralStats, TransformedFieldData, TransformedCategory, TransformedFilterData, DistrictData, TransformedDistrict };
+export { extractBaseVal, extractRating } from './districtExtractors';
 
 const safeParseFloat = (value: unknown): number | null =>
   (value !== null && value !== undefined) && !Number.isNaN(Number.parseFloat(String(value))) ? Number.parseFloat(String(value)) : null;
@@ -112,70 +98,4 @@ export const transformDistrictsForDisplay = (
   return districts
     .map(d => transformDistrictForDisplay(d, config, access))
     .filter((d): d is TransformedDistrict => d !== null);
-};
-
-export const extractBaseVal = (d: unknown, key: string): number | null => {
-  if (!d) return null;
-  const parsed = RawDistrictDataSchema.safeParse(d);
-  if (!parsed.success) return null;
-  const obj = parsed.data;
-
-  let raw: Record<string, unknown> = obj;
-  if (Array.isArray(obj.district_filter_data)) raw = obj.district_filter_data[0] || {};
-  else if (obj.district_filter_data) raw = obj.district_filter_data;
-  else if (Array.isArray(obj.district_data)) raw = obj.district_data[0] || {};
-  else if (obj.district_data) raw = obj.district_data;
-
-  const altKeys: Record<string, string[]> = {
-    'average_sale_price_sqm': ['average_property_price', 'propertyPrice', 'average_sale_price'],
-    'average_rent_price': ['rentPrice', 'average_rent'],
-    'population': ['pop']
-  };
-
-  if (raw[key] !== undefined && raw[key] !== null) return Number(raw[key]);
-  for (const alt of (altKeys[key] || [])) {
-    if (raw[alt] !== undefined && raw[alt] !== null) return Number(raw[alt]);
-  }
-
-  if (obj.filterData) {
-    const filterDataObj = obj.filterData;
-    for (const catKey of Object.keys(filterDataObj)) {
-      const fields = filterDataObj[catKey]?.fields;
-      if (fields) {
-        if (fields[key]?.value !== undefined && fields[key]?.value !== null) return Number(fields[key].value);
-        for (const alt of (altKeys[key] || [])) {
-          if (fields[alt]?.value !== undefined && fields[alt]?.value !== null) return Number(fields[alt].value);
-        }
-      }
-    }
-  }
-  return null;
-};
-
-export const extractRating = (d: unknown, catKey: string): number | null => {
-  if (!d) return null;
-  const parsed = RawDistrictDataSchema.safeParse(d);
-  if (!parsed.success) return null;
-  const obj = parsed.data;
-
-  let raw: Record<string, unknown> = obj;
-  if (Array.isArray(obj.district_filter_data)) raw = obj.district_filter_data[0] || {};
-  else if (obj.district_filter_data) raw = obj.district_filter_data;
-  else if (Array.isArray(obj.district_data)) raw = obj.district_data[0] || {};
-  else if (obj.district_data) raw = obj.district_data;
-
-  const ratingKeys = [`${catKey}_rating`, `${catKey}Rating`, 'rating', 'qualityRating'];
-
-  for (const rk of ratingKeys) {
-    if (raw[rk] !== undefined && raw[rk] !== null && Number(raw[rk]) > 0) return Number(raw[rk]);
-  }
-
-  if (obj.filterData) {
-    const cat = obj.filterData[catKey];
-    if (cat) {
-      if (cat.rating !== undefined && cat.rating !== null && Number(cat.rating) > 0) return Number(cat.rating);
-      if (cat.qualityRating !== undefined && cat.qualityRating !== null && Number(cat.qualityRating) > 0) return Number(cat.qualityRating);
-    }
-  }
-  return null;
 };

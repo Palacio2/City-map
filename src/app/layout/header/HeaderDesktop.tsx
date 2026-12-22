@@ -1,28 +1,29 @@
 import { useNavigate } from 'react-router-dom';
 import { FaSun, FaMoon, FaHeart, FaGlobe } from 'react-icons/fa';
 import { useLanguageDropdown } from './hooks/useLanguageDropdown';
-import { type HeaderDesktopProps, SUPPORTED_LANGUAGES } from './types';
+import { ICON_BUTTON_CLASS, SUPPORTED_LANGUAGES } from './config';
+import type { HeaderDesktopProps } from './types';
 
 const HeaderDesktop = ({
-  theme, toggleTheme, isAuthenticated, isPremium, isRealtor, hasConsent, handleAiClick, handleAuthClick, iconBtnClass
+  theme, toggleTheme, isAuthenticated, isPremium, canUseAi, handleAiClick, handleAuthClick
 }: HeaderDesktopProps) => {
   const { t, showLanguageDropdown, setShowLanguageDropdown, langRef, changeLanguage } = useLanguageDropdown();
   const navigate = useNavigate();
 
   return (
     <div className="hidden lg:flex flex-row items-center gap-3 w-auto pl-8 border-l border-borderClient">
-      <button type="button" className={iconBtnClass} onClick={toggleTheme} title={theme === 'dark' ? t('header.light_mode') : t('header.dark_mode')}>
+      <button type="button" className={ICON_BUTTON_CLASS} onClick={toggleTheme} title={theme === 'dark' ? t('header.light_mode') : t('header.dark_mode')}>
         {theme === 'dark' ? <FaSun className="text-lg" /> : <FaMoon className="text-lg" />}
       </button>
       
       {isAuthenticated && isPremium && (
-        <button type="button" className={iconBtnClass} onClick={() => { navigate('/favorites'); }} title={t('header.favorites_title')}>
+        <button type="button" className={ICON_BUTTON_CLASS} onClick={() => { navigate('/favorites'); }} title={t('header.favorites_title')}>
           <FaHeart className="text-lg hover:text-danger" />
         </button>
       )}
       
       <div className="relative shrink-0" ref={langRef}>
-        <button type="button" className={`${iconBtnClass} ${showLanguageDropdown ? 'border-accent text-accent' : ''}`} onClick={() => setShowLanguageDropdown(!showLanguageDropdown)} title={t('header.language_title')}>
+        <button type="button" className={`${ICON_BUTTON_CLASS} ${showLanguageDropdown ? 'border-accent text-accent' : ''}`} onClick={() => setShowLanguageDropdown(!showLanguageDropdown)} title={t('header.language_title')}>
           <FaGlobe className="text-lg" />
         </button>
         {showLanguageDropdown && (
@@ -36,8 +37,8 @@ const HeaderDesktop = ({
         )}
       </div>
       
-      {isAuthenticated && isRealtor && hasConsent && (
-        <button type="button" className={`${iconBtnClass} group`} onClick={handleAiClick} title={t('header.ai_assistant')}>
+      {canUseAi && (
+        <button type="button" className={`${ICON_BUTTON_CLASS} group`} onClick={handleAiClick} title={t('header.ai_assistant')}>
           <span className="font-heading font-extrabold text-[13px] tracking-wide group-hover:text-accent transition-colors">AI</span>
         </button>
       )}

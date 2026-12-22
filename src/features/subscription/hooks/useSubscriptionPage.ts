@@ -1,23 +1,15 @@
-import { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSubscription } from '../context/SubscriptionContext';
+import { useSubscription } from '../context/useSubscription';
 
 export const useSubscriptionPage = () => {
-  const { subscription, isLoading } = useSubscription();
+  const { subscription, isLoading, isFree } = useSubscription();
   const navigate = useNavigate();
+  const [chosenPlan, setChosenPlan] = useState<string | null>(null);
 
-  const hasActivePaidSubscription = Boolean(
-    subscription &&
-    subscription.plan !== 'free' &&
-    !subscription.isExpired
-  );
-
-  const [selectedPlan, setSelectedPlan] = useState<string>(() => {
-    if (hasActivePaidSubscription && subscription?.plan) {
-      return subscription.plan;
-    }
-    return 'premium';
-  });
+  const hasActivePaidSubscription = !isFree;
+  // The status loads after the first render, so the default follows it until the user picks a plan.
+  const selectedPlan = chosenPlan ?? (hasActivePaidSubscription ? subscription.plan : 'premium');
 
   const handlePlanSelection = useCallback(() => {
     if (hasActivePaidSubscription || selectedPlan === 'free') return;
@@ -25,10 +17,10 @@ export const useSubscriptionPage = () => {
   }, [hasActivePaidSubscription, selectedPlan, navigate]);
 
   return {
-    subscription,
     isLoading,
     selectedPlan,
-    setSelectedPlan,
+    setSelectedPlan: setChosenPlan,
+    isThisPlanActive: subscription.plan === selectedPlan && !subscription.isExpired,
     hasActivePaidSubscription,
     handlePlanSelection
   };

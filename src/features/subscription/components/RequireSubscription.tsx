@@ -1,57 +1,19 @@
-import { useSubscription } from '../context/SubscriptionContext';
-import { FEATURES_CONFIG } from '@/shared/config/features';
-import { FaLock } from 'react-icons/fa';
-import { useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import { useSubscription } from '../context/useSubscription';
+import type { RequireSubscriptionProps } from '../types';
+import { SubscriptionLock } from './SubscriptionLock';
 
-interface RequireSubscriptionProps {
-  allowedPlans?: string[]; // e.g. ['realtor', 'investor']
-  requirePremium?: boolean; // if true, any paid plan works
-  children: React.ReactNode;
-  fallback?: React.ReactNode;
-  showLockFallback?: boolean;
-}
-
-export const RequireSubscription: React.FC<RequireSubscriptionProps> = ({ 
-  allowedPlans = [], 
+export const RequireSubscription = ({
+  allowedPlans = [],
   requirePremium = false,
-  children, 
+  children,
   fallback = null,
   showLockFallback = false
-}) => {
-  const { t } = useTranslation('db');
+}: RequireSubscriptionProps) => {
   const { subscription, isFree } = useSubscription();
-  const navigate = useNavigate();
-  
-  let hasAccess = false;
-  
-  if (requirePremium) {
-    hasAccess = !isFree;
-  } else if (allowedPlans.length > 0) {
-    hasAccess = !isFree && allowedPlans.includes(subscription.plan || 'free');
-  } else {
-    hasAccess = true;
-  }
-  
-  if (hasAccess) {
-    return <>{children}</>;
-  }
-  
-  if (showLockFallback) {
-    return (
-      <div 
-        className={`flex items-center gap-2 p-3 bg-surface border border-borderClient rounded-lg opacity-70 transition-opacity ${FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE ? 'cursor-pointer hover:opacity-100' : ''}`}
-        onClick={() => {
-          if (FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE) {
-            navigate('/subscription');
-          }
-        }}
-      >
-        <FaLock className="text-accent" />
-        <span className="text-sm text-textSecondary font-medium">{t('subscription.required')}</span>
-      </div>
-    );
-  }
-  
-  return <>{fallback}</>;
+
+  const isRestricted = requirePremium || allowedPlans.length > 0;
+  const hasAccess = !isRestricted || (!isFree && (requirePremium || allowedPlans.includes(subscription.plan)));
+
+  if (hasAccess) return <>{children}</>;
+  return showLockFallback ? <SubscriptionLock /> : <>{fallback}</>;
 };

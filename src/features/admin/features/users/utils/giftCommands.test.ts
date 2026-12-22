@@ -43,3 +43,12 @@ it('retains in-memory retry identity when browser storage is unavailable', async
   await run('revoke_gift', 'target');
   expect(send.mock.calls[1][1].requestId).toBe(send.mock.calls[0][1].requestId);
 });
+
+it('starts a new grant after a lost grant was followed by an acknowledged revoke', async () => {
+  const send = vi.fn().mockRejectedValueOnce(new Error('lost response')).mockResolvedValue({ success: true });
+  await createGiftCommands('admin', send)('grant_subscription', 'target', 'premium', 30).catch(() => {});
+  const run = createGiftCommands('admin', send);
+  await run('revoke_gift', 'target');
+  await run('grant_subscription', 'target', 'premium', 30);
+  expect(send.mock.calls[2][1].requestId).not.toBe(send.mock.calls[0][1].requestId);
+});

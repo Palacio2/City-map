@@ -10,7 +10,7 @@ vi.mock('react-i18next', () => ({
 
 const mockShowConfirm = vi.fn();
 const mockShowAlert = vi.fn();
-vi.mock('@/features/admin/core/context/ModalContext', () => ({
+vi.mock('@/features/admin/core/context/useModals', () => ({
   useModals: () => ({
     showConfirm: mockShowConfirm,
     showAlert: mockShowAlert

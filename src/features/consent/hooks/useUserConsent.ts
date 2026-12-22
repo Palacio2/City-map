@@ -1,86 +1,59 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { supabase } from '@/shared/api/supabaseClient';
-import { userConsentApi } from '@/shared/api/userConsentApi';
 import { useAuth } from '@/features/auth/context/AuthContext';
-import { STORAGE_KEYS } from '@/shared/config/constants';
-
-const SAFE_ROUTES = ['/terms', '/about', '/faq', '/contacts', '/payment-success', '/login', '/forgot-password', '/auth/reset-password', '/profile/password', '/auth/callback'];
-
-export interface UseUserConsentReturn {
-  showRodoModal: boolean;
-  authReady: boolean;
-  hasConsent: boolean;
-  handleAcceptRodo: () => Promise<void>;
-  handleDeclineRodo: () => Promise<void>;
-}
+import { consentApi } from '../api/consentApi';
+import { SAFE_ROUTES } from '../config/safeRoutes';
+import { readStoredConsent, storeConsent } from '../utils/consentStorage';
+import type { UseUserConsentReturn } from '../types';
 
 export const useUserConsent = (): UseUserConsentReturn => {
   const location = useLocation();
   const { user, isAuthenticated, isLoading: authLoading, signOut } = useAuth();
-  
-  const [hasConsent, setHasConsent] = useState<boolean>(() => {
-    return localStorage.getItem(STORAGE_KEYS.RODO_ACCEPTED) === 'true';
-  });
-  
+
+  const [hasConsent, setHasConsent] = useState<boolean>(readStoredConsent);
   const [authReady, setAuthReady] = useState<boolean>(false);
   const isSafeRoute = SAFE_ROUTES.includes(location.pathname);
-  const checkRunning = useRef(false);
 
   useEffect(() => {
-    let mounted = true;
-    
+    if (authLoading) return;
+    // A newer user object starts its own check; the superseded one must not report.
+    let current = true;
+
     const runCheck = async () => {
-      if (authLoading || checkRunning.current) return;
-      checkRunning.current = true;
-      
       if (isAuthenticated && user) {
         try {
-          const dbStatus = await userConsentApi.checkConsentStatus();
-          if (mounted) {
-            if (dbStatus) {
-              setHasConsent(true);
-              localStorage.setItem(STORAGE_KEYS.RODO_ACCEPTED, 'true');
-            } else {
-              setHasConsent(false);
-              localStorage.removeItem(STORAGE_KEYS.RODO_ACCEPTED);
-              if (user.user_metadata?.rodo_accepted) {
-                await supabase.auth.updateUser({
-                  data: { rodo_accepted: false }
-                });
-              }
-            }
+          const accepted = await consentApi.checkConsentStatus();
+          if (!current) return;
+          setHasConsent(accepted);
+          storeConsent(accepted);
+          if (!accepted && user.user_metadata?.rodo_accepted) {
+            await consentApi.syncConsentMetadata(false);
           }
         } catch {
-          const metaConsent = user.user_metadata?.rodo_accepted;
-          if (mounted) setHasConsent(!!metaConsent || localStorage.getItem(STORAGE_KEYS.RODO_ACCEPTED) === 'true');
+          if (current) setHasConsent(!!user.user_metadata?.rodo_accepted || readStoredConsent());
         }
       } else {
-        const localConsent = localStorage.getItem(STORAGE_KEYS.RODO_ACCEPTED);
-        if (mounted) setHasConsent(localConsent === 'true');
+        setHasConsent(readStoredConsent());
       }
-      
-      if (mounted) setAuthReady(true);
-      checkRunning.current = false;
+
+      if (current) setAuthReady(true);
     };
-    
-    runCheck();
-    
+
+    void runCheck();
+
     return () => {
-      mounted = false;
+      current = false;
     };
   }, [isAuthenticated, user, authLoading]);
 
   const handleAcceptRodo = async () => {
-    localStorage.setItem(STORAGE_KEYS.RODO_ACCEPTED, 'true');
+    // Save first: a failed save must keep the dialog open and reach the caller's error message.
+    if (isAuthenticated && user) await consentApi.acceptConsent();
+    storeConsent(true);
     setHasConsent(true);
     if (isAuthenticated && user) {
       try {
-        const { error } = await userConsentApi.acceptConsent();
-        if (error) throw error;
-        await supabase.auth.updateUser({
-          data: { rodo_accepted: true }
-        });
+        await consentApi.syncConsentMetadata(true);
       } catch (err) {
         console.error(err);
       }
@@ -88,7 +61,7 @@ export const useUserConsent = (): UseUserConsentReturn => {
   };
 
   const handleDeclineRodo = async () => {
-    localStorage.removeItem(STORAGE_KEYS.RODO_ACCEPTED);
+    storeConsent(false);
     if (isAuthenticated) {
       await signOut();
     }

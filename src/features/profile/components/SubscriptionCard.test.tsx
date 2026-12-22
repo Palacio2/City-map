@@ -1,7 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { SubscriptionCard } from './SubscriptionCard';
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({
+  t: (key: string, options?: { date?: string }) => options?.date ? `${key} ${options.date}` : key,
+  i18n: { resolvedLanguage: 'uk' },
+}) }));
 const paid = { id: 'paid-id', plan: 'premium', status: 'active', expiresAt: '2027-01-01', cancel_at: null };
 
 describe('subscription access and paid billing', () => {
@@ -25,7 +28,7 @@ describe('subscription access and paid billing', () => {
     render(<SubscriptionCard subscription={{ plan: 'free', paidSubscriptions: [{ ...paid, status: 'past_due' },
       { ...paid, id: 'scheduled', cancel_at: '2027-01-01' }] }} onManage={vi.fn()} onCancel={vi.fn()} isCancelling={false} />);
     expect(screen.getAllByRole('button', { name: 'billing.cancel_sub' })).toHaveLength(1);
-    expect(screen.getByText('billing.cancellation_scheduled')).toBeInTheDocument();
+    expect(screen.getByText(/^billing\.cancellation_scheduled/)).toBeInTheDocument();
   });
   it('opens billing management from the profile instead of presenting an immediate cancel action', () => {
     const manage = vi.fn();
@@ -33,5 +36,10 @@ describe('subscription access and paid billing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'billing.manage_billing' }));
     expect(manage).toHaveBeenCalledOnce();
     expect(screen.queryByRole('button', { name: 'billing.cancel_sub' })).not.toBeInTheDocument();
+  });
+  it('formats dates in the language chosen in the app, not in the browser one', () => {
+    render(<SubscriptionCard subscription={{ plan: 'free', paidSubscriptions: [{ ...paid, cancel_at: '2027-02-15T12:00:00Z' }] }}
+      onManage={vi.fn()} isCancelling={false} />);
+    expect(screen.getByText('billing.cancellation_scheduled 15.02.2027')).toBeInTheDocument();
   });
 });

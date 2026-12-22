@@ -1,7 +1,7 @@
-import React from 'react';
-import { TFunction } from 'i18next';
-import { DistrictCategory } from '@/shared/config/districtFields';
-import { extractRating } from './dataTransformers';
+import type { ReactNode } from 'react';
+import type { TFunction } from 'i18next';
+import type { DistrictCategory } from '@/shared/config/districtFields';
+import { extractRating } from './districtExtractors';
 import { formatPrice, formatNumber, getCurrencyInfo } from './formatters';
 import type { RowDef } from '@/shared/types/comparison.types';
 
@@ -17,7 +17,7 @@ export const buildCategoryRows = (
   catKey: string,
   categoryConfig: DistrictCategory,
   t: TFunction,
-  ratingRenderer?: (val: number | null) => React.ReactNode
+  ratingRenderer?: (val: number | null) => ReactNode
 ): RowDef[] => {
   const catName = t([`common.categories.${catKey}`, catKey], { defaultValue: catKey });
   const catHeader: RowDef = {

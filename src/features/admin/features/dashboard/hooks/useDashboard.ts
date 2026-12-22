@@ -1,11 +1,8 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { adminDashboardApi } from '../api/adminDashboardApi';
-import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
-
-import { useState } from 'react';
 
 export const useDashboard = () => {
-  const { isSuperAdmin } = useActionGuard();
   const [chartDays, setChartDaysState] = useState<number>(() => {
     const saved = localStorage.getItem('admin_dashboard_chart_days');
     return saved ? parseInt(saved, 10) : 7;
@@ -29,7 +26,6 @@ export const useDashboard = () => {
     stats,
     chartData,
     loading,
-    isSuperAdmin,
     chartDays,
     setChartDays
   };

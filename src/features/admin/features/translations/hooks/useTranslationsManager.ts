@@ -1,63 +1,51 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useModals } from '@/features/admin/core/context/ModalContext';
-import { adminTranslationsApi } from '../api/adminTranslationsApi';
-import extractedKeys from '../data/extracted_keys.json';
 import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
-import { TranslationData } from '../types';
+import { adminTranslationsApi } from '../api/adminTranslationsApi';
+import type { TranslationData } from '../types';
+import { auditTranslations } from '../utils/translationAudit';
 
-const getNormalizedKeys = (keysData: unknown) => {
-    if (Array.isArray(keysData)) return keysData;
-    if (typeof keysData === 'object' && keysData !== null) return Object.keys(keysData);
-    return [];
-};
-
-export const normalizedKeys = getNormalizedKeys(extractedKeys);
-
+const TRANSLATIONS_KEY = ['admin', 'translations'];
+const NO_TRANSLATIONS: TranslationData[] = [];
 const initialForm = { translation_key: '', uk: '', pl: '', en: '' };
 
 export function useTranslationsManager() {
     const { t } = useTranslation('db');
     const { showAlert, showConfirm } = useModals();
     const { withLogging } = useActionLogger();
-    const [translations, setTranslations] = useState<TranslationData[]>([]);
+    const queryClient = useQueryClient();
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
     const [isAuditModalOpen, setIsAuditModalOpen] = useState(false);
     const [auditResults, setAuditResults] = useState<{ missingInDb: string[], unusedInCode: string[] }>({ missingInDb: [], unusedInCode: [] });
 
     const [formData, setFormData] = useState(initialForm);
     const [isEditing, setIsEditing] = useState(false);
 
-    const fetchTranslations = useCallback(async () => {
-        setIsLoading(true);
-        try {
-            const allData = await adminTranslationsApi.getAll();
-            setTranslations(allData as TranslationData[]);
-        } catch (error: unknown) {
-            console.error("Error loading translations:", error);
-            showAlert(t('common.error'), t('admin_translations.load_error'), 'error');
-        } finally {
-            setIsLoading(false);
-        }
-    }, [t, showAlert]);
+    const { data: translations = NO_TRANSLATIONS, isFetching, isLoadingError, error: loadError } = useQuery({
+        queryKey: TRANSLATIONS_KEY,
+        queryFn: adminTranslationsApi.getAll,
+        staleTime: 0
+    });
 
     useEffect(() => {
-        fetchTranslations();
-    }, [fetchTranslations]);
+        if (!loadError) return;
+        console.error("Error loading translations:", loadError);
+        showAlert(t('common.error'), t('admin_translations.load_error'), 'error');
+    }, [loadError, showAlert, t]);
+
+    // The admin interface reads the same rows under its own key.
+    const refreshTranslations = () => {
+        for (const queryKey of [TRANSLATIONS_KEY, adminQueryKeys.translations]) {
+            void queryClient.invalidateQueries({ queryKey });
+        }
+    };
 
     const runAudit = () => {
-        const dbKeys = translations.map(tr => tr.translation_key);
-        const missingInDb = normalizedKeys.filter(key => {
-            if (key.endsWith('.') || key.endsWith('_')) return false;
-            return !dbKeys.includes(key);
-        });
-        const unusedInCode = dbKeys.filter(dbKey => {
-             return !normalizedKeys.some(codeKey =>
-                 dbKey === codeKey || (codeKey.endsWith('.') && dbKey.startsWith(codeKey)) || (codeKey.endsWith('_') && dbKey.startsWith(codeKey))
-             );
-        });
-        setAuditResults({ missingInDb, unusedInCode });
+        setAuditResults(auditTranslations(translations.map(tr => tr.translation_key)));
         setIsAuditModalOpen(true);
     };
 
@@ -71,7 +59,7 @@ export function useTranslationsManager() {
                     await adminTranslationsApi.deleteMany(auditResults.unusedInCode);
                     showAlert(t('common.success'), t('admin_translations.tab.delete_unused_success', { count: auditResults.unusedInCode.length }), 'success');
                     setIsAuditModalOpen(false);
-                    fetchTranslations();
+                    refreshTranslations();
                 } catch (error: unknown) {
                     const msg = error instanceof Error ? error.message : 'Error';
                     showAlert(t('common.error'), msg, 'error');
@@ -90,7 +78,7 @@ export function useTranslationsManager() {
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
-        setFormData({ ...formData, [name]: value });
+        setFormData(prev => ({ ...prev, [name]: value }));
     };
 
     const handleEdit = (item: typeof initialForm) => {
@@ -112,7 +100,7 @@ export function useTranslationsManager() {
             async () => {
                 try {
                     await withLogging('delete_translation', () => adminTranslationsApi.delete(key), { key });
-                    await fetchTranslations();
+                    refreshTranslations();
                     showAlert(t('common.success'), t('admin_translations.key_deleted'), 'success');
                 } catch (error: unknown) {
                     const msg = error instanceof Error ? error.message : 'Error';
@@ -125,7 +113,7 @@ export function useTranslationsManager() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        setIsLoading(true);
+        setIsSaving(true);
         try {
             if (isEditing) {
                 const payload = { uk: formData.uk, pl: formData.pl, en: formData.en };
@@ -134,20 +122,21 @@ export function useTranslationsManager() {
                 await withLogging('insert_translation', () => adminTranslationsApi.insert(formData), { formData });
             }
             setIsModalOpen(false);
-            fetchTranslations();
+            refreshTranslations();
             showAlert(t('common.success'), t('common.save_success'), 'success');
         } catch (error: unknown) {
             const msg = error instanceof Error ? error.message : 'Error';
             showAlert(t('common.error'), msg, 'error');
         } finally {
-            setIsLoading(false);
+            setIsSaving(false);
         }
     };
 
     return {
         t,
         translations,
-        isLoading,
+        isLoading: isFetching || isSaving,
+        isLoadError: isLoadingError,
         isModalOpen,
         setIsModalOpen,
         isAuditModalOpen,

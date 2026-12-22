@@ -1,11 +1,5 @@
 import { FaGoogle } from 'react-icons/fa';
-
-interface SocialLoginButtonProps {
-  provider: 'google';
-  onClick: (provider: 'google') => void;
-  disabled?: boolean;
-  text: string;
-}
+import type { SocialLoginButtonProps } from '../types';
 
 export const SocialLoginButton = ({ provider, onClick, disabled, text }: SocialLoginButtonProps) => {
   return (

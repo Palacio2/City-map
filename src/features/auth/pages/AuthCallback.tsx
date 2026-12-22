@@ -1,26 +1,9 @@
-import { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '@/shared/api/supabaseClient';
+import { useAuthCallback } from '../hooks/useAuthCallback';
 
 export default function AuthCallback() {
-  const navigate = useNavigate();
   const { t } = useTranslation('db');
-
-  useEffect(() => {
-    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_IN' || session) {
-        navigate('/', { replace: true });
-      }
-    });
-
-    const timer = setTimeout(() => { navigate('/', { replace: true }); }, 3000);
-
-    return () => {
-      authListener.subscription.unsubscribe();
-      clearTimeout(timer);
-    };
-  }, [navigate]);
+  useAuthCallback();
 
   return (
     <div className="flex justify-center items-center min-h-[100dvh] bg-body p-5">

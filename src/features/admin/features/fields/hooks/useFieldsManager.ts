@@ -1,130 +1,84 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useCallback } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useModals } from '@/features/admin/core/context/ModalContext';
-import { adminFieldsApi } from '../api/adminFieldsApi';
-import { SelectOption } from '@/shared/ui/CustomSelect';
 import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
-import { FieldConfigItem, FieldGroupItem } from '@/features/admin/core/types/schemas.types';
+import type { FieldGroupItem } from '@/features/admin/core/types/schemas.types';
+import type { SelectOption } from '@/shared/ui/CustomSelect';
+import { adminFieldsApi } from '../api/adminFieldsApi';
+import type { FieldFormData, FieldRow } from '../types';
+import { initialFieldForm, isValidJson, toFieldForm, toFieldPayload } from '../utils/fieldForm';
 
-const initialForm = {
-    field_code: '',
-    admin_label: '',
-    icon: '📍',
-    data_type: 'integer',
-    ui_group: '',
-    source_type: 'osm',
-    parser_config: '{\n  "source": "osm",\n  "osm": {\n    "operator": "OR",\n    "filters": []\n  }\n}',
-    ui_component: 'input_number',
-    is_visible_table: true,
-    is_visible_form: true,
-    sort_order: 0,
-    is_active: true,
-    is_premium: false,
-    is_realtor_only: false
-};
-
-export type FieldFormData = typeof initialForm & { id?: string | number };
+const FIELDS_KEY = ['admin', 'fields'];
+const NO_FIELDS: FieldRow[] = [];
+const NO_GROUPS: FieldGroupItem[] = [];
 
 export function useFieldsManager() {
     const queryClient = useQueryClient();
     const { t } = useTranslation('db');
     const { showConfirm, showAlert } = useModals();
     const { withLogging } = useActionLogger();
-    const [fields, setFields] = useState<FieldConfigItem[]>([]);
-    const [groups, setGroups] = useState<FieldGroupItem[]>([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
-    const [formData, setFormData] = useState<FieldFormData>(initialForm);
+    const [formData, setFormData] = useState<FieldFormData>(initialFieldForm);
     const [jsonError, setJsonError] = useState<string | null>(null);
 
-    const fetchData = useCallback(async () => {
-        setIsLoading(true);
-        try {
-            const [fieldsData, groupsData] = await Promise.all([
-                adminFieldsApi.getFields(),
-                adminFieldsApi.getGroups()
-            ]);
-            setFields(fieldsData as unknown as FieldConfigItem[] || []);
-            setGroups(groupsData as unknown as FieldGroupItem[] || []);
-        } catch (error: unknown) {
-            console.error("Fetch error:", error);
-        } finally {
-            setIsLoading(false);
-        }
-    }, []);
+    const { data, isFetching, isLoadingError, refetch } = useQuery({
+        queryKey: FIELDS_KEY,
+        queryFn: async () => {
+            const [fields, groups] = await Promise.all([adminFieldsApi.getFields(), adminFieldsApi.getGroups()]);
+            return { fields: fields || NO_FIELDS, groups: groups || NO_GROUPS };
+        },
+        staleTime: 0
+    });
+    const fields = data?.fields ?? NO_FIELDS;
+    const groups = data?.groups ?? NO_GROUPS;
 
-    useEffect(() => {
-        fetchData();
-    }, [fetchData]);
+    // The same rows feed the public filters and the admin forms, each under its own key.
+    const refreshFields = () => {
+        for (const queryKey of [FIELDS_KEY, ['filtersConfig'], adminQueryKeys.publicConfigFields]) {
+            void queryClient.invalidateQueries({ queryKey });
+        }
+    };
+
+    const showError = (error: unknown) =>
+        showAlert(t('common.error'), error instanceof Error ? error.message : 'Error', 'error');
+
+    const checkJson = (text: string) => setJsonError(isValidJson(text) ? null : t('admin_fields.modal.json_error'));
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value, type } = e.target;
-        const checked = (e.target as HTMLInputElement).checked;
-        setFormData({ ...formData, [name]: type === 'checkbox' ? checked : value });
-        if (name === 'parser_config') {
-            try {
-                JSON.parse(value);
-                setJsonError(null);
-            } catch {
-                setJsonError(t('admin_fields.modal.json_error'));
-            }
-        }
+        const { name, value } = e.target;
+        const isCheckbox = e.target instanceof HTMLInputElement && e.target.type === 'checkbox';
+        const nextValue = isCheckbox ? (e.target as HTMLInputElement).checked : value;
+        setFormData(prev => ({ ...prev, [name]: nextValue }));
+        if (name === 'parser_config') checkJson(value);
     };
 
     const handleSelectChange = (name: string, value: unknown) => {
-        setFormData((prev) => ({ ...prev, [name]: value }));
+        setFormData(prev => ({ ...prev, [name]: value }));
     };
 
-    const handleEdit = (item: FieldConfigItem | FieldFormData) => {
-        const parsedConfig = typeof item.parser_config === 'object' && item.parser_config !== null
-            ? JSON.stringify(item.parser_config, null, 2)
-            : (typeof item.parser_config === 'string' ? item.parser_config : '');
-
-        setFormData({
-            id: item.id,
-            field_code: item.field_code,
-            admin_label: item.admin_label,
-            icon: item.icon,
-            data_type: item.data_type,
-            ui_group: item.ui_group,
-            source_type: item.source_type,
-            ui_component: item.ui_component || 'input_number',
-            is_visible_table: item.is_visible_table,
-            is_visible_form: item.is_visible_form,
-            sort_order: item.sort_order,
-            is_active: item.is_active,
-            is_premium: (item as any).is_premium || false,
-            is_realtor_only: (item as any).is_realtor_only || false,
-            parser_config: parsedConfig
-        });
-        setIsEditing(true);
-        setJsonError(null);
+    const openForm = (form: FieldFormData, editing: boolean) => {
+        setFormData(form);
+        setIsEditing(editing);
+        if (form.parser_config.trim()) checkJson(form.parser_config);
+        else setJsonError(null);
         setIsModalOpen(true);
     };
 
-    const handleAddNew = () => {
-        setFormData(initialForm);
-        setIsEditing(false);
-        setJsonError(null);
-        setIsModalOpen(true);
-    };
-
-    const handleDelete = (id: string | number) => {
+    const handleDelete = (id: string) => {
         showConfirm(
             t('common.confirm_delete_title'),
             t('common.confirm_delete'),
             async () => {
                 try {
                     await withLogging('delete_field', () => adminFieldsApi.deleteField(id), { id });
-                    await queryClient.invalidateQueries({ queryKey: ['filtersConfig'] });
-                    fetchData();
+                    refreshFields();
                     showAlert(t('common.success'), t('admin_fields.field_deleted'), 'success');
                 } catch (error: unknown) {
-                    const msg = error instanceof Error ? error.message : 'Error';
-                    showAlert(t('common.error'), msg, 'error');
+                    showError(error);
                 }
             },
             { confirmVariant: 'danger' }
@@ -134,27 +88,22 @@ export function useFieldsManager() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (jsonError) return;
-        setIsLoading(true);
+        setIsSaving(true);
         try {
-            const payload: Record<string, unknown> = { ...formData };
-            if (typeof payload.parser_config === 'string') {
-                try { payload.parser_config = JSON.parse(payload.parser_config); }
-                catch { payload.parser_config = {}; }
-            }
-            if (isEditing && formData.id) {
-                await withLogging('update_field', () => adminFieldsApi.updateField(String(formData.id), payload), { id: formData.id, payload });
+            const payload = toFieldPayload(formData);
+            const { id } = formData;
+            if (isEditing && id) {
+                await withLogging('update_field', () => adminFieldsApi.updateField(id, payload), { id, payload });
             } else {
                 await withLogging('insert_field', () => adminFieldsApi.insertField(payload), { payload });
             }
             setIsModalOpen(false);
-            await queryClient.invalidateQueries({ queryKey: ['filtersConfig'] });
-            fetchData();
+            refreshFields();
             showAlert(t('common.success'), t('common.save_success'), 'success');
         } catch (error: unknown) {
-            const msg = error instanceof Error ? error.message : 'Error';
-            showAlert(t('common.error'), msg, 'error');
+            showError(error);
         } finally {
-            setIsLoading(false);
+            setIsSaving(false);
         }
     };
 
@@ -184,7 +133,9 @@ export function useFieldsManager() {
         groups,
         isModalOpen,
         setIsModalOpen,
-        isLoading,
+        isLoading: isFetching || isSaving,
+        isLoadError: isLoadingError,
+        reload: () => void refetch(),
         isEditing,
         formData,
         jsonError,
@@ -193,8 +144,8 @@ export function useFieldsManager() {
         sourceTypeOptions,
         handleInputChange,
         handleSelectChange,
-        handleEdit,
-        handleAddNew,
+        handleEdit: (row: FieldRow) => openForm(toFieldForm(row), true),
+        handleAddNew: () => openForm(initialFieldForm, false),
         handleDelete,
         handleSubmit
     };

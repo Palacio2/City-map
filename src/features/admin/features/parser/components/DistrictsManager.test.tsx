@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest';
 import DistrictsManager from './DistrictsManager';
 const mockUseParserContext = vi.hoisted(() => vi.fn());
-vi.mock('../context/ParserContext', () => ({ useParserContext: mockUseParserContext }));
+vi.mock('../context/useParserContext', () => ({ useParserContext: mockUseParserContext }));
 import React from 'react';
 
 vi.mock('react-i18next', () => ({
@@ -45,7 +45,7 @@ describe('DistrictsManager Access Control', () => {
     vi.clearAllMocks();
     mockUseParserContext.mockReturnValue({
       logic: { foundDistrictsOSM: mockProps.foundDistricts, dbDistricts: mockProps.dbDistricts, loading: false,
-        scanOSM: mockProps.onScan, createDistrictsInDb: mockProps.onCreate, setFoundDistrictsOSM: mockProps.onRemoveFromFound,
+        scanOSM: mockProps.onScan, createDistrictsInDb: mockProps.onCreate, hideFoundDistricts: mockProps.onRemoveFromFound,
         deleteDbDistrict: mockProps.onDeleteDbDistrict, importBoundariesGeoJSON: mockProps.onImportGeoJson },
       selectedDistrictIds: [], toggleDistrictSelection: mockProps.onToggleSelect, toggleSelectAll: mockProps.onSelectAll,
       city: { id: 'city', name: 'City' }

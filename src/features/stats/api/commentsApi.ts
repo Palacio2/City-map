@@ -1,17 +1,8 @@
 import { supabase } from '@/shared/api/supabaseClient';
 import i18n from '@/shared/i18n/i18n';
+import type { DistrictComment } from '../types/comments';
 
-export interface DistrictComment {
-  id: string;
-  district_id: string;
-  user_id: string;
-  content: string;
-  rating: number | null;
-  is_hidden: boolean | null;
-  created_at: string | null;
-  full_name?: string | null;
-  avatar_url?: string | null;
-}
+export type { DistrictComment };
 
 export const fetchComments = async (districtId: string): Promise<DistrictComment[]> => {
   const { data, error } = await supabase.functions.invoke('get-district-comments', { body: { districtId } });

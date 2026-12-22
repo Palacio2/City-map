@@ -13,12 +13,14 @@ export interface AiMessage {
 
 export interface AiSidebarProps {
   readonly isOpen: boolean;
+  readonly preferences: AiPreferences | null;
   readonly onClose: () => void;
   readonly onOpenSettings: () => void;
+  readonly onClearPreferences: () => void;
 }
 
 export interface AiAssistantModalProps {
   readonly isOpen: boolean;
   readonly onClose: () => void;
-  readonly onSuccess: () => void;
+  readonly onSave: (preferences: AiPreferences) => void;
 }

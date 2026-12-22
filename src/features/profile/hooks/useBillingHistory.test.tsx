@@ -9,7 +9,7 @@ const fixture = vi.hoisted(() => ({
     { id: 'paid-id', plan: 'premium', status: 'active', cancel_at: null as string | null, expiresAt: null },
   ] },
 }));
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ subscription: fixture.subscription,
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ subscription: fixture.subscription,
   updateSubscription: fixture.refresh, isLoading: false }) }));
 vi.mock('../api/billingApi', () => ({ cancelUserSubscription: fixture.cancel,
   fetchUserBillingHistory: async () => ({ subscriptions: [{ id: 'gift-from-history', status: 'active' }], count: 30 }) }));

@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, useState, useCallback } from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { MapContainer, TileLayer, GeoJSON, Marker, Tooltip } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 import { Map as LeafletMap } from 'leaflet';
@@ -7,7 +7,11 @@ import type { GeoJsonObject, Feature } from 'geojson';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
-import { MapFitBounds, createEmojiIcon } from '../utils/mapHelpers';
+import { useIsDarkMode } from '../hooks/useIsDarkMode';
+import { createEmojiIcon } from '../utils/emojiIcon';
+import { escapeHtml } from '../utils/escapeHtml';
+import { getObjectKey } from '../utils/objectKey';
+import { MapFitBounds } from './MapFitBounds';
 import { GeoFeatureData, NormalizedPoiPoint } from '../types/geo.types';
 import { FormattedFieldItem } from '../types/ui.types';
 
@@ -24,10 +28,6 @@ export interface LeafletGeoViewerProps {
     mapRef?: React.RefObject<LeafletMap>;
 }
 
-const escapeHTML = (str: string) => str.replace(/[&<>'"]/g, tag => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-}[tag] || tag));
-
 export const LeafletGeoViewer: React.FC<LeafletGeoViewerProps> = ({
     mapData = [],
     singleGeoJson,
@@ -40,16 +40,7 @@ export const LeafletGeoViewer: React.FC<LeafletGeoViewerProps> = ({
     onMarkerClick,
     mapRef
 }) => {
-    const [isDarkMode, setIsDarkMode] = useState(false);
-
-    useEffect(() => {
-        const checkTheme = () => setIsDarkMode(document.documentElement.classList.contains('dark'));
-        checkTheme();
-        const observer = new MutationObserver(checkTheme);
-        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-        return () => observer.disconnect();
-    }, []);
-
+    const isDarkMode = useIsDarkMode();
     const tileUrl = isDarkMode
         ? "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png"
         : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
@@ -66,7 +57,7 @@ export const LeafletGeoViewer: React.FC<LeafletGeoViewerProps> = ({
 
     const onEachGeoFeature = useCallback((feature: Feature, layer: Layer) => {
         if (feature.properties?.name) {
-            const safeName = escapeHTML(feature.properties.name);
+            const safeName = escapeHtml(feature.properties.name);
             layer.bindTooltip(
                 `<div class="text-center font-sans font-semibold text-xs">${safeName}</div>`,
                 { direction: "top", sticky: true, className: "modern-tooltip" }
@@ -77,7 +68,8 @@ export const LeafletGeoViewer: React.FC<LeafletGeoViewerProps> = ({
     const renderPolygons = useMemo(() => {
         if (!showPolygons) return null;
         if (singleGeoJson) {
-            return <GeoJSON key="single-geojson" data={(singleGeoJson as unknown) as GeoJsonObject} style={{ color: '#c25e26', weight: 2, fillOpacity: 0.15 }} />;
+            // GeoJSON ignores later `data` changes, so new data needs a new key.
+            return <GeoJSON key={`single-${getObjectKey(singleGeoJson)}`} data={(singleGeoJson as unknown) as GeoJsonObject} style={{ color: '#c25e26', weight: 2, fillOpacity: 0.15 }} />;
         }
         
         if (mapData.length > 0) {
@@ -91,7 +83,7 @@ export const LeafletGeoViewer: React.FC<LeafletGeoViewerProps> = ({
                 })
             };
             
-            const uniqueKey = `geojson-${mapData.length}-${activeLayer}`;
+            const uniqueKey = `geojson-${getObjectKey(mapData)}-${activeLayer}`;
             return (
                 <GeoJSON
                     key={uniqueKey}

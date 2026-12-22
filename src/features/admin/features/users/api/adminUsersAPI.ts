@@ -1,8 +1,10 @@
 import { invokeAdminApi } from '@/features/admin/core/api/adminApiClient';
-import type { UserRow, AdminUsersAPI } from '../types';
+import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
+import type { UserRow, AdminUsersAPI, CityData } from '../types';
 
 export const adminUsersAPI: AdminUsersAPI & {
     getUsers: () => Promise<UserRow[]>;
+    getAvailableCities: () => Promise<CityData[]>;
     updateUser: (targetUserId: string, action: string, payload?: Record<string, unknown>) => Promise<Record<string, unknown>>;
     updateAdminCities: (userId: string, cities: string[]) => Promise<Record<string, unknown>>;
     updateAdminTabs: (userId: string, tabs: string[]) => Promise<Record<string, unknown>>;
@@ -15,6 +17,7 @@ export const adminUsersAPI: AdminUsersAPI & {
         if (Array.isArray(data)) return data;
         return data?.users || [];
     },
+    getAvailableCities: async () => (await adminGeoApi.getCitiesList())?.cities || [],
     updateUser: (targetUserId: string, action: string, payload: Record<string, unknown> = {}) =>
         invokeAdminApi<Record<string, unknown>>('admin-users-manage', { targetUserId, action, payload }),
     manageFinance: (action: string, payload: Record<string, unknown> = {}) =>

@@ -1,11 +1,7 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { subscriptionPlans } from '../config/subscriptionPlans';
-
-interface PlanSelectorProps {
-  readonly selectedPlan: string;
-  readonly onSelectPlan: (plan: string) => void;
-}
+import type { PlanSelectorProps } from '../types';
 
 export const PlanSelector = memo(({ selectedPlan, onSelectPlan }: PlanSelectorProps) => {
   const { t } = useTranslation('db');

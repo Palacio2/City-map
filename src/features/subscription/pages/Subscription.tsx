@@ -9,10 +9,10 @@ export default function Subscription() {
   const { t } = useTranslation('db');
   
   const {
-    subscription,
     isLoading,
     selectedPlan,
     setSelectedPlan,
+    isThisPlanActive,
     hasActivePaidSubscription,
     handlePlanSelection
   } = useSubscriptionPage();
@@ -20,8 +20,6 @@ export default function Subscription() {
   if (isLoading) {
     return <Loader fullScreen />;
   }
-
-  const isThisPlanActive = subscription?.plan === selectedPlan && !subscription.isExpired;
 
   return (
     <div className="min-h-screen bg-body text-textMain py-16 sm:py-24 px-4 sm:px-6 relative overflow-hidden flex flex-col items-center">

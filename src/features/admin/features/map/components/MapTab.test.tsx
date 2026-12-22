@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import type { PropsWithChildren } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import MapTab from './MapTab';
@@ -21,29 +21,27 @@ vi.mock('../hooks/useMapTab', () => ({
 }));
 
 vi.mock('react-leaflet', () => ({
-  MapContainer: ({ children }: any) => <div data-testid="map-container">{children}</div>,
+  MapContainer: ({ children }: PropsWithChildren) => <div data-testid="map-container">{children}</div>,
   TileLayer: () => <div data-testid="tile-layer" />,
-  GeoJSON: ({ children }: any) => <div data-testid="geojson-layer">{children}</div>,
-  Polygon: ({ children }: any) => <div data-testid="polygon-layer">{children}</div>,
-  Marker: ({ children }: any) => <div data-testid="marker">{children}</div>,
-  Popup: ({ children }: any) => <div data-testid="popup">{children}</div>,
-  Tooltip: ({ children }: any) => <div data-testid="tooltip">{children}</div>,
+  GeoJSON: ({ children }: PropsWithChildren) => <div data-testid="geojson-layer">{children}</div>,
+  Polygon: ({ children }: PropsWithChildren) => <div data-testid="polygon-layer">{children}</div>,
+  Marker: ({ children }: PropsWithChildren) => <div data-testid="marker">{children}</div>,
+  Popup: ({ children }: PropsWithChildren) => <div data-testid="popup">{children}</div>,
+  Tooltip: ({ children }: PropsWithChildren) => <div data-testid="tooltip">{children}</div>,
   useMap: () => ({ fitBounds: vi.fn(), setView: vi.fn(), flyTo: vi.fn() })
 }));
 
-vi.mock('@/features/admin/core/utils/mapHelpers', () => ({
-  MapFitBounds: () => null,
-  createEmojiIcon: vi.fn()
-}));
+vi.mock('@/features/admin/core/ui/MapFitBounds', () => ({ MapFitBounds: () => null }));
+vi.mock('@/features/admin/core/utils/emojiIcon', () => ({ createEmojiIcon: vi.fn() }));
 
 vi.mock('react-leaflet-cluster', () => ({
-  default: ({ children }: any) => <div data-testid="marker-cluster-group">{children}</div>
+  default: ({ children }: PropsWithChildren) => <div data-testid="marker-cluster-group">{children}</div>
 }));
 
 vi.mock('@react-leaflet/core', () => ({
   useLeafletContext: () => ({}),
-  createPathComponent: (fn: any) => fn,
-  createLayerComponent: (fn: any) => fn
+  createPathComponent: (fn: unknown) => fn,
+  createLayerComponent: (fn: unknown) => fn
 }));
 
 describe('MapTab Access Control Logic', () => {

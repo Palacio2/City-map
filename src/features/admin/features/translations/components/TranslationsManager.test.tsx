@@ -17,8 +17,7 @@ vi.mock('@/features/admin/core/hooks/useActionGuard', () => ({
 }));
 
 vi.mock('../hooks/useTranslationsManager', () => ({
-  useTranslationsManager: vi.fn(),
-  normalizedKeys: ['common.save']
+  useTranslationsManager: vi.fn()
 }));
 
 // We need a dummy extracted_keys.json to avoid import errors
@@ -50,6 +49,7 @@ describe('TranslationsManager Access Control', () => {
       setIsAuditModalOpen: vi.fn(),
       auditResults: { missingInDb: [], unusedInCode: [] },
       isLoading: false,
+      isLoadError: false,
       isEditing: false,
       formData: { translation_key: '', uk: '', pl: '', en: '' },
       handleAddNew: mockHandleAddNew,
@@ -123,5 +123,12 @@ describe('TranslationsManager Access Control', () => {
     render(<TranslationsManager />);
     expect(screen.queryByTitle('common.edit')).not.toBeInTheDocument();
     expect(screen.queryByTitle('common.delete')).not.toBeInTheDocument();
+  });
+
+  it.each([true, false])('should offer publishing only to a super admin, as the server requires (%s)', (isSuperAdmin) => {
+    vi.mocked(useActionGuard).mockReturnValue({ canDo: () => true, isSuperAdmin });
+
+    render(<TranslationsManager />);
+    expect(screen.queryAllByText(/admin_dashboard\.deploy\.btn/)).toHaveLength(isSuperAdmin ? 1 : 0);
   });
 });

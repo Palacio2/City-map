@@ -1,0 +1,20 @@
+import type { TransformedCategory, TransformedFilterData } from '@/shared/utils/dataTransformers';
+
+export type CardStat = Pick<TransformedCategory, 'key' | 'icon' | 'rating'>;
+
+/** Categories with a known rating. The transformer stores a missing or restricted rating as 0. */
+export const getCardStats = (filterData?: TransformedFilterData | null): CardStat[] =>
+  Object.entries(filterData ?? {}).flatMap(([key, category]) =>
+    key !== 'general' && category && 'rating' in category && category.rating > 0
+      ? [{ key: category.key, icon: category.icon, rating: category.rating }]
+      : []
+  );
+
+export const getAverageRating = (stats: CardStat[]): string | null =>
+  stats.length ? (stats.reduce((sum, stat) => sum + stat.rating, 0) / stats.length).toFixed(1) : null;
+
+export const getRatingTextClass = (rating: number): string => {
+  if (rating >= 8) return 'text-teal-700';
+  if (rating >= 5.5) return 'text-amber-700';
+  return 'text-rose-700';
+};

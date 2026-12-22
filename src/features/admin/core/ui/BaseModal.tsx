@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaTimes } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { useModalStack } from '../hooks/useModalStack';
 
 export interface BaseModalProps {
     isOpen: boolean;
@@ -29,6 +30,7 @@ const BaseModal: React.FC<BaseModalProps> = ({
     noPadding = false
 }) => {
     const { t } = useTranslation('db');
+    const titleId = useId();
     const [isRendered, setIsRendered] = useState(isOpen);
     const [isVisible, setIsVisible] = useState(false);
 
@@ -46,22 +48,7 @@ const BaseModal: React.FC<BaseModalProps> = ({
         }
     }, [isOpen]);
 
-    useEffect(() => {
-        const handleEsc = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && !disableEscClose) onClose();
-        };
-        if (isOpen) window.addEventListener('keydown', handleEsc);
-        return () => window.removeEventListener('keydown', handleEsc);
-    }, [isOpen, onClose, disableEscClose]);
-
-    useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
-        return () => { document.body.style.overflow = 'unset'; };
-    }, [isOpen]);
+    useModalStack(isOpen, onClose, disableEscClose);
 
     if (!isRendered) return null;
 
@@ -81,13 +68,15 @@ const BaseModal: React.FC<BaseModalProps> = ({
                 style={{ maxWidth, maxHeight: 'calc(100vh - 40px)' }}
                 role="dialog"
                 aria-modal="true"
+                aria-labelledby={title && !hideHeader ? titleId : undefined}
             >
                 {!hideHeader && (
                     <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-border/70 shrink-0 bg-surface">
-                        <div className="m-0 text-sm sm:text-base font-bold tracking-tight text-textMain flex items-center gap-2">
+                        <div id={titleId} className="m-0 text-sm sm:text-base font-bold tracking-tight text-textMain flex items-center gap-2">
                             {title}
                         </div>
                         <button
+                            type="button"
                             onClick={onClose}
                             className="p-2 text-textMuted hover:text-textMain hover:bg-hover rounded-xl transition-colors"
                             aria-label={t('common.close')}

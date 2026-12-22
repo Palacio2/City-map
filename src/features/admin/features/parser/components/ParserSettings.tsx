@@ -5,15 +5,14 @@ import { FormGroup, Input } from '@/features/admin/core/ui/Input';
 import { CustomSelect, SelectOption } from '@/shared/ui/CustomSelect';
 import { Button } from '@/features/admin/core/ui/Button';
 import { FaSyncAlt, FaFileCode, FaGlobe, FaCity, FaMapMarkedAlt } from 'react-icons/fa';
-import { EntityItem } from '../types';
-import { useParserContext } from '../context/ParserContext';
+import { useParserContext } from '../context/useParserContext';
 
 export default function ParserSettings() {
     const {
         country, setCountry,
         city, setCity,
         region, setRegion,
-        logic: { countries: countriesList, loadCities, availableFiles, loadAvailableFiles },
+        logic: { countries: countriesList, availableFiles, loadAvailableFiles },
         allowedCities: citiesList,
         pbfFile, setPbfFile
     } = useParserContext();
@@ -22,7 +21,7 @@ export default function ParserSettings() {
 
     const pbfOptions: SelectOption[] = useMemo(() => [
         { value: '', label: t('admin_parser.settings.select_pbf') },
-        ...availableFiles.map((file: string) => ({
+        ...availableFiles.map(file => ({
             value: file,
             label: file,
             icon: <FaFileCode className="text-primary text-xs" />
@@ -31,7 +30,7 @@ export default function ParserSettings() {
 
     const countryOptions: SelectOption[] = useMemo(() => [
         { value: '', label: t('admin_parser.settings.select_country') },
-        ...countriesList.map((c: EntityItem) => ({
+        ...countriesList.map(c => ({
             value: c.id,
             label: c.name,
             icon: <FaGlobe className="text-textMuted text-xs" />
@@ -40,7 +39,7 @@ export default function ParserSettings() {
 
     const cityOptions: SelectOption[] = useMemo(() => [
         { value: '', label: t('admin_parser.settings.select_city') },
-        ...citiesList.map((c: EntityItem) => ({
+        ...citiesList.map(c => ({
             value: c.id,
             label: c.name,
             icon: <FaCity className="text-textMuted text-xs" />
@@ -49,7 +48,7 @@ export default function ParserSettings() {
 
     const regionOptions: SelectOption[] = useMemo(() => [
         { value: '', label: t('admin_parser.settings.select_region') },
-        ...availableRegions.map((r: string) => ({ value: r, label: r, icon: <FaMapMarkedAlt className="text-textMuted text-xs" /> }))
+        ...availableRegions.map(r => ({ value: r, label: r, icon: <FaMapMarkedAlt className="text-textMuted text-xs" /> }))
     ], [availableRegions, t]);
 
     return (
@@ -59,11 +58,10 @@ export default function ParserSettings() {
                     options={countryOptions}
                     value={country?.id || ''}
                     onChange={(val) => {
-                        const c = countriesList.find((x: EntityItem) => x.id === val);
+                        const c = countriesList.find(x => x.id === val);
                         setCountry(c || null);
                         setCity(null);
                         setRegion('');
-                        if (val) loadCities(String(val));
                     }}
                 />
             </FormGroup>
@@ -74,7 +72,7 @@ export default function ParserSettings() {
                     value={city?.id || ''}
                     disabled={!country}
                     onChange={(val) => {
-                        const foundCity = citiesList.find((x: EntityItem) => x.id === val);
+                        const foundCity = citiesList.find(x => x.id === val);
                         setCity(foundCity || null);
                     }}
                 />

@@ -1,3 +1,4 @@
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { supabase } from '@/shared/api/supabaseClient';
 import type { LoginFormValues, RegisterFormValues } from '../validation';
 
@@ -48,5 +49,29 @@ export const signInWithProvider = async (provider: 'google') => {
       skipBrowserRedirect: false
     }
   });
+  if (error) throw error;
+};
+
+/** Reads the stored session and confirms with the server that its user still exists. */
+export const fetchVerifiedSession = async (): Promise<Session | null> => {
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!session) return null;
+
+  const { error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  return session;
+};
+
+/** Returns the unsubscribe function. The callback must stay synchronous and never await another Auth call. */
+export const subscribeToAuthChanges = (
+  onChange: (event: AuthChangeEvent, session: Session | null) => void
+): (() => void) => {
+  const { data: { subscription } } = supabase.auth.onAuthStateChange(onChange);
+  return () => subscription.unsubscribe();
+};
+
+export const signOutUser = async (): Promise<void> => {
+  const { error } = await supabase.auth.signOut();
   if (error) throw error;
 };

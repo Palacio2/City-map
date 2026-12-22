@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import InvestmentCalculator from './InvestmentCalculator';
-import { calculateInvestment } from '../../hooks/useInvestmentCalculator';
+import { calculateInvestment } from '../../utils/investment';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 afterEach(cleanup);

@@ -2,18 +2,17 @@ import { useState, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { fetchUserBillingHistory, cancelUserSubscription } from '../api/billingApi';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
-import { mapSupabaseError } from '@/shared/utils/errorHandler';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
+import { errorTextOr } from '../utils/errorText';
 
 const ITEMS_PER_PAGE = 5;
 
 export const useBillingHistory = (enabled = true) => {
   const { t } = useTranslation('db');
   const queryClient = useQueryClient();
-  const { subscription, updateSubscription, isLoading: isSubLoading } = useSubscription();
+  const { subscription, updateSubscription } = useSubscription();
 
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({});
   const [showCancelModal, setShowCancelModal] = useState<boolean>(false);
   const [selectedSubscriptionId, setSelectedSubscriptionId] = useState<string | null>(null);
   const [cancellationError, setCancellationError] = useState<string | null>(null);
@@ -39,7 +38,7 @@ export const useBillingHistory = (enabled = true) => {
       setCancellationError(null);
     },
     onError: (error: unknown) => {
-      setCancellationError(mapSupabaseError(error, t) || t('billing.errors.cancel'));
+      setCancellationError(errorTextOr(error, t, t('billing.errors.cancel')));
     }
   });
 
@@ -58,27 +57,22 @@ export const useBillingHistory = (enabled = true) => {
     if (!show) { setCancellationError(null); setSelectedSubscriptionId(null); }
   }, []);
 
-  const toggleRow = useCallback((id: string) => {
-    setExpandedItems(prev => ({ ...prev, [id]: !prev[id] }));
-  }, []);
+  const totalCount = data?.count || 0;
 
   return {
     history: data?.subscriptions || [],
-    totalCount: data?.count || 0,
+    totalCount,
+    totalPages: Math.ceil(totalCount / ITEMS_PER_PAGE),
     isLoading,
     isError,
     currentPage,
     setPage: setCurrentPage,
-    expandedItems,
-    toggleRow,
     showCancelModal,
     toggleModal,
     confirmCancellation,
     selectSubscriptionForCancellation,
     isCancelling: cancelMutation.isPending,
     cancellationError,
-    subscription,
-    isSubLoading,
-    t
+    subscription
   };
 };

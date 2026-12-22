@@ -1,57 +1,13 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaStar } from 'react-icons/fa';
-import { DynamicDistrictConfig } from '@/shared/config/districtFields'; 
-import { getValue, formatPrice, formatNumber, getCurrencyInfo } from '@/shared/utils/formatters';
-import { extractBaseVal, extractRating, TransformedDistrict } from '@/shared/utils/dataTransformers';
-import { buildCategoryRows, safeStringify, RowDef } from '@/shared/utils/comparisonHelpers';
-
-const FormattedRating = ({ value }: { value: unknown }) => {
-  if (value === null || value === undefined) return <>{'-'}</>;
-  return (
-    <span className="flex items-center justify-center gap-1 font-bold text-accent">
-      {Number(value).toFixed(1)} <FaStar className="text-xs" />
-    </span>
-  );
-};
-
-interface ComparisonTableProps {
-  readonly districts: TransformedDistrict[];
-  readonly config: DynamicDistrictConfig | null;
-}
+import { safeStringify } from '@/shared/utils/comparisonHelpers';
+import type { ComparisonTableProps } from '../../types/comparison';
+import { buildComparisonRows, getRowValue } from '../../utils/comparison';
+import FormattedRating from './FormattedRating';
 
 export default function ComparisonTable({ districts, config }: ComparisonTableProps) {
   const { t } = useTranslation('db');
-
-  const rows = useMemo(() => {
-    if (!districts.length) return [];
-    
-    const baseRows: RowDef[] = [
-      {
-        label: t(['common.fields.propertyPricePerSqm', 'propertyPricePerSqm'], { defaultValue: 'propertyPricePerSqm' }),
-        key: 'average_sale_price_sqm',
-        format: (_, d) => formatPrice(extractBaseVal(d, 'average_sale_price_sqm'), getCurrencyInfo(d.country))
-      },
-      {
-        label: t(['common.fields.average_rent_price', 'average_rent_price'], { defaultValue: 'average_rent_price' }),
-        key: 'average_rent_price',
-        format: (_, d) => formatPrice(extractBaseVal(d, 'average_rent_price'), getCurrencyInfo(d.country))
-      },
-      {
-        label: t(['common.fields.population', 'population'], { defaultValue: 'population' }),
-        key: 'population',
-        format: (_, d) => formatNumber(extractBaseVal(d, 'population'))
-      },
-    ];
-
-    if (!config) return baseRows;
-
-    const categoryRows = Object.values(config).flatMap(cat => 
-      buildCategoryRows(cat.key, cat, t, val => <FormattedRating value={val} />)
-    );
-
-    return [...baseRows, ...categoryRows];
-  }, [districts, config, t]);
+  const rows = useMemo(() => buildComparisonRows(config, t, val => <FormattedRating value={val} />), [config, t]);
 
   if (!districts.length) return null;
 
@@ -88,15 +44,7 @@ export default function ComparisonTable({ districts, config }: ComparisonTablePr
                   {row.label}
                 </td>
                 {districts.map((d, dIdx) => {
-                  let rawVal = null;
-                  if (['average_sale_price_sqm', 'average_rent_price', 'population'].includes(row.key || '')) {
-                      rawVal = extractBaseVal(d, row.key!);
-                  } else if (row.key?.startsWith('rating_')) {
-                      rawVal = extractRating(d, row.key.replace('rating_', ''));
-                  } else {
-                      rawVal = row.key ? getValue(d, row.key) : null;
-                  }
-                  
+                  const rawVal = getRowValue(d, row.key);
                   const displayVal = row.format ? row.format(rawVal, d) : safeStringify(rawVal);
                   
                   return (

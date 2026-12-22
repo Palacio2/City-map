@@ -1,6 +1,6 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { TranslateFn } from '@/shared/types/i18n.types';
 import FieldsManager from './FieldsManager';
 
 vi.mock('react-i18next', () => ({
@@ -20,11 +20,16 @@ vi.mock('../hooks/useFieldsManager', () => ({
 
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import { useFieldsManager } from '../hooks/useFieldsManager';
+import { initialFieldForm } from '../utils/fieldForm';
+import type { FieldRow } from '../types';
+
+const mockGuard = (guard: { canDo: (action: string) => boolean }) =>
+  vi.mocked(useActionGuard).mockReturnValue({ ...guard, isSuperAdmin: false });
 
 describe('FieldsManager Access Control', () => {
   const baseFields = [
     { id: '1', field_code: 'population', admin_label: 'Population', source_type: 'osm', is_active: true }
-  ];
+  ] as FieldRow[];
 
   const mockHandleAddNew = vi.fn();
   const mockHandleEdit = vi.fn();
@@ -32,23 +37,23 @@ describe('FieldsManager Access Control', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (useFieldsManager as any).mockReturnValue({
-      t: (key: string) => key,
+    vi.mocked(useFieldsManager).mockReturnValue({
+      t: ((key: string) => key) as TranslateFn,
       fields: baseFields,
       groups: [],
       isModalOpen: false,
       setIsModalOpen: vi.fn(),
       isLoading: false,
       isEditing: false,
-      formData: {},
+      formData: initialFieldForm,
       handleAddNew: mockHandleAddNew,
       handleEdit: mockHandleEdit,
       handleDelete: mockHandleDelete,
-    });
+    } as Partial<ReturnType<typeof useFieldsManager>> as ReturnType<typeof useFieldsManager>);
   });
 
   it('should render add button when having fields.add permission', () => {
-    (useActionGuard as any).mockReturnValue({
+    mockGuard({
       canDo: (action: string) => action === 'fields.add'
     });
 
@@ -57,7 +62,7 @@ describe('FieldsManager Access Control', () => {
   });
 
   it('should not render add button when missing fields.add permission', () => {
-    (useActionGuard as any).mockReturnValue({
+    mockGuard({
       canDo: () => false
     });
 
@@ -66,7 +71,7 @@ describe('FieldsManager Access Control', () => {
   });
 
   it('should render edit and delete buttons when having corresponding permissions', () => {
-    (useActionGuard as any).mockReturnValue({
+    mockGuard({
       canDo: (action: string) => action === 'fields.edit' || action === 'fields.delete'
     });
 
@@ -76,7 +81,7 @@ describe('FieldsManager Access Control', () => {
   });
 
   it('should not render edit and delete buttons when missing permissions', () => {
-    (useActionGuard as any).mockReturnValue({
+    mockGuard({
       canDo: () => false
     });
 

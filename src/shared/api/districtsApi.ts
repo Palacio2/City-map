@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient';
-import type { DistrictData } from '@/shared/utils/dataTransformers';
+import type { DistrictData } from '@/shared/types/district.types';
 
 export const fetchDistrictSearch = async (country: string, city: string, filters: Record<string, unknown>, signal?: AbortSignal): Promise<{ districts: DistrictData[]; total: number; originalTotal: number }> => {
   const { data, error } = await supabase.functions.invoke('get-districts', {

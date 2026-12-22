@@ -36,4 +36,18 @@ describe('public map content', () => {
         unmount();
         expect(mocks.map.removeLayer).toHaveBeenCalledWith(group);
     });
+
+    it('shows the configured icon when the POI type has no _count suffix', () => {
+        const config: DynamicDistrictConfig = {
+            education: {
+                key: 'education', labelKey: 'education', icon: 'E', isPremium: false,
+                ratingDbKey: 'education_rating',
+                fields: [{ key: 'schools_count', dbKey: 'schools_count', type: 'boolean', icon: 'school-icon' }],
+            },
+        };
+        render(<MapMarkers pois={[{ type: 'schools', coord: [52, 21] }]} config={config} />);
+        const group = mocks.map.addLayer.mock.calls[0][0] as L.MarkerClusterGroup;
+        const marker = group.getLayers()[0] as L.Marker;
+        expect(marker.getIcon().createIcon().textContent).toBe('school-icon');
+    });
 });

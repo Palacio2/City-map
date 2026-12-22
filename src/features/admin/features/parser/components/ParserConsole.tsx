@@ -1,36 +1,24 @@
 import { useEffect, useRef, useMemo } from 'react';
-import { Button } from '@/features/admin/core/ui/Button';
 import { useTranslation } from 'react-i18next';
 import { FaPlay, FaDownload, FaTrashAlt, FaTerminal } from 'react-icons/fa';
-import { LogItem } from '../types';
-import { useParserContext } from '../context/ParserContext';
+import { Button } from '@/features/admin/core/ui/Button';
 import { Loader } from '@/features/admin/core/ui/Loader';
-import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
+import { useParserContext } from '../context/useParserContext';
+
+const MAX_VISIBLE_LOGS = 500;
 
 export default function ParserConsole() {
     const {
-        logic: { logs = [], isParsing, clearLogs, downloadLogs, loading },
-        handleStartParser, parserConfig, city, pbfFile, selectedDistrictIds
+        logic: { logs, isParsing, clearLogs, downloadLogs },
+        handleStartParser, isStartDisabled, selectedDistricts
     } = useParserContext();
-    const { canDo } = useActionGuard();
-
-    const onClear = clearLogs;
-    const onDownload = downloadLogs;
-    const onStartClick = () => handleStartParser(parserConfig);
-    const isStartDisabled = isParsing || loading || !city || selectedDistrictIds.length === 0 || !pbfFile || !canDo('parser.run_offline');
-    const selectedCount = selectedDistrictIds.length;
-
     const { t } = useTranslation('db');
     const consoleRef = useRef<HTMLDivElement>(null);
-
-    const displayLogs = useMemo(() => {
-        return logs.slice(0, 500);
-    }, [logs]);
+    const selectedCount = selectedDistricts.length;
+    const displayLogs = useMemo(() => logs.slice(0, MAX_VISIBLE_LOGS), [logs]);
 
     useEffect(() => {
-        if (consoleRef.current) {
-            consoleRef.current.scrollTop = 0;
-        }
+        if (consoleRef.current) consoleRef.current.scrollTop = 0;
     }, [displayLogs]);
 
     return (
@@ -44,7 +32,7 @@ export default function ParserConsole() {
                 </div>
                 <div className="flex items-center gap-2">
                     <button
-                        onClick={onClear}
+                        onClick={clearLogs}
                         disabled={logs.length === 0}
                         className="p-1.5 text-textMuted hover:text-textMain disabled:opacity-30 transition-colors rounded-lg text-xs flex items-center gap-1"
                         title={t('admin_parser.console.clear')}
@@ -53,7 +41,7 @@ export default function ParserConsole() {
                         <span className="hidden sm:inline">{t('admin_parser.console.clear')}</span>
                     </button>
                     <button
-                        onClick={onDownload}
+                        onClick={downloadLogs}
                         disabled={logs.length === 0}
                         className="p-1.5 text-textMuted hover:text-textMain disabled:opacity-30 transition-colors rounded-lg text-xs flex items-center gap-1"
                         title={t('admin_parser.console.download')}
@@ -64,7 +52,7 @@ export default function ParserConsole() {
                     <Button
                         variant="success"
                         size="sm"
-                        onClick={onStartClick}
+                        onClick={() => handleStartParser()}
                         disabled={isStartDisabled}
                     >
                         <FaPlay className="text-[10px]" />
@@ -89,7 +77,7 @@ export default function ParserConsole() {
                     </div>
                 ) : (
                     <div className="flex flex-col gap-1">
-                        {displayLogs.map((log: LogItem) => (
+                        {displayLogs.map(log => (
                             <div key={log.id} className="flex gap-3 hover:bg-slate-800/40 px-1.5 py-0.5 rounded-sm transition-colors break-words">
                                 {log.time && <span className="text-slate-500 shrink-0 select-none">[{log.time}]</span>}
                                 <span className={

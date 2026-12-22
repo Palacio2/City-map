@@ -1,32 +1,15 @@
-import { supabase } from '@/shared/api/supabaseClient';
+import { invokeAdminApi } from '@/features/admin/core/api/adminApiClient';
+import type { AiLogItem, AuditLogItem } from '@/features/admin/core/types/ui.types';
+
+const LOGS_ENDPOINT = 'admin-logs-manage';
 
 export const adminLogsApi = {
-    getAiLogs: async (limit: number = 50) => {
-        const { data, error } = await supabase.functions.invoke('admin-logs-manage', {
-            body: { action: 'get_ai_logs', limit }
-        });
-        if (error) throw error;
-        return data.data || [];
-    },
+    getAiLogs: async (limit: number = 50) =>
+        await invokeAdminApi<AiLogItem[] | null>(LOGS_ENDPOINT, { action: 'get_ai_logs', limit }) ?? [],
 
-    insertAiLog: async (log: Record<string, unknown>) => {
-        const { error } = await supabase.functions.invoke('admin-logs-manage', {
-            body: { action: 'insert_ai_log', log }
-        });
-        if (error) throw error;
-    },
+    insertAiLog: (log: Record<string, unknown>) =>
+        invokeAdminApi(LOGS_ENDPOINT, { action: 'insert_ai_log', log }),
 
-    getAuditLogs: async (limit: number = 100, selectedDate?: string) => {
-        const { data, error } = await supabase.functions.invoke('admin-logs-manage', {
-            body: { action: 'get_audit_logs', limit, selectedDate }
-        });
-        if (error) throw error;
-        return data.data || [];
-    },
-
-    getAdminUsersList: async () => {
-        const { data, error } = await supabase.functions.invoke('admin-users-list');
-        if (error) throw error;
-        return data.users || [];
-    },
+    getAuditLogs: async (limit: number = 100, selectedDate?: string) =>
+        await invokeAdminApi<AuditLogItem[] | null>(LOGS_ENDPOINT, { action: 'get_audit_logs', limit, selectedDate }) ?? [],
 };

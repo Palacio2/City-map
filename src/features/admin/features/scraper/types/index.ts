@@ -1,5 +1,6 @@
-export interface ScraperRule {
-    id: string;
+export type ScraperRuleForm = {
+    /** Absent until the server stores the rule. */
+    id?: string;
     country_code: string;
     platform: string;
     type: string;
@@ -11,5 +12,6 @@ export interface ScraperRule {
     sqm_regex: string;
     min_sqm: number;
     max_sqm: number;
-    [key: string]: unknown;
-}
+};
+
+export type ScraperRule = ScraperRuleForm & { id: string };

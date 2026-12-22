@@ -1,8 +1,5 @@
 import type { User } from '@supabase/supabase-js';
 
-export const SUPPORTED_LANGUAGES = ['uk', 'en', 'pl'] as const;
-export type SupportedLanguage = typeof SUPPORTED_LANGUAGES[number];
-
 export interface HeaderNavProps {
   isAuthenticated: boolean;
   user: User | null;
@@ -14,11 +11,9 @@ export interface HeaderDesktopProps {
   toggleTheme: () => void;
   isAuthenticated: boolean;
   isPremium: boolean;
-  isRealtor: boolean;
-  hasConsent: boolean;
+  canUseAi: boolean;
   handleAiClick: () => void;
   handleAuthClick: () => void;
-  iconBtnClass: string;
 }
 
 export interface HeaderMobileProps extends HeaderDesktopProps {

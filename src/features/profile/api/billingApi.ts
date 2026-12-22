@@ -15,8 +15,9 @@ export const fetchUserBillingHistory = async (page: number, limit: number, signa
     body: JSON.stringify({ page, limit })
   });
 
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Failed to fetch billing history');
+  // A gateway failure may answer with HTML instead of JSON.
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) throw new Error(data?.error || 'Failed to fetch billing history');
 
   return data;
 };
@@ -34,6 +35,6 @@ export const cancelUserSubscription = async (subscriptionId: string): Promise<vo
     body: JSON.stringify({ action: 'cancel', subscriptionId })
   });
 
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Failed to cancel subscription');
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) throw new Error(data?.error || 'Failed to cancel subscription');
 };

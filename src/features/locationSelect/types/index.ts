@@ -1,4 +1,4 @@
-import { ReactNode, FormEvent } from 'react';
+import type { ReactNode, FormEvent } from 'react';
 
 export interface SelectOption {
   label: string;
@@ -31,8 +31,6 @@ export interface PopularCityItem {
   id: string;
   city: string;
   country: string;
-  tagKey?: string;
-  fallbackTag?: string;
   districtsCount?: number;
   visits?: number;
   is_available?: boolean;
@@ -49,6 +47,8 @@ export interface LocationComboboxProps {
   id?: string;
   label?: string;
   badge?: string;
+  /** The options could not be loaded; an empty list is then a failure, not "no results". */
+  hasError?: boolean;
 }
 
 export interface LocationDualSelectorProps {
@@ -61,6 +61,8 @@ export interface LocationDualSelectorProps {
   onSubmit: (e: FormEvent) => void;
   isLoadingCountries: boolean;
   isLoadingCities: boolean;
+  isCountriesError: boolean;
+  isCitiesError: boolean;
 }
 
 export interface PopularLocationsProps {
@@ -90,12 +92,10 @@ export interface UseComboboxFilterProps {
 }
 
 export interface UseCityCountryDataReturn {
-  countries: Array<{ value: string; label?: string; is_available?: boolean }>;
-  cities: Array<{ value: string; name?: string; is_available?: boolean }>;
   countryOptions: SelectOption[];
   cityOptions: SelectOption[];
   isLoadingCountries: boolean;
   isLoadingCities: boolean;
-  isError: boolean;
-  refetchCountries: () => void;
+  isCountriesError: boolean;
+  isCitiesError: boolean;
 }

@@ -1,7 +1,5 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MapContainer, TileLayer, GeoJSON, useMap } from 'react-leaflet';
-import L from 'leaflet';
+import { MapContainer, TileLayer, GeoJSON } from 'react-leaflet';
 import type { GeoJsonObject } from 'geojson';
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
@@ -9,50 +7,21 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { FiX, FiFilter } from 'react-icons/fi';
 import Loader from '@/shared/ui/Loader';
 import { useGeoMapData } from '../hooks/useGeoMapData';
+import type { DistrictGeoMapModalProps } from '../types/geo';
 import { GeoMapSidebar } from './GeoMapSidebar';
+import { LoadError } from './LoadError';
 import { MapMarkers } from './MapMarkers';
-import type { ProcessedGeoData, DistrictGeoMapModalProps } from '../types/geo';
-import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
+import { MapUpdater } from './MapUpdater';
 
 const GEOJSON_STYLE = { color: '#c5a47e', weight: 3, fillColor: '#c5a47e', fillOpacity: 0.15, dashArray: '6, 6' };
-
-const getEmojiForType = (type: string, config: DynamicDistrictConfig | null): string => {
-  if (!config || !type) return '📍';
-  const searchType = type.endsWith('_count') ? type : `${type}_count`;
-  const exactType = type.replace('_count', '');
-  for (const category of Object.values(config)) {
-    const field = category.fields.find(f => f.dbKey === searchType || f.dbKey === exactType || f.dbKey === type);
-    if (field && field.icon) return field.icon;
-  }
-  return '📍';
-};
-
-const MapUpdater = ({ geoData }: { readonly geoData: ProcessedGeoData | null }) => {
-  const map = useMap();
-  useEffect(() => {
-    if (!geoData || !map) return;
-    let bounds: L.LatLngBounds | null = null;
-    if (geoData.geojson) {
-      bounds = L.geoJSON(geoData.geojson as GeoJsonObject).getBounds();
-    } else if (geoData.poi_data && geoData.poi_data.length > 0) {
-      bounds = L.latLngBounds(geoData.poi_data.map(p => p.coord));
-    }
-    if (bounds?.isValid()) {
-      const timer = setTimeout(() => {
-        map.invalidateSize();
-        map.fitBounds(bounds as L.LatLngBounds, { padding: [30, 30], maxZoom: 16 });
-      }, 250);
-      return () => clearTimeout(timer);
-    }
-  }, [geoData, map]);
-  return null;
-};
 
 export default function DistrictGeoMapModal({ isOpen, onClose, districtId, districtName }: DistrictGeoMapModalProps) {
   const { t } = useTranslation('db');
   const {
     geoData,
     isLoading,
+    error,
+    refetch,
     availableTypes,
     filteredPois,
     activeFilters,
@@ -64,7 +33,6 @@ export default function DistrictGeoMapModal({ isOpen, onClose, districtId, distr
   } = useGeoMapData(districtId, isOpen);
 
   if (!isOpen) return null;
-  const safeGeoData = geoData ?? null;
 
   let mapContent;
   if (isLoading) {
@@ -73,7 +41,9 @@ export default function DistrictGeoMapModal({ isOpen, onClose, districtId, distr
         <Loader />
       </div>
     );
-  } else if (availableTypes.length === 0 && !safeGeoData?.geojson) {
+  } else if (error) {
+    mapContent = <LoadError onRetry={refetch} />;
+  } else if (availableTypes.length === 0 && !geoData?.geojson) {
     mapContent = (
       <div className="w-full h-full flex items-center justify-center bg-surface font-heading text-textSecondary text-xl">
         {t('district.status.no_data')}
@@ -85,12 +55,12 @@ export default function DistrictGeoMapModal({ isOpen, onClose, districtId, distr
         <GeoMapSidebar
           availableTypes={availableTypes}
           activeFilters={activeFilters}
-          geoData={safeGeoData}
+          geoData={geoData}
           isMobileFilterOpen={isMobileFilterOpen}
           setIsMobileFilterOpen={setIsMobileFilterOpen}
           toggleAll={toggleAll}
           toggleFilter={toggleFilter}
-          getEmojiForType={(type) => getEmojiForType(type, config)}
+          config={config}
         />
         <div className="flex-1 relative h-full">
           {availableTypes.length > 0 && (
@@ -104,8 +74,8 @@ export default function DistrictGeoMapModal({ isOpen, onClose, districtId, distr
           )}
           <MapContainer center={[52, 19]} zoom={6} className="w-full h-full z-0" zoomControl={true} maxZoom={18}>
             <TileLayer url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png" />
-            <MapUpdater geoData={safeGeoData} />
-            {Boolean(safeGeoData?.geojson) && <GeoJSON data={safeGeoData!.geojson as GeoJsonObject} style={GEOJSON_STYLE} />}
+            <MapUpdater geoData={geoData} />
+            {Boolean(geoData?.geojson) && <GeoJSON data={geoData!.geojson as GeoJsonObject} style={GEOJSON_STYLE} />}
             <MapMarkers pois={filteredPois} config={config} />
           </MapContainer>
         </div>

@@ -3,9 +3,15 @@ import { useLocation } from 'react-router-dom';
 import { ANALYTICS_CONSENT_EVENT, hasAnalyticsConsent } from '@/shared/utils/analyticsConsent';
 
 type AnalyticsWindow = Window & {
-  dataLayer?: unknown[][];
+  dataLayer?: ArrayLike<unknown>[];
   gtag?: (...args: unknown[]) => void;
 } & Record<`ga-disable-${string}`, boolean>;
+// gtag.js executes a queued command only when it is an Arguments object; a plain array is ignored.
+// The rest parameter exists for callers' types.
+function gtag(..._args: unknown[]) {
+  // eslint-disable-next-line prefer-rest-params -- required by the gtag.js queue protocol, see above
+  (window as unknown as AnalyticsWindow).dataLayer!.push(arguments);
+}
 const configuredIds = new Set<string>();
 
 export const useGoogleAnalytics = (measurementId: string | undefined) => {
@@ -29,7 +35,7 @@ export const useGoogleAnalytics = (measurementId: string | undefined) => {
     if (!consent || !publicPage) return;
     if (!configuredIds.has(measurementId)) {
       analytics.dataLayer ??= [];
-      analytics.gtag ??= (...args: unknown[]) => { analytics.dataLayer!.push(args); };
+      analytics.gtag ??= gtag;
       analytics.gtag('js', new Date());
       analytics.gtag('config', measurementId, { send_page_view: false, allow_google_signals: false,
         allow_ad_personalization_signals: false, page_location: `${window.location.origin}${page}`,

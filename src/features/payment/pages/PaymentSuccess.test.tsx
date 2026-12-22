@@ -5,9 +5,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import PaymentSuccess from './PaymentSuccess';
 import { fetchCheckoutStatus } from '../api/paymentApi';
 const update = vi.hoisted(() => vi.fn(async () => {}));
-vi.mock('@/features/auth/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'user' } }) }));
+vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => ({ user: { id: 'user' } }) }));
 vi.mock(
-  '@/features/subscription/context/SubscriptionContext',
+  '@/features/subscription/context/useSubscription',
   () => ({ useSubscription: () => ({ updateSubscription: update }) }),
 );
 vi.mock(

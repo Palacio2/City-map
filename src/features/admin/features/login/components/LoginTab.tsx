@@ -6,7 +6,7 @@ import AdminSidebarInfo from './AdminSidebarInfo';
 import CredentialsForm from './CredentialsForm';
 import MfaSetupForm from './MfaSetupForm';
 import MfaVerifyForm from './MfaVerifyForm';
-import { useAdminAuth } from '@/features/admin/core/hooks/useAdminAuth';
+import { useAdminAuth } from '../hooks/useAdminAuth';
 
 export default function LoginTab() {
   const { t } = useTranslation('db');
@@ -74,7 +74,7 @@ export default function LoginTab() {
           </div>
 
           {error && (
-            <div className="bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/40 text-xs p-2.5 rounded-xl mb-4 font-semibold text-center">
+            <div role="alert" className="bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/40 text-xs p-2.5 rounded-xl mb-4 font-semibold text-center">
               {error}
             </div>
           )}

@@ -1,7 +1,6 @@
-import { subscriptionPlans } from '../config/subscriptionPlans';
+import { isPaidPlan, subscriptionPlans } from '../config/subscriptionPlans';
 import type { PaidSubscription, SubscriptionData } from '../types';
 
-const paidPlans = ['weekly', 'premium', 'realtor'];
 const hierarchy: Record<string, string[]> = {
   free: ['free'], weekly: ['weekly'], premium: ['weekly', 'premium'], realtor: ['weekly', 'premium', 'realtor'],
 };
@@ -11,7 +10,7 @@ export function normalizeSubscription(value: unknown, now = Date.now()): Subscri
   const plan = typeof data.plan === 'string' ? data.plan : 'free';
   const expiresAt = typeof data.expiresAt === 'string' ? data.expiresAt : null;
   const expiry = expiresAt ? Date.parse(expiresAt) : NaN;
-  const active = paidPlans.includes(plan) && ['active', 'trialing'].includes(String(data.status))
+  const active = isPaidPlan(plan) && ['active', 'trialing'].includes(String(data.status))
     && data.isExpired !== true && Number.isFinite(expiry) && expiry > now;
   const effectivePlan = active ? plan : 'free';
   const features = [...new Set(hierarchy[effectivePlan].flatMap(key => subscriptionPlans[key].features))];
@@ -21,7 +20,7 @@ export function normalizeSubscription(value: unknown, now = Date.now()): Subscri
   const paidSubscriptions: PaidSubscription[] = [];
   if (Array.isArray(data.paidSubscriptions)) {
     for (const row of data.paidSubscriptions) {
-      if (!row || typeof row !== 'object' || !uuid(row.id) || !paidPlans.includes(row.plan)
+      if (!row || typeof row !== 'object' || !uuid(row.id) || !isPaidPlan(row.plan)
         || !['active', 'trialing', 'past_due', 'unpaid', 'paused', 'incomplete'].includes(row.status)
         || paidSubscriptions.some(item => item.id === row.id)) continue;
       paidSubscriptions.push({ id: row.id, plan: row.plan, status: row.status,

@@ -4,6 +4,7 @@ import { FaTrashAlt } from 'react-icons/fa';
 import { useFormat } from '@/shared/hooks/useFormat';
 import { extractBaseVal } from '@/shared/utils/dataTransformers';
 import type { FavoriteDistrictCardProps } from '../types';
+import { getAverageScore, getCategoryScores, getScoreTextClass } from '../utils/districtScores';
 
 export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryClick, onRemove }: FavoriteDistrictCardProps) => {
   const { t } = useTranslation('db');
@@ -16,33 +17,9 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
 
   const price = extractBaseVal(district, 'average_sale_price_sqm');
 
-  const visibleStats = useMemo(() => {
-    if (!district.filterData) return [];
-    return Object.keys(district.filterData)
-      .filter(k => k !== 'general')
-      .map(key => {
-        const catData = district.filterData![key] as { key?: string; icon?: string; rating?: number };
-        if (!catData || !('rating' in catData)) return null;
-        return {
-          key: catData.key as string,
-          icon: catData.icon || '',
-          rating: Number(catData.rating) || 0
-        };
-      })
-      .filter((item): item is { key: string; icon: string; rating: number } => Boolean(item));
-  }, [district.filterData]);
-
-  const avgScore = useMemo(() => {
-    if (!visibleStats.length) return null;
-    const sum = visibleStats.reduce((acc, s) => acc + s.rating, 0);
-    return (sum / visibleStats.length).toFixed(1);
-  }, [visibleStats]);
-
-  const getScoreClasses = (score: number) => {
-    if (score >= 8.0) return 'text-teal-700 bg-teal-50 border-teal-200 dark:text-cyan-400 dark:bg-cyan-950/40 dark:border-cyan-500/30';
-    if (score >= 5.5) return 'text-amber-700 bg-amber-50 border-amber-200 dark:text-amber-400 dark:bg-amber-950/40 dark:border-amber-500/30';
-    return 'text-rose-700 bg-rose-50 border-rose-200 dark:text-rose-400 dark:bg-rose-950/40 dark:border-rose-500/30';
-  };
+  const scores = useMemo(() => getCategoryScores(district.filterData), [district.filterData]);
+  const avgScore = getAverageScore(scores);
+  const topStats = [...scores].sort((a, b) => b.rating - a.rating).slice(0, 4);
 
   const getTranslatedLabel = (key: string) => {
     return t([
@@ -61,6 +38,8 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
       tabIndex={0}
       role="button"
       onKeyDown={(e) => {
+        // Keys pressed on the nested buttons belong to those buttons.
+        if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onClick(district);
@@ -123,36 +102,30 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
 
         {/* Categories Grid or Top stats */}
         <div className="grid gap-2 grid-cols-2 mt-auto">
-          {(() => {
-            const topStats = [...visibleStats].sort((a, b) => b.rating - a.rating).slice(0, 4);
-            if (topStats.length === 0) {
-              return (
-                <div className="col-span-2 text-xs text-textSecondary text-center italic py-2">
-                  {t('district.status.no_data', { defaultValue: '—' })}
-                </div>
-              );
-            }
-            return topStats.map((stat) => (
-              <button
-                key={stat.key}
-                type="button"
-                className="flex items-center justify-between text-[11px] sm:text-xs bg-hover dark:bg-white/5 px-2 py-1.5 rounded-lg group/item border border-transparent hover:border-accent/30 transition-colors"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onCategoryClick(district, stat.key);
-                }}
-                title={getTranslatedLabel(stat.key)}
-              >
-                <span className="text-textSecondary flex items-center gap-1.5 truncate group-hover/item:text-textMain transition-colors">
-                  <span className="text-accent text-[10px]">{stat.icon || '📌'}</span>
-                  <span className="truncate max-w-[50px] sm:max-w-[60px]">{getTranslatedLabel(stat.key)}</span>
-                </span>
-                <span className={`font-bold shrink-0 ml-1.5 ${getScoreClasses(stat.rating).split(' ')[0]}`}>
-                  {stat.rating.toFixed(1)}
-                </span>
-              </button>
-            ));
-          })()}
+          {topStats.length === 0 ? (
+            <div className="col-span-2 text-xs text-textSecondary text-center italic py-2">
+              {t('district.status.no_data', { defaultValue: '—' })}
+            </div>
+          ) : topStats.map((stat) => (
+            <button
+              key={stat.key}
+              type="button"
+              className="flex items-center justify-between text-[11px] sm:text-xs bg-hover dark:bg-white/5 px-2 py-1.5 rounded-lg group/item border border-transparent hover:border-accent/30 transition-colors"
+              onClick={(e) => {
+                e.stopPropagation();
+                onCategoryClick(district, stat.key);
+              }}
+              title={getTranslatedLabel(stat.key)}
+            >
+              <span className="text-textSecondary flex items-center gap-1.5 truncate group-hover/item:text-textMain transition-colors">
+                <span className="text-accent text-[10px]">{stat.icon || '📌'}</span>
+                <span className="truncate max-w-[50px] sm:max-w-[60px]">{getTranslatedLabel(stat.key)}</span>
+              </span>
+              <span className={`font-bold shrink-0 ml-1.5 ${getScoreTextClass(stat.rating)}`}>
+                {stat.rating.toFixed(1)}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
     </article>

@@ -38,11 +38,7 @@ export const ProfileHeader = ({ profile }: ProfileHeaderProps) => {
       {/* Avatar (overlapping banner) */}
       <div className="relative -mt-14 sm:-mt-16 mb-4 z-10">
         <div className="relative rounded-full p-1.5 bg-surface shadow-md">
-          <AvatarUpload 
-            uid={profile.id} 
-            url={profile.avatar_url} 
-            onUpload={() => {}} 
-          />
+          <AvatarUpload uid={profile.id} url={profile.avatar_url} />
         </div>
       </div>
 

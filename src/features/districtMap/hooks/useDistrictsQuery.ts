@@ -1,30 +1,45 @@
-import { useQuery, UseQueryResult } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchDistrictSearch } from '@/shared/api/districtsApi';
-import { transformDistrictsForDisplay, TransformedDistrict } from '@/shared/utils/dataTransformers';
+import { transformDistrictsForDisplay } from '@/shared/utils/dataTransformers';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
 import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
-import type { Filters } from '@/features/filters/utils/filterLogic';
+import type { Filters } from '@/features/filters/types';
+import { toSearchFilters } from '../utils/searchFilters';
 
-type DistrictSearch = { districts: TransformedDistrict[]; total: number; originalTotal: number };
-export const useDistrictsQuery = (country?: string, city?: string, filters: Filters = {}): UseQueryResult<DistrictSearch, Error> => {
-  const { config } = useFiltersConfig();
+type RawDistrictSearch = Awaited<ReturnType<typeof fetchDistrictSearch>>;
+
+export const useDistrictsQuery = (country: string | undefined, city: string | undefined, filters: Filters) => {
+  const queryClient = useQueryClient();
+  const { config, error: configError } = useFiltersConfig();
   const { isFree, isRealtor } = useSubscription();
+  const searchFilters = toSearchFilters(filters, config);
 
-  return useQuery({
-    queryKey: ['districts', country, city, isFree, isRealtor, filters],
-    queryFn: async ({ signal }): Promise<DistrictSearch> => {
-      if (!country || !city || !config) return { districts: [], total: 0, originalTotal: 0 };
-      
-      const active = Object.fromEntries(Object.entries(filters).flatMap(([group, values]) =>
-        Object.entries(values).filter(([,value]) => value != null && value !== '' && value !== false && value !== 'any')
-          .map(([key,value]) => [config[group]?.fields.find(field => field.key === key)?.dbKey ?? key, value])));
-      const data = await fetchDistrictSearch(country, city, active, signal);
-      
-      return { ...data, districts: transformDistrictsForDisplay(data.districts, config, { isFree, isRealtor }) };
-    },
-    enabled: !!country && !!city && !!config, 
+  // The cache holds the raw response, so a changed field config re-applies permissions without a refetch.
+  const select = useCallback((data: RawDistrictSearch) => ({
+    ...data, districts: transformDistrictsForDisplay(data.districts, config, { isFree, isRealtor }),
+  }), [config, isFree, isRealtor]);
+
+  const { data, isPending, error, refetch: refetchDistricts } = useQuery({
+    queryKey: ['districts', country, city, isFree, isRealtor, searchFilters],
+    queryFn: ({ signal }) => fetchDistrictSearch(country!, city!, searchFilters, signal),
+    select,
+    enabled: !!country && !!city && !!config,
     staleTime: 15 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     retry: 1,
   });
+
+  // The search waits for the config: a failed config is an error, not an empty city.
+  const blockingConfigError = config ? null : configError;
+  const refetch = () => blockingConfigError
+    ? queryClient.refetchQueries({ queryKey: ['filtersConfig'] })
+    : refetchDistricts();
+
+  return {
+    data,
+    isLoading: isPending && !blockingConfigError,
+    error: blockingConfigError ?? error,
+    refetch,
+  };
 };

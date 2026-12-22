@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { FiX, FiCheck } from 'react-icons/fi';
 import type { GeoMapSidebarProps } from '../types/geo';
+import { getPoiEmoji, getPoiLabel } from '../utils/poiDisplay';
 
 export const GeoMapSidebar = ({
   availableTypes,
@@ -10,7 +11,7 @@ export const GeoMapSidebar = ({
   setIsMobileFilterOpen,
   toggleAll,
   toggleFilter,
-  getEmojiForType,
+  config,
 }: GeoMapSidebarProps) => {
   const { t } = useTranslation('db');
 
@@ -76,17 +77,7 @@ export const GeoMapSidebar = ({
         {availableTypes.map(type => {
           const isActive = activeFilters.includes(type);
           const count = (geoData?.poi_data || []).filter(p => p.type === type).length;
-          const withCount = type.endsWith('_count') ? type : `${type}_count`;
-          const withoutCount = type.replace('_count', '');
-          
-          const translatedName = t([
-            `common.fields.${withCount}`,
-            withCount,
-            `common.fields.${withoutCount}`,
-            withoutCount
-          ], {
-            defaultValue: withoutCount
-          });
+          const { keys, defaultValue } = getPoiLabel(type);
 
           return (
             <button
@@ -94,12 +85,13 @@ export const GeoMapSidebar = ({
               type="button"
               className={`flex items-center p-3 rounded-lg cursor-pointer transition-colors border w-full text-left outline-hidden hover:bg-hover ${isActive ? 'bg-hover border-borderClient shadow-xs' : 'bg-transparent border-transparent'}`}
               onClick={() => toggleFilter(type)}
+              aria-pressed={isActive}
             >
               <div className={`w-5 h-5 rounded-md border-2 mr-3 flex items-center justify-center transition-colors ${isActive ? 'bg-accent border-accent text-white' : 'bg-transparent border-borderClient'}`}>
                 {isActive && <FiCheck size={14} />}
               </div>
-              <span className="text-xl mr-3 leading-none" aria-hidden="true">{getEmojiForType(type)}</span>
-              <span className="font-body text-[0.95rem] text-textMain font-medium capitalize flex-1">{translatedName}</span>
+              <span className="text-xl mr-3 leading-none" aria-hidden="true">{getPoiEmoji(type, config)}</span>
+              <span className="font-body text-[0.95rem] text-textMain font-medium capitalize flex-1">{t(keys, { defaultValue })}</span>
               <span className="text-[0.85rem] text-textSecondary font-bold bg-borderClient/30 px-2 py-0.5 rounded-full">{count}</span>
             </button>
           );

@@ -1,7 +1,8 @@
-
+import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 
 export interface PoiData {
   type: string;
+  /** Leaflet order: [latitude, longitude]. */
   coord: [number, number];
 }
 
@@ -18,7 +19,12 @@ export interface GeoMapSidebarProps {
   readonly setIsMobileFilterOpen: (open: boolean) => void;
   readonly toggleAll: () => void;
   readonly toggleFilter: (type: string) => void;
-  readonly getEmojiForType: (type: string) => string;
+  readonly config: DynamicDistrictConfig | null;
+}
+
+export interface MapMarkersProps {
+  readonly pois: PoiData[];
+  readonly config: DynamicDistrictConfig | null;
 }
 
 export interface DistrictGeoMapModalProps {
