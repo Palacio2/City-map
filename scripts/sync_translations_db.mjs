@@ -95,6 +95,7 @@ async function fetchDbKeys() {
     const { data, error } = await supabase
       .from('translations')
       .select('translation_key')
+      .order('translation_key')
       .range(from, from + limit - 1);
 
     if (error) throw error;

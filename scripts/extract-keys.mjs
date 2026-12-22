@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { listSourceFiles } from './lib/sourceFiles.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,22 +19,7 @@ const OUTPUT_FILE = path.join(SRC_PATH, 'features/admin/features/translations/da
  */
 const KEY_REGEX = /(?:^|[^a-zA-Z0-9_$])t\(['"`]([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9._:]+)*)/g;
 
-function getFiles(dir) {
-    let results = [];
-    if (!fs.existsSync(dir)) return results;
-    const list = fs.readdirSync(dir);
-    list.forEach(file => {
-        const filePath = path.join(dir, file);
-        if (filePath.includes('node_modules') || filePath.includes('dist')) return;
-        const stat = fs.statSync(filePath);
-        if (stat && stat.isDirectory()) {
-            results = results.concat(getFiles(filePath));
-        } else if (filePath.match(/\.(js|jsx|ts|tsx|mjs)$/)) {
-            results.push(filePath);
-        }
-    });
-    return results;
-}
+const SOURCE_FILE = /\.(js|jsx|ts|tsx|mjs)$/;
 
 console.log('--- Ініціалізація пошуку ключів ---');
 console.log('Шлях до SRC:', SRC_PATH);
@@ -92,37 +78,22 @@ const keys = new Set([
     'admin_roles.actions.notifications_send',
     'admin_roles.desc.audit'
 ]);
-const allFiles = [...getFiles(SRC_PATH), ...getFiles(SERVER_PATH)];
+const allFiles = [SRC_PATH, SERVER_PATH].flatMap(dir => listSourceFiles(dir, SOURCE_FILE));
 
 console.log(`Проскановано файлів: ${allFiles.length}`);
 
-allFiles.forEach(file => {
-    try {
-        const content = fs.readFileSync(file, 'utf8');
-        let match;
-        KEY_REGEX.lastIndex = 0; 
-        
-        while ((match = KEY_REGEX.exec(content)) !== null) {
-            const key = match[1];
-            // ФІЛЬТР: Ключ повинен містити крапку (структура abc.xyz) 
-            // і не бути просто технічним словом
-            if (key.includes('.') && key.length > 3) {
-                keys.add(key);
-            }
-        }
-    } catch (err) {}
-});
-
-try {
-    // Сортуємо ключі за алфавітом для зручності
-    const sortedKeys = Array.from(keys).sort();
-    
-    fs.writeFileSync(OUTPUT_FILE, JSON.stringify(sortedKeys, null, 2));
-    
-    console.log('-----------------------------------');
-    console.log(`✅ Успішно! Знайдено унікальних ключів/префіксів: ${keys.size}`);
-    console.log(`📂 Файл оновлено: ${path.relative(ROOT_PATH, OUTPUT_FILE)}`);
-    console.log('-----------------------------------');
-} catch (err) {
-    console.error('❌ Помилка запису файлу:', err);
+for (const file of allFiles) {
+    for (const [, key] of fs.readFileSync(file, 'utf8').matchAll(KEY_REGEX)) {
+        // ФІЛЬТР: Ключ повинен містити крапку (структура abc.xyz)
+        // і не бути просто технічним словом
+        if (key.includes('.') && key.length > 3) keys.add(key);
+    }
 }
+
+// Сортуємо ключі за алфавітом для зручності
+fs.writeFileSync(OUTPUT_FILE, JSON.stringify([...keys].sort(), null, 2));
+
+console.log('-----------------------------------');
+console.log(`✅ Успішно! Знайдено унікальних ключів/префіксів: ${keys.size}`);
+console.log(`📂 Файл оновлено: ${path.relative(ROOT_PATH, OUTPUT_FILE)}`);
+console.log('-----------------------------------');

@@ -66,9 +66,11 @@ Deno.serve(async (req) => {
             const entry = log as Record<string, unknown>;
             if (typeof entry.system_action !== 'string' || entry.system_action.length > 1000) throw new RequestError('Invalid system action');
 
+            // gemini-chat and the admin panel read the latest 'system' row as the AI switch.
+            const logType = ['enabled_ai', 'disabled_ai'].includes(entry.system_action) ? 'system' : 'client_event';
             const { error } = await supabaseAdmin
                 .from('ai_system_logs')
-                .insert([{ log_type: 'client_event', system_action: entry.system_action, user_id: user.id, user_email: user.email }]);
+                .insert([{ log_type: logType, system_action: entry.system_action, user_id: user.id, user_email: user.email }]);
 
             if (error) throw error;
             return Response.json({ success: true }, { headers });

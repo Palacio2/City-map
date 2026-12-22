@@ -1,4 +1,5 @@
 import { verifyAdminUser, corsHeaders } from "../_shared/auth.ts";
+import { collectPages } from "../_shared/pagination.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -28,19 +29,18 @@ Deno.serve(async (req) => {
     const shouldFetchDistricts = isSuperAdmin || (adminCityIds && adminCityIds.length > 0);
 
     if (shouldFetchDistricts) {
-      let districtQuery = supabaseAdmin.from("districts").select(`
-        id, name, is_available, updated_at, city_id, cities(name, country_id),
-        district_filter_data(*),
-        district_photos(id),
-        district_geo_data(geojson)
-      `);
-
-      if (!isSuperAdmin) {
-        districtQuery = districtQuery.in("city_id", adminCityIds);
-      }
-
-      const { data: districts, error: distErr } = await districtQuery;
-      if (distErr) throw distErr;
+      const districts = await collectPages<any>(async (offset, size) => {
+        let districtQuery = supabaseAdmin.from("districts").select(`
+          id, name, is_available, updated_at, city_id, cities(name, country_id),
+          district_filter_data(*),
+          district_photos(id),
+          district_geo_data(geojson)
+        `);
+        if (!isSuperAdmin) districtQuery = districtQuery.in("city_id", adminCityIds);
+        const { data, error } = await districtQuery.order("id").range(offset, offset + size - 1);
+        if (error) throw error;
+        return data ?? [];
+      });
 
       const uniqueCountries = new Set();
       const uniqueCities = new Set();
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
       const sixMonthsAgo = new Date();
       sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
-      districts?.forEach((d: any) => {
+      districts.forEach((d: any) => {
         if (d.cities?.country_id) uniqueCountries.add(d.cities.country_id);
         if (d.city_id) uniqueCities.add(d.city_id);
 
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
       stats = {
         totalCountries: uniqueCountries.size,
         totalCities: uniqueCities.size,
-        totalDistricts: districts?.length || 0,
+        totalDistricts: districts.length,
         publishedDistricts,
         problematicDistricts,
         outdatedDistricts
@@ -100,10 +100,12 @@ Deno.serve(async (req) => {
 
     let chartData: any[] = [];
     {
-      const { data: usersData, error: authErr } = await supabaseAdmin.auth.admin.listUsers();
-      if (authErr) throw authErr;
-      
-      const usersList = usersData?.users || [];
+      // listUsers() without paging returns only the first 50 accounts.
+      const usersList = await collectPages<any>(async (offset, size) => {
+        const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page: offset / size + 1, perPage: size });
+        if (error) throw error;
+        return data.users;
+      });
       
       let days = 7;
       try {

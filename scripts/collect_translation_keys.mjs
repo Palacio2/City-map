@@ -18,6 +18,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { listSourceFiles } from './lib/sourceFiles.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -310,21 +311,6 @@ function isValidKey(key) {
 
 // ─── СКАНУВАННЯ ──────────────────────────────────────────────────────────────
 
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.git', 'coverage', '__snapshots__', '.vscode']);
-
-function getAllSourceFiles(dir, result = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP_DIRS.has(entry.name)) continue;
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      getAllSourceFiles(full, result);
-    } else if (/\.(tsx?|jsx?)$/.test(entry.name)) {
-      result.push(full);
-    }
-  }
-  return result;
-}
-
 function scanFile(filePath) {
   const content = fs.readFileSync(filePath, 'utf-8');
   if (!fileUsesI18n(content)) return { keys: new Set(), unresolved: [] };
@@ -374,7 +360,7 @@ function run() {
   console.log('🔍 Сканування кодової бази для збору ключів перекладу...');
   console.log(`   Директорія: ${SRC_DIR}\n`);
 
-  const files = getAllSourceFiles(SRC_DIR);
+  const files = listSourceFiles(SRC_DIR, /\.(tsx?|jsx?)$/);
   console.log(`   Знайдено ${files.length} файлів`);
 
   const allKeys = new Set();

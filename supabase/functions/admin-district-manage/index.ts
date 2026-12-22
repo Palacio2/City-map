@@ -22,11 +22,13 @@ Deno.serve(async (req) => {
 
     if (action === "get") {
       const { data: dist, error: distErr } = await supabaseAdmin.from('districts').select('*').eq('id', districtId).maybeSingle();
-      const { data: filterData } = await supabaseAdmin.from('district_filter_data').select('*').eq('district_id', districtId).maybeSingle();
-      const { data: geoData } = await supabaseAdmin.from('district_geo_data').select('*').eq('district_id', districtId).maybeSingle();
+      const { data: filterData, error: filterErr } = await supabaseAdmin.from('district_filter_data').select('*').eq('district_id', districtId).maybeSingle();
+      const { data: geoData, error: geoErr } = await supabaseAdmin.from('district_geo_data').select('*').eq('district_id', districtId).maybeSingle();
       const { data: photoData } = await supabaseAdmin.from('district_photos').select('*').eq('district_id', districtId).eq('is_main', true).maybeSingle();
 
       if (distErr) throw distErr;
+      // An empty form for a district that has data could be saved over that data.
+      if (filterErr || geoErr) throw filterErr || geoErr;
       if (!dist) throw new Error("Район не знайдено");
 
       let parsedGeojson = geoData?.geojson;

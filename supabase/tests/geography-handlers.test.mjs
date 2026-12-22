@@ -16,7 +16,7 @@ for (const name of ['admin-geo-manage', 'admin-district-manage', 'admin-map-data
 }
 delete globalThis.Deno;
 
-async function request(name, body, { tabs = ['manual', 'parser', 'map', 'manual.save', 'manual.create.district', 'manual.delete', 'manual.gis'], cities = ['own'], role = 'admin', districtCity = 'own', writeError = false } = {}) {
+async function request(name, body, { tabs = ['manual', 'parser', 'map', 'manual.save', 'manual.create.district', 'manual.delete', 'manual.gis'], cities = ['own'], role = 'admin', districtCity = 'own', writeError = false, failedTable = null } = {}) {
     const writes = [];
     const access = normalizeAdminProfile({ role, assigned_cities: cities, allowed_tabs: tabs });
     const db = { rpc: async (name,args) => { writes.push({table:name,value:args}); return {error:writeError ? {message:'write failed'} : null}; }, from(table) {
@@ -31,7 +31,7 @@ async function request(name, body, { tabs = ['manual', 'parser', 'map', 'manual.
                 const data = name === 'admin-district-manage' || body.action === 'delete_district'
                     ? (districtCity ? { city_id: districtCity } : null)
                     : body.action === 'import_geojson' ? [{ id: 'district', name: 'District' }] : [];
-                return Promise.resolve({ data, error: operation !== 'select' && writeError ? { message: 'write failed' } : null }).then(resolve, reject);
+                return Promise.resolve({ data, error: table === failedTable ? { message: 'read failed' } : operation !== 'select' && writeError ? { message: 'write failed' } : null }).then(resolve, reject);
             } };
         return query;
     } };
@@ -95,6 +95,13 @@ test('editing permission alone cannot persist district changes', async () => {
     assert.equal(denied.response.status, 403); assert.equal(denied.writes.length, 0);
     const allowed = await request('admin-district-manage', body, { tabs: ['manual', 'manual.save'] });
     assert.equal(allowed.response.status, 200); assert.equal(allowed.writes.length, 1);
+});
+test('district editor receives an error, not an empty form, when metrics or geometry cannot be read', async () => {
+    const body = { action: 'get', districtId: 'district' };
+    assert.equal((await request('admin-district-manage', body)).response.status, 200);
+    for (const failedTable of ['district_filter_data', 'district_geo_data']) {
+        assert.equal((await request('admin-district-manage', body, { failedTable })).response.status, 400);
+    }
 });
 test('database mutation failure never reports successful save/import', async () => {
     for (const [name, body] of [

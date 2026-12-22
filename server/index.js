@@ -4,7 +4,8 @@ import geoRoutes from './routes/router.js';
 import 'dotenv/config';
 import { logger } from './utils/logger.js';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import { createRateLimits } from './middleware/rateLimit.js';
+import { interruptActiveJobs } from './services/parserRunner.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -27,16 +28,7 @@ app.use(cors({
     allowedHeaders: ['Content-Type', 'Authorization', 'Cache-Control', 'Pragma', 'ngrok-skip-browser-warning']
 }));
 
-app.use(rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 300,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Too many requests, please try again later.' }
-}));
-
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ limit: '50mb', extended: true }));
+app.use(createRateLimits());
 
 // Додай цей блок спеціально для Ngrok
 app.use((req, res, next) => {
@@ -54,6 +46,7 @@ app.use((err, req, res, next) => {
     logger.error('[EXPRESS ERROR] ' + err.message);
     res.status(err.status || 500).json({
         error: err.message || 'Internal Server Error',
+        ...(err.details && { details: err.details }),
         success: false
     });
 });
@@ -62,16 +55,21 @@ const server = app.listen(PORT, '0.0.0.0', () => {
     logger.info(`🚀 Backend API Parser Server running on port ${PORT}`);
 });
 
+let shuttingDown = false;
 const gracefulShutdown = async (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
     logger.info(`${signal} received. Shutting down gracefully...`);
-    server.close(() => {
-        logger.info('HTTP server closed');
-        process.exit(0);
-    });
     setTimeout(() => {
         logger.error('Forced shutdown after timeout');
         process.exit(1);
-    }, 10000);
+    }, 10000).unref();
+
+    const httpClosed = new Promise(resolve => server.close(resolve));
+    await interruptActiveJobs();
+    await httpClosed;
+    logger.info('HTTP server closed');
+    process.exit(0);
 };
 
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));

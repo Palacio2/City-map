@@ -10,12 +10,8 @@ export const createRequireAuth = (supabase) => async (req, res, next) => {
         const { data: profile, error: profileError } = await supabase.from('admin_profiles')
             .select('role, allowed_tabs, assigned_cities').eq('user_id', user.id).maybeSingle();
         if (profileError) throw profileError;
-        const access = normalizeAdminProfile(profile);
         req.user = user;
-        req.adminAccess = access;
-        req.adminRole = access.role;
-        req.allowedTabs = access.allowedTabs;
-        req.assignedCities = access.assignedCities;
+        req.adminAccess = normalizeAdminProfile(profile);
         return next();
     } catch (error) {
         return res.status(error.status === 403 ? 403 : 503).json({ error: 'Unable to authorize request' });

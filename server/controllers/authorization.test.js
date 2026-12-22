@@ -7,14 +7,14 @@ import { normalizeAdminProfile } from '../../shared/authorization.js';
 async function loadController(name) {
     const result = await build({ entryPoints: [fileURLToPath(new URL(`./${name}.js`, import.meta.url))], bundle: true, write: false, format: 'esm', platform: 'node',
         plugins: [{ name: 'isolate-io', setup(b) {
-            b.onResolve({ filter: /\/(supabase|logger|queueService|parserCore|osmAdapter|parserSchema)\.js$/ }, args => ({ path: args.path.split('/').pop(), namespace: 'fake' }));
+            b.onResolve({ filter: /\/(supabase|logger|queueService|parserCore|overpassDistricts|parserSchema)\.js$/ }, args => ({ path: args.path.split('/').pop(), namespace: 'fake' }));
             b.onLoad({ filter: /.*/, namespace: 'fake' }, args => {
                 const exports = {
                     'supabase.js': 'export const supabase = {from: (...args)=>globalThis.controllerIO.from(...args),rpc:(...args)=>globalThis.controllerIO.rpc(...args)};',
                     'logger.js': 'export const logger = {log(){}}; export const createJobLogger=()=>logger;',
                     'queueService.js': 'export const queueService = {isLocked:()=>{throw new Error("queue must not be accessed");}};',
                     'parserCore.js': 'export const runUniversalParser=()=>{throw new Error("parser must not start");};',
-                    'osmAdapter.js': 'export const osmAdapter={};',
+                    'overpassDistricts.js': 'export const findDistrictsOnOverpass=()=>{throw new Error("network must not be accessed");};',
                     'parserSchema.js': 'export const RunParserSchema={parse:input=>input};',
                 };
                 return { contents: exports[args.path] };
@@ -59,6 +59,23 @@ test('bulk save preserves fractional values', async () => {
     await db.saveResults(f.req,f.res,assert.ifError);
     assert.equal(f.writes[0].payload[0].average_rent_price,1250.45);
     assert.equal(f.writes[0].payload[0].area_km2,0.4);
+});
+test('repeated rows of one district keep their own geometry and points', async () => {
+    const f = fixture('own'); let rows;
+    globalThis.controllerIO.rpc = async (_name, args) => { rows = args.p_rows; return { error: null }; };
+    f.req.adminAccess = normalizeAdminProfile({ role: 'super_admin' });
+    f.req.body.resultsArray = [{ id, geojson: { type: 'Polygon' } }, { id, poi_data: [[52, 21, 'schools', 'parser']] }];
+    await db.saveResults(f.req, f.res, assert.ifError);
+    assert.deepEqual(rows.map(row => row.geo), [
+        { district_id: id, geojson: { type: 'Polygon' } },
+        { district_id: id, poi_data: [[52, 21, 'schools', 'parser']] },
+    ]);
+});
+test('a value that is not a finite number is rejected as a client error', async () => {
+    const f = fixture('own'); let failure;
+    f.req.body.resultsArray = [{ id, population: '1e999' }];
+    await db.saveResults(f.req, f.res, error => { failure = error; });
+    assert.equal(failure.status, 400); assert.equal(f.writes.length, 0);
 });
 test('parser start rejects foreign city before queue access or 202 response', async () => {
     const f = fixture('foreign'); let failure;

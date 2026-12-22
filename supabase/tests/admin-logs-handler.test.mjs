@@ -39,6 +39,14 @@ test('client events cannot impersonate another admin or authoritative server aud
   assert.equal(writes[0].action, 'client_event');
   assert.equal(writes[0].new_data.source, 'client');
 });
+test('AI switch is stored as the system state read by gemini-chat, other entries stay client events', async () => {
+  for (const [system_action, log_type] of [['disabled_ai', 'system'], ['enabled_ai', 'system'], ['note', 'client_event']]) {
+    writes = [];
+    const response = await request({ action: 'insert_ai_log', log: { log_type: 'system', system_action, user_id: 'victim' } });
+    assert.equal(response.status, 200);
+    assert.deepEqual(writes[0], [{ log_type, system_action, user_id: actor, user_email: 'actor@example.invalid' }]);
+  }
+});
 test('log reads are bounded and database errors never become successful writes', async () => {
   assert.equal((await request({ action: 'get_audit_logs', limit: 501 })).status, 400);
   assert.equal((await request({ action: 'get_audit_logs', selectedDate: 'invalid' })).status, 400);

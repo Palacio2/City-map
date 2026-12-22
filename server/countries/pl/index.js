@@ -1,23 +1,23 @@
 import { fetchCityMacroStats } from "./gusService.js";
-import { scrapePage } from "./otodomScraper.js";
+import { NO_PRICES, scrapePage } from "./otodomScraper.js";
 import { PARSER_CONFIG } from "../../config/parserConfig.js";
 
 export const plAdapter = {
-    getMacroStats: async (cityName) => {
-        return await fetchCityMacroStats(cityName);
-    },
-    
-    scrapeProperty: async (browser, url, retryCount = PARSER_CONFIG.TIMEOUTS.RETRY_SCRAPING) => {
-        if (!url || url === '#' || url === 'undefined') {
-            return { sale: { avgPrice: 0, avgSqm: 0 }, rent: { avgPrice: 0, avgSqm: 0 } };
-        }
-        
-        const rentUrl = url.replace('/sprzedaz/', '/wynajem/');
-        
-        const saleStats = await scrapePage(browser, url, 'sale', retryCount);
-        const rentStats = await scrapePage(browser, rentUrl, 'rent', retryCount);
-        
-        return { sale: saleStats, rent: rentStats };
+    getMacroStats: fetchCityMacroStats,
+
+    scrapeProperty: async (browser, url, maxPages = PARSER_CONFIG.SCRAPER_MAX_PAGES) => {
+        const errors = [];
+        const scrape = async (target, type) => {
+            try { return await scrapePage(browser, target, type, maxPages); }
+            catch (error) { errors.push(error); return NO_PRICES; }
+        };
+        const sale = await scrape(url, 'sale');
+        const rent = await scrape(url.replace('/sprzedaz/', '/wynajem/'), 'rent');
+
+        // Keep a half that worked; a complete failure is retried by the caller.
+        if (errors.length === 2) throw errors[0];
+        if (errors.length === 1) console.error(`[Scraper] Часткова помилка: ${errors[0].message}`);
+        return { sale, rent };
     },
 
     formatPropertyLog: (saleStats, rentStats) => {
