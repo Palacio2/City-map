@@ -6,7 +6,7 @@ import { DistrictComments } from './DistrictComments';
 const api = vi.hoisted(() => ({ fetchComments: vi.fn(), addComment: vi.fn() }));
 vi.mock('@/features/stats/api/commentsApi', () => api);
 vi.mock('@/features/profile/api/storageApi', () => ({ getSignedAvatarUrl: vi.fn() }));
-vi.mock('@/features/auth/context/AuthContext', () => ({
+vi.mock('@/features/auth/context/useAuth', () => ({
   useAuth: () => ({ session: { user: { id: 'me', email: 'me@example.invalid', user_metadata: {} } } }),
 }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'pl' } }) }));

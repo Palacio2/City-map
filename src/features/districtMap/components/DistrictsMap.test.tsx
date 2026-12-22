@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { DistrictsMap } from './DistrictsMap';
 import type { DistrictsMapProps } from '../types';
 
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ isFree: false }) }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isFree: false }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 const show = (path: string, props: Partial<DistrictsMapProps> = {}) => render(

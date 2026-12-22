@@ -1,7 +1,7 @@
 // Цей файл згенеровано АВТОМАТИЧНО скриптом scripts/collect_translation_keys.mjs
 // НЕ редагуй вручну — всі зміни перезапишуться при наступному запуску.
-// Останній запуск: 2026-10-14T18:44:22.428Z
-// Ключів: 1138 | Файлів: 358
+// Останній запуск: 2026-12-22T11:17:39.900Z
+// Ключів: 1141 | Файлів: 677
 //
 // Щоб запустити: node scripts/collect_translation_keys.mjs
 
@@ -185,6 +185,7 @@ export const COLLECTED_TRANSLATION_KEYS = [
   t('admin_manual.editor.hide_btn'),
   t('admin_manual.editor.map_editor'),
   t('admin_manual.editor.no_district'),
+  t('admin_manual.editor.not_found'),
   t('admin_manual.editor.photo_title'),
   t('admin_manual.editor.publish_btn'),
   t('admin_manual.editor.save_btn'),
@@ -365,6 +366,8 @@ export const COLLECTED_TRANSLATION_KEYS = [
   t('admin_parser.steps.source_settings'),
   t('admin_parser.tab.confirm_reset'),
   t('admin_parser.tab.empty_folder'),
+  t('admin_parser.tab.next_districts'),
+  t('admin_parser.tab.next_parameters'),
   t('admin_parser.tab.refresh'),
   t('admin_parser.tab.reset_all'),
   t('admin_parser.tab.save_error'),

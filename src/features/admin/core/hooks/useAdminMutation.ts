@@ -1,5 +1,5 @@
 import { useMutation, UseMutationOptions, UseMutationResult } from '@tanstack/react-query';
-import { useModals } from '../context/ModalContext';
+import { useModals } from '../context/useModals';
 
 export function useAdminMutation<TData = unknown, TError = Error, TVariables = void, TContext = unknown>(
     options: UseMutationOptions<TData, TError, TVariables, TContext>

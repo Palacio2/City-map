@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { FaStar } from 'react-icons/fa';
-import type { DistrictComment } from '@/features/stats/api/commentsApi';
+import type { DistrictComment } from '@/features/stats/types/comments';
 import { useFormat } from '@/shared/hooks/useFormat';
 import { CommentAvatar } from './CommentAvatar';
 

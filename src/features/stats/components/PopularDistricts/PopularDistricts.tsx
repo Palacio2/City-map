@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import DistrictDetailsModal from '@/features/districtMap/components/DistrictDetailsModal';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 import { usePopularDistricts } from '../../hooks/usePopularDistricts';
 import LocationSelectorModal from './LocationSelectorModal';
 import PopularDistrictCard from './PopularDistrictCard';

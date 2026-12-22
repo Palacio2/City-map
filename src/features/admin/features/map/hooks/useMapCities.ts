@@ -3,8 +3,6 @@ import { mapCitiesApi } from '../api/mapCitiesApi';
 import { readCityCoordsCache, writeCityCoordsCache } from '../utils/cityCoordsCache';
 import type { MapCity } from '../types';
 
-export type { MapCity };
-
 const CITY_ZOOM = 14;
 // Nominatim allows at most one request per second.
 const GEOCODING_DELAY_MS = 1000;

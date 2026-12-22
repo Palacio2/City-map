@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchDistrictSearch } from '@/shared/api/districtsApi';
 import { transformDistrictsForDisplay } from '@/shared/utils/dataTransformers';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import type { Filters } from '@/features/filters/types';
 import { toSearchFilters } from '../utils/searchFilters';
 

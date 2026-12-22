@@ -3,7 +3,7 @@ import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 import type { RowDef } from '@/shared/types/comparison.types';
 import type { TransformedDistrict } from '@/shared/types/district.types';
 import { buildCategoryRows } from '@/shared/utils/comparisonHelpers';
-import { extractBaseVal, extractRating } from '@/shared/utils/dataTransformers';
+import { extractBaseVal, extractRating } from '@/shared/utils/districtExtractors';
 import { formatNumber, formatPrice, getCurrencyInfo, getValue } from '@/shared/utils/formatters';
 
 const BASE_KEYS = new Set(['average_sale_price_sqm', 'average_rent_price', 'population']);

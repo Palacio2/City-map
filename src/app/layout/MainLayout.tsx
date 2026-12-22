@@ -1,7 +1,7 @@
 import { Suspense, useEffect, lazy } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/features/auth/context/AuthContext';
+import { useAuth } from '@/features/auth/context/useAuth';
 import Header from './Header';
 import Loader from '@/shared/ui/Loader';
 import { useUserConsent } from '@/features/consent/hooks/useUserConsent';

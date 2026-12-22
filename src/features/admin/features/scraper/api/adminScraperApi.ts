@@ -1,4 +1,4 @@
-import { invokeAdminApi } from '@/features/admin/core/api/adminGeoApi';
+import { invokeAdminApi } from '@/features/admin/core/api/adminApiClient';
 import { ScraperRule } from '../types';
 
 export const adminScraperApi = {

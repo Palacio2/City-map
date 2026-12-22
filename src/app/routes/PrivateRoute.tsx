@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { useAuth } from '@/features/auth/context/AuthContext';
+import { useAuth } from '@/features/auth/context/useAuth';
 
 export default function PrivateRoute({ children }: { readonly children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();

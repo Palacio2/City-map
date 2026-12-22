@@ -7,6 +7,3 @@ export const AdminContext = createContext<AdminContextType>({
     adminLogout: () => {},
     adminLogin: () => {},
 });
-
-// Shim for imports of the old combined module.
-export { useAdmin } from './useAdmin';

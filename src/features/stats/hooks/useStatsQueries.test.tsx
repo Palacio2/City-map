@@ -12,7 +12,7 @@ const config = vi.hoisted(() => ({}));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/shared/api/districtsApi', () => ({ fetchDistrictsWithFilters: vi.fn() }));
 vi.mock('@/shared/hooks/useFiltersConfig', () => ({ useFiltersConfig: () => ({ config, error: null }) }));
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ isFree: false, isRealtor: true }) }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isFree: false, isRealtor: true }) }));
 vi.mock('../api/statsApi', () => ({ fetchDashboardData: vi.fn() }));
 
 function createWrapper() {

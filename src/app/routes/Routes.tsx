@@ -24,7 +24,7 @@ const FavoritesPage = lazy(() => import('@/features/favorites/pages/FavoritesPag
 const FaqPage = lazy(() => import('@/pages/faq/FaqPage'));
 const NotFoundPage = lazy(() => import('@/pages/notFound/NotFoundPage'));
 const StatsPage = lazy(() => import('@/features/stats/pages/StatsPage'));
-const Comparison = lazy(() => import('@/features/stats/components/DistrictComparison/DistrictComparisonPage'));
+const Comparison = lazy(() => import('@/features/stats/pages/DistrictComparisonPage'));
 const AdminPanel = lazy(() => import('@/features/admin/shell/AdminPanel'));
 const ProfilePage = lazy(() => import('@/features/profile/pages/ProfilePage'));
 

@@ -12,7 +12,7 @@ vi.mock('react-i18next', () => {
   const t = (key: string) => key;
   return { useTranslation: () => ({ t }) };
 });
-vi.mock('@/features/admin/core/context/AdminContext', () => ({
+vi.mock('@/features/admin/core/context/useAdmin', () => ({
   useAdmin: () => ({ currentAdmin: { id: 'root', role: 'super_admin' } }),
 }));
 vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({

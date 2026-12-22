@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
 import { FEATURES_CONFIG } from '@/shared/config/features';
 import { countActiveFilters } from '../utils/filterLogic';

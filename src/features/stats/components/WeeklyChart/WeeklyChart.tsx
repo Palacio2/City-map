@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import type { WeeklyActivityData } from '../../types';
 import { formatWeekday, getChartScale } from '../../utils/weeklyChart';
 

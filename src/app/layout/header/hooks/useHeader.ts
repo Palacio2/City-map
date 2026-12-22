@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '@/features/auth/context/AuthContext';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useAuth } from '@/features/auth/context/useAuth';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 import { useTheme } from '@/shared/theme/useTheme';

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 import { DistrictCard } from './DistrictCard';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string | string[]) => Array.isArray(key) ? key.at(-1) : key }) }));

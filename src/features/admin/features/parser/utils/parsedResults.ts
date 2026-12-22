@@ -7,7 +7,7 @@ const NUMERIC_TYPES = ['float', 'numeric', 'number', 'integer'];
 const CITY_POPULATION = { key: 'city_population', type: 'integer' };
 
 /** Invalid input becomes null, which the server skips, rather than a made-up zero. */
-export const parseMetricNumber = (value: unknown, type: string): number | null => {
+const parseMetricNumber = (value: unknown, type: string): number | null => {
     if (value === null || value === undefined || value === '') return null;
     const number = Number(String(value).replace(/\s/g, '').replace(',', '.'));
     if (!Number.isFinite(number)) return null;

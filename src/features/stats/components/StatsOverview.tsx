@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaChartBar, FaMapMarkerAlt, FaHistory, FaBookmark, FaCalculator } from 'react-icons/fa';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { FEATURES_CONFIG } from '@/shared/config/features';
 import StatsCards from './StatsCards/StatsCards';
 import { RequireSubscription } from '@/features/subscription/components/RequireSubscription';

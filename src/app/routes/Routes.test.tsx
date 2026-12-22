@@ -8,8 +8,8 @@ const state = vi.hoisted(() => ({
   auth: { isAuthenticated: false, isLoading: false, user: null },
   subscription: { isLoading: false, isPremium: false, isRealtor: false },
 }));
-vi.mock('@/features/auth/context/AuthContext', () => ({ useAuth: () => state.auth }));
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => state.subscription }));
+vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => state.auth }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => state.subscription }));
 vi.mock('@/shared/api/supabaseClient', () => ({ supabase: { auth: { getSession: vi.fn() } } }));
 vi.mock('@/shared/hooks/useGoogleAnalytics', () => ({ useGoogleAnalytics: vi.fn() }));
 vi.mock('../layout/MainLayout', () => ({ default: function Layout() {
@@ -26,7 +26,7 @@ vi.mock('@/features/auth/pages/Login', () => ({ default: function Login() {
 } }));
 vi.mock('@/features/profile/pages/ProfilePage', () => ({ default: () => <div>Profile content</div> }));
 vi.mock('@/features/favorites/pages/FavoritesPage', () => ({ default: () => <div>Favorites content</div> }));
-vi.mock('@/features/stats/components/DistrictComparison/DistrictComparisonPage', () => ({ default: () => <div>Comparison content</div> }));
+vi.mock('@/features/stats/pages/DistrictComparisonPage', () => ({ default: () => <div>Comparison content</div> }));
 vi.mock('@/features/subscription/pages/Subscription', () => ({ default: () => <div>Subscription content</div> }));
 vi.mock('@/features/admin/shell/AdminPanel', () => ({ default: () => <div>Admin login panel</div> }));
 vi.mock('@/pages/notFound/NotFoundPage', () => ({ default: () => <div>Not found</div> }));

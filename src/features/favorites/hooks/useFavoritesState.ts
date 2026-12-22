@@ -1,9 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useAuth } from '@/features/auth/context/AuthContext';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useAuth } from '@/features/auth/context/useAuth';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
-import { transformDistrictsForDisplay, type TransformedDistrict } from '@/shared/utils/dataTransformers';
+import { transformDistrictsForDisplay } from '@/shared/utils/dataTransformers';
+import { type TransformedDistrict } from '@/shared/types/district.types';
 import { favoritesApi } from '../api/favoritesApi';
 import type { FavoritesContextType, FavoriteTarget } from '../types';
 

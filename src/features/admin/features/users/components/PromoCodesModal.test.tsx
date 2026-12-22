@@ -7,7 +7,7 @@ import PromoCodesModal from './PromoCodesModal';
 import type { AdminUsersAPI } from '../types';
 
 vi.mock('@/features/admin/core/ui/BaseModal', () => ({ default: ({ children }: { children: ReactNode }) => <div>{children}</div> }));
-vi.mock('@/features/admin/core/context/ModalContext', () => ({ useModals: () => ({ showAlert: vi.fn(), showConfirm: vi.fn() }) }));
+vi.mock('@/features/admin/core/context/useModals', () => ({ useModals: () => ({ showAlert: vi.fn(), showConfirm: vi.fn() }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 const mount = (manageFinance: AdminUsersAPI['manageFinance']) => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })}>

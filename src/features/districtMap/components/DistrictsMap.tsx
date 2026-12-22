@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { countActiveFilters } from '@/features/filters/utils/filterLogic';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import type { DistrictsMapProps } from '../types';
 import { DistrictCard } from './DistrictCard';
 import { Pagination } from './Pagination';

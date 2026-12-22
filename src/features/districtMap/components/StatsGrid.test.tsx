@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import type { TransformedFilterData } from '@/shared/utils/dataTransformers';
+import type { TransformedFilterData } from '@/shared/types/district.types';
 import { StatsGrid } from './StatsGrid';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));

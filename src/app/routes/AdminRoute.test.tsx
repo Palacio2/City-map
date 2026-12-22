@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import AdminRoute from './AdminRoute';
 
 const auth = vi.hoisted(() => ({ isAuthenticated: false, isLoading: false, user: null as unknown }));
-vi.mock('@/features/auth/context/AuthContext', () => ({ useAuth: () => auth }));
+vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => auth }));
 vi.mock('@/shared/api/supabaseClient', () => ({ supabase: { auth: {
   getSession: async () => ({ data: { session: { user: auth.user } } }),
 } } }));

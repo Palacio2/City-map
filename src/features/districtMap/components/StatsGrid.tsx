@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BooleanStatus } from '@/shared/ui/BooleanStatus';
 import { useFormat } from '@/shared/hooks/useFormat';
-import type { TransformedCategory, TransformedFieldData } from '@/shared/utils/dataTransformers';
+import type { TransformedCategory, TransformedFieldData } from '@/shared/types/district.types';
 import type { RatingVariant, StatsGridProps } from '../types';
 import { formatFieldValue } from '../utils/fieldFormatting';
 import { StatCard } from './StatCard';

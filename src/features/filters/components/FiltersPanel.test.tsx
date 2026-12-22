@@ -16,7 +16,7 @@ const config = vi.hoisted((): DynamicDistrictConfig => ({
     fields: [{ key: 'crime_level', dbKey: 'crime_level', type: 'crimeLevel' }],
   },
 }));
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => access }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => access }));
 vi.mock('@/shared/hooks/useFiltersConfig', () => ({ useFiltersConfig: () => ({ config, isLoading: false, error: null }) }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

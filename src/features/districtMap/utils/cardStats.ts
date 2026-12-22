@@ -1,4 +1,4 @@
-import type { TransformedCategory, TransformedFilterData } from '@/shared/utils/dataTransformers';
+import type { TransformedCategory, TransformedFilterData } from '@/shared/types/district.types';
 
 export type CardStat = Pick<TransformedCategory, 'key' | 'icon' | 'rating'>;
 

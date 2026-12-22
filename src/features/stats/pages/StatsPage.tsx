@@ -1,7 +1,7 @@
 import { Link, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaArrowLeft } from 'react-icons/fa';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import Loader from '@/shared/ui/Loader';
 import StatsOverview from '../components/StatsOverview';
 import { useStatsData } from '../hooks/useStatsData';

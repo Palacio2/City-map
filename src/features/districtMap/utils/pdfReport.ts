@@ -1,4 +1,4 @@
-import type { TransformedCategory, TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedCategory, TransformedDistrict } from '@/shared/types/district.types';
 
 const FIRST_PAGE_CATEGORIES = 4;
 const NEXT_PAGE_CATEGORIES = 8;

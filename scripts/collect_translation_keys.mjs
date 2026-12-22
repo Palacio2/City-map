@@ -112,6 +112,13 @@ const KNOWN_TOKENS = {
     'average_salary', 'unemployment_rate', 'average_sale_price_sqm', 'utilities_cost_per_sqm',
     'population', 'propertyPricePerSqm', 'average_rent_price',
   ],
+  'field.key': [
+    'bus_stops_count', 'parking_spots_count', 'schools_count', 'hospitals_count',
+    'pharmacies_count', 'supermarkets_count', 'restaurants_count', 'cafes_count',
+    'gyms_count', 'parks_count', 'kindergartens_count', 'clinics_count',
+    'average_salary', 'unemployment_rate', 'average_sale_price_sqm', 'utilities_cost_per_sqm',
+    'population', 'propertyPricePerSqm', 'average_rent_price',
+  ],
   'filter.name': [
     'bus_stops_count', 'parking_spots_count', 'schools_count', 'hospitals_count',
     'pharmacies_count', 'supermarkets_count', 'restaurants_count', 'cafes_count',

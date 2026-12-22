@@ -1,4 +1,4 @@
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 import type { CategoryScore } from '../types';
 
 export function getCategoryScores(filterData?: TransformedDistrict['filterData']): CategoryScore[] {

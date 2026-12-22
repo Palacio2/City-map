@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
-import type { MapCity } from '@/features/admin/features/map/hooks/useMapCities';
+import type { MapCity } from '@/features/admin/features/map/types';
 
 export default function AnimatedFlyController({
   targetCityIndex,

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useAuth } from '@/features/auth/context/AuthContext';
+import { useAuth } from '@/features/auth/context/useAuth';
 import { consentApi } from '../api/consentApi';
 import { SAFE_ROUTES } from '../config/safeRoutes';
 import { readStoredConsent, storeConsent } from '../utils/consentStorage';

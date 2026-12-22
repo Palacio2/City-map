@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useFeedbackWidget } from './useFeedbackWidget';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('@/features/auth/context/AuthContext', () => ({ useAuth: () => ({ session: { user: { id: 'u', email: 'u@example.org' } } }) }));
+vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => ({ session: { user: { id: 'u', email: 'u@example.org' } } }) }));
 vi.mock('@/features/consent/hooks/useUserConsent', () => ({ useUserConsent: () => ({ showRodoModal: false }) }));
 vi.mock('@/shared/api/supabaseClient', () => ({ supabase: {
   functions: { invoke: vi.fn(async () => ({ data: { success: true }, error: null })) },

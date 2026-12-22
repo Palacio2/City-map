@@ -11,7 +11,7 @@ const config = vi.hoisted(() => ({}));
 vi.mock('@/shared/api/districtsApi', () => ({ fetchDistrictsByIds: vi.fn() }));
 vi.mock('@/shared/hooks/useFiltersConfig', () => ({ useFiltersConfig: () => ({ config, error: null }) }));
 vi.mock('@/shared/hooks/usePdfExport', () => ({ usePdfExport: () => ({ isDownloading: false, downloadPdf: vi.fn() }) }));
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ isFree: false, isRealtor: true }) }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isFree: false, isRealtor: true }) }));
 vi.mock('../api/statsApi', () => ({ registerComparisonEvent: vi.fn(async () => {}) }));
 
 const pick = (...ids: string[]) => ids.map(id => ({ id, name: id, city: 'City', country: 'Country' }));

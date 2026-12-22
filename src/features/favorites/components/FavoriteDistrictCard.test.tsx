@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 import { FavoriteDistrictCard } from './FavoriteDistrictCard';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));

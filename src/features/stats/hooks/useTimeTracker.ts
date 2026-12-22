@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { updateUserTime } from '../api/statsApi';
 
 const SEND_INTERVAL = 5 * 60 * 1000; // 5 хвилин

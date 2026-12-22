@@ -1,8 +1,6 @@
 import { GeoEntity } from '../types/geo.types';
 import { invokeAdminApi } from './adminApiClient';
 
-export { invokeAdminApi };
-
 export const adminGeoApi = {
     getCountries: () => invokeAdminApi<GeoEntity[]>('admin-geo-list', { action: 'get_countries' }),
     getCities: (countryId: string) => invokeAdminApi<GeoEntity[]>('admin-geo-list', { action: 'get_cities', countryId }),

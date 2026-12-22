@@ -5,6 +5,3 @@ export const ModalContext = createContext<ModalContextType>({
     showConfirm: () => {},
     showAlert: () => {},
 });
-
-// Shim for imports of the old combined module.
-export { useModals } from './useModals';

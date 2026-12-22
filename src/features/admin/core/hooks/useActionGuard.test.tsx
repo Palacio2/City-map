@@ -1,11 +1,11 @@
 import { renderHook } from '@testing-library/react';
 import { useActionGuard } from './useActionGuard';
-import { useAdmin } from '../context/AdminContext';
+import { useAdmin } from '../context/useAdmin';
 import type { AdminContextType, AdminUser } from '../types/admin.types';
 import { describe, it, expect, vi } from 'vitest';
 
 // Mock the useAdmin hook
-vi.mock('../context/AdminContext', () => ({
+vi.mock('../context/useAdmin', () => ({
     useAdmin: vi.fn(),
 }));
 

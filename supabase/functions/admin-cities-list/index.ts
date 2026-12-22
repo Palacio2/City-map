@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     }
     const mapMode = (reqBody as any)?.mapMode === true;
 
-    requireAction(access, ...(mapMode ? ['map', 'manual', 'parser'] : ['map', 'manual', 'parser', 'users.assign_cities']));
+    requireAction(access, ...(mapMode ? ['map', 'manual', 'parser'] : ['map', 'manual', 'parser', 'comments', 'users.assign_cities']));
     const canAssignCities = hasTab("users.assign_cities");
 
     let query = supabaseAdmin.from("cities").select("id, name, country_id, countries(name)");

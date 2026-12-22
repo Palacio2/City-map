@@ -11,7 +11,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 const mockUseAdmin = vi.fn();
-vi.mock('@/features/admin/core/context/AdminContext', () => ({
+vi.mock('@/features/admin/core/context/useAdmin', () => ({
   useAdmin: () => mockUseAdmin()
 }));
 
@@ -21,7 +21,7 @@ vi.mock('@/features/admin/core/hooks/useActionGuard', () => ({
 }));
 
 const mockUseModals = vi.fn();
-vi.mock('@/features/admin/core/context/ModalContext', () => ({
+vi.mock('@/features/admin/core/context/useModals', () => ({
   useModals: () => mockUseModals()
 }));
 

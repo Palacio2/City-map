@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FiUsers, FiBriefcase, FiTrendingUp, FiHome, FiDollarSign } from 'react-icons/fi';
 import { useFormat } from '@/shared/hooks/useFormat';
-import type { GeneralStats } from '@/shared/utils/dataTransformers';
+import type { GeneralStats } from '@/shared/types/district.types';
 
 interface HeaderQuickStatsProps {
   readonly general: GeneralStats;

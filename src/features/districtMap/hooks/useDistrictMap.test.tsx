@@ -19,7 +19,7 @@ const fixture = vi.hoisted(() => ({
   search: vi.fn(),
   config: { config: null as unknown, error: null as Error | null },
 }));
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ isFree: true, isRealtor: false }) }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isFree: true, isRealtor: false }) }));
 vi.mock('@/shared/hooks/useFiltersConfig', () => ({ useFiltersConfig: () => fixture.config }));
 vi.mock('@/shared/api/districtsApi', () => ({ fetchDistrictSearch: fixture.search }));
 

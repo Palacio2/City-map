@@ -8,7 +8,7 @@ const fixture = vi.hoisted(() => ({
   config: { services: { fields: [{ dbKey: 'schools_count', isPremiumField: false }] } },
   get: vi.fn(),
 }));
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ isFree: true, isRealtor: false }) }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isFree: true, isRealtor: false }) }));
 vi.mock('@/shared/hooks/useFiltersConfig', () => ({ useFiltersConfig: () => ({ config: fixture.config }) }));
 vi.mock('../api/geoApi', () => ({ geoApi: { getDistrictGeoData: fixture.get } }));
 

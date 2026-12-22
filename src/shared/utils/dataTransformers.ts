@@ -2,14 +2,11 @@ import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 import type { UserAccess } from '@/shared/types/access.types';
 import { getVisibleConfig } from './accessPolicy';
 import type {
-  FieldValue, GeneralStats, TransformedFieldData,
+  FieldValue, 
   TransformedCategory, TransformedFilterData,
   DistrictData, TransformedDistrict
 } from '@/shared/types/district.types';
 
-// Compatibility re-exports: import types from shared/types and extractors from ./districtExtractors.
-export type { FieldValue, GeneralStats, TransformedFieldData, TransformedCategory, TransformedFilterData, DistrictData, TransformedDistrict };
-export { extractBaseVal, extractRating } from './districtExtractors';
 
 const safeParseFloat = (value: unknown): number | null =>
   (value !== null && value !== undefined) && !Number.isNaN(Number.parseFloat(String(value))) ? Number.parseFloat(String(value)) : null;

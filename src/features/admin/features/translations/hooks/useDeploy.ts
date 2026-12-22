@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useModals } from '@/features/admin/core/context/ModalContext';
+import { useModals } from '@/features/admin/core/context/useModals';
 import type { TranslateFn } from '@/shared/types/i18n.types';
 import { adminTranslationsApi } from '../api/adminTranslationsApi';
 

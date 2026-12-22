@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
-import { useModals } from '@/features/admin/core/context/ModalContext';
+import { useModals } from '@/features/admin/core/context/useModals';
 import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import type { FieldGroupItem } from '@/features/admin/core/types/schemas.types';
 import type { SelectOption } from '@/shared/ui/CustomSelect';

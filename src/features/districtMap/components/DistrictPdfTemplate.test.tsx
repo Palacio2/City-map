@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 import DistrictPdfTemplate from './DistrictPdfTemplate';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'pl' } }) }));

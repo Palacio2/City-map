@@ -4,7 +4,7 @@ import * as turf from '@turf/turf';
 
 const samePoint = (a, b) => a[0] === b[0] && a[1] === b[1];
 
-export const closeRing = (ring) => samePoint(ring[0], ring[ring.length - 1]) ? ring : [...ring, [...ring[0]]];
+const closeRing = (ring) => samePoint(ring[0], ring[ring.length - 1]) ? ring : [...ring, [...ring[0]]];
 
 const resolveCoords = (refs, nodeCoords) => refs.map(ref => nodeCoords.get(ref)).filter(Boolean);
 

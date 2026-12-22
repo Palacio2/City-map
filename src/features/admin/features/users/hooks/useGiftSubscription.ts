@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
-import { useModals } from '@/features/admin/core/context/ModalContext';
+import { useModals } from '@/features/admin/core/context/useModals';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
 import type { TranslateFn } from '@/shared/types/i18n.types';
 import { adminUsersAPI } from '../api/adminUsersAPI';

@@ -1,7 +1,7 @@
 import type { Database } from '@/shared/types/database.types';
 import type { PopularDistrictStat, TrackedDistrict, WeeklyActivityData } from '../types';
 import { supabase } from '@/shared/api/supabaseClient';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 
 const activityLocation = ({ id, city, country }: TransformedDistrict) => ({ id, city, country });
 

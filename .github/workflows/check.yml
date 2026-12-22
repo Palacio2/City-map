@@ -36,6 +36,7 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix server
       - run: npm run check
+      - run: npm test --prefix server
       - run: npm run check:edge
       - run: npm audit --audit-level=moderate
       - run: npm audit --prefix server --audit-level=moderate

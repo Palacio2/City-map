@@ -1,4 +1,4 @@
-import { useAdmin } from '../context/AdminContext';
+import { useAdmin } from '../context/useAdmin';
 import { invokeAdminApi } from '../api/adminApiClient';
 
 export function useActionLogger() {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Filters } from '@/features/filters/types';
-import type { TransformedDistrict, TransformedFilterData } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict, TransformedFilterData } from '@/shared/types/district.types';
 
 type DistrictClickHandler = (district: TransformedDistrict, categoryKey?: string | null) => void;
 

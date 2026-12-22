@@ -1,4 +1,4 @@
-import type { DistrictComment } from '@/features/stats/api/commentsApi';
+import type { DistrictComment } from '@/features/stats/types/comments';
 
 /** The admin endpoint joins the city of the commented district. */
 export type AdminComment = DistrictComment & { districts?: { city_id: string } | null };

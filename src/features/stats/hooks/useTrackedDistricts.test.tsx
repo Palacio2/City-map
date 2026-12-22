@@ -7,7 +7,7 @@ import { useTrackedDistricts } from './useTrackedDistricts';
 
 const t = (key: string) => key;
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t }) }));
-vi.mock('@/features/auth/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'fixture' } }) }));
+vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => ({ user: { id: 'fixture' } }) }));
 vi.mock('../api/trackedDistrictsApi', () => ({
   fetchTrackedDistrictsWithStats: vi.fn(), addTrackedDistrict: vi.fn(), removeTrackedDistrict: vi.fn(),
 }));

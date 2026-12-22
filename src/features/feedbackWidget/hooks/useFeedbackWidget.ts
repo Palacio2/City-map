@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import type { FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/features/auth/context/AuthContext';
+import { useAuth } from '@/features/auth/context/useAuth';
 import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
 import { useScreenshot } from '@/shared/hooks/useScreenshot';
 import { feedbackApi } from '../api/feedbackApi';

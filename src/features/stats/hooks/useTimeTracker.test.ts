@@ -3,7 +3,7 @@ import { it, expect, vi, afterEach } from 'vitest';
 import { useTimeTracker } from './useTimeTracker';
 import { updateUserTime } from '../api/statsApi';
 
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ isFree: false }) }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isFree: false }) }));
 vi.mock('../api/statsApi', () => ({ updateUserTime: vi.fn(async () => {}) }));
 afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
 

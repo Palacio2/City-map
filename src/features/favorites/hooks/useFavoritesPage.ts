@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useFavorites } from '../context/useFavorites';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 
 const getColumnsCount = (width: number): number => {
   if (width >= 1280) return 4;

@@ -1,4 +1,4 @@
-import { invokeAdminApi } from '@/features/admin/core/api/adminGeoApi';
+import { invokeAdminApi } from '@/features/admin/core/api/adminApiClient';
 import type { FieldGroupItem } from '@/features/admin/core/types/schemas.types';
 import type { FieldRow } from '../types';
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAdminMutation } from './useAdminMutation';
-import { useModals } from '../context/ModalContext';
+import { useModals } from '../context/useModals';
 import { useActionLogger } from './useActionLogger';
 import { useTranslation } from 'react-i18next';
 

@@ -1,4 +1,4 @@
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 
 export type FavoriteTarget = Partial<TransformedDistrict> & { id: string | number };
 

@@ -9,8 +9,8 @@ import { useFavoritesState } from './useFavoritesState';
 const filters = vi.hoisted(() => ({ config: {} as object | null, error: null as Error | null }));
 vi.mock('../api/favoritesApi', () => ({ favoritesApi: { getFavorites: vi.fn(), addFavorite: vi.fn(), removeFavorite: vi.fn() } }));
 vi.mock('@/shared/hooks/useFiltersConfig', () => ({ useFiltersConfig: () => filters }));
-vi.mock('@/features/auth/context/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true }) }));
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ isFree: false, isRealtor: false }) }));
+vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => ({ isAuthenticated: true }) }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isFree: false, isRealtor: false }) }));
 
 let server: DistrictData[];
 function deferred() {

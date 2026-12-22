@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 import DistrictDetailsModal from './DistrictDetailsModal';
 
 vi.mock('react-router-dom', () => ({ useParams: () => ({}) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
-vi.mock('@/features/subscription/context/SubscriptionContext', () => ({ useSubscription: () => ({ isFree: false, isRealtor: false }) }));
-vi.mock('@/features/favorites/context/FavoritesContext', () => ({ useFavorites: () => ({ isFavorite: () => false, toggleFavorite: vi.fn() }) }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isFree: false, isRealtor: false }) }));
+vi.mock('@/features/favorites/context/useFavorites', () => ({ useFavorites: () => ({ isFavorite: () => false, toggleFavorite: vi.fn() }) }));
 vi.mock('@/features/stats/api/statsApi', () => ({ trackDistrictVisit: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/shared/hooks/usePdfExport', () => ({ usePdfExport: () => ({ isDownloading: false, downloadPdf: vi.fn() }) }));
 vi.mock('@/shared/hooks/useImageToBase64', () => ({ useImageToBase64: () => null }));

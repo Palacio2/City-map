@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useAdmin } from '../context/AdminContext';
+import { useAdmin } from '../context/useAdmin';
 
 export const useActionGuard = () => {
     const { currentAdmin } = useAdmin();

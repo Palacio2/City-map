@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import type { TransformedCategory } from '@/shared/utils/dataTransformers';
+import type { TransformedCategory } from '@/shared/types/district.types';
 import { formatFieldValue } from '../utils/fieldFormatting';
 import type { FieldFormatters } from '../utils/fieldFormatting';
 

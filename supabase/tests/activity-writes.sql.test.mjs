@@ -29,6 +29,8 @@ before(async()=>{
   await db.exec(sql);await db.exec(sql);
   const limits=await readFile(new URL('../migrations/20261018130836_limit_activity_events.sql',import.meta.url),'utf8');
   await db.exec(limits);await db.exec(limits);
+  const names=await readFile(new URL('../migrations/20261222121000_store_visited_district_name.sql',import.meta.url),'utf8');
+  await db.exec(names);await db.exec(names);
 });
 beforeEach(async()=>{await db.exec(`reset role;truncate activity_event_limits,user_stats,user_activity_logs,user_comparison_history,user_district_visits;select set_config('test.uid','${id(50)}',false);`);});
 after(()=>db.close());
@@ -42,7 +44,7 @@ test('RPCs persist canonical location only and create comparison totals for new 
   await as('authenticated',()=>visit({id:id(10),city:'forged',country:'wrong'}));
   const stats=(await db.query('select * from user_stats')).rows[0];
   assert.equal(stats.comparison_count,1);assert.equal(stats.viewed_districts_count,1);
-  assert.deepEqual(stats.favorite_district,{id:id(10),city:'City',country:'PL'});
+  assert.deepEqual(stats.favorite_district,{id:id(10),name:'A',city:'City',country:'PL'});
   assert.deepEqual((await db.query('select searches_count,comparisons_count from user_activity_logs')).rows,[{searches_count:1,comparisons_count:1}]);
 });
 test('invalid, oversized, duplicate, hidden and nonexistent districts cannot write activity',async()=>{

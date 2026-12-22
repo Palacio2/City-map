@@ -5,7 +5,7 @@ import { STORAGE_KEYS } from '@/shared/config/constants';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
 import { useStorageState } from '@/shared/hooks/useStorageState';
 import { transformDistrictsForDisplay } from '@/shared/utils/dataTransformers';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import type { SelectedLocation } from '../types/locationSelector';
 
 const MAX_DISTRICTS = 4;

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { FiDownload, FiMap } from 'react-icons/fi';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
-import { useFavorites } from '@/features/favorites/context/FavoritesContext';
+import { useFavorites } from '@/features/favorites/context/useFavorites';
 import { useFormat } from '@/shared/hooks/useFormat';
 import type { HeaderSectionProps } from '../types';
 import { CloseButton } from './CloseButton';

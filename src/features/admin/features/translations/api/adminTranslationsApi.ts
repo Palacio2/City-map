@@ -1,5 +1,5 @@
-import { invokeAdminApi } from '@/features/admin/core/api/adminGeoApi';
-import { requestLocal } from '@/shared/api/api';
+import { invokeAdminApi } from '@/features/admin/core/api/adminApiClient';
+import { requestLocal } from '@/shared/api/httpClient';
 import type { TranslationData } from '../types';
 
 // The server deletes at most 999 keys per request and ignores the rest.

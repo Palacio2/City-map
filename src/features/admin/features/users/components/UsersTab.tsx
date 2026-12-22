@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import DataTable from '@/features/admin/core/ui/DataTable';
 import { Button } from '@/features/admin/core/ui/Button';
 import { Loader } from '@/features/admin/core/ui/Loader';
-import { useAdmin } from '@/features/admin/core/context/AdminContext';
+import { useAdmin } from '@/features/admin/core/context/useAdmin';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import { adminUsersAPI } from '../api/adminUsersAPI';
 import { useUsersColumns } from '../hooks/useUsersColumns';

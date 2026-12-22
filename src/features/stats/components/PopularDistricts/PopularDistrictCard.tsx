@@ -1,6 +1,6 @@
 import { FaMapMarkerAlt, FaHome, FaClock } from 'react-icons/fa';
 import { useFormat } from '@/shared/hooks/useFormat';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 import type { SelectedLocation } from '../../types/locationSelector';
 import { clickableProps } from '../../utils/clickable';
 

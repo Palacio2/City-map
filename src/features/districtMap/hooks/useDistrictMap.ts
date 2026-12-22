@@ -1,12 +1,12 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
 import { useDistrictsQuery } from './useDistrictsQuery';
 import { FEATURES_CONFIG } from '@/shared/config/features';
 import { STORAGE_KEYS } from '@/shared/config/constants';
 import type { Filters } from '@/features/filters/types';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 
 const NO_DISTRICTS: TransformedDistrict[] = [];
 

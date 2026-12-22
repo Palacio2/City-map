@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useSubscription } from '@/features/subscription/context/SubscriptionContext';
+import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { trackDistrictVisit } from '@/features/stats/api/statsApi';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 import { useImageToBase64 } from '@/shared/hooks/useImageToBase64';
 import { usePdfExport } from '@/shared/hooks/usePdfExport';
-import type { TransformedDistrict } from '@/shared/utils/dataTransformers';
+import type { TransformedDistrict } from '@/shared/types/district.types';
 import { MODAL_ANIMATION_MS } from '../config/modalStyles';
 import type { DistrictDetailsModalProps } from '../types';
 

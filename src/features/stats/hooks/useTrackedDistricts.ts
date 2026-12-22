@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '@/features/auth/context/AuthContext';
+import { useAuth } from '@/features/auth/context/useAuth';
 import { fetchTrackedDistrictsWithStats, removeTrackedDistrict, addTrackedDistrict } from '../api/trackedDistrictsApi';
 import type { TrackedDistrict } from '../types';
 import type { DistrictSelection } from '../types/locationSelector';

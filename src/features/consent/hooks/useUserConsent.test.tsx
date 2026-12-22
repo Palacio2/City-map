@@ -10,7 +10,7 @@ const { auth, db, updateUser } = vi.hoisted(() => ({
   db: { read: vi.fn(), upsert: vi.fn() },
   updateUser: vi.fn(),
 }));
-vi.mock('@/features/auth/context/AuthContext', () => ({ useAuth: () => auth }));
+vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => auth }));
 vi.mock('@/shared/api/supabaseClient', () => ({ supabase: {
   auth: { getSession: async () => ({ data: { session: { user: { id: 'user-1' } } } }), updateUser },
   from: () => ({ select: () => ({ eq: () => ({ maybeSingle: db.read }) }), upsert: db.upsert }),
