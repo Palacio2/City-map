@@ -4,7 +4,7 @@ import type { UserRow } from '../types';
 
 const users: UserRow[] = [
   { id: 'a1', email: 'old@x.pl', role: 'user', plan: 'premium', created_at: '2026-01-01' },
-  { id: 'b2', email: 'new@x.pl', role: 'admin', plan: 'Ріелтор', created_at: '2026-02-01' },
+  { id: 'b2', email: 'new@x.pl', role: 'admin', plan: 'realtor', created_at: '2026-02-01' },
   { id: 'c3', email: 'root@y.pl', role: 'super_admin', plan: 'free', created_at: '2026-01-15' },
 ];
 

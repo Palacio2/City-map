@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import SeoMeta from '@/shared/seo/SeoMeta';
 import { safeParse } from '@/shared/utils/jsonParser';
 import type { TermsSection } from './types';
@@ -74,9 +75,9 @@ export default function TermsOfService() {
         <div className="mt-16 pt-8 border-t border-borderClient relative z-10 flex flex-col items-center justify-center text-center gap-6">
           <p className="ui-text-muted text-base">
             {t('terms.footer.return')}{' '}
-            <Link to="/register" className="ui-link">{t('terms.footer.register')}</Link>
+            <Link to={ROUTES.register} className="ui-link">{t('terms.footer.register')}</Link>
             {' '}{t('terms.footer.or')}{' '}
-            <Link to="/" className="ui-link">{t('terms.footer.home')}</Link>
+            <Link to={ROUTES.home} className="ui-link">{t('terms.footer.home')}</Link>
           </p>
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

@@ -1,15 +1,16 @@
-export const ANALYTICS_CONSENT_KEY = 'cookie_consent';
+import { STORAGE_KEYS } from '@/shared/config/constants';
+
 export const ANALYTICS_CONSENT_EVENT = 'analytics-consent-changed';
 
 export const COOKIE_SETTINGS_EVENT = 'cookie-settings-requested';
 
 export function hasAnalyticsConsent() {
-  try { return localStorage.getItem(ANALYTICS_CONSENT_KEY) === 'true'; }
+  try { return localStorage.getItem(STORAGE_KEYS.COOKIE_CONSENT) === 'true'; }
   catch { return false; }
 }
 
 export function setAnalyticsConsent(accepted: boolean) {
-  try { localStorage.setItem(ANALYTICS_CONSENT_KEY, String(accepted)); }
+  try { localStorage.setItem(STORAGE_KEYS.COOKIE_CONSENT, String(accepted)); }
   catch { /* Unavailable storage keeps analytics disabled. */ }
   window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT));
 }

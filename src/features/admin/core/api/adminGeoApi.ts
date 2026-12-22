@@ -8,7 +8,7 @@ export const adminGeoApi = {
     createDistricts: (cityId: string, names: string[]) => invokeAdminApi('admin-geo-manage', { action: 'create_districts', payload: { cityId, names } }),
     deleteDistrict: (districtId: string) => invokeAdminApi('admin-geo-manage', { action: 'delete_district', payload: { districtId } }),
     importGeoJson: (cityId: string, features: Record<string, unknown>[]) => invokeAdminApi<{ count: number }>('admin-geo-manage', { action: 'import_geojson', payload: { cityId, features } }),
-    getCitiesList: (mapMode: boolean = false) => invokeAdminApi<{cities: { id: string; name: string; countryName?: string }[]}>('admin-cities-list', { mapMode }),
+    getCitiesList: () => invokeAdminApi<{cities: { id: string; name: string; countryName?: string }[]}>('admin-cities-list', {}),
     getMapData: (cityId: string) => invokeAdminApi('admin-map-data', { cityId }),
     manageDistrict: (body: Record<string, unknown>) => invokeAdminApi('admin-district-manage', body),
     createCountry: (name: string) => invokeAdminApi<GeoEntity>('admin-geo-manage', { action: 'create_country', payload: { name } }),

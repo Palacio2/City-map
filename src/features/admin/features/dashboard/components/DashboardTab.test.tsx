@@ -60,8 +60,8 @@ describe('DashboardTab Logic', () => {
     outdatedDistricts: [{ id: '2', name: 'Dist 2' }]
   };
 
-  it('should render chart and edit buttons for users with manual.edit permission', () => {
-    mockCanDo.mockImplementation((perm) => perm === 'manual.edit');
+  it('should render chart and edit buttons for users with access to the editor', () => {
+    mockCanDo.mockImplementation((perm) => perm === 'manual');
     mockUseDashboard.mockReturnValue({
       stats: baseStats,
       chartData: [{ label: 'Mon', value: 1 }],
@@ -79,7 +79,7 @@ describe('DashboardTab Logic', () => {
     expect(editCols.length).toBe(1);
   });
 
-  it('should render chart but no edit buttons for users without manual.edit permission', () => {
+  it('should render chart but no edit buttons for users without access to the editor', () => {
     mockCanDo.mockReturnValue(false);
     mockUseDashboard.mockReturnValue({
       stats: baseStats,

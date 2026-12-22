@@ -1,7 +1,9 @@
+import { STORAGE_PREFIXES } from '@/shared/config/constants';
+
 type GiftAction = 'grant_subscription' | 'revoke_gift';
 type Send = (action: GiftAction, payload: Record<string, unknown>) => Promise<unknown>;
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>;
-const keyPrefix = 'city-map:gift:';
+const keyPrefix = STORAGE_PREFIXES.GIFT_REQUEST;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 function browserStorage(): Storage | undefined {

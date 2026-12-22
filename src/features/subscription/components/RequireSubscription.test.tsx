@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import type { RequireSubscriptionProps } from '../types';
+import type { PlanName } from '@shared/planRules';
 import { RequireSubscription } from './RequireSubscription';
 
 let state = { isFree: true, subscription: { plan: 'free' } };
@@ -17,7 +18,7 @@ const mount = (props: Omit<RequireSubscriptionProps, 'children'>) => render(
   </MemoryRouter>
 );
 
-it.each([
+it.each<[PlanName, Partial<RequireSubscriptionProps>, boolean]>([
   ['free', {}, true],
   ['free', { requirePremium: true }, false],
   ['free', { allowedPlans: ['realtor'] }, false],

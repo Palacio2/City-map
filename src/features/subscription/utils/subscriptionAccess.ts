@@ -1,19 +1,22 @@
-import { isPaidPlan, subscriptionPlans } from '../config/subscriptionPlans';
+import { ACTIVE_STATUSES, isPaidPlan, planRank, RENEWABLE_STATUSES, type PlanName } from '@shared/planRules';
+import { subscriptionPlans } from '../config/subscriptionPlans';
 import type { PaidSubscription, SubscriptionData } from '../types';
 
-const hierarchy: Record<string, string[]> = {
-  free: ['free'], weekly: ['weekly'], premium: ['weekly', 'premium'], realtor: ['weekly', 'premium', 'realtor'],
-};
+/** A paid plan also has the features of the cheaper paid ones. */
+const featuresOf = (plan: PlanName) => plan === 'free' ? subscriptionPlans.free.features
+  : (Object.keys(subscriptionPlans) as PlanName[])
+    .filter(key => isPaidPlan(key) && planRank(key) <= planRank(plan))
+    .flatMap(key => subscriptionPlans[key].features);
 
 export function normalizeSubscription(value: unknown, now = Date.now()): SubscriptionData {
   const data = value && typeof value === 'object' ? value as Record<string, unknown> : {};
-  const plan = typeof data.plan === 'string' ? data.plan : 'free';
   const expiresAt = typeof data.expiresAt === 'string' ? data.expiresAt : null;
   const expiry = expiresAt ? Date.parse(expiresAt) : NaN;
-  const active = isPaidPlan(plan) && ['active', 'trialing'].includes(String(data.status))
+  const { plan } = data;
+  const active = isPaidPlan(plan) && ACTIVE_STATUSES.includes(String(data.status))
     && data.isExpired !== true && Number.isFinite(expiry) && expiry > now;
   const effectivePlan = active ? plan : 'free';
-  const features = [...new Set(hierarchy[effectivePlan].flatMap(key => subscriptionPlans[key].features))];
+  const features = [...new Set(featuresOf(effectivePlan))];
   const uuid = (value: unknown): value is string => typeof value === 'string'
     && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
   const date = (value: unknown) => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : null;
@@ -21,7 +24,7 @@ export function normalizeSubscription(value: unknown, now = Date.now()): Subscri
   if (Array.isArray(data.paidSubscriptions)) {
     for (const row of data.paidSubscriptions) {
       if (!row || typeof row !== 'object' || !uuid(row.id) || !isPaidPlan(row.plan)
-        || !['active', 'trialing', 'past_due', 'unpaid', 'paused', 'incomplete'].includes(row.status)
+        || !RENEWABLE_STATUSES.includes(row.status)
         || paidSubscriptions.some(item => item.id === row.id)) continue;
       paidSubscriptions.push({ id: row.id, plan: row.plan, status: row.status,
         expiresAt: date(row.expiresAt), cancel_at: date(row.cancel_at) });

@@ -1,19 +1,12 @@
 import type { UserCounts, UserFilterId, UserRow } from '../types';
 
-const PLAN_NAMES = {
-    realtor: ['realtor', 'ріелтор'],
-    premium: ['premium', 'преміум'],
-};
-
-const hasPlan = (user: UserRow, plan: keyof typeof PLAN_NAMES) => PLAN_NAMES[plan].includes(user.plan?.toLowerCase());
-
 const FILTERS: Record<UserFilterId, (user: UserRow) => boolean> = {
     all: () => true,
     super_admin: user => user.role === 'super_admin',
     admin: user => user.role === 'admin',
     user: user => user.role === 'user',
-    realtor: user => hasPlan(user, 'realtor'),
-    premium: user => hasPlan(user, 'premium'),
+    realtor: user => user.plan === 'realtor',
+    premium: user => user.plan === 'premium',
 };
 
 const isFilterId = (value: string): value is UserFilterId => Object.hasOwn(FILTERS, value);

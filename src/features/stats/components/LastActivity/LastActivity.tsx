@@ -2,6 +2,7 @@ import type { FavoriteDistrictData } from '../../types';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { FaExternalLinkAlt, FaMapMarkerAlt } from 'react-icons/fa';
+import { mapPath } from '@shared/routes';
 
 const formatDate = (dateString?: string | null, lang: string = 'uk-UA') => {
   if (!dateString) return '';
@@ -24,7 +25,7 @@ export default function LastActivity({ lastActive, favoriteDistrict }: LastActiv
 
   const handleDistrictNavigate = () => {
     if (districtName && districtCity && districtCountry) {
-      navigate(`/map/${encodeURIComponent(districtCountry)}/${encodeURIComponent(districtCity)}?district=${encodeURIComponent(districtName)}`);
+      navigate(mapPath(districtCountry, districtCity, districtName));
     }
   };
 

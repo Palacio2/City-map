@@ -1,17 +1,10 @@
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { STORAGE_KEYS } from '@/shared/config/constants';
+import { useStorageState } from '@/shared/hooks/useStorageState';
 import { adminDashboardApi } from '../api/adminDashboardApi';
 
 export const useDashboard = () => {
-  const [chartDays, setChartDaysState] = useState<number>(() => {
-    const saved = localStorage.getItem('admin_dashboard_chart_days');
-    return saved ? parseInt(saved, 10) : 7;
-  });
-
-  const setChartDays = (days: number) => {
-    localStorage.setItem('admin_dashboard_chart_days', days.toString());
-    setChartDaysState(days);
-  };
+  const [chartDays, setChartDays] = useStorageState<number>(STORAGE_KEYS.ADMIN_CHART_DAYS, 7, 'localStorage');
 
   const { data, isLoading: loading } = useQuery({
     queryKey: ['adminDashboardStats', chartDays],

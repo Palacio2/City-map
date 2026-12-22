@@ -1,11 +1,8 @@
 import { FaStar, FaGem, FaBriefcase, FaCalendarWeek } from 'react-icons/fa';
+import type { PlanName } from '@shared/planRules';
 import type { PlanConfig } from '../types';
 
-const PAID_PLANS = ['weekly', 'premium', 'realtor'];
-
-export const isPaidPlan = (plan: unknown): plan is string => typeof plan === 'string' && PAID_PLANS.includes(plan);
-
-export const subscriptionPlans: Record<string, PlanConfig> = {
+export const subscriptionPlans: Record<PlanName, PlanConfig> = {
   free: {
     name: 'free',
     icon: FaStar,

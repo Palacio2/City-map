@@ -1,3 +1,4 @@
+import { getCrimeRisk } from '@shared/planRules';
 const POLISH_IDENTIFIERS = ['pl', 'poland', 'polska', 'польща'];
 const EUROPEAN_IDENTIFIERS = ['eu', 'eur', 'de', 'fr', 'es', 'it', 'germany', 'france'];
 const ANGLO_IDENTIFIERS = ['us', 'usa', 'uk', 'gb', 'сша'];
@@ -74,10 +75,6 @@ export const formatDate = (
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleDateString(locale, options);
 };
-
-/** The same limits as the crime filter in supabase/functions/_shared/districtSearch.ts. */
-export const getCrimeRisk = (value: number): 'low' | 'medium' | 'high' =>
-  value < 4 ? 'low' : value < 7 ? 'medium' : 'high';
 
 export const getCrimeLevelText = (value: number): string => {
   const risk = getCrimeRisk(value);

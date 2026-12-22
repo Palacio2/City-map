@@ -12,7 +12,6 @@
     "preview": "vite preview",
     "test": "vitest",
     "pull-translations": "node scripts/pull_translations.mjs",
-    "collect-keys": "node scripts/collect_translation_keys.mjs",
     "sync-translations": "node scripts/sync_translations_db.mjs",
     "sync-translations:dry": "node scripts/sync_translations_db.mjs --dry-run",
     "extract-keys": "node scripts/extract-keys.mjs",

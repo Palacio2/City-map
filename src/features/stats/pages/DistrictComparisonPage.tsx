@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaArrowLeft, FaFilePdf, FaTimes } from 'react-icons/fa';
-import { BUSINESS_CONSTANTS } from '@/shared/config/constants';
+import { MAX_COMPARED_DISTRICTS } from '@shared/planRules';
 import Loader from '@/shared/ui/Loader';
 import ComparisonTable from '../components/DistrictComparison/ComparisonTable';
 import ExportSettingsModal from '../components/DistrictComparison/ExportSettingsModal';
@@ -92,7 +92,7 @@ export default function DistrictComparisonPage() {
           onClose={() => setIsModalOpen(false)} 
           onSubmit={handleSelect}
           includeDistrict={true}
-          maxSelection={BUSINESS_CONSTANTS.MAX_COMPARISON_SELECTION}
+          maxSelection={MAX_COMPARED_DISTRICTS}
         />
       )}
 

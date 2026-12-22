@@ -1,7 +1,11 @@
 import { corsHeaders, json } from '../_shared/http.ts';
+import { ROUTES } from '../../../shared/routes.ts';
 import { secretKey } from '../_shared/keys.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.112.2';
-import Stripe from 'npm:stripe@22.6.0';
+import type Stripe from 'npm:stripe@22.6.0';
+import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
+import { planPrices } from '../_shared/planPrices.ts';
+import { stripeClient } from '../_shared/stripe.ts';
 import { resolvePromotion } from './promotion.ts';
 import {
   assertSessionOwner,
@@ -16,20 +20,11 @@ function required(name: string) {
   if (!value) throw new Error('Missing configuration: ' + name);
   return value;
 }
-const stripe = new Stripe(required('STRIPE_SECRET_KEY'), {
-  apiVersion: '2026-08-26.dahlia',
-  httpClient: Stripe.createFetchHttpClient(),
-  timeout: 20_000,
-  maxNetworkRetries: 1,
-});
+const stripe = stripeClient();
 const db = createClient(required('SUPABASE_URL'), secretKey());
 const origin = new URL(Deno.env.get('APP_URL') || 'https://city-map-alpha.vercel.app').origin;
 if (!origin.startsWith('https://')) throw new Error('APP_URL must use HTTPS');
-const prices: Record<string, string> = {};
-const configuredPromoProducts = Deno.env.get('STRIPE_CITY_MAP_PRODUCT_IDS');
-for (const plan of ['weekly', 'premium', 'realtor']) {
-  prices[plan] = required('STRIPE_PRICE_' + plan.toUpperCase());
-}
+const prices: Record<string, string> = planPrices();
 const terminal = (status: string) => ['canceled', 'incomplete_expired'].includes(status);
 const reference = (value: string | { id: string } | null): string | null =>
   typeof value === 'string' ? value : value?.id ?? null;
@@ -60,7 +55,7 @@ async function ensureNoExistingSubscription(userId: string, customerId: string |
       const sub = await stripe.subscriptions.retrieve(row.payment_id.slice(4));
       if (!terminal(sub.status)) throw new CheckoutError('payment.errors.already_active');
     } else if (
-      ['active', 'trialing'].includes(row.status) && Date.parse(row.ends_at) > Date.now()
+      ACTIVE_STATUSES.includes(row.status) && Date.parse(row.ends_at) > Date.now()
     ) throw new CheckoutError('payment.errors.already_active');
   }
   if (customerId) {
@@ -125,8 +120,8 @@ const deps = {
           metadata: { app: 'city-map', user_id: a.user_id, plan_key: a.plan_key },
         },
         expires_at: Math.floor(Date.parse(a.attempt_created_at) / 1000) + 23 * 3600,
-        success_url: origin + '/payment-success?session_id={CHECKOUT_SESSION_ID}',
-        cancel_url: origin + '/subscription',
+        success_url: origin + ROUTES.paymentSuccess + '?session_id={CHECKOUT_SESSION_ID}',
+        cancel_url: origin + ROUTES.subscription,
         integration_identifier: 'city-map-checkout-qmvkdztr',
       }, { idempotencyKey: 'city-map:checkout:' + a.attempt_id }),
     ),
@@ -201,7 +196,7 @@ Deno.serve(async (req: Request) => {
     ) return json({ error: 'payment.errors.invalid_request' }, 400);
     if ('promotionId' in body || 'discounts' in body || 'coupon' in body) return json({ error: 'payment.errors.invalid_request' }, 400);
     const promotion = await resolvePromotion(stripe, body.promoCode, prices[body.planKey],
-      configuredPromoProducts);
+      Object.values(prices));
     return json(await startCheckout(deps, user.id, body.planKey, prices[body.planKey], promotion));
   } catch (error) {
     if (error instanceof CheckoutError) return json({ error: error.code }, error.status);

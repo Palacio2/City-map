@@ -1,13 +1,14 @@
 import { useMemo } from 'react';
 import { FaEdit, FaExclamationTriangle, FaTrash } from 'react-icons/fa';
 import type { TranslateFn } from '@/shared/types/i18n.types';
+import type { CanDo } from '@/features/admin/core/hooks/useActionGuard';
 import type { Column } from '@/features/admin/core/ui/DataTable';
 import type { TranslationData } from '../types';
 import { isKeyUsedInCode } from '../utils/translationAudit';
 
 interface TranslationsColumnsOptions {
     t: TranslateFn;
-    canDo: (action: string) => boolean;
+    canDo: CanDo;
     onEdit: (row: TranslationData) => void;
     onDelete: (key: string) => void;
 }

@@ -1,4 +1,6 @@
-import { AccessError } from '../../../shared/authorization.js';
+import { AccessError, requireAction, requireSuperAdmin } from '../../../shared/authorization.js';
+import { canManageAccount, isUserRole } from '../../../shared/permissions.ts';
+import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
 import { rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
 import { collectPages } from '../_shared/pagination.ts';
 import { RequestError } from '../_shared/request.ts';
@@ -6,22 +8,18 @@ import { subscriptionState } from '../_shared/subscriptionState.ts';
 import { reconcileDeletionBilling } from './billing.ts';
 import { userManagementRequest } from './validation.ts';
 
-function requirePermission({ role, allowedTabs }: AdminAccess, tab: string | null, message: string) {
-  if (role !== 'super_admin' && !(tab && allowedTabs.includes(tab))) throw new AccessError(message);
-}
-
 async function requireManageableTarget({ supabaseAdmin, role }: AdminAccess, targetUserId: string) {
   const { data, error } = await supabaseAdmin.from('admin_profiles').select('role').eq('user_id', targetUserId).maybeSingle();
   if (error) throw new RequestError('Unable to verify target permissions', 503);
   const targetRole = data?.role || 'user';
-  if (!['user', 'admin', 'super_admin'].includes(targetRole)) throw new AccessError('Invalid target permissions');
-  if (targetRole !== 'user' && role !== 'super_admin') throw new AccessError('Тільки Super Admin може керувати іншими адміністраторами');
+  if (!isUserRole(targetRole)) throw new AccessError('Invalid target permissions');
+  if (!canManageAccount(role, targetRole)) throw new AccessError('Тільки Super Admin може керувати іншими адміністраторами');
 }
 
 async function listUsers({ supabaseAdmin }: AdminAccess) {
   const readRows = (table: string, columns: string, order: string, active = false) => collectPages<any>(async (offset, size) => {
     let query = supabaseAdmin.from(table).select(columns).order(order).range(offset, offset + size - 1);
-    if (active) query = query.in('status', ['active', 'trialing']);
+    if (active) query = query.in('status', ACTIVE_STATUSES);
     const { data, error } = await query;
     if (error || !data) throw new RequestError('Unable to load users', 503);
     return data;
@@ -53,7 +51,7 @@ async function listUsers({ supabaseAdmin }: AdminAccess) {
       role: profile?.role || 'user',
       cities,
       assigned_cities: cities,
-      allowed_tabs: profile?.allowed_tabs || ['dashboard'],
+      allowed_tabs: profile?.allowed_tabs || [],
       plan: subscriptionState(subscriptionsByUser.get(user.id) ?? []).plan,
       rodo_accepted: user.user_metadata?.rodo_accepted || userStats?.is_terms_accepted || false,
       last_active: userStats?.last_active || user.last_sign_in_at,
@@ -84,7 +82,7 @@ serveAdmin(async ({ access, body }) => {
   const { user, supabaseAdmin } = access;
   const { action, targetUserId, payload } = userManagementRequest(body, user.id);
   if (action === 'get_all') {
-    requirePermission(access, 'users', "Тільки адміністратор з доступом до вкладки 'Користувачі' може переглядати список");
+    requireAction(access, 'users');
     return { users: await listUsers(access) };
   }
 
@@ -97,23 +95,23 @@ serveAdmin(async ({ access, body }) => {
 
   switch (action) {
     case 'update_role':
-      requirePermission(access, null, 'Тільки Super Admin може змінювати ролі');
+      requireSuperAdmin(access);
       await confirm(supabaseAdmin.rpc('set_admin_role', { p_actor: user.id, p_target: targetUserId, p_role: payload.role }), 'Unable to update role');
       break;
     case 'update_cities':
-      requirePermission(access, 'users.assign_cities', 'Тільки Super Admin або уповноважений адміністратор може призначати міста');
+      requireSuperAdmin(access);
       await confirm(updateProfile({ assigned_cities: payload.cities }), 'Unable to assign cities');
       break;
     case 'update_tabs':
-      requirePermission(access, null, 'Тільки Super Admin може призначати доступи до вкладок');
+      requireSuperAdmin(access);
       await confirm(updateProfile({ allowed_tabs: payload.tabs }), 'Unable to assign permissions');
       break;
     case 'delete_user':
-      requirePermission(access, 'users.delete', 'Тільки Super Admin або уповноважений адміністратор може видаляти користувачів');
+      requireAction(access, 'users.delete');
       await deleteUser(access, targetUserId);
       break;
     case 'terminate_sessions':
-      requirePermission(access, 'users.terminate', 'Тільки Super Admin або уповноважений адміністратор може примусово завершувати сесії');
+      requireAction(access, 'users.terminate');
       await confirm(supabaseAdmin.rpc('admin_terminate_user_sessions', { p_actor: user.id, p_target: targetUserId }), 'Unable to terminate sessions');
   }
   return { success: true };

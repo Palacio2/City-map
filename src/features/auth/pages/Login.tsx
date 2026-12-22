@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaEnvelope, FaLock } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 import useAuthRedirect from '../hooks/useAuthRedirect';
 import { AuthInput } from '../components/AuthInput';
 import { AuthDivider } from '../components/AuthDivider';
@@ -57,7 +58,7 @@ export default function Login() {
               />
               <span className="group-hover:text-textMain font-medium transition-colors">{t('auth.login.remember_me')}</span>
             </label>
-            <Link to="/forgot-password" className="text-accent font-bold py-2 hover:opacity-80 transition-opacity">
+            <Link to={ROUTES.forgotPassword} className="text-accent font-bold py-2 hover:opacity-80 transition-opacity">
               {t('auth.login.forgot_password')}
             </Link>
           </div>
@@ -91,7 +92,7 @@ export default function Login() {
         
         <div className="text-center text-textSecondary text-[0.95rem] mt-6 pt-4 border-t border-borderClient/50">
           {t('auth.login.no_account')} 
-          <Link to="/register" className="text-accent font-bold hover:opacity-80 ml-2 transition-opacity">
+          <Link to={ROUTES.register} className="text-accent font-bold hover:opacity-80 ml-2 transition-opacity">
             {t('auth.login.register_link')}
           </Link>
         </div>

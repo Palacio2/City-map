@@ -1,3 +1,4 @@
+import { requireAction } from '../../../shared/authorization.js';
 import { rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
 import { firstRow } from '../_shared/districtPhoto.ts';
 import { collectPages } from '../_shared/pagination.ts';
@@ -84,6 +85,7 @@ async function registrationsPerDay({ supabaseAdmin }: AdminAccess, days: number)
 }
 
 serveAdmin(async ({ access, body }) => {
+  requireAction(access, 'dashboard');
   const days = Math.min(MAX_DAYS, Math.max(1, Math.trunc(Number(body.days)) || 7));
   const [districts, chartData] = await Promise.all([loadDistricts(access), registrationsPerDay(access, days)]);
   return { stats: summarize(districts), chartData };

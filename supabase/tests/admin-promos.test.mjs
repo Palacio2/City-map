@@ -2,15 +2,21 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 
-let handler, allowed, products, calls, rows, coupon, auditError, failPromo, prepareError, receipts, pendingJobs;
+let handler, allowed, pricesConfigured, calls, rows, coupon, auditError, failPromo, prepareError, receipts, pendingJobs;
 const ownedCoupon = () => ({ id: 'cp_city', metadata: { app: 'city-map' },
   applies_to: { products: ['prod_city'] }, percent_off: 20, duration: 'once' });
 const ownedPromo = () => ({ id: 'promo_city', code: 'CITY20', metadata: { app: 'city-map' },
   promotion: { type: 'coupon', coupon: 'cp_city' }, times_redeemed: 0 });
 class FakeStripe {
   static createFetchHttpClient() { return {}; }
+  prices = { retrieve: async () => ({ active: true, product: 'prod_city' }) };
   coupons = {
-    retrieve: async id => { calls.push(['coupon.retrieve', id]); return coupon; },
+    retrieve: async (id, params) => {
+      calls.push(['coupon.retrieve', id]);
+      const found = rows.data.map(row => row.promotion.coupon).find(value => value?.id === id) ?? coupon;
+      // Like Stripe: applies_to is present only when it is expanded.
+      return params?.expand?.includes('applies_to') ? found : { ...found, applies_to: undefined };
+    },
     create: async (params, options) => { calls.push(['coupon.create', params, options]); return coupon; },
   };
   promotionCodes = {
@@ -26,7 +32,7 @@ class FakeStripe {
 }
 globalThis.promoFixture = {
   Stripe: FakeStripe,
-  access: () => ({ user: { id: 'admin' }, isSuperAdmin: true, hasTab: () => allowed,
+  access: () => ({ user: { id: 'admin' }, isSuperAdmin: false, role: 'admin', allowedTabs: allowed ? ['users', 'users.promo_codes'] : ['users'],
     supabaseAdmin: { rpc: async (name,args) => {
       if(name==='pending_promo_operations') return {data:pendingJobs,error:null};
       if(name==='prepare_promo_operation') {
@@ -39,7 +45,7 @@ globalThis.promoFixture = {
       return {error:auditError};
     } } }),
 };
-globalThis.Deno = { env: { get: key => /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$/.test(key) ? undefined : key === 'STRIPE_CITY_MAP_PRODUCT_IDS' ? products : 'fixture' },
+globalThis.Deno = { env: { get: key => /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$/.test(key) ? undefined : key.startsWith('STRIPE_PRICE_') ? (pricesConfigured ? 'price_' + key.slice(13) : undefined) : 'fixture' },
   serve: fn => { handler = fn; } };
 const bundle = await build({ entryPoints: ['supabase/functions/admin-stripe-manage/index.ts'],
   bundle: true, write: false, platform: 'node', format: 'esm', plugins: [{ name: 'fixture', setup(b) {
@@ -51,7 +57,7 @@ const bundle = await build({ entryPoints: ['supabase/functions/admin-stripe-mana
   } }] });
 await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 beforeEach(() => {
-  allowed = true; products = 'prod_city'; calls = []; coupon = ownedCoupon();
+  allowed = true; pricesConfigured = true; calls = []; coupon = ownedCoupon();
   rows = { data: [ownedPromo()], has_more: false }; auditError = null; failPromo = false;
   prepareError=null;receipts=new Map();pendingJobs=[];
 });
@@ -59,10 +65,10 @@ const payload = { code: 'CITY20', percentOff: 20, duration: 'once', requestId: '
 const request = (action, value = {}) => handler(new Request('https://fixture.invalid', {
   method: 'POST', body: JSON.stringify({ action, payload: value }),
 }));
-test('permission and missing product allowlist fail before Stripe reads or writes', async () => {
+test('permission and missing plan prices fail before Stripe reads or writes', async () => {
   allowed = false;
   assert.equal((await request('list_promos')).status, 403);
-  allowed = true; products = '';
+  allowed = true; pricesConfigured = false;
   assert.equal((await request('create_promo', payload)).status, 503);
   assert.deepEqual(calls, []);
 });
@@ -119,8 +125,7 @@ test('invalid discounts, duration, code, limits and retry identity cannot create
 test('list filters foreign, legacy, unrestricted and mixed-product coupons and returns pagination', async () => {
   rows = { data: [ownedPromo(), { ...ownedPromo(), id: 'promo_foreign', metadata: { app: 'other' } },
     ...[{}, { metadata: {} }, { applies_to: { products: ['prod_city', 'prod_other'] } }].map((patch, i) => ({
-      ...ownedPromo(), id: 'promo_bad' + i, promotion: { type: 'coupon', coupon: i === 0
-        ? { ...ownedCoupon(), applies_to: undefined } : { ...ownedCoupon(), ...patch } },
+      ...ownedPromo(), id: 'promo_bad' + i, promotion: { type: 'coupon', coupon: { ...ownedCoupon(), id: 'cp_bad' + i, ...(i === 0 ? { applies_to: undefined } : patch) } },
     }))], has_more: true };
   const response = await request('list_promos', { cursor: 'promo_before' });
   assert.equal(response.headers.get('Cache-Control'), 'private, no-store');

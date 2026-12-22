@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AdminUser } from '@/features/admin/core/types/admin.types';
 import type { Column } from '@/features/admin/core/ui/DataTable';
 import UserAccessCell from '../components/UserAccessCell';
 import UserActionsCell from '../components/UserActionsCell';
@@ -11,13 +10,7 @@ import type { UserRow } from '../types';
 import { useCopiedId } from './useCopiedId';
 import type { useUsersManager } from './useUsersManager';
 
-interface UsersColumnsOptions {
-    logic: ReturnType<typeof useUsersManager>;
-    currentAdmin: AdminUser | null | undefined;
-    canDo: (action: string) => boolean;
-}
-
-export function useUsersColumns({ logic, currentAdmin, canDo }: UsersColumnsOptions) {
+export function useUsersColumns(logic: ReturnType<typeof useUsersManager>) {
     const { t } = useTranslation('db');
     const { copiedId, copyId } = useCopiedId();
 
@@ -32,15 +25,13 @@ export function useUsersColumns({ logic, currentAdmin, canDo }: UsersColumnsOpti
         },
         {
             header: t('admin_users.tab.col_role'),
-            render: row => <UserRoleCell row={row} currentAdmin={currentAdmin} onRoleChange={logic.handleRoleChange} />
+            render: row => <UserRoleCell row={row} onRoleChange={logic.handleRoleChange} />
         },
         {
             header: t('admin_users.tab.col_cities'),
             render: row => (
                 <UserAccessCell
                     row={row}
-                    isSuperAdmin={currentAdmin?.role === 'super_admin'}
-                    canAssignCities={canDo('users.assign_cities')}
                     onAssignCities={logic.openCityModal}
                     onAssignTabs={logic.openTabsModal}
                 />
@@ -59,13 +50,11 @@ export function useUsersColumns({ logic, currentAdmin, canDo }: UsersColumnsOpti
             render: row => (
                 <UserActionsCell
                     row={row}
-                    currentAdmin={currentAdmin}
-                    canDo={canDo}
                     onGift={logic.openGiftModal}
                     onTerminateSessions={logic.handleTerminateSessions}
                     onDelete={logic.handleDeleteUser}
                 />
             )
         }
-    ], [t, logic, canDo, currentAdmin, copiedId, copyId]);
+    ], [t, logic, copiedId, copyId]);
 }

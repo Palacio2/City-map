@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import { openCookieSettings } from '@/shared/utils/analyticsConsent';
 
 export default function Footer() {
@@ -15,7 +16,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 sm:gap-12 mb-10 sm:mb-16 text-left">
           
           <div className="flex flex-col items-start col-span-2 lg:col-span-2 lg:max-w-md">
-            <Link to="/" className="font-sans text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center mb-3 sm:mb-4 group">
+            <Link to={ROUTES.home} className="font-sans text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center mb-3 sm:mb-4 group">
               KVARTAL<span className="text-primary text-4xl leading-none ml-0.5 group-hover:animate-pulse">.</span>
             </Link>
             <p className="text-white/60 text-sm sm:text-base leading-relaxed font-medium pr-4 sm:pr-0">
@@ -29,10 +30,10 @@ export default function Footer() {
             </h4>
             <nav className="flex flex-col gap-3 sm:gap-3.5 w-full">
               {[
-                { to: '/', label: t('footer.home') },
-                { to: '/about', label: t('footer.about') },
-                { to: '/contacts', label: t('footer.contacts') },
-                { to: '/faq', label: t('footer.faq') }
+                { to: ROUTES.home, label: t('footer.home') },
+                { to: ROUTES.about, label: t('footer.about') },
+                { to: ROUTES.contacts, label: t('footer.contacts') },
+                { to: ROUTES.faq, label: t('footer.faq') }
               ].map((link) => (
                 <Link 
                   key={link.to} 
@@ -77,7 +78,7 @@ export default function Footer() {
           </p>
           <div className="flex items-center gap-4">
             <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
-            <Link to="/terms" className="hover:text-white transition-colors">{t('footer.terms')}</Link>
+            <Link to={ROUTES.terms} className="hover:text-white transition-colors">{t('footer.terms')}</Link>
             <button type="button" onClick={openCookieSettings} className="hover:text-white transition-colors bg-transparent border-none cursor-pointer">{t('footer.cookie_settings')}</button>
           </div>
         </div>

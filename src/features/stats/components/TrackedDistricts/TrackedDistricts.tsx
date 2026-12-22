@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaChevronLeft, FaChevronRight, FaPlus } from 'react-icons/fa';
+import { mapPath } from '@shared/routes';
 import { useTrackedDistricts } from '../../hooks/useTrackedDistricts';
 import type { TrackedDistrict } from '../../types';
 import LocationSelectorModal from '../PopularDistricts/LocationSelectorModal';
@@ -17,7 +18,7 @@ export default function TrackedDistricts({ districts }: { districts?: TrackedDis
 
   const handleNavigate = (item: TrackedDistrict) => {
     if (item.city && item.country && item.district) {
-      navigate(`/map/${encodeURIComponent(item.country)}/${encodeURIComponent(item.city)}?district=${encodeURIComponent(item.district)}`);
+      navigate(mapPath(item.country, item.city, item.district));
     }
   };
 

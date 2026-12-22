@@ -20,7 +20,7 @@ export default function UsersTab() {
     const { canDo } = useActionGuard();
     const logic = useUsersManager(currentAdmin, t);
 
-    const columns = useUsersColumns({ logic, currentAdmin, canDo });
+    const columns = useUsersColumns(logic);
 
     return (
         <div className="flex flex-col gap-4 sm:gap-6 w-full pb-8 flex-1 h-full animate-fadeIn">

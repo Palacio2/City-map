@@ -26,7 +26,7 @@ const geography = await load('admin-geo-manage');
 const send = (target, body, method = 'POST') => target(new Request('https://fixture.invalid', { method, body: method === 'POST' ? JSON.stringify(body) : undefined }));
 beforeEach(() => {
   calls = []; failure = null;
-  access = { supabaseAdmin: db, user: { id: 'actor' }, role: 'super_admin', isSuperAdmin: true, allowedTabs: [], assignedCities: [], hasTab: () => true };
+  access = { supabaseAdmin: db, user: { id: 'actor' }, role: 'super_admin', isSuperAdmin: true, allowedTabs: [], assignedCities: [] };
 });
 
 test('a city boundary file larger than a megabyte can be imported', async () => {
@@ -40,7 +40,7 @@ test('requests above the endpoint limit are refused before any write', async () 
   assert.equal(calls.length, 0);
 });
 test('an admin who may only add translations cannot change or delete them', async () => {
-  access.hasTab = tab => tab === 'translations.add';
+  Object.assign(access, { role: 'admin', isSuperAdmin: false, allowedTabs: ['translations', 'translations.add'] });
   for (const [action, payload] of [['update', { key: 'a', updates: { uk: 'b' } }], ['delete', { key: 'a' }], ['delete_many', { keys: ['a'] }]]) {
     assert.equal((await send(translations, { action, payload })).status, 403);
   }

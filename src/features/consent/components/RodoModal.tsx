@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { FaShieldAlt, FaSignOutAlt, FaCheck } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 import { useRodoModal } from '../hooks/useRodoModal';
 import type { RodoModalProps } from '../types';
 
@@ -36,7 +37,7 @@ export default function RodoModal({ onAccept, onDecline }: RodoModalProps) {
           </div>
         </div>
         <p className="text-xs text-textSecondary/70 mb-6 md:mb-8">
-          {t('rodo.analytics_notice')} <Link to="/terms" className="text-accent hover:underline">{t('rodo.terms_link')}</Link>
+          {t('rodo.analytics_notice')} <Link to={ROUTES.terms} className="text-accent hover:underline">{t('rodo.terms_link')}</Link>
         </p>
         <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full mt-auto">
           <button

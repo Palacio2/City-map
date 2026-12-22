@@ -1,12 +1,14 @@
+import type { PlanName } from '@shared/planRules';
+import type { Permission, UserRole } from '@shared/permissions';
 import type { AdminUser } from '@/features/admin/core/types/admin.types';
 
 export interface UserRow {
     id: string;
     email: string;
-    plan: string;
-    role: string;
+    plan: PlanName;
+    role: UserRole;
     cities?: string[];
-    allowed_tabs?: string[];
+    allowed_tabs?: Permission[];
     created_at: string;
     [key: string]: unknown;
 }
@@ -21,7 +23,7 @@ export interface CityData {
 /** The account a modal acts on: only its identity is needed. */
 export type SelectedAccount = Pick<AdminUser, 'id' | 'email'>;
 
-export type UserFilterId = 'all' | 'super_admin' | 'admin' | 'user' | 'realtor' | 'premium';
+export type UserFilterId = 'all' | UserRole | 'realtor' | 'premium';
 export type UserCounts = Record<UserFilterId, number>;
 
 export interface PromoCode {

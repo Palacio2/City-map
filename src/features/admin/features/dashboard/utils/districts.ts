@@ -1,3 +1,4 @@
+import { ROUTES } from '@shared/routes';
 import type { AttentionDistrict, DashboardStats, DistrictRowData } from '../types';
 
 /** Merges both lists: a district may be problematic and outdated at the same time. */
@@ -23,5 +24,5 @@ export const getDistrictEditUrl = (district: DistrictRowData): string => {
     if (district.name) params.set('districtName', district.name);
     else params.set('districtName', '...');
 
-    return `/admin?${params.toString()}`;
+    return `${ROUTES.admin}?${params.toString()}`;
 };

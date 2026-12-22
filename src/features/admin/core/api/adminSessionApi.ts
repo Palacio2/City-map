@@ -1,8 +1,7 @@
 import { supabase } from '@/shared/api/supabaseClient';
 import { adminAuthApi } from '@/shared/api/adminAuthApi';
+import { isAdminRole, validPermissions } from '@shared/permissions';
 import type { AdminUser } from '../types/admin.types';
-
-const ADMIN_ROLES = ['admin', 'super_admin'];
 
 /** Returns the admin behind the current session, or null when the login form must be shown. */
 export async function fetchCurrentAdmin(): Promise<AdminUser | null> {
@@ -16,15 +15,15 @@ export async function fetchCurrentAdmin(): Promise<AdminUser | null> {
     if (aal?.currentLevel !== 'aal2') return null;
 
     const profile = await adminAuthApi.getAdminProfile(session.user.id);
-    const role = profile?.role || session.user.app_metadata?.role;
-    if (!ADMIN_ROLES.includes(role)) return null;
+    // The profile decides, as on the server; the role in the token may be out of date.
+    if (!profile || !isAdminRole(profile.role)) return null;
 
     return {
         id: session.user.id,
         email: session.user.email || '',
-        role,
-        cities: profile?.assigned_cities || [],
-        allowed_tabs: profile?.allowed_tabs || ['dashboard']
+        role: profile.role,
+        cities: profile.assigned_cities || [],
+        allowed_tabs: validPermissions(profile.allowed_tabs)
     };
 }
 

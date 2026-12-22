@@ -26,7 +26,7 @@ function login(isSuperAdmin, assignedCities) {
       then: resolve => { if (write) writes.push([write, id]); resolve({ data: matching().slice(range[0], range[1] + 1), error: null }); } };
     return q;
   };
-  access = { supabaseAdmin: { from }, isSuperAdmin, assignedCities, hasTab: () => true };
+  access = { supabaseAdmin: { from }, role: isSuperAdmin ? 'super_admin' : 'admin', allowedTabs: ['comments', 'comments.hide', 'comments.delete'], isSuperAdmin, assignedCities };
   return writes;
 }
 const call = async (action, payload) => {

@@ -1,6 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaHome, FaInfoCircle, FaEnvelope, FaUser, FaShieldAlt, FaCreditCard, FaChevronRight } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
+import { isAdminRole } from '@shared/permissions';
 import { FEATURES_CONFIG } from '@/shared/config/features';
 import type { HeaderNavProps } from './types';
 
@@ -10,13 +12,13 @@ const HeaderNav = ({ isAuthenticated, user, onLinkClick }: HeaderNavProps) => {
   const isActive = (path: string) => location.pathname === path;
 
   const links = [
-    { path: '/', label: t('header.home'), icon: <FaHome /> },
-    { path: '/about', label: t('header.about'), icon: <FaInfoCircle /> },
-    { path: '/contacts', label: t('header.contacts'), icon: <FaEnvelope /> },
-    ...(FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE ? [{ path: '/subscription', label: t('header.subscription'), icon: <FaCreditCard /> }] : []),
-    ...(isAuthenticated ? [{ path: '/profile', label: t('header.profile'), icon: <FaUser /> }] : []),
-    ...((user?.app_metadata?.role === 'admin' || user?.app_metadata?.role === 'super_admin') 
-          ? [{ path: '/admin', label: t('header.admin_panel') || 'Admin Panel', icon: <FaShieldAlt /> }] 
+    { path: ROUTES.home, label: t('header.home'), icon: <FaHome /> },
+    { path: ROUTES.about, label: t('header.about'), icon: <FaInfoCircle /> },
+    { path: ROUTES.contacts, label: t('header.contacts'), icon: <FaEnvelope /> },
+    ...(FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE ? [{ path: ROUTES.subscription, label: t('header.subscription'), icon: <FaCreditCard /> }] : []),
+    ...(isAuthenticated ? [{ path: ROUTES.profile, label: t('header.profile'), icon: <FaUser /> }] : []),
+    ...(isAdminRole(user?.app_metadata?.role)
+          ? [{ path: ROUTES.admin, label: t('header.admin_panel') || 'Admin Panel', icon: <FaShieldAlt /> }] 
           : [])
   ];
 

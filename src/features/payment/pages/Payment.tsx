@@ -1,15 +1,16 @@
 import { Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import { subscriptionPlans } from '@/features/subscription/config/subscriptionPlans';
+import { usePlanPrice } from '@/features/subscription/hooks/usePlanPrice';
 import { usePaymentPage } from '../hooks/usePaymentPage';
 
 export default function Payment() {
   const { t } = useTranslation('db');
   const { planKey, promoCode, changePromoCode, start, goBack, isLoading, error } = usePaymentPage();
-  if (!planKey) return <Navigate to='/subscription' replace />;
+  const price = usePlanPrice(planKey);
+  if (!planKey) return <Navigate to={ROUTES.subscription} replace />;
   const plan = subscriptionPlans[planKey];
-  // Stripe shows the exact amount; a plan without a published price shows none here.
-  const price = t(`subscription.plans.${planKey}.price`, { defaultValue: '' });
   return (
     <main className='min-h-screen pt-28 pb-16 px-4 bg-body flex justify-center'>
       <section className='ui-glass-panel p-8 max-w-xl w-full h-fit'>

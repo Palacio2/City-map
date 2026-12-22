@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { feedbackObjectPath, canManageFeedback } from './feedbackStorage.ts';
+import { feedbackObjectPath } from './feedbackStorage.ts';
 
 const origin = 'https://project.supabase.co';
 test('accepts legacy public URL, signed URL and plain path', () => {
@@ -15,12 +15,4 @@ test('rejects external URLs, other buckets and path traversal', () => {
     `${origin}/storage/v1/object/public/feedback_images/%2e%2e%2fsecret.jpg`]) {
     assert.equal(feedbackObjectPath(value, origin), null, String(value));
   }
-});
-test('feedback operations require the exact permission, including for unexpected roles', () => {
-  assert.equal(canManageFeedback('admin', ['feedback'], 'get_messages'), true);
-  assert.equal(canManageFeedback('admin', ['feedback'], 'delete_message'), false);
-  assert.equal(canManageFeedback('admin', ['feedback.delete'], 'delete_message'), true);
-  assert.equal(canManageFeedback('user', ['feedback.delete'], 'delete_message'), false);
-  assert.equal(canManageFeedback('super_admin', [], 'delete_message'), true);
-  assert.equal(canManageFeedback('super_admin', [], 'delete_image'), false);
 });

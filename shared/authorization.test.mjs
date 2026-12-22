@@ -13,13 +13,19 @@ test('missing, ordinary and malformed admin profiles fail closed', () => {
 test('tab access does not grant mutation permission or another city', () => {
     requireAction(access, 'manual');
     requireCity(access, 'own');
-    assert.throws(() => requireAction(access, 'manual.edit'));
+    assert.throws(() => requireAction(access, 'manual.save'));
     assert.throws(() => requireCity(access, 'foreign'));
     assert.throws(() => requireSuperAdmin(access));
 });
+test('an action without its tab and an unknown permission are not granted', () => {
+    const orphan = normalizeAdminProfile({ role: 'admin', allowed_tabs: ['users.delete', 'manual', 'manual.edit', 'manual.save'], assigned_cities: [] });
+    assert.deepEqual(orphan.allowedTabs, ['manual', 'manual.save']);
+    assert.throws(() => requireAction(orphan, 'users.delete'));
+    assert.throws(() => requireAction({ role: 'admin', allowedTabs: ['users.delete'] }, 'users.delete'));
+});
 test('super admin bypasses scopes but cannot omit city', () => {
     const admin = normalizeAdminProfile({ role: 'super_admin' });
-    requireAction(admin, 'manual.edit'); requireCity(admin, 'foreign'); requireSuperAdmin(admin);
+    requireAction(admin, 'manual.save'); requireCity(admin, 'foreign'); requireSuperAdmin(admin);
     assert.throws(() => requireCity(admin, undefined));
 });
 test('batch authorization uses persisted district city, never client city_id', async () => {

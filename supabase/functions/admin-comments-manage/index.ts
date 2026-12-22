@@ -1,5 +1,5 @@
-import { AccessError } from '../../../shared/authorization.js';
-import { requiredId, requireTab, rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
+import { AccessError, requireAction } from '../../../shared/authorization.js';
+import { requiredId, rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
 import { firstRow } from '../_shared/districtPhoto.ts';
 import { collectPages } from '../_shared/pagination.ts';
 import { RequestError } from '../_shared/request.ts';
@@ -23,19 +23,19 @@ function listComments({ supabaseAdmin, isSuperAdmin, assignedCities }: AdminAcce
 }
 
 serveAdmin(async ({ access, body: { action, payload } }) => {
-  requireTab(access, 'comments');
+  requireAction(access, 'comments');
   if (action === 'getComments') return { data: await listComments(access) };
 
   const { id: rawId, isHidden } = (payload ?? {}) as { id?: unknown; isHidden?: unknown };
   const comments = access.supabaseAdmin.from('district_comments');
   if (action === 'hideComment') {
-    requireTab(access, 'comments.hide');
+    requireAction(access, 'comments.hide');
     if (typeof isHidden !== 'boolean') throw new RequestError('Invalid visibility');
     const id = requiredId(rawId);
     await requireCommentInScope(access, id);
     await rows(comments.update({ is_hidden: isHidden }).eq('id', id));
   } else if (action === 'deleteComment') {
-    requireTab(access, 'comments.delete');
+    requireAction(access, 'comments.delete');
     const id = requiredId(rawId);
     await requireCommentInScope(access, id);
     await rows(comments.delete().eq('id', id));

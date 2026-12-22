@@ -1,11 +1,11 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
-import { FEATURES_CONFIG } from '@/shared/config/features';
+import { FREE_LIMITS } from '@shared/planRules';
 import { countActiveFilters } from '../utils/filterLogic';
 import type { FilterChangeHandler, FiltersPanelProps } from '../types';
 
-const FREE_ALLOWED_CATEGORIES = new Set<string>(FEATURES_CONFIG.FREE_ALLOWED_CATEGORIES);
+const FREE_ALLOWED_CATEGORIES = new Set<string>(FREE_LIMITS.categories);
 
 export const useFiltersPanel = ({ onFiltersChange, selectedFilters, allowedCategories = null }: FiltersPanelProps) => {
   const { isFree, isRealtor } = useSubscription();
@@ -25,7 +25,7 @@ export const useFiltersPanel = ({ onFiltersChange, selectedFilters, allowedCateg
     };
     const newCount = countActiveFilters(updated);
     // Over the free limit an extra filter is silently ignored, but removing one always works.
-    if (isFree && newCount > FEATURES_CONFIG.FREE_FILTERS_LIMIT && newCount >= activeCount) return;
+    if (isFree && newCount > FREE_LIMITS.filters && newCount >= activeCount) return;
     onFiltersChange(updated);
   }, [selectedFilters, activeCount, onFiltersChange, isFree]);
 

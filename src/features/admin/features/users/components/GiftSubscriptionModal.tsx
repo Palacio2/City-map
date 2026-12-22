@@ -1,33 +1,31 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { FaGift, FaCrown, FaUserShield, FaTrash } from 'react-icons/fa';
+import { GIFT_PLANS } from '@shared/planRules';
 import BaseModal from '@/features/admin/core/ui/BaseModal';
 import { Button } from '@/features/admin/core/ui/Button';
 import { Input, FormGroup } from '@/features/admin/core/ui/Input';
 import { CustomSelect, SelectOption } from '@/shared/ui/CustomSelect';
 import type { GiftSubscriptionModalProps } from '../types/modals.types';
 
+const PLAN_ICONS = {
+    premium: <FaCrown className="text-primary text-xs" />,
+    realtor: <FaUserShield className="text-emerald-600 text-xs" />,
+} satisfies Record<typeof GIFT_PLANS[number], ReactNode>;
+
 const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevoke, t }: GiftSubscriptionModalProps) => {
-    const [planName, setPlanName] = useState('premium');
+    const [planName, setPlanName] = useState<string>(GIFT_PLANS[0]);
     const [days, setDays] = useState<number | string>(30);
     const [loading, setLoading] = useState(false);
     const [revoking, setRevoking] = useState(false);
 
     if (!isOpen || !selectedUser) return null;
 
-    const planOptions: SelectOption[] = [
-        { 
-            value: 'premium', 
-            label: t('admin_users.plans.premium'), 
-            icon: <FaCrown className="text-primary text-xs" />,
-            description: t('admin_users.plans.premium_desc')
-        },
-        { 
-            value: 'realtor', 
-            label: t('admin_users.plans.realtor'), 
-            icon: <FaUserShield className="text-emerald-600 text-xs" />,
-            description: t('admin_users.plans.realtor_desc')
-        }
-    ];
+    const planOptions: SelectOption[] = GIFT_PLANS.map(plan => ({
+        value: plan,
+        label: t(`admin_users.plans.${plan}`),
+        icon: PLAN_ICONS[plan],
+        description: t(`admin_users.plans.${plan}_desc`),
+    }));
 
     const presetDays = [7, 30, 90, 365];
 

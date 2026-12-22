@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 
 export default function FiltersUpgradeBanner() {
   const { t } = useTranslation('db');
@@ -11,7 +12,7 @@ export default function FiltersUpgradeBanner() {
       <p className="text-xs text-textSecondary mb-4 font-body">{t('filter.panel.banner_text')}</p>
       <button
         className="ui-button-primary !py-2.5 !px-4 !text-[0.7rem] w-full"
-        onClick={() => navigate('/subscription')}
+        onClick={() => navigate(ROUTES.subscription)}
       >
         {t('filter.panel.view_tariffs')}
       </button>

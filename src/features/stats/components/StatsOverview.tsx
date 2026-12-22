@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaChartBar, FaMapMarkerAlt, FaHistory, FaBookmark, FaCalculator } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { FEATURES_CONFIG } from '@/shared/config/features';
 import StatsCards from './StatsCards/StatsCards';
@@ -14,24 +15,24 @@ import InvestmentCalculator from './InvestmentCalculator/InvestmentCalculator';
 import CollapsibleSection from './CollapsibleSection';
 import type { StatsOverviewProps } from '../types';
 import { useCollapsibleSections } from '@/shared/hooks/useCollapsibleSections';
+import { STORAGE_KEYS } from '@/shared/config/constants';
 
-const STORAGE_KEY = 'stats_page_sections_state';
 
 export default function StatsOverview({ stats, weeklyActivity, trackedDistricts }: StatsOverviewProps) {
   const { t } = useTranslation('db');
   const navigate = useNavigate();
   const { isRealtor } = useSubscription();
 
-  const { isOpen, toggle: toggleSection } = useCollapsibleSections(STORAGE_KEY, ['weekly_activity']);
+  const { isOpen, toggle: toggleSection } = useCollapsibleSections(STORAGE_KEYS.STATS_SECTIONS, ['weekly_activity']);
 
-  const handleNavigateToSearches = useCallback(() => navigate('/'), [navigate]);
-  const handleNavigateToSaved = useCallback(() => navigate('/favorites'), [navigate]);
+  const handleNavigateToSearches = useCallback(() => navigate(ROUTES.home), [navigate]);
+  const handleNavigateToSaved = useCallback(() => navigate(ROUTES.favorites), [navigate]);
   
   const handleNavigateToCompare = useCallback(() => {
     if (isRealtor) {
-      navigate('/profile/stats/compare');
+      navigate(ROUTES.comparison);
     } else if (FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE) {
-      navigate('/subscription');
+      navigate(ROUTES.subscription);
     }
   }, [isRealtor, navigate]);
 

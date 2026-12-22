@@ -14,7 +14,7 @@ const stripe={promotionCodes:{
   list:async params=>{reads.push(params);return pages ? pages.shift() : {data:[promo],has_more:false};},
   retrieve:async()=>promo,
   create:()=>assert.fail('reconciliation must never create'),update:()=>assert.fail('reconciliation must never update'),
-},coupons:{retrieve:async()=>coupon,create:()=>assert.fail('reconciliation must never create')}};
+},coupons:{retrieve:async(_id,params)=>params?.expand?.includes('applies_to') ? coupon : {...coupon,applies_to:undefined},create:()=>assert.fail('reconciliation must never create')}};
 const job=()=>({operation_key:'create:'+requestId,action:'create_promo',payload:{code:'CITY20',percentOff:20,duration:'once',maxRedemptions:null,products:['prod_city']}});
 const complete=async(key,result)=>{if(completeError) throw new Error('audit unavailable');completed.push({key,result});};
 const run=(jobs=[job()])=>reconcilePromoOperations(stripe,['prod_city'],jobs,complete);

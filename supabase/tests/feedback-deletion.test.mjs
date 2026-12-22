@@ -91,12 +91,12 @@ const bundle = await build({entryPoints:['supabase/functions/admin-feedback-mana
 await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 const request = (action='delete_message')=>handler(new Request('https://fixture.invalid',{method:'POST',body:JSON.stringify({action,id,screenshot_url:'untrusted.jpg'})}));
 test('handler never touches Storage before successful database deletion',async()=>{
-  events=[];tabs=['feedback.delete'];failure='delete_feedback_message';
+  events=[];tabs=['feedback','feedback.delete'];failure='delete_feedback_message';
   assert.notEqual((await request()).status,200);
   assert.deepEqual(events,['delete_feedback_message']);
 });
 test('Storage or acknowledgement failure leaves cleanup pending and retry succeeds',async()=>{
-  tabs=['feedback.delete'];
+  tabs=['feedback','feedback.delete'];
   for (const fail of ['remove','finish_feedback_deletion',null]) {
     events=[];failure=fail;
     const response=await request();
@@ -115,7 +115,7 @@ test('view-only admins do not process cleanup; delete-enabled visits retry bound
   assert.deepEqual(events,['feedback_deletion_jobs','feedback_deletion_jobs','remove','finish_feedback_deletion','contacts_messages']);
 });
 test('untrusted legacy attachment location stays pending without Storage access',async()=>{
-  events=[];failure=null;tabs=['feedback.delete'];
+  events=[];failure=null;tabs=['feedback','feedback.delete'];
   job.screenshot_url='https://other.supabase.co/storage/v1/object/public/feedback_images/feedback_123.jpg';
   try {
     const response=await request();

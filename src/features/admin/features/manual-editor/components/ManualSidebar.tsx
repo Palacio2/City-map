@@ -11,7 +11,7 @@ import SidebarList from './SidebarList';
 export default function ManualSidebar(props: ManualSidebarProps) {
     const { selectedCountry, selectedCity, selectedDistrict } = props;
     const { t } = useTranslation('db');
-    const { canDo } = useActionGuard();
+    const { canDo, isSuperAdmin } = useActionGuard();
     const { countries, cities, districts } = useManualEntities(props);
     const { selectEntity, confirmDelete, createModal, openCreateModal, closeCreateModal, createEntity, isCreating } = useManualEntityActions(props);
     const [mapModal, setMapModal] = useState<{ isOpen: boolean; city: Entity | null }>({ isOpen: false, city: null });
@@ -22,7 +22,7 @@ export default function ManualSidebar(props: ManualSidebarProps) {
             <SidebarList
                 title={t('admin_manual.sidebar.countries')}
                 onAdd={canDo('manual.create.country') ? () => openCreateModal('country') : null}
-                onDelete={canDelete ? country => confirmDelete('country', country) : null}
+                onDelete={isSuperAdmin ? country => confirmDelete('country', country) : null}
                 searchPlaceholder={t('admin_manual.sidebar.search_country')}
                 items={countries}
                 selectedItem={selectedCountry}

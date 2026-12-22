@@ -1,16 +1,13 @@
-import Stripe from 'npm:stripe@22.6.0';
-import { objectValue, requireTab, serveAdmin } from '../_shared/admin.ts';
-import { PromoError, promoProducts } from '../_shared/promotionScope.ts';
+import { requireAction } from '../../../shared/authorization.js';
+import { objectValue, serveAdmin } from '../_shared/admin.ts';
+import { planProducts, PromoError } from '../_shared/promotionScope.ts';
+import { planPrices } from '../_shared/planPrices.ts';
+import { stripeClient } from '../_shared/stripe.ts';
 import { GiftError, manageGift } from './gifts.ts';
 import { managePromo } from './promos.ts';
 import { reconcilePromoOperations } from './reconcile.ts';
 
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
-  apiVersion: '2026-08-26.dahlia',
-  httpClient: Stripe.createFetchHttpClient(),
-  timeout: 20_000,
-  maxNetworkRetries: 1,
-});
+const stripe = stripeClient();
 
 serveAdmin(async ({ access, body: { action, payload: rawPayload } }) => {
   const { user, supabaseAdmin } = access;
@@ -20,17 +17,17 @@ serveAdmin(async ({ access, body: { action, payload: rawPayload } }) => {
       throw new GiftError('Use revoke_gift for gifts; paid billing must be canceled through Stripe', 410);
     case 'grant_subscription':
     case 'revoke_gift':
-      requireTab(access, 'users.gift_sub');
+      requireAction(access, 'users.gift_sub');
       return manageGift(action, payload, access);
     case 'create_promo':
     case 'list_promos':
     case 'delete_promo':
-      requireTab(access, 'users.promo_codes');
+      requireAction(access, 'users.promo_codes');
       break;
     default: throw new PromoError('Unknown action');
   }
 
-  const products = promoProducts(Deno.env.get('STRIPE_CITY_MAP_PRODUCT_IDS'));
+  const products = await planProducts(stripe, Object.values(planPrices()));
   const complete = async (key: string, result: Record<string, unknown>) => {
     const { error } = await supabaseAdmin.rpc('complete_promo_operation', { p_actor: user.id, p_key: key, p_result: result });
     if (error) throw new PromoError('Promotion changed, but audit confirmation is pending; retry the same request', 503);

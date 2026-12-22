@@ -1,4 +1,5 @@
-import { objectValue, requiredId, requireTab, rows, serveAdmin } from '../_shared/admin.ts';
+import { requireAction } from '../../../shared/authorization.js';
+import { objectValue, requiredId, rows, serveAdmin } from '../_shared/admin.ts';
 import { RequestError } from '../_shared/request.ts';
 
 const FLAGS = ['is_active', 'is_premium', 'is_realtor_only', 'is_visible_form', 'is_visible_table'];
@@ -18,20 +19,20 @@ serveAdmin(async ({ access, body: { action, payload } }) => {
   switch (action) {
     case 'get_fields':
     case 'get_groups':
-      requireTab(access, 'fields');
+      requireAction(access, 'fields');
       return { data: await rows((action === 'get_fields' ? fields : supabaseAdmin.from('field_groups')).select('*').order('sort_order')) };
     case 'create_field':
-      requireTab(access, 'fields.add');
+      requireAction(access, 'fields.add');
       await rows(fields.insert([validField(payload, true)]));
       break;
     case 'update_field': {
-      requireTab(access, 'fields.edit');
+      requireAction(access, 'fields.edit');
       const { id, updates } = objectValue(payload);
       await rows(fields.update(validField(updates, false)).eq('id', requiredId(id)));
       break;
     }
     case 'delete_field':
-      requireTab(access, 'fields.delete');
+      requireAction(access, 'fields.delete');
       await rows(fields.delete().eq('id', requiredId(objectValue(payload).id)));
       break;
     default: throw new RequestError('Unknown action');

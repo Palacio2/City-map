@@ -42,7 +42,6 @@ export const verifyAdminUser = async (req: Request) => {
         ...access,
         // Never copy this header from the incoming request. PostgREST accepts
         // the actor context only on our server's service-role connection.
-        supabaseAdmin: getAdminClient(user.id),
-        hasTab: (tab: string) => access.isSuperAdmin || access.allowedTabs.includes(tab)
+        supabaseAdmin: getAdminClient(user.id)
     };
 };

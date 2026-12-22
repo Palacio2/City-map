@@ -2,12 +2,13 @@ import { useMemo } from 'react';
 import { FaEdit } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/features/admin/core/ui/Badge';
+import { saveActiveTab } from '@/features/admin/core/utils/activeTab';
 import type { Column } from '@/features/admin/core/ui/DataTable';
 import type { AttentionDistrict } from '../types';
 import { getDistrictEditUrl } from '../utils/districts';
 
 const openDistrictEditor = (district: AttentionDistrict) => {
-    localStorage.setItem('admin_active_tab', 'manual');
+    saveActiveTab('manual');
     window.location.href = getDistrictEditUrl(district);
 };
 

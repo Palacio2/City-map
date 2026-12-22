@@ -1,5 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
+import { ROUTES } from '@shared/routes';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 
 interface ProtectedRouteProps {
@@ -15,11 +16,11 @@ export default function ProtectedRoute({ children, requiredPlan = 'premium' }: P
   }
 
   if (requiredPlan === 'realtor' && !isRealtor) {
-    return <Navigate to="/subscription" replace />;
+    return <Navigate to={ROUTES.subscription} replace />;
   }
 
   if (requiredPlan === 'premium' && !isPremium) {
-    return <Navigate to="/subscription" replace />;
+    return <Navigate to={ROUTES.subscription} replace />;
   }
 
   return <>{children}</>;

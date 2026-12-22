@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaCheckCircle, FaEnvelope, FaRedo } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 import { useResendConfirmation } from '../hooks/useResendConfirmation';
 import type { LocationState } from '../types';
 
@@ -38,7 +39,7 @@ export default function RegisterSuccess() {
             
             <div className="flex flex-col items-center gap-4 mt-6 w-full">
               <Link 
-                to="/login" 
+                to={ROUTES.login} 
                 className="inline-flex items-center justify-center py-4 px-8 bg-textMain text-surface rounded-2xl font-bold text-[14px] transition-all cursor-pointer w-full font-heading uppercase tracking-widest no-underline shadow-md hover:bg-accent hover:text-white hover:-translate-y-0.5 hover:shadow-lg"
               >
                 {t('auth.register_success.goto_login')}

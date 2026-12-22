@@ -1,9 +1,11 @@
-import { useState, useEffect, useMemo, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaBars } from 'react-icons/fa';
+import type { AdminTab } from '@shared/permissions';
 import { useAdmin } from '@/features/admin/core/context/useAdmin';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import { useDBTranslations } from '@/features/admin/core/hooks/useDBTranslations';
+import { readActiveTab, saveActiveTab } from '@/features/admin/core/utils/activeTab';
 import { Loader } from '@/features/admin/core/ui/Loader';
 import LoginTab from '@/features/admin/features/login/components/LoginTab';
 import { AccessDenied } from './AccessDenied';
@@ -18,32 +20,10 @@ export function AdminPanelContent() {
     const { canDo } = useActionGuard();
     useDBTranslations();
 
-    const [activeTab, setActiveTab] = useState<string>(() => {
-        return localStorage.getItem('admin_active_tab') || 'dashboard';
-    });
+    const [activeTab, setActiveTab] = useState<AdminTab>(readActiveTab);
     const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-    useEffect(() => {
-        if (activeTab) {
-            localStorage.setItem('admin_active_tab', activeTab);
-        }
-    }, [activeTab]);
-
-    const tabTitleMap: Record<string, string> = useMemo(() => ({
-        dashboard: t('admin_panel.tabs.dashboard'),
-        map: t('admin_panel.tabs.map'),
-        manual: t('admin_panel.tabs.manual'),
-        parser: t('admin_panel.tabs.parser'),
-        scraper: t('admin_panel.tabs.scraper'),
-        users: t('admin_panel.tabs.users'),
-        comments: t('admin_panel.tabs.comments'),
-        feedback: t('admin_panel.tabs.feedback'),
-        fields: t('admin_panel.tabs.fields'),
-        translations: t('admin_panel.tabs.translations'),
-        notifications: t('admin_panel.tabs.notifications'),
-        ai: t('admin_panel.tabs.ai'),
-        audit: t('admin_panel.tabs.audit'),
-    }), [t]);
+    useEffect(() => saveActiveTab(activeTab), [activeTab]);
 
     if (loadingAdmin) {
         return (
@@ -80,7 +60,7 @@ export function AdminPanelContent() {
                                 <FaBars className="text-sm" />
                             </button>
                             <h1 className="text-sm sm:text-base font-bold text-textMain tracking-tight m-0 truncate">
-                                {tabTitleMap[activeTab] || activeTab}
+                                {t(`admin_panel.tabs.${activeTab}`)}
                             </h1>
                         </div>
                     </header>

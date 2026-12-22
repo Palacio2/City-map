@@ -1,4 +1,5 @@
-import { lazy } from 'react';
+import { lazy, type ComponentType } from 'react';
+import type { AdminTab } from '@shared/permissions';
 
 const DashboardTab = lazy(() => import('@/features/admin/features/dashboard/components/DashboardTab'));
 const MapTab = lazy(() => import('@/features/admin/features/map/components/MapTab'));
@@ -14,20 +15,14 @@ const UsersTab = lazy(() => import('@/features/admin/features/users/components/U
 const AiLogsTab = lazy(() => import('@/features/admin/features/logs/ai/components/AiLogsTab'));
 const AuditLogsTab = lazy(() => import('@/features/admin/features/logs/audit/components/AuditLogsTab'));
 
-export function ActiveTab({ tab }: { tab: string }) {
-    switch (tab) {
-        case 'map': return <MapTab />;
-        case 'manual': return <ManualTab />;
-        case 'parser': return <ParserTab />;
-        case 'scraper': return <ScraperManager />;
-        case 'users': return <UsersTab />;
-        case 'comments': return <CommentsTab />;
-        case 'feedback': return <FeedbackTab />;
-        case 'fields': return <FieldsManager />;
-        case 'translations': return <TranslationsManager />;
-        case 'notifications': return <NotificationsTab />;
-        case 'ai': return <AiLogsTab />;
-        case 'audit': return <AuditLogsTab />;
-        default: return <DashboardTab />;
-    }
+/** A permission tab without a screen does not compile. */
+const TABS: Record<AdminTab, ComponentType> = {
+    dashboard: DashboardTab, map: MapTab, manual: ManualTab, parser: ParserTab, scraper: ScraperManager,
+    users: UsersTab, comments: CommentsTab, feedback: FeedbackTab, ai: AiLogsTab, fields: FieldsManager,
+    translations: TranslationsManager, notifications: NotificationsTab, audit: AuditLogsTab,
+};
+
+export function ActiveTab({ tab }: { tab: AdminTab }) {
+    const Tab = TABS[tab];
+    return <Tab />;
 }

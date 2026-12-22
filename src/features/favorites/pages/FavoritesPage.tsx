@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import type { VirtualItem } from '@tanstack/react-virtual';
 import Loader from '@/shared/ui/Loader';
@@ -72,7 +73,7 @@ export default function FavoritesPage() {
           <button
             type="button"
             className="bg-textMain text-surface px-8 py-3.5 rounded-xl font-heading font-bold uppercase tracking-widest text-sm hover:bg-accent hover:-translate-y-0.5 transition-all shadow-md"
-            onClick={() => navigate('/')}
+            onClick={() => navigate(ROUTES.home)}
           >
             {t('favorites.actions.go_to_map')}
           </button>

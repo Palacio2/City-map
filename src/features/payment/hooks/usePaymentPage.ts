@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { isPaidPlan } from '@/features/subscription/config/subscriptionPlans';
+import { ROUTES } from '@shared/routes';
+import { isPaidPlan } from '@shared/planRules';
 import type { PaymentLocationState, PaymentResponse } from '../types';
 import { useCheckout } from './useCheckout';
 
@@ -13,7 +14,7 @@ export const usePaymentPage = () => {
 
   const openCheckout = useCallback((result: PaymentResponse) => {
     if (result.completed) {
-      navigate('/payment-success?session_id=' + encodeURIComponent(result.sessionId));
+      navigate(ROUTES.paymentSuccess + '?session_id=' + encodeURIComponent(result.sessionId));
     } else if (result.url) window.location.assign(result.url);
   }, [navigate]);
 
@@ -24,7 +25,7 @@ export const usePaymentPage = () => {
     promoCode,
     changePromoCode: (value: string) => setPromoCode(value.toUpperCase()),
     start,
-    goBack: () => navigate('/subscription'),
+    goBack: () => navigate(ROUTES.subscription),
     isLoading,
     error,
   };

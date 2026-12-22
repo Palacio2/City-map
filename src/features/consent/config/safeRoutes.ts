@@ -1,2 +1,3 @@
+import { ROUTES } from '@shared/routes';
 /** Routes that stay readable before the user accepts data processing. */
-export const SAFE_ROUTES = ['/terms', '/about', '/faq', '/contacts', '/payment-success', '/login', '/forgot-password', '/auth/reset-password', '/profile/password', '/auth/callback'];
+export const SAFE_ROUTES: string[] = [ROUTES.terms, ROUTES.about, ROUTES.faq, ROUTES.contacts, ROUTES.paymentSuccess, ROUTES.login, ROUTES.forgotPassword, ROUTES.resetPassword, ROUTES.changePassword, ROUTES.authCallback];

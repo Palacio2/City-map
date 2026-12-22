@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaMapSigns, FaArrowLeft } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 import SeoMeta from '@/shared/seo/SeoMeta';
 
 export default function NotFoundPage() {
@@ -44,7 +45,7 @@ export default function NotFoundPage() {
         </p>
         
         <Link 
-          to="/" 
+          to={ROUTES.home} 
           className="group inline-flex items-center gap-3 px-8 py-4 bg-textMain text-surface rounded-2xl font-sans font-bold uppercase tracking-widest transition-all duration-300 hover:bg-primary hover:-translate-y-1 shadow-lg hover:shadow-primary/25"
         >
           <FaArrowLeft className="transition-transform group-hover:-translate-x-1" />

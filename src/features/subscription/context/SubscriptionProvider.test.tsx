@@ -49,7 +49,7 @@ it('switches realtime filter and query cache with identity, then disconnects on 
     }, subscribe: () => channel };
     return channel;
   });
-  vi.mocked(fetchSubscriptionStatus).mockResolvedValue({ ...FREE_PLAN_DATA, plan: 'realtor', expiresAt: new Date(Date.now() + 60_000).toISOString() });
+  vi.mocked(fetchSubscriptionStatus).mockResolvedValue({ ...FREE_PLAN_DATA, plan: 'realtor' as const, expiresAt: new Date(Date.now() + 60_000).toISOString() });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}><SubscriptionProvider>{children}</SubscriptionProvider></QueryClientProvider>;
   const { result, rerender, unmount } = renderHook(useSubscription, { wrapper });
@@ -71,7 +71,7 @@ it('keeps confirmed paid access when a refresh fails and reports that billing is
   realtime.channel.mockImplementation(() => {
     const channel = { on: () => channel, subscribe: () => channel }; return channel;
   });
-  const paid = { ...FREE_PLAN_DATA, plan: 'realtor', expiresAt: new Date(Date.now() + 60_000).toISOString() };
+  const paid = { ...FREE_PLAN_DATA, plan: 'realtor' as const, expiresAt: new Date(Date.now() + 60_000).toISOString() };
   vi.mocked(fetchSubscriptionStatus).mockResolvedValue(paid);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}><SubscriptionProvider>{children}</SubscriptionProvider></QueryClientProvider>;

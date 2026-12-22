@@ -1,15 +1,16 @@
 import { RequestError } from '../_shared/request.ts';
-import type { verifyAdminUser } from '../_shared/auth.ts';
+import type { AdminAccess } from '../_shared/admin.ts';
+import { canManageAccount, isUserRole } from '../../../shared/permissions.ts';
+import { GIFT_PLANS } from '../../../shared/planRules.ts';
 
 export class GiftError extends RequestError {}
 
 export async function manageGift(
   action: 'grant_subscription' | 'revoke_gift',
   payload: Record<string, unknown>,
-  access: Awaited<ReturnType<typeof verifyAdminUser>>,
+  access: AdminAccess,
 ) {
-  const { supabaseAdmin: db, user, isSuperAdmin, hasTab } = access;
-  if (!hasTab('users.gift_sub')) throw new GiftError('Forbidden', 403);
+  const { supabaseAdmin: db, user, role } = access;
   const requestId = payload.requestId;
   if (typeof requestId !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(requestId)) {
     throw new GiftError('Invalid gift request identity');
@@ -21,7 +22,7 @@ export async function manageGift(
   const plan = payload.planName ?? payload.plan_name;
   const days = payload.days;
   if (action === 'grant_subscription' && (
-    !['premium', 'realtor'].includes(String(plan)) || typeof days !== 'number'
+    !GIFT_PLANS.some(item => item === plan) || typeof days !== 'number'
     || !Number.isInteger(days) || days < 1 || days > 365
     || (payload.planName !== undefined && payload.plan_name !== undefined && payload.planName !== payload.plan_name)
   )) throw new GiftError('Invalid gift plan or duration');
@@ -29,8 +30,8 @@ export async function manageGift(
   const { data: profile, error: profileError } = await db.from('admin_profiles')
     .select('role').eq('user_id', target).maybeSingle();
   if (profileError) throw new GiftError('Unable to verify target permissions', 503);
-  if (profile && !['user', 'admin', 'super_admin'].includes(profile.role)) throw new GiftError('Forbidden', 403);
-  if (profile && profile.role !== 'user' && !isSuperAdmin) throw new GiftError('Forbidden', 403);
+  const targetRole = profile?.role ?? 'user';
+  if (!isUserRole(targetRole) || !canManageAccount(role, targetRole)) throw new GiftError('Forbidden', 403);
 
   const { data, error } = await db.rpc('manage_manual_gift', {
     p_request_id: requestId.toLowerCase(),

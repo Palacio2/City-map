@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import { ROUTES } from '@shared/routes';
 import MainLayout from '../layout/MainLayout';
 import PrivateRoute from './PrivateRoute';
 import ProtectedRoute from './ProtectedRoute';
@@ -33,27 +34,27 @@ export default function AppRoutes() {
 
   return (
     <Routes>
-      <Route path="/" element={<MainLayout />}>
-        <Route path="admin/*" element={<AdminRoute><AdminPanel /></AdminRoute>} />
+      <Route path={ROUTES.home} element={<MainLayout />}>
+        <Route path={`${ROUTES.admin}/*`} element={<AdminRoute><AdminPanel /></AdminRoute>} />
         <Route index element={<DistrictMap />} />
-        <Route path="city/:country" element={<DistrictMap />} />
-        <Route path="map/:country/:city" element={<DistrictMap />} />
-        <Route path="contacts" element={<Contacts />} />
-        <Route path="about" element={<About />} />
-        <Route path="faq" element={<FaqPage />} />
-        <Route path="terms" element={<TermsOfService />} />
+        <Route path={`${ROUTES.city}/:country`} element={<DistrictMap />} />
+        <Route path={`${ROUTES.map}/:country/:city`} element={<DistrictMap />} />
+        <Route path={ROUTES.contacts} element={<Contacts />} />
+        <Route path={ROUTES.about} element={<About />} />
+        <Route path={ROUTES.faq} element={<FaqPage />} />
+        <Route path={ROUTES.terms} element={<TermsOfService />} />
         {FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE && (
-          <Route path="subscription" element={<Subscription />} />
+          <Route path={ROUTES.subscription} element={<Subscription />} />
         )}
-        <Route path="login" element={<Login />} />
-        <Route path="register" element={<Register />} />
-        <Route path="forgot-password" element={<ForgotPassword />} />
-        <Route path="auth/reset-password" element={<ResetPassword />} />
-        <Route path="profile/password" element={<ResetPassword />} />
-        <Route path="register-success" element={<RegisterSuccess />} />
-        <Route path="auth/callback" element={<AuthCallback />} />
+        <Route path={ROUTES.login} element={<Login />} />
+        <Route path={ROUTES.register} element={<Register />} />
+        <Route path={ROUTES.forgotPassword} element={<ForgotPassword />} />
+        <Route path={ROUTES.resetPassword} element={<ResetPassword />} />
+        <Route path={ROUTES.changePassword} element={<ResetPassword />} />
+        <Route path={ROUTES.registerSuccess} element={<RegisterSuccess />} />
+        <Route path={ROUTES.authCallback} element={<AuthCallback />} />
         <Route
-          path="favorites"
+          path={ROUTES.favorites}
           element={
             <PrivateRoute>
               <ProtectedRoute requiredPlan="premium">
@@ -62,7 +63,7 @@ export default function AppRoutes() {
             </PrivateRoute>
           }
         />
-        <Route path="profile/stats">
+        <Route path={ROUTES.stats}>
           <Route
             index
             element={
@@ -74,7 +75,7 @@ export default function AppRoutes() {
             }
           />
           <Route
-            path="compare"
+            path={ROUTES.comparison}
             element={
               <PrivateRoute>
                 <ProtectedRoute requiredPlan="realtor">
@@ -84,11 +85,11 @@ export default function AppRoutes() {
             }
           />
         </Route>
-        <Route path="profile">
+        <Route path={ROUTES.profile}>
           <Route index element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
         </Route>
-        <Route path="payment" element={<PrivateRoute><Payment /></PrivateRoute>} />
-        <Route path="payment-success" element={<PaymentSuccess />} />
+        <Route path={ROUTES.payment} element={<PrivateRoute><Payment /></PrivateRoute>} />
+        <Route path={ROUTES.paymentSuccess} element={<PaymentSuccess />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

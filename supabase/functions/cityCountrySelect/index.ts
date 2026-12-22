@@ -1,6 +1,6 @@
 import { serveJson } from '../_shared/http.ts';
 import { RequestError } from '../_shared/request.ts';
-import { getPublicClient } from '../_shared/security.ts';
+import { getDistrictDataClient, getPublicClient } from '../_shared/security.ts';
 
 const pathValue = (path: string, segment: string) => {
   const value = path.split(segment)[1];
@@ -22,7 +22,8 @@ async function cities(country: string) {
 }
 
 async function popularCities(country: string) {
-  let query = getPublicClient().from('popular_cities_view').select('*')
+  // Visits belong to users, so only the server reads this summary of them.
+  let query = getDistrictDataClient().from('popular_cities_view').select('*')
     .order('total_visits', { ascending: false })
     .order('districts_count', { ascending: false })
     .order('city_name', { ascending: true })

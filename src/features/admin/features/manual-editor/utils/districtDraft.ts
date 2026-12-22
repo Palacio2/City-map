@@ -1,7 +1,9 @@
+import { STORAGE_PREFIXES } from '@/shared/config/constants';
+
 type DistrictFields = Record<string, unknown>;
 
 // Account switching clears drafts by this prefix (see auth/utils/accountStorage).
-const draftKey = (districtId: string) => `draft_district_${districtId}`;
+const draftKey = (districtId: string) => STORAGE_PREFIXES.DISTRICT_DRAFT + districtId;
 
 export const readDistrictDraft = (districtId: string): DistrictFields => {
     try {

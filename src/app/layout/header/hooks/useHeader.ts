@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
@@ -35,9 +36,9 @@ export const useHeader = () => {
         alert(t('auth.errors.generic'));
         return;
       }
-      navigate('/');
+      navigate(ROUTES.home);
     } else {
-      navigate('/login');
+      navigate(ROUTES.login);
     }
     setIsMenuOpen(false);
   }, [isAuthenticated, signOut, navigate, t]);

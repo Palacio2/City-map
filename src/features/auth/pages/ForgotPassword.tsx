@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaEnvelope, FaArrowLeft } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 import { AuthInput } from '../components/AuthInput';
 import { ForgotPasswordSent } from '../components/ForgotPasswordSent';
 import { useForgotPasswordForm } from '../hooks/useForgotPasswordForm';
@@ -73,7 +74,7 @@ export default function ForgotPassword() {
         <div className="text-center text-textSecondary text-[0.95rem] mt-8 pt-6 border-t border-borderClient/50">
           <p className="m-0">
             {t('auth.login.subtitle')}?{' '}
-            <Link to="/login" className="text-accent no-underline font-bold transition-opacity hover:opacity-80 ml-1">
+            <Link to={ROUTES.login} className="text-accent no-underline font-bold transition-opacity hover:opacity-80 ml-1">
               {t('auth.login.submit')}
             </Link>
           </p>

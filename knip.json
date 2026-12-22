@@ -4,7 +4,6 @@
     ".": {
       "entry": [
         "scripts/*.mjs",
-        "src/shared/i18n/dynamicKeysManifest.ts",
         "supabase/functions/*/index.ts",
         "supabase/tests/*.{ts,mjs}",
         "shared/*.test.mjs",

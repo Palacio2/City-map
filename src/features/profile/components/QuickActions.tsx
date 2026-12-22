@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { FaUserEdit, FaLock, FaCreditCard, FaChartBar, FaBalanceScale } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import type { QuickActionsProps } from '../types';
 import { QuickAction } from './QuickAction';
@@ -14,10 +15,10 @@ export const QuickActions = ({ onEditClick, onChangePasswordClick, onBillingClic
       <QuickAction icon={FaLock} iconClass="bg-orange-500/10 text-orange-500" label={t('profile.actions.change_password')} onClick={onChangePasswordClick} />
       <QuickAction icon={FaCreditCard} iconClass="bg-emerald-500/10 text-emerald-500" label={t('profile.quick_actions.billing_title')} onClick={onBillingClick} />
       {isPremium && (
-        <QuickAction icon={FaChartBar} iconClass="bg-purple-500/10 text-purple-500" label={t('profile.quick_actions.stats_title')} to="/profile/stats" />
+        <QuickAction icon={FaChartBar} iconClass="bg-purple-500/10 text-purple-500" label={t('profile.quick_actions.stats_title')} to={ROUTES.stats} />
       )}
       {isRealtor && (
-        <QuickAction icon={FaBalanceScale} iconClass="bg-indigo-500/10 text-indigo-500" label={t('stats.comparison.title')} to="/profile/stats/compare" />
+        <QuickAction icon={FaBalanceScale} iconClass="bg-indigo-500/10 text-indigo-500" label={t('stats.comparison.title')} to={ROUTES.comparison} />
       )}
     </div>
   );

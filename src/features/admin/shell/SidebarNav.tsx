@@ -4,10 +4,10 @@ import {
     FaChartBar, FaMap, FaEdit, FaCogs, FaRobot, FaUsers, FaComments,
     FaCommentDots, FaDatabase, FaLanguage, FaBullhorn, FaBrain, FaHistory
 } from 'react-icons/fa';
-import { ADMIN_PERMISSIONS_CONFIG } from '@/features/admin/core/config/adminRoles';
+import { PERMISSION_SECTIONS, type AdminTab } from '@shared/permissions';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 
-const TAB_ICONS: Record<string, ComponentType<{ className?: string }>> = {
+const TAB_ICONS: Record<AdminTab, ComponentType<{ className?: string }>> = {
     dashboard: FaChartBar,
     map: FaMap,
     manual: FaEdit,
@@ -24,8 +24,8 @@ const TAB_ICONS: Record<string, ComponentType<{ className?: string }>> = {
 };
 
 interface SidebarNavProps {
-    activeTab: string;
-    onSelect: (tabId: string) => void;
+    activeTab: AdminTab;
+    onSelect: (tabId: AdminTab) => void;
 }
 
 export function SidebarNav({ activeTab, onSelect }: SidebarNavProps) {
@@ -34,19 +34,19 @@ export function SidebarNav({ activeTab, onSelect }: SidebarNavProps) {
 
     return (
         <div className="flex-1 overflow-y-auto px-3.5 py-4 space-y-6 scrollbar-thin relative z-10">
-            {ADMIN_PERMISSIONS_CONFIG.map((group) => {
-                const visibleTabs = group.permissions.filter((perm) => canDo(perm.id));
+            {PERMISSION_SECTIONS.map((group) => {
+                const visibleTabs = group.tabs.filter((tab) => canDo(tab.id));
                 if (visibleTabs.length === 0) return null;
 
                 return (
-                    <div key={group.titleKey} className="space-y-1.5">
+                    <div key={group.id} className="space-y-1.5">
                         <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-textMuted/80 font-mono select-none">
-                            {t(group.titleKey)}
+                            {t(`admin_panel.sections.${group.id}`)}
                         </div>
 
                         <div className="space-y-1">
                             {visibleTabs.map((item) => {
-                                const Icon = TAB_ICONS[item.id] || FaChartBar;
+                                const Icon = TAB_ICONS[item.id];
                                 const isActive = activeTab === item.id;
 
                                 return (
@@ -73,7 +73,7 @@ export function SidebarNav({ activeTab, onSelect }: SidebarNavProps) {
                                                     isActive ? 'text-primary' : 'text-textMuted group-hover:text-primary'
                                                 }`} />
                                             </span>
-                                            <span className="truncate leading-none">{t(item.translationKey)}</span>
+                                            <span className="truncate leading-none">{t(`admin_panel.tabs.${item.id}`)}</span>
                                         </div>
                                     </button>
                                 );

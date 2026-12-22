@@ -1,21 +1,23 @@
 import { useTranslation } from 'react-i18next';
 import { FaCrown, FaUserMinus, FaUserPlus, FaUserShield } from 'react-icons/fa';
-import type { AdminUser } from '@/features/admin/core/types/admin.types';
+import { isAdminRole, isSuperAdminRole } from '@shared/permissions';
+import { useAdmin } from '@/features/admin/core/context/useAdmin';
+import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import { BADGE_BASE } from '../config/badge';
 import type { UserRow } from '../types';
 
 interface UserRoleCellProps {
     row: UserRow;
-    currentAdmin: AdminUser | null | undefined;
     onRoleChange: (userId: string, role: string) => void;
 }
 
-export default function UserRoleCell({ row, currentAdmin, onRoleChange }: UserRoleCellProps) {
+export default function UserRoleCell({ row, onRoleChange }: UserRoleCellProps) {
     const { t } = useTranslation('db');
-    const isSuper = row.role === 'super_admin';
+    const { currentAdmin } = useAdmin();
+    const { isSuperAdmin } = useActionGuard();
     const isSelf = currentAdmin?.id === row.id;
 
-    if (isSuper) {
+    if (isSuperAdminRole(row.role)) {
         return (
             <span className={`${BADGE_BASE} bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/60`}>
                 <FaCrown className="text-[11px] text-amber-500 shrink-0" />
@@ -24,14 +26,14 @@ export default function UserRoleCell({ row, currentAdmin, onRoleChange }: UserRo
         );
     }
 
-    if (row.role === 'admin') {
+    if (isAdminRole(row.role)) {
         return (
             <div className="flex items-center gap-2 flex-wrap">
                 <span className={`${BADGE_BASE} bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/60`}>
                     <FaUserShield className="text-[11px] text-sky-500 shrink-0" />
                     <span>Admin</span>
                 </span>
-                {!isSelf && currentAdmin?.role === 'super_admin' && (
+                {!isSelf && isSuperAdmin && (
                     <button
                         type="button"
                         onClick={() => onRoleChange(row.id, 'user')}
@@ -47,7 +49,7 @@ export default function UserRoleCell({ row, currentAdmin, onRoleChange }: UserRo
     }
 
     // Зелена акцентна кнопка призначення ролі
-    return currentAdmin?.role === 'super_admin' ? (
+    return isSuperAdmin ? (
         <button
             type="button"
             onClick={() => onRoleChange(row.id, 'admin')}

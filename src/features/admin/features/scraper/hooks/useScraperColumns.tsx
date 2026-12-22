@@ -1,13 +1,14 @@
 import { useMemo } from 'react';
 import { FaEdit, FaTrash } from 'react-icons/fa';
 import type { TranslateFn } from '@/shared/types/i18n.types';
+import type { CanDo } from '@/features/admin/core/hooks/useActionGuard';
 import { Badge } from '@/features/admin/core/ui/Badge';
 import type { Column } from '@/features/admin/core/ui/DataTable';
 import type { ScraperRule } from '../types';
 
 interface ScraperColumnsOptions {
     t: TranslateFn;
-    canDo: (action: string) => boolean;
+    canDo: CanDo;
     onEdit: (row: ScraperRule) => void;
     onDelete: (id: string) => void;
 }

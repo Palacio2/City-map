@@ -1,6 +1,7 @@
 import { Suspense, useEffect, lazy } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import { useAuth } from '@/features/auth/context/useAuth';
 import Header from './Header';
 import Loader from '@/shared/ui/Loader';
@@ -39,7 +40,7 @@ export default function MainLayout() {
     }
   };
 
-  const isAdmin = pathname.startsWith('/admin');
+  const isAdmin = pathname.startsWith(ROUTES.admin);
 
   return (
     <div className="flex flex-col min-h-[100dvh] w-full bg-body text-textMain transition-colors duration-300">

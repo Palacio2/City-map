@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { FaBars, FaTimes } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import { useAiAssistant } from '@/features/aiAssistant/hooks/useAiAssistant';
 import Loader from '@/shared/ui/Loader';
 import GlobalBanner from './GlobalBanner';
@@ -37,7 +38,7 @@ const Header = () => {
         <div className="w-full h-[var(--header-height,70px)]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
             <div className="shrink-0 z-[1060]">
-              <Link to="/" className="font-heading text-xl sm:text-2xl font-bold text-textMain uppercase tracking-wider flex items-center group relative">
+              <Link to={ROUTES.home} className="font-heading text-xl sm:text-2xl font-bold text-textMain uppercase tracking-wider flex items-center group relative">
                 KVARTAL<span className="text-accent text-3xl leading-none ml-0.5 group-hover:animate-pulse">.</span>
               </Link>
             </div>

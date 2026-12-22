@@ -1,9 +1,10 @@
 import { secretKey } from '../_shared/keys.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.112.2';
-import Stripe from 'npm:stripe@22.6.0';
 import { serveJson } from '../_shared/http.ts';
 import { readJsonObject, RequestError } from '../_shared/request.ts';
 import { collectPages } from '../_shared/pagination.ts';
+import { plansByPrice } from '../_shared/planPrices.ts';
+import { stripeClient } from '../_shared/stripe.ts';
 import { subscriptionRecord } from '../_shared/stripeSubscription.ts';
 import { paidInvoice } from './invoice.ts';
 
@@ -24,15 +25,8 @@ serveJson(async req => {
   const ids = [...new Set(links.map(row => row.payment_id).filter(id => /^SUB_sub_[A-Za-z0-9]+$/.test(id)).map(id => id.slice(4)))];
   if (ids.length > 100) throw new Error('Billing history requires reconciliation');
   if (!ids.length) return { subscriptions: [], count: 0 };
-  const key = Deno.env.get('STRIPE_SECRET_KEY');
-  if (!key) throw new Error('Billing not configured');
-  const stripe = new Stripe(key, { apiVersion: '2026-08-26.dahlia', httpClient: Stripe.createFetchHttpClient(), timeout: 20_000, maxNetworkRetries: 1 });
-  const prices: Record<string, string> = {};
-  for (const plan of ['weekly', 'premium', 'realtor']) {
-    const price = Deno.env.get('STRIPE_PRICE_' + plan.toUpperCase());
-    if (!price) throw new Error('Billing price configuration missing');
-    prices[price] = plan;
-  }
+  const stripe = stripeClient();
+  const prices = plansByPrice();
   const history = new Map<string, ReturnType<typeof paidInvoice>>();
   let pageReads = 0;
   for (const id of ids) {

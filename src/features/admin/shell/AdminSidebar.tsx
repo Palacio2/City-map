@@ -1,4 +1,5 @@
 import { FaShieldAlt, FaTimes } from 'react-icons/fa';
+import type { AdminTab } from '@shared/permissions';
 import type { AdminSidebarProps } from '@/features/admin/core/types/admin.types';
 import { SidebarBackground } from './SidebarBackground';
 import { SidebarNav } from './SidebarNav';
@@ -11,7 +12,7 @@ export default function AdminSidebar({
     isMobileOpen = false, 
     setIsMobileOpen 
 }: AdminSidebarProps) {
-    const handleSelectTab = (tabId: string) => {
+    const handleSelectTab = (tabId: AdminTab) => {
         setActiveTab(tabId);
         if (setIsMobileOpen) {
             setIsMobileOpen(false);

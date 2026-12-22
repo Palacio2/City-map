@@ -1,10 +1,15 @@
 # Синхронізація БД — 18.10.2026
 
-> **Оновлення 22.12.2026: очікує розгортання.** Після рефакторингу в репозиторії є зміни, яких ще немає на сервері:
-> - міграції `20261018190108_complete_browser_ui_translations` (стан у remote history не перевірявся), `20261222120000_complete_ui_translations_after_refactor`, `20261222121000_store_visited_district_name`;
-> - Edge Functions: змінено спільні модулі `_shared/http.ts`, `admin.ts`, `auth.ts`, `security.ts`, `request.ts`, тому потрібно розгорнути **всі** функції разом (а також `get-district-photo`, якщо локальну правку ще не розгорнуто);
-> - з репозиторію прибрано функції без жодного виклику: `add-favorites`, `update-user-time`, `get-dashboard-stats`. Їхні розгорнуті копії лишаються на сервері, доки їх не видалити вручну після випуску нового frontend;
-> - frontend і Node backend.
+> **Випуск 23.12.2026: порядок розгортання.**
+> 1. **Усі** Edge Functions разом: змінено спільні модулі `_shared/` і `shared/`. Нова функція `get-plan-prices` публічна (`verify_jwt = false`).
+> 2. Frontend. Без `get-plan-prices` він працює, але не показує ціни.
+> 3. Міграції `20261222120000_complete_ui_translations_after_refactor`, `20261222121000_store_visited_district_name`, `20261222130000_tighten_permissions_and_grants`. Остання має йти **після** функцій: `cityCountrySelect` уже повинна читати `popular_cities_view` серверним ключем. Міграція `20261018190108_complete_browser_ui_translations` теж ще не застосована.
+>
+> Секрет `STRIPE_CITY_MAP_PRODUCT_IDS` новому коду не потрібен: продукти читаються з цін `STRIPE_PRICE_*`. Не використовуються також `FREE_FILTERS_LIMIT` та `UNLOCK_ALL_*`.
+>
+> Після міграції `20261222130000` нові таблиці й функції закриті для браузера; потрібні права слід давати явно в міграції, яка їх створює.
+>
+> Функції без жодного виклику, розгорнуті копії яких можна видалити: `add-favorites`, `update-user-time`, `get-dashboard-stats`, а також закриті `admin-users-list`, `get-admin-users`, `update-admin-user`.
 
 Користувач підтвердив: поточний City-map проєкт `puwcmmwlpxxcolwifexp` використовується як тестовий; окремої staging-БД немає, ризик втрати тестових даних прийнятний. Це дозволило виконати синхронізацію без відкладеного Docker/restore. Дані навмисно не видалялися, reset/repair не використовувалися.
 

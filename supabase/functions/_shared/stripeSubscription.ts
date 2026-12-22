@@ -1,9 +1,11 @@
 // Runtime-neutral validation for both old webhook payloads and current Stripe reads.
+import { isPaidPlan, RENEWABLE_STATUSES } from '../../../shared/planRules.ts';
+
 type ObjectData = Record<string, unknown>;
 export const object = (value: unknown): ObjectData => value && typeof value === 'object' && !Array.isArray(value) ? value as ObjectData : {};
 const id = (value: unknown) => typeof value === 'string' ? value : object(value).id;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const statuses = ['active', 'trialing', 'canceled', 'incomplete', 'incomplete_expired', 'past_due', 'unpaid', 'paused'];
+const statuses = [...RENEWABLE_STATUSES, 'canceled', 'incomplete_expired'];
 
 export function eventSubscriptionId(type: string, payload: unknown): string | null {
   const data = object(payload);
@@ -30,7 +32,7 @@ export function subscriptionRecord(value: unknown, prices: Record<string, string
   if (!recognized.length && !existingOwner && metadata.app !== 'city-map') return null;
   if (recognized.length !== 1 || rows.length !== 1 || items.has_more === true) throw new Error('Unrecognized or mixed subscription prices');
   const item = recognized[0], plan = prices[String(id(item.price))];
-  if (!['weekly', 'premium', 'realtor'].includes(plan)) throw new Error('Invalid price mapping');
+  if (!isPaidPlan(plan)) throw new Error('Invalid price mapping');
   // An existing database association wins. Legacy metadata is allowed only for a
   // recognized City-map price; it never selects the plan or overrides an owner.
   const owner = existingOwner ?? metadata.user_id;

@@ -1,4 +1,3 @@
-import { AccessError } from '../../../shared/authorization.js';
 import { verifyAdminUser } from './auth.ts';
 import { serveJson } from './http.ts';
 import { readJsonObject, RequestError } from './request.ts';
@@ -20,10 +19,6 @@ export function serveAdmin(
     const access = await verifyAdminUser(req);
     return handler({ req, access, body: await readJsonObject(req, maxBytes, true) });
   }, { unavailable });
-}
-
-export function requireTab(access: Pick<AdminAccess, 'hasTab'>, tab: string) {
-  if (!access.hasTab(tab)) throw new AccessError(`Forbidden: missing ${tab} permission`);
 }
 
 export function objectValue(value: unknown, name = 'payload'): Record<string, unknown> {

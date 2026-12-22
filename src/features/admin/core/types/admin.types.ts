@@ -1,9 +1,11 @@
+import type { AdminTab, Permission, UserRole } from '@shared/permissions';
+
 export interface AdminUser {
     id: string;
     email: string;
-    role: string;
+    role: UserRole;
     cities: string[];
-    allowed_tabs: string[];
+    allowed_tabs: Permission[];
 }
 
 export interface AdminContextType {
@@ -14,8 +16,8 @@ export interface AdminContextType {
 }
 
 export interface AdminSidebarProps {
-    activeTab: string;
-    setActiveTab: (tab: string) => void;
+    activeTab: AdminTab;
+    setActiveTab: (tab: AdminTab) => void;
     onLogout?: () => void;
     isMobileOpen?: boolean;
     setIsMobileOpen?: (open: boolean) => void;

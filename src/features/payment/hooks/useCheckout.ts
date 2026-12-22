@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isPaidPlan } from '@/features/subscription/config/subscriptionPlans';
+import { isPaidPlan } from '@shared/planRules';
 import { processPayment } from '../api/paymentApi';
 import type { PaymentResponse } from '../types';
 export function useCheckout(

@@ -1,4 +1,5 @@
-import { objectValue, requireTab, rows, serveAdmin } from '../_shared/admin.ts';
+import { requireAction } from '../../../shared/authorization.js';
+import { objectValue, rows, serveAdmin } from '../_shared/admin.ts';
 import { RequestError } from '../_shared/request.ts';
 
 function dayRange(value: unknown): [string, string] {
@@ -12,7 +13,7 @@ serveAdmin(async ({ req, access, body: { action, limit = 100, selectedDate, log 
 
   switch (action) {
     case 'get_audit_logs': {
-      requireTab(access, 'audit');
+      requireAction(access, 'audit');
       let query = supabaseAdmin.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(Number(limit));
       if (selectedDate) {
         const [from, to] = dayRange(selectedDate);
@@ -21,10 +22,10 @@ serveAdmin(async ({ req, access, body: { action, limit = 100, selectedDate, log 
       return { data: await rows(query) };
     }
     case 'get_ai_logs':
-      requireTab(access, 'ai');
+      requireAction(access, 'ai');
       return { data: await rows(supabaseAdmin.from('ai_system_logs').select('*').order('created_at', { ascending: false }).limit(Number(limit))) };
     case 'insert_ai_log': {
-      requireTab(access, 'ai.toggle');
+      requireAction(access, 'ai.toggle');
       const { system_action } = objectValue(log, 'log');
       if (typeof system_action !== 'string' || system_action.length > 1000) throw new RequestError('Invalid system action');
       // gemini-chat and the admin panel read the latest 'system' row as the AI switch.

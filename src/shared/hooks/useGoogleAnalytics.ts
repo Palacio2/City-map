@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { ROUTES } from '@shared/routes';
 import { ANALYTICS_CONSENT_EVENT, hasAnalyticsConsent } from '@/shared/utils/analyticsConsent';
 
 type AnalyticsWindow = Window & {
@@ -14,6 +15,7 @@ function gtag(..._args: unknown[]) {
 }
 const configuredIds = new Set<string>();
 
+const PUBLIC_PAGES: string[] = [ROUTES.home, ROUTES.map, ROUTES.city, ROUTES.about, ROUTES.faq, ROUTES.terms, ROUTES.contacts, ROUTES.subscription];
 export const useGoogleAnalytics = (measurementId: string | undefined) => {
   const { pathname } = useLocation();
   const [consent, setConsent] = useState(hasAnalyticsConsent);
@@ -29,8 +31,8 @@ export const useGoogleAnalytics = (measurementId: string | undefined) => {
   useEffect(() => {
     if (!measurementId || !/^G-[A-Z0-9]+$/.test(measurementId) || measurementId.includes('XXXX')) return;
     const analytics = window as unknown as AnalyticsWindow;
-    const page = pathname.startsWith('/map/') ? '/map' : pathname.startsWith('/city/') ? '/city' : pathname;
-    const publicPage = ['/', '/map', '/city', '/about', '/faq', '/terms', '/contacts', '/subscription'].includes(page);
+    const page = pathname.startsWith(`${ROUTES.map}/`) ? ROUTES.map : pathname.startsWith(`${ROUTES.city}/`) ? ROUTES.city : pathname;
+    const publicPage = PUBLIC_PAGES.includes(page);
     analytics[`ga-disable-${measurementId}`] = !consent || !publicPage;
     if (!consent || !publicPage) return;
     if (!configuredIds.has(measurementId)) {

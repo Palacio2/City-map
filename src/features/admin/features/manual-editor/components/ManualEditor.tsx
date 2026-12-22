@@ -69,7 +69,7 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
                         <h4 className="m-0 text-sm font-bold text-textMain">{t('admin_manual.editor.gis_module')}</h4>
                         <p className="m-0 text-xs text-textMuted mt-0.5 font-medium">{t('admin_manual.editor.gis_desc')}</p>
                     </div>
-                    {(canDo('manual.gis') || canDo('manual.edit')) && (
+                    {(canDo('manual.gis') || canDo('manual.save')) && (
                         <Button variant="primary" size="sm" onClick={() => setIsMapEditorOpen(true)} className="mt-1">
                             {t('admin_manual.editor.map_editor')}
                         </Button>
@@ -84,7 +84,7 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
                     fieldsConfig={fieldsConfig}
                     formData={formData}
                     onChange={handleFieldChange}
-                    readOnly={!canDo('manual.edit')}
+                    readOnly={!canDo('manual.save')}
                 />
             </div>
         </div>

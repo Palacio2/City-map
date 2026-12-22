@@ -1,14 +1,15 @@
-import { objectValue, requiredId, requireTab, rows, serveAdmin } from '../_shared/admin.ts';
+import { requireAction } from '../../../shared/authorization.js';
+import { objectValue, requiredId, rows, serveAdmin } from '../_shared/admin.ts';
 import { RequestError } from '../_shared/request.ts';
 
 serveAdmin(async ({ access, body: { action, payload } }) => {
   const { supabaseAdmin, user } = access;
   if (action === 'get_all') {
-    requireTab(access, 'notifications');
+    requireAction(access, 'notifications');
     return { notifications: await rows(supabaseAdmin.from('global_notifications').select('*').order('created_at', { ascending: false })) };
   }
 
-  requireTab(access, 'notifications.send');
+  requireAction(access, 'notifications.send');
   const input = objectValue(payload);
   if (action === 'delete') {
     await rows(supabaseAdmin.from('global_notifications').delete().eq('id', requiredId(input.id)));

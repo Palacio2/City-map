@@ -1,3 +1,4 @@
+import { isUserRole, validPermissions } from '../../../shared/permissions.ts';
 import { RequestError } from '../_shared/request.ts';
 
 const actions = ['get_all', 'update_role', 'update_cities', 'update_tabs', 'delete_user', 'terminate_sessions'] as const;
@@ -14,13 +15,16 @@ export function userManagementRequest(body: Record<string, unknown>, actorId: st
   const raw = body.payload ?? {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new RequestError('Invalid payload');
   const payload = raw as Record<string, unknown>;
-  if (action === 'update_role' && !['user', 'admin', 'super_admin'].includes(String(payload.role))) throw new RequestError('Invalid role');
-  for (const [requestAction, key] of [['update_cities', 'cities'], ['update_tabs', 'tabs']]) {
-    if (action !== requestAction) continue;
-    const values = payload[key];
-    if (!Array.isArray(values) || values.length > 500 || values.some(value => typeof value !== 'string'
-      || (key === 'cities' ? !uuid.test(value) : !/^[a-z][a-z0-9_.-]{0,79}$/.test(value)))
-      || new Set(values).size !== values.length) throw new RequestError(`Invalid ${key}`);
+  if (action === 'update_role' && !isUserRole(payload.role)) throw new RequestError('Invalid role');
+  if (action === 'update_cities') {
+    const { cities } = payload;
+    if (!Array.isArray(cities) || cities.length > 500 || new Set(cities).size !== cities.length
+      || cities.some(city => typeof city !== 'string' || !uuid.test(city))) throw new RequestError('Invalid cities');
+  }
+  if (action === 'update_tabs') {
+    // Unknown permissions and actions without their tab are refused, not stored for later.
+    const { tabs } = payload;
+    if (!Array.isArray(tabs) || validPermissions(tabs).length !== tabs.length) throw new RequestError('Invalid tabs');
   }
   return { action, targetUserId: targetUserId as string, payload };
 }

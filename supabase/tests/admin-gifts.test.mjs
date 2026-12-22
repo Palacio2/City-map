@@ -27,7 +27,7 @@ const db = {
   },
 };
 globalThis.giftFixture = {
-  access: () => ({ user: { id: 'admin' }, supabaseAdmin: db, isSuperAdmin: false, hasTab: () => allowed }),
+  access: () => ({ user: { id: 'admin' }, supabaseAdmin: db, isSuperAdmin: false, role: 'admin', allowedTabs: allowed ? ['users', 'users.gift_sub'] : ['users'] }),
   Stripe: class { static createFetchHttpClient() { return {}; } },
 };
 globalThis.Deno = { env: { get: key => /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$/.test(key) ? undefined : 'fixture' }, serve: value => { handler = value; } };

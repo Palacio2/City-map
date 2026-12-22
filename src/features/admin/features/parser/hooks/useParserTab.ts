@@ -5,7 +5,8 @@ import { useAdmin } from '@/features/admin/core/context/useAdmin';
 import { useModals } from '@/features/admin/core/context/useModals';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import { useDynamicFields } from '@/features/admin/core/hooks/useDynamicFields';
-import { useLocalStorage } from '@/features/admin/core/hooks/useLocalStorage';
+import { STORAGE_KEYS } from '@/shared/config/constants';
+import { useStorageState } from '@/shared/hooks/useStorageState';
 import { adminParserApi } from '../api/adminParserApi';
 import { DEFAULT_PARSER_CONFIG, PARSER_STEPS } from '../config/parserDefaults';
 import type { EntityItem, ParsedDistrictRowItem, ParserConfig } from '../types';
@@ -19,11 +20,11 @@ export function useParserTab() {
     const { currentAdmin } = useAdmin();
     const { canDo, isSuperAdmin } = useActionGuard();
 
-    const [pbfFile, setPbfFile] = useLocalStorage<string>('parser_file', '');
-    const [country, setCountry] = useLocalStorage<EntityItem | null>('parser_country', null);
-    const [city, setCity] = useLocalStorage<EntityItem | null>('parser_city', null);
-    const [region, setRegion] = useLocalStorage<string>('parser_region', '');
-    const [selectedDistrictIds, setSelectedDistrictIds] = useLocalStorage<string[]>('parser_selected_districts', []);
+    const [pbfFile, setPbfFile] = useStorageState<string>(STORAGE_KEYS.PARSER_FILE, '', 'localStorage');
+    const [country, setCountry] = useStorageState<EntityItem | null>(STORAGE_KEYS.PARSER_COUNTRY, null, 'localStorage');
+    const [city, setCity] = useStorageState<EntityItem | null>(STORAGE_KEYS.PARSER_CITY, null, 'localStorage');
+    const [region, setRegion] = useStorageState<string>(STORAGE_KEYS.PARSER_REGION, '', 'localStorage');
+    const [selectedDistrictIds, setSelectedDistrictIds] = useStorageState<string[]>(STORAGE_KEYS.PARSER_SELECTED_DISTRICTS, [], 'localStorage');
     const [activeStep, setActiveStep] = useState<number>(PARSER_STEPS.location);
     const [parserConfig, setParserConfig] = useState<ParserConfig>(DEFAULT_PARSER_CONFIG);
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { mapSupabaseError } from '@/shared/utils/errorHandler';
@@ -31,7 +32,7 @@ export const useProfilePage = () => {
       setSignOutError(mapSupabaseError(error, t));
       return;
     }
-    navigate('/login', { replace: true });
+    navigate(ROUTES.login, { replace: true });
   };
 
   return {
@@ -43,7 +44,7 @@ export const useProfilePage = () => {
     hasOpened: (modal: ProfileModal) => openedModals.includes(modal),
     openModal,
     closeModal: () => setActiveModal(null),
-    manageSubscription: () => subscription.paidSubscriptions?.length ? openModal('billing') : navigate('/subscription'),
+    manageSubscription: () => subscription.paidSubscriptions?.length ? openModal('billing') : navigate(ROUTES.subscription),
     handleSignOut,
     signOutError,
   };

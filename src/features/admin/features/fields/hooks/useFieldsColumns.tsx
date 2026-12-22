@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { FaEdit, FaTrash } from 'react-icons/fa';
 import type { TranslateFn } from '@/shared/types/i18n.types';
 import type { FieldGroupItem } from '@/features/admin/core/types/schemas.types';
+import type { CanDo } from '@/features/admin/core/hooks/useActionGuard';
 import { Badge } from '@/features/admin/core/ui/Badge';
 import type { Column } from '@/features/admin/core/ui/DataTable';
 import type { FieldRow } from '../types';
@@ -9,7 +10,7 @@ import type { FieldRow } from '../types';
 interface FieldsColumnsOptions {
     t: TranslateFn;
     groups: FieldGroupItem[];
-    canDo: (action: string) => boolean;
+    canDo: CanDo;
     onEdit: (row: FieldRow) => void;
     onDelete: (id: string) => void;
 }

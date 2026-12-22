@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { ROUTES } from '@shared/routes';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { consentApi } from '../api/consentApi';
 import { SAFE_ROUTES } from '../config/safeRoutes';
@@ -66,7 +67,7 @@ export const useUserConsent = (): UseUserConsentReturn => {
       await signOut();
     }
     setHasConsent(false);
-    window.location.href = '/';
+    window.location.href = ROUTES.home;
   };
 
   return {

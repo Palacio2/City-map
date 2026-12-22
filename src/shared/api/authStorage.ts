@@ -1,10 +1,10 @@
-const SESSION_ONLY_KEY = 'city-map:session-only';
+import { STORAGE_KEYS } from '@/shared/config/constants';
 
 /** "Remember me" switched off keeps the sign-in in this tab only, until it is closed. */
 export function setRememberSession(remember: boolean) {
   try {
-    if (remember) window.sessionStorage.removeItem(SESSION_ONLY_KEY);
-    else window.sessionStorage.setItem(SESSION_ONLY_KEY, 'true');
+    if (remember) window.sessionStorage.removeItem(STORAGE_KEYS.SESSION_ONLY);
+    else window.sessionStorage.setItem(STORAGE_KEYS.SESSION_ONLY, 'true');
   } catch { /* Without storage the session lives in memory anyway. */ }
 }
 
@@ -12,7 +12,7 @@ export function setRememberSession(remember: boolean) {
 export const authStorage = {
   getItem: (key: string) => window.sessionStorage.getItem(key) ?? window.localStorage.getItem(key),
   setItem: (key: string, value: string) => {
-    const sessionOnly = window.sessionStorage.getItem(SESSION_ONLY_KEY) === 'true';
+    const sessionOnly = window.sessionStorage.getItem(STORAGE_KEYS.SESSION_ONLY) === 'true';
     const [target, other] = sessionOnly
       ? [window.sessionStorage, window.localStorage]
       : [window.localStorage, window.sessionStorage];

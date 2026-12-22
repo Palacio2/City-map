@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { FaSun, FaMoon, FaHeart, FaGlobe } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 import { useLanguageDropdown } from './hooks/useLanguageDropdown';
 import { ICON_BUTTON_CLASS, SUPPORTED_LANGUAGES } from './config';
 import type { HeaderActionsProps } from './types';
@@ -32,7 +33,7 @@ export default function HeaderActions({
       </button>
 
       {isAuthenticated && isPremium && (
-        <button type="button" className={ICON_BUTTON_CLASS} onClick={() => { navigate('/favorites'); onAction?.(); }} title={t('header.favorites_title')}>
+        <button type="button" className={ICON_BUTTON_CLASS} onClick={() => { navigate(ROUTES.favorites); onAction?.(); }} title={t('header.favorites_title')}>
           <FaHeart className={`text-lg ${style.heart}`} />
         </button>
       )}

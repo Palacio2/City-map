@@ -1461,7 +1461,6 @@ export type Database = {
       }
     }
     Functions: {
-      activate_license: { Args: { lookup_code: string }; Returns: Json }
       add_dynamic_column: {
         Args: { col_name: string; col_type: string }
         Returns: undefined
@@ -1487,12 +1486,10 @@ export type Database = {
         Args: { p_subscription_id: string }
         Returns: string
       }
-      calculate_stats_safely: { Args: never; Returns: undefined }
       can_upload_district_photo: {
         Args: { object_name: string }
         Returns: boolean
       }
-      check_license_date: { Args: { lookup_code: string }; Returns: string }
       claim_activity_event: {
         Args: { event_kind: string; event_signature: string }
         Returns: boolean
@@ -1597,16 +1594,6 @@ export type Database = {
           name: string
         }[]
       }
-      get_top_city_districts: {
-        Args: { city_name: string }
-        Returns: {
-          city: string
-          count: number
-          country: string
-          id: string
-          name: string
-        }[]
-      }
       get_total_users: { Args: never; Returns: number }
       get_weekly_activity_stats: {
         Args: { uid: string }
@@ -1617,7 +1604,6 @@ export type Database = {
         }[]
       }
       increment_user_time: { Args: { seconds_add: number }; Returns: undefined }
-      is_super_admin: { Args: never; Returns: boolean }
       manage_manual_gift:
         | {
             Args: {
@@ -1720,10 +1706,6 @@ export type Database = {
       show_trgm: { Args: { "": string }; Returns: string[] }
       track_district_visit: {
         Args: { district_data: Json }
-        Returns: undefined
-      }
-      track_user_activity: {
-        Args: { activity_type: string }
         Returns: undefined
       }
       update_parser_job: {

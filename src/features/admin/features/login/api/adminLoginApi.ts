@@ -1,8 +1,7 @@
+import { isAdminRole } from '@shared/permissions';
 import { supabase } from '@/shared/api/supabaseClient';
 import { signOutAdmin } from '@/features/admin/core/api/adminSessionApi';
 import type { MfaChallenge } from '../types';
-
-const isAdminRole = (role: unknown) => role === 'admin' || role === 'super_admin';
 
 async function createMfaChallenge(email: string): Promise<MfaChallenge> {
   const { data: factors, error: factorsError } = await supabase.auth.mfa.listFactors();

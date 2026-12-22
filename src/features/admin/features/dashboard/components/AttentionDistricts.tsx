@@ -12,7 +12,7 @@ export function AttentionDistricts({ stats }: { stats: DashboardStats }) {
     const { t } = useTranslation('db');
     const { canDo } = useActionGuard();
     const [filterType, setFilterType] = useState<'all' | 'issues' | 'outdated'>('all');
-    const columns = useDistrictColumns(canDo('manual.edit'));
+    const columns = useDistrictColumns(canDo('manual'));
 
     const combinedDistricts = useMemo(() => combineDistricts(stats), [stats]);
     const filteredDistricts = useMemo(() => {

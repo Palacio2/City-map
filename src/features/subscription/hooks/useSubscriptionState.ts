@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchSubscriptionStatus, FREE_PLAN_DATA } from '../api/subscriptionApi';
 import { subscribeToSubscriptionChanges } from '../api/subscriptionRealtime';
-import { isPaidPlan } from '../config/subscriptionPlans';
+import { isPaidPlan } from '@shared/planRules';
 import type { SubscriptionContextType } from '../types';
 import { normalizeSubscription } from '../utils/subscriptionAccess';
 

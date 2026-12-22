@@ -21,7 +21,8 @@
 
     "types": ["vite/client", "@testing-library/jest-dom"],
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "@shared/*": ["shared/*"]
     }
   },
   "include": ["src"],

@@ -1,4 +1,6 @@
-// Runtime-neutral authorization shared by Edge Functions and the parser API.
+// Request guards shared by the Edge Functions and the parser API. The rules themselves are in permissions.ts.
+import { can, isAdminRole, isSuperAdminRole, validPermissions } from './permissions.ts';
+
 export class AccessError extends Error {
   status = 403;
 }
@@ -16,34 +18,41 @@ export function requireVerifiedMfa(token) {
 }
 
 export function normalizeAdminProfile(profile) {
-  if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
+  if (!isAdminRole(profile?.role)) {
     throw new AccessError('Forbidden: active admin profile required');
   }
   return {
     role: profile.role,
-    isSuperAdmin: profile.role === 'super_admin',
-    allowedTabs: Array.isArray(profile.allowed_tabs) ? profile.allowed_tabs.filter(x => typeof x === 'string') : [],
+    isSuperAdmin: isSuperAdminRole(profile.role),
+    allowedTabs: validPermissions(profile.allowed_tabs),
     assignedCities: Array.isArray(profile.assigned_cities) ? profile.assigned_cities.filter(x => typeof x === 'string') : [],
   };
 }
 
+/**
+ * True when the verified admin has any of the permissions.
+ * @param {{ role: string, allowedTabs: readonly string[] }} access
+ * @param {...import('./permissions.ts').Permission} permissions
+ */
+export const hasAction = (access, ...permissions) => can(access?.role, access?.allowedTabs, ...permissions);
+
+/**
+ * @param {{ role: string, allowedTabs: readonly string[] }} access
+ * @param {...import('./permissions.ts').Permission} permissions
+ */
 export function requireAction(access, ...permissions) {
-  if (!access || !['admin', 'super_admin'].includes(access.role)) throw new AccessError('Forbidden: admin required');
-  if (access.role === 'super_admin') return;
-  if (!permissions.some(permission => access.allowedTabs?.includes(permission))) {
-    throw new AccessError('Forbidden: missing action permission');
-  }
+  if (!hasAction(access, ...permissions)) throw new AccessError(`Forbidden: missing ${permissions.join(' / ')} permission`);
 }
 
 export function requireCity(access, cityId) {
-  if (!access || !['admin', 'super_admin'].includes(access.role)) throw new AccessError('Forbidden: admin required');
-  if (typeof cityId !== 'string' || !cityId || (access.role !== 'super_admin' && !access.assignedCities?.includes(cityId))) {
+  if (!isAdminRole(access?.role)) throw new AccessError('Forbidden: admin required');
+  if (typeof cityId !== 'string' || !cityId || (!isSuperAdminRole(access.role) && !access.assignedCities?.includes(cityId))) {
     throw new AccessError('Forbidden: city outside assigned scope');
   }
 }
 
 export function requireSuperAdmin(access) {
-  if (access?.role !== 'super_admin') throw new AccessError('Forbidden: super admin required');
+  if (!isSuperAdminRole(access?.role)) throw new AccessError('Forbidden: super admin required');
 }
 
 export async function authorizeDistrictBatch(access, rows, loadDistricts) {

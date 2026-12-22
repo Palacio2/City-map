@@ -16,6 +16,9 @@ verify_jwt = true
 [functions.cityCountrySelect]
 verify_jwt = false
 
+[functions.get-plan-prices]
+verify_jwt = false
+
 [functions.get-filters-config]
 verify_jwt = false
 

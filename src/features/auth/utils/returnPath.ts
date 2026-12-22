@@ -1,6 +1,6 @@
 import type { Location } from 'react-router-dom';
+import { STORAGE_KEYS } from '@/shared/config/constants';
 
-const KEY = 'auth_return_path';
 
 /** Where the visitor was going when the sign-in page stopped them. */
 export function returnPathFrom(state: unknown): string {
@@ -15,13 +15,13 @@ function safePath(path: string | null): string {
 
 /** Signing in through a provider leaves the site, so the page is kept for this tab. */
 export function rememberReturnPath(path: string) {
-  try { window.sessionStorage.setItem(KEY, path); } catch { /* The home page is used instead. */ }
+  try { window.sessionStorage.setItem(STORAGE_KEYS.RETURN_PATH, path); } catch { /* The home page is used instead. */ }
 }
 
 export function takeReturnPath(): string {
   try {
-    const path = window.sessionStorage.getItem(KEY);
-    window.sessionStorage.removeItem(KEY);
+    const path = window.sessionStorage.getItem(STORAGE_KEYS.RETURN_PATH);
+    window.sessionStorage.removeItem(STORAGE_KEYS.RETURN_PATH);
     return safePath(path);
   } catch {
     return '/';

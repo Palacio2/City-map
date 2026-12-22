@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { mapPath } from '@shared/routes';
 import { useCityCountryData } from './useCityCountryData';
 import { usePopularCities } from './usePopularCities';
 import { useRecentLocations } from './useRecentLocations';
@@ -44,7 +45,7 @@ export function useLocationSelect() {
     (country: string, city: string) => {
       if (country && city) {
         addRecentLocation(country, city);
-        navigate(`/map/${encodeURIComponent(country)}/${encodeURIComponent(city)}`);
+        navigate(mapPath(country, city));
       }
     },
     [navigate, addRecentLocation]

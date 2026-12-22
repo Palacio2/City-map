@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaCheck, FaTimes, FaLock } from 'react-icons/fa';
 import { subscriptionPlans } from '../config/subscriptionPlans';
+import { usePlanPrice } from '../hooks/usePlanPrice';
 import type { PlanDetailsCardProps } from '../types';
 
 export const PlanDetailsCard = memo(({
@@ -11,8 +12,9 @@ export const PlanDetailsCard = memo(({
   onPlanSelection
 }: PlanDetailsCardProps) => {
   const { t } = useTranslation('db');
+  const price = usePlanPrice(selectedPlan);
   
-  const currentPlanConfig = subscriptionPlans[selectedPlan] || subscriptionPlans['premium'];
+  const currentPlanConfig = subscriptionPlans[selectedPlan];
   const IconComponent = currentPlanConfig.icon;
 
   return (
@@ -27,7 +29,7 @@ export const PlanDetailsCard = memo(({
           {t(`subscription.plans.${selectedPlan}.name`)}
         </h2>
         <div className="font-body text-2xl sm:text-3xl font-black text-accent">
-          {isThisPlanActive ? t('subscription.actions.active') : t(`subscription.plans.${selectedPlan}.price`, { defaultValue: '' })}
+          {isThisPlanActive ? t('subscription.actions.active') : price}
         </div>
       </div>
       
@@ -47,7 +49,7 @@ export const PlanDetailsCard = memo(({
         </div>
       </div>
       
-      {(currentPlanConfig.disabledFeatures?.length ?? 0) > 0 && (
+      {currentPlanConfig.disabledFeatures.length > 0 && (
         <div className="pt-8 border-t border-dashed border-borderClient mb-10 relative z-10 opacity-70">
           <h3 className="ui-heading-2 !text-lg text-center uppercase tracking-widest text-textSecondary !mb-6">
             {t('subscription.labels.disabled')}

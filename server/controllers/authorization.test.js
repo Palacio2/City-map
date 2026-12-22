@@ -25,7 +25,7 @@ async function loadController(name) {
 const db = await loadController('dbController');
 const parser = await loadController('parserController');
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
-const access = normalizeAdminProfile({ role: 'admin', allowed_tabs: ['manual.save', 'parser', 'parser.run_offline'], assigned_cities: ['own'] });
+const access = normalizeAdminProfile({ role: 'admin', allowed_tabs: ['manual', 'manual.save', 'parser', 'parser.run_offline'], assigned_cities: ['own'] });
 function fixture(cityId) {
     const writes = [], filters = [];
     globalThis.controllerIO = { rpc: async (name,args) => { assert.equal(name,'save_district_bundle'); writes.push({table:name,payload:args.p_rows.map(row=>row.metrics)}); return {error:null}; }, from(table) {

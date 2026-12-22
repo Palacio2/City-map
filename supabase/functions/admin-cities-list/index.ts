@@ -2,14 +2,10 @@ import { requireAction } from '../../../shared/authorization.js';
 import { rows, serveAdmin } from '../_shared/admin.ts';
 import { firstRow } from '../_shared/districtPhoto.ts';
 
-const MAP_TABS = ['map', 'manual', 'parser'];
-
-serveAdmin(async ({ access, body }) => {
-  const mapMode = body.mapMode === true;
-  requireAction(access, ...MAP_TABS, ...(mapMode ? [] : ['comments', 'users.assign_cities']));
-
+serveAdmin(async ({ access }) => {
+  requireAction(access, 'map', 'manual', 'parser', 'comments');
   let query = access.supabaseAdmin.from('cities').select('id, name, country_id, countries(name)');
-  if (!access.isSuperAdmin && (mapMode || !access.hasTab('users.assign_cities'))) {
+  if (!access.isSuperAdmin) {
     if (!access.assignedCities.length) return { cities: [] };
     query = query.in('id', access.assignedCities);
   }

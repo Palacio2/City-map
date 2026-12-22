@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import { usePaymentResult } from '../hooks/usePaymentResult';
 import type { PaymentResult } from '../types';
 
@@ -28,7 +29,7 @@ export default function PaymentSuccess() {
           {t('payment.checkout.result', { defaultValue: 'Результат оплати' })}
         </h1>
         <p role='status'>{messages[result]}</p>
-        <Link to={result === 'login' ? '/login' : '/profile'} className='ui-button-primary mt-6'>
+        <Link to={result === 'login' ? ROUTES.login : ROUTES.profile} className='ui-button-primary mt-6'>
           {t('payment.checkout.profile', { defaultValue: 'Перейти до акаунта' })}
         </Link>
       </section>

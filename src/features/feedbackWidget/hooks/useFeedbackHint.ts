@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
+import { STORAGE_KEYS } from '@/shared/config/constants';
 
-const STORAGE_KEY = 'feedback_hint_shown';
 const HINT_DELAY_MS = 5000;
 
 const wasHintShown = () => {
-  try { return Boolean(sessionStorage.getItem(STORAGE_KEY)); }
+  try { return Boolean(sessionStorage.getItem(STORAGE_KEYS.FEEDBACK_HINT)); }
   catch { return false; }
 };
 
 const rememberHint = () => {
-  try { sessionStorage.setItem(STORAGE_KEY, 'true'); }
+  try { sessionStorage.setItem(STORAGE_KEYS.FEEDBACK_HINT, 'true'); }
   catch { /* Storage is unavailable; the hint may appear again after a reload. */ }
 };
 

@@ -1,10 +1,11 @@
-import { requireAction, requireCity } from '../../../shared/authorization.js';
+import { hasAction, requireAction, requireCity } from '../../../shared/authorization.js';
 import { requiredId, rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
 import { RequestError } from '../_shared/request.ts';
 
-async function listCountries({ supabaseAdmin, hasTab, assignedCities }: AdminAccess) {
+async function listCountries(access: AdminAccess) {
+  const { supabaseAdmin, assignedCities } = access;
   let query = supabaseAdmin.from('countries').select('*').order('name');
-  if (!hasTab('manual.create.country')) {
+  if (!hasAction(access, 'manual.create.country')) {
     if (!assignedCities.length) return [];
     const cities = await rows(supabaseAdmin.from('cities').select('country_id').in('id', assignedCities)) ?? [];
     query = query.in('id', [...new Set(cities.map(city => city.country_id))]);

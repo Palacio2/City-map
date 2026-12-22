@@ -3,7 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
 import { useDistrictsQuery } from './useDistrictsQuery';
-import { FEATURES_CONFIG } from '@/shared/config/features';
+import { FREE_LIMITS } from '@shared/planRules';
 import { STORAGE_KEYS } from '@/shared/config/constants';
 import type { Filters } from '@/features/filters/types';
 import type { TransformedDistrict } from '@/shared/types/district.types';
@@ -81,7 +81,7 @@ export const useDistrictMap = () => {
   }, [isFree, config]);
 
   const districtsToDisplay = useMemo(
-    () => isFree ? allDistricts.slice(0, FEATURES_CONFIG.FREE_DISTRICTS_LIMIT) : allDistricts,
+    () => isFree ? allDistricts.slice(0, FREE_LIMITS.districts) : allDistricts,
     [allDistricts, isFree]
   );
 

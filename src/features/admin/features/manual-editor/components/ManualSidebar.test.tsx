@@ -84,7 +84,7 @@ describe('ManualSidebar Access Control Logic', () => {
 
   it('should render specific add button if admin has the permission', () => {
     mockUseAdmin.mockReturnValue({
-      currentAdmin: { role: 'admin', allowed_tabs: ['manual.create.city'], cities: ['1'] }
+      currentAdmin: { role: 'admin', allowed_tabs: ['manual', 'manual.create.city'], cities: ['1'] }
     });
 
     render(<ManualSidebar {...baseProps} />);

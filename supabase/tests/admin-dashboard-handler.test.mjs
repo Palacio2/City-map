@@ -32,7 +32,7 @@ test('dashboard counts every registration and district, not only the first page'
   const districts = Array.from({ length: 1201 }, (_, id) => ({ id, city_id: 'own', is_available: true }));
   for (const isSuperAdmin of [true, false]) {
     const db = database(users, districts);
-    access = { supabaseAdmin: db.client, isSuperAdmin, assignedCities: ['own'], hasTab: () => true, user: { id: 'actor' } };
+    access = { supabaseAdmin: db.client, isSuperAdmin, assignedCities: ['own'], role: 'admin', allowedTabs: ['dashboard'], user: { id: 'actor' } };
     const response = await request();
     assert.equal(response.status, 200);
     const { stats, chartData } = await response.json();

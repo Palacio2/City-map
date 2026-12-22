@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
 import type { RecentLocationItem } from '../types';
 import { useStorageState } from '@/shared/hooks/useStorageState';
+import { STORAGE_KEYS } from '@/shared/config/constants';
 
-const STORAGE_KEY = 'geo_analyzer_recent_locations';
 const MAX_RECENT_ITEMS = 4;
 
 export function useRecentLocations() {
-  const [recentLocations, setRecentLocations] = useStorageState<RecentLocationItem[]>(STORAGE_KEY, [], 'localStorage');
+  const [recentLocations, setRecentLocations] = useStorageState<RecentLocationItem[]>(STORAGE_KEYS.RECENT_LOCATIONS, [], 'localStorage');
 
   const addRecentLocation = useCallback((country: string, city: string) => {
     if (!country || !city) return;

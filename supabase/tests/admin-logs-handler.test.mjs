@@ -5,7 +5,7 @@ let handler, permission, denied, writes, reads, dbError;
 const actor = 'verified-actor';
 globalThis.logsFixture = { verify: async () => {
   if (denied) throw new Error('Unauthorized');
-  return { user: { id: actor, email: 'actor@example.invalid' }, hasTab: () => permission,
+  return { user: { id: actor, email: 'actor@example.invalid' }, role: 'admin', allowedTabs: permission ? ['audit', 'ai', 'ai.toggle'] : [],
     supabaseAdmin: { from: () => {
       const q = { select: () => q, order: () => q, limit: () => q, gte: () => q, lte: () => q,
         insert: async row => { writes.push(row); return { error: dbError }; },

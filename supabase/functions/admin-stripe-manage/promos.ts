@@ -19,7 +19,7 @@ export async function managePromo(stripe: Stripe, action: string, payload: Recor
       throw new PromoError('Invalid cursor');
     }
     const page = await stripe.promotionCodes.list({ active: true, limit: 100,
-      ...(cursor ? { starting_after: cursor as string } : {}), expand: ['data.promotion.coupon'] });
+      ...(cursor ? { starting_after: cursor as string } : {}) });
     const codes = [];
     for (const promo of page.data) {
       if (promo.metadata?.app !== app || promo.promotion.type !== 'coupon') continue;

@@ -2,6 +2,7 @@ import { publishableKey, secretKey } from './keys.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.112.2';
 import { subscriptionState } from './subscriptionState.ts';
 import { RequestError } from './request.ts';
+import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
 import { visibleFields, type FieldRule, type UserAccess } from './fieldAccess.ts';
 export { corsHeaders } from './http.ts';
 export type { UserAccess, FieldRule } from './fieldAccess.ts';
@@ -37,10 +38,10 @@ export async function getUserAccess(req: Request): Promise<UserAccess> {
   if (authError || !user) return { ...free };
   const { data, error } = await db.from('user_subscriptions')
     .select('id, plan_name, status, payment_id, starts_at, ends_at, cancel_at')
-    .eq('user_id', user.id).in('status', ['active', 'trialing']).limit(501);
+    .eq('user_id', user.id).in('status', ACTIVE_STATUSES).limit(501);
   if (error || !data || data.length > 500) throw new Error('Subscription verification unavailable');
   const { plan } = subscriptionState(data);
-  return { isFree: plan === 'free', isPremium: ['weekly', 'premium', 'realtor'].includes(plan), isRealtor: plan === 'realtor' };
+  return { isFree: plan === 'free', isPremium: plan !== 'free', isRealtor: plan === 'realtor' };
 }
 // Read access rules per request so revoked fields do not remain public in a warm worker.
 export async function getFieldsConfig(): Promise<FieldRule[]> {

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FaArrowRight } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 
 interface CtaSectionProps {
   readonly cta: Record<string, string>;
@@ -17,13 +18,13 @@ export function CtaSection({ cta }: CtaSectionProps) {
           {cta.text}
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 w-full sm:w-auto">
-          <Link to="/" className="ui-button-primary w-full sm:w-auto !px-8 !py-4 shadow-xs">
+          <Link to={ROUTES.home} className="ui-button-primary w-full sm:w-auto !px-8 !py-4 shadow-xs">
             {cta.map_btn} <FaArrowRight className="ml-1" />
           </Link>
-          <Link to="/subscription" className="w-full sm:w-auto px-8 py-4 rounded-xl border-2 border-borderClient text-textMain hover:border-accent hover:text-accent font-bold transition-all flex items-center justify-center">
+          <Link to={ROUTES.subscription} className="w-full sm:w-auto px-8 py-4 rounded-xl border-2 border-borderClient text-textMain hover:border-accent hover:text-accent font-bold transition-all flex items-center justify-center">
             {cta.plans_btn}
           </Link>
-          <Link to="/contacts" className="ui-link mt-2 sm:mt-0 sm:ml-2">
+          <Link to={ROUTES.contacts} className="ui-link mt-2 sm:mt-0 sm:ml-2">
             {cta.support_btn}
           </Link>
         </div>

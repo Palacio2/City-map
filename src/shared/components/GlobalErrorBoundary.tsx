@@ -1,6 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import * as Sentry from '@sentry/react';
 import { FaExclamationTriangle } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 
 interface Props {
   children?: ReactNode;
@@ -47,7 +48,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
               Оновити сторінку
             </button>
             <button
-              onClick={() => window.location.href = '/'}
+              onClick={() => window.location.href = ROUTES.home}
               className="px-6 py-3 bg-surface text-textMain font-bold rounded-xl border border-border shadow-xs hover:bg-hover transition-all"
             >
               На головну

@@ -8,6 +8,7 @@ import { loginUser } from '../api/authApi';
 import { getLoginSchema } from '../validation';
 import type { LoginFormValues } from '../validation';
 import { useSocialLogin } from './useSocialLogin';
+import { STORAGE_KEYS } from '@/shared/config/constants';
 
 export const useLoginForm = () => {
   const { t } = useTranslation('db');
@@ -19,7 +20,7 @@ export const useLoginForm = () => {
     resolver: zodResolver(getLoginSchema(t)),
     defaultValues: {
       email: '',
-      rememberMe: localStorage.getItem('rememberMe') !== 'false'
+      rememberMe: localStorage.getItem(STORAGE_KEYS.REMEMBER_ME) !== 'false'
     }
   });
 
@@ -30,7 +31,7 @@ export const useLoginForm = () => {
     },
     onSuccess: (_, variables) => {
       // useAuthRedirect leaves the page as soon as the session appears.
-      localStorage.setItem('rememberMe', String(Boolean(variables.rememberMe)));
+      localStorage.setItem(STORAGE_KEYS.REMEMBER_ME, String(Boolean(variables.rememberMe)));
     },
     onError: (e: Error & { status?: number }) => {
       setGlobalError(e.status === 429 ? t('auth.errors.too_many_requests') : t('auth.errors.login_failed'));

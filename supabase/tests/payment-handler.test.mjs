@@ -52,9 +52,11 @@ class FakeStripe {
   }
   promotionCodes = { list: async () => ({ has_more: false, data: [{ id: 'promo_city', code: 'CITY100', active: true,
     metadata: { app: promotionApp }, customer: null, expires_at: null, max_redemptions: null, times_redeemed: 0,
-    promotion: { type: 'coupon', coupon: { id: 'coupon_city', valid: true, percent_off: 100,
-      metadata: { app: 'city-map' }, applies_to: { products: ['prod_city'] } } },
+    promotion: { type: 'coupon', coupon: 'coupon_city' },
   }] }) };
+  // Like Stripe: applies_to is present only when it is expanded.
+  coupons = { retrieve: async (id, params) => ({ id, valid: true, percent_off: 100, metadata: { app: 'city-map' },
+    ...(params?.expand?.includes('applies_to') ? { applies_to: { products: ['prod_city'] } } : {}) }) };
   prices = { retrieve: async () => ({ active: true, product: 'prod_city' }) };
   customers = { create: async () => ({ id: 'cus_city' }),
     retrieve: async () => ({ id: 'cus_city', metadata: { app: 'city-map', user_id: 'user' } }) };
@@ -94,7 +96,6 @@ globalThis.Deno = {
       /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$/.test(name) ? undefined :
       name === 'APP_URL'
         ? 'https://city-map-alpha.vercel.app'
-        : name === 'STRIPE_CITY_MAP_PRODUCT_IDS' ? 'prod_city'
         : name.startsWith('STRIPE_PRICE_')
         ? 'price_' + name.slice(13)
         : 'fixture',

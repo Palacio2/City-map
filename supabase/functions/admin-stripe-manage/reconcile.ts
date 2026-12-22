@@ -36,7 +36,7 @@ export async function reconcilePromoOperations(stripe: Stripe, products: string[
       const matches: Array<{promo: Stripe.PromotionCode; coupon: Stripe.Coupon}> = [];
       for (let pageNumber=0;pageNumber<3;pageNumber++) {
         const page = await stripe.promotionCodes.list({code:expected.code,limit:100,
-          ...(cursor ? {starting_after:cursor} : {}),expand:['data.promotion.coupon']});
+          ...(cursor ? {starting_after:cursor} : {})});
         for (const promo of page.data) {
           if (promo.metadata?.app !== 'city-map' || promo.metadata?.request_id !== requestId
             || promo.promotion.type !== 'coupon' || promo.code !== expected.code) continue;

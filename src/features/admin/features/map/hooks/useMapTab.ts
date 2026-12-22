@@ -22,7 +22,7 @@ export function useMapTab() {
 
     const { data: cities = EMPTY_CITIES, error: citiesError } = useQuery({
         queryKey: ['admin', 'mapCities'],
-        queryFn: async () => (await adminGeoApi.getCitiesList(true))?.cities || [],
+        queryFn: async () => (await adminGeoApi.getCitiesList())?.cities || [],
         staleTime: 0
     });
 

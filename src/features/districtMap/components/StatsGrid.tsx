@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getCrimeRisk } from '@/shared/utils/formatters';
+import { getCrimeRisk } from '@shared/planRules';
 import { BooleanStatus } from '@/shared/ui/BooleanStatus';
 import { useFormat } from '@/shared/hooks/useFormat';
 import type { TransformedCategory, TransformedFieldData } from '@/shared/types/district.types';

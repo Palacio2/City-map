@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaArrowLeft } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 import Loader from '@/shared/ui/Loader';
 import { useBillingHistory } from '../hooks/useBillingHistory';
 import { useSheetTransition } from '../hooks/useSheetTransition';
@@ -83,7 +84,7 @@ export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
           <div className="relative z-10 flex-1 overflow-y-auto custom-scrollbar px-1 sm:px-2 pb-2">
             <SubscriptionCard
               subscription={subscription}
-              onManage={() => navigate('/subscription')}
+              onManage={() => navigate(ROUTES.subscription)}
               onCancel={selectSubscriptionForCancellation}
               isCancelling={isCancelling}
               error={cancellationError}

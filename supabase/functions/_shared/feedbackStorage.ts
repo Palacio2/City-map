@@ -17,9 +17,3 @@ export function feedbackObjectPath(value: unknown, supabaseUrl: string): string 
   if (!path.split('/').every(segment => /^[\w.-]+$/.test(segment) && segment !== '.' && segment !== '..')) return null;
   return path;
 }
-
-export function canManageFeedback(role: string, tabs: readonly string[], action: string): boolean {
-  const permissions: Record<string, string> = { get_messages: 'feedback', change_status: 'feedback.change_status', delete_message: 'feedback.delete' };
-  const permission = Object.hasOwn(permissions, action) ? permissions[action] : undefined;
-  return Boolean(permission && (role === 'super_admin' || (role === 'admin' && tabs.includes(permission))));
-}

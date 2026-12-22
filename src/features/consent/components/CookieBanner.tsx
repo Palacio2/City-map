@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaCookieBite, FaTimes } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 import { useCookieBanner } from '../hooks/useCookieBanner';
 
 export default function CookieBanner() {
@@ -18,7 +19,7 @@ export default function CookieBanner() {
           </div>
           <div className="text-[0.95rem] text-textMain leading-relaxed font-medium">
             {t('cookie.text')}{' '}
-            <Link to="/terms" className="text-accent underline decoration-accent/40 hover:text-accent-hover transition-colors whitespace-nowrap">
+            <Link to={ROUTES.terms} className="text-accent underline decoration-accent/40 hover:text-accent-hover transition-colors whitespace-nowrap">
               {t('cookie.link')}
             </Link>
           </div>

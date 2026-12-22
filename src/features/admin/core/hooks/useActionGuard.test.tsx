@@ -1,46 +1,32 @@
 import { renderHook } from '@testing-library/react';
-import { useActionGuard } from './useActionGuard';
+import { expect, it, vi } from 'vitest';
 import { useAdmin } from '../context/useAdmin';
 import type { AdminContextType, AdminUser } from '../types/admin.types';
-import { describe, it, expect, vi } from 'vitest';
+import { useActionGuard } from './useActionGuard';
 
-// Mock the useAdmin hook
-vi.mock('../context/useAdmin', () => ({
-    useAdmin: vi.fn(),
-}));
+vi.mock('../context/useAdmin', () => ({ useAdmin: vi.fn() }));
 
-const asAdmin = (currentAdmin: Partial<AdminUser> | null) => ({ currentAdmin }) as AdminContextType;
+const guardFor = (currentAdmin: Partial<AdminUser> | null) => {
+  vi.mocked(useAdmin).mockReturnValue({ currentAdmin } as AdminContextType);
+  return renderHook(() => useActionGuard()).result.current;
+};
 
-describe('useActionGuard', () => {
-    it('returns false for canDo and isSuperAdmin if no admin is logged in', () => {
-        vi.mocked(useAdmin).mockReturnValue(asAdmin(null));
-        const { result } = renderHook(() => useActionGuard());
-        
-        expect(result.current.isSuperAdmin).toBe(false);
-        expect(result.current.canDo('any.action')).toBe(false);
-    });
+it('allows nothing without an admin', () => {
+  const guard = guardFor(null);
+  expect(guard.isSuperAdmin).toBe(false);
+  expect(guard.canDo('dashboard')).toBe(false);
+});
 
-    it('returns true for all canDo checks and isSuperAdmin if user is super_admin', () => {
-        vi.mocked(useAdmin).mockReturnValue(asAdmin({ role: 'super_admin', allowed_tabs: [] }));
-        const { result } = renderHook(() => useActionGuard());
-        
-        expect(result.current.isSuperAdmin).toBe(true);
-        expect(result.current.canDo('random.action')).toBe(true);
-    });
+it('allows a super admin everything', () => {
+  const guard = guardFor({ role: 'super_admin', allowed_tabs: [] });
+  expect(guard.isSuperAdmin).toBe(true);
+  expect(guard.canDo('users.delete')).toBe(true);
+});
 
-    it('returns true for canDo if action is in allowed_tabs for normal admin', () => {
-        vi.mocked(useAdmin).mockReturnValue(asAdmin({ role: 'admin', allowed_tabs: ['specific.action'] }));
-        const { result } = renderHook(() => useActionGuard());
-        
-        expect(result.current.isSuperAdmin).toBe(false);
-        expect(result.current.canDo('specific.action')).toBe(true);
-    });
-
-    it('returns false for canDo if action is not in allowed_tabs for normal admin', () => {
-        vi.mocked(useAdmin).mockReturnValue(asAdmin({ role: 'admin', allowed_tabs: ['other.action'] }));
-        const { result } = renderHook(() => useActionGuard());
-        
-        expect(result.current.isSuperAdmin).toBe(false);
-        expect(result.current.canDo('specific.action')).toBe(false);
-    });
+it('allows an ordinary admin only the granted actions of a granted tab', () => {
+  const guard = guardFor({ role: 'admin', allowed_tabs: ['users', 'users.delete', 'fields.edit'] });
+  expect(guard.isSuperAdmin).toBe(false);
+  expect(guard.canDo('users.delete')).toBe(true);
+  expect(guard.canDo('users.terminate')).toBe(false);
+  expect(guard.canDo('fields.edit')).toBe(false);
 });

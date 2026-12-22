@@ -1,17 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ThemeContext, type Theme, type ThemeContextType } from './ThemeContext';
-
-const STORAGE_KEY = 'theme';
+import { STORAGE_KEYS } from '@/shared/config/constants';
 
 // Storage access throws when the browser blocks site data; the theme then lives in memory.
 const readStoredTheme = (): Theme => {
-  try { return localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light'; }
+  try { return localStorage.getItem(STORAGE_KEYS.THEME) === 'dark' ? 'dark' : 'light'; }
   catch { return 'light'; }
 };
 
 const storeTheme = (theme: Theme) => {
-  try { localStorage.setItem(STORAGE_KEY, theme); }
+  try { localStorage.setItem(STORAGE_KEYS.THEME, theme); }
   catch { /* Keep the in-memory theme. */ }
 };
 

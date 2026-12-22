@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { FaLock } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import { FEATURES_CONFIG } from '@/shared/config/features';
 
 export const SubscriptionLock = () => {
@@ -9,7 +10,7 @@ export const SubscriptionLock = () => {
   const navigate = useNavigate();
   const canOpenPlans = FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE;
 
-  const openPlans = () => navigate('/subscription');
+  const openPlans = () => navigate(ROUTES.subscription);
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();

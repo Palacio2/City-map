@@ -1,3 +1,4 @@
+import type { Permission } from '@shared/permissions';
 import type { Dispatch, SetStateAction } from 'react';
 import type { TranslateFn } from '@/shared/types/i18n.types';
 import type { AdminUsersAPI, CityData, SelectedAccount } from './index';
@@ -10,8 +11,8 @@ interface ModalProps {
 
 export interface AdminTabsModalProps extends ModalProps {
     selectedAdmin: SelectedAccount | null;
-    adminTabs: string[];
-    toggleTabSelection: (key: string) => void;
+    adminTabs: Permission[];
+    toggleTabSelection: (key: Permission) => void;
     saveTabAssignments: () => void;
     processingId: string | null;
 }

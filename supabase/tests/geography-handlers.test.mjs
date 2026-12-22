@@ -35,7 +35,7 @@ async function request(name, body, { tabs = ['manual', 'parser', 'map', 'manual.
             } };
         return query;
     } };
-    globalThis.testAccess = { ...access, user: { id: 'actor' }, hasTab: tab => access.isSuperAdmin || tabs.includes(tab), supabaseAdmin: db };
+    globalThis.testAccess = { ...access, user: { id: 'actor' }, supabaseAdmin: db };
     try {
         const response = await handlers[name](new Request('https://example.invalid', { method: 'POST', headers: { Authorization: 'Bearer test' }, body: JSON.stringify(body) }));
         return { response, writes };
@@ -61,13 +61,13 @@ test('own city creation works, but missing action permission does not', async ()
 });
 test('city creation uses one atomic RPC and actor comes only from verified auth',async()=>{
     const body={action:'create_city',payload:{name:'City',countryId:'country',p_actor:'forged'},p_actor:'forged'};
-    const {response,writes}=await request('admin-geo-manage',body,{tabs:['manual.create.city']});
+    const {response,writes}=await request('admin-geo-manage',body,{tabs:['manual','manual.create.city']});
     assert.equal(response.status,200);assert.equal(writes.length,1);
     assert.equal(writes[0].table,'admin_geography_action');
     assert.equal(writes[0].value.p_actor,'actor');
     assert.equal(writes[0].value.p_action,'create_city');
     assert.equal(response.headers.get('cache-control'),'private, no-store');
-    assert.notEqual((await request('admin-geo-manage',body,{tabs:['manual.create.city'],writeError:true})).response.status,200);
+    assert.notEqual((await request('admin-geo-manage',body,{tabs:['manual','manual.create.city'],writeError:true})).response.status,200);
 });
 test('district save cannot forge city or create missing district', async () => {
     for (const districtCity of ['foreign', null]) {
@@ -82,16 +82,16 @@ test('district deletion checks persisted city', async () => {
 
 test('save-only permission cannot change geometry, including mixed metadata payloads', async () => {
     const body = {action:'save',districtId:'district',payload:{name:'New',geojson:{},poi_data:[]}};
-    const denied = await request('admin-district-manage',body,{tabs:['manual.save']});
+    const denied = await request('admin-district-manage',body,{tabs:['manual','manual.save']});
     assert.equal(denied.response.status,403);
     assert.equal(denied.writes.length,0);
-    const allowed = await request('admin-district-manage',body,{tabs:['manual.save','manual.gis']});
+    const allowed = await request('admin-district-manage',body,{tabs:['manual','manual.save','manual.gis']});
     assert.equal(allowed.response.status,200);
     assert.equal(allowed.writes.length,1);
 });
-test('editing permission alone cannot persist district changes', async () => {
+test('opening the editor alone cannot persist district changes', async () => {
     const body = { action: 'save', districtId: 'district', payload: { name: 'New' } };
-    const denied = await request('admin-district-manage', body, { tabs: ['manual', 'manual.edit'] });
+    const denied = await request('admin-district-manage', body, { tabs: ['manual', 'manual.gis'] });
     assert.equal(denied.response.status, 403); assert.equal(denied.writes.length, 0);
     const allowed = await request('admin-district-manage', body, { tabs: ['manual', 'manual.save'] });
     assert.equal(allowed.response.status, 200); assert.equal(allowed.writes.length, 1);
@@ -114,5 +114,5 @@ test('map and list require tab permission and assigned city', async () => {
     assert.equal((await request('admin-map-data', { cityId: 'own' }, { cities: [] })).response.status, 403);
     assert.equal((await request('admin-map-data', { cityId: 'own' })).response.status, 200);
     assert.equal((await request('admin-geo-list', { action: 'get_districts', cityId: 'foreign' })).response.status, 403);
-    assert.equal((await request('admin-cities-list', { mapMode: true }, { tabs: [] })).response.status, 403);
+    assert.equal((await request('admin-cities-list', {}, { tabs: [] })).response.status, 403);
 });

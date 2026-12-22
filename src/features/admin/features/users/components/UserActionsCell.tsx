@@ -1,22 +1,23 @@
 import { useTranslation } from 'react-i18next';
 import { FaGift, FaPowerOff, FaTrash } from 'react-icons/fa';
-import type { AdminUser } from '@/features/admin/core/types/admin.types';
+import { canManageAccount, isSuperAdminRole } from '@shared/permissions';
+import { useAdmin } from '@/features/admin/core/context/useAdmin';
+import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import type { SelectedAccount, UserRow } from '../types';
 
 interface UserActionsCellProps {
     row: UserRow;
-    currentAdmin: AdminUser | null | undefined;
-    canDo: (action: string) => boolean;
     onGift: (user: SelectedAccount) => void;
     onTerminateSessions: (userId: string) => void;
     onDelete: (userId: string, email: string) => void;
 }
 
-export default function UserActionsCell({ row, currentAdmin, canDo, onGift, onTerminateSessions, onDelete }: UserActionsCellProps) {
+export default function UserActionsCell({ row, onGift, onTerminateSessions, onDelete }: UserActionsCellProps) {
     const { t } = useTranslation('db');
-    const isSuper = row.role === 'super_admin';
+    const { currentAdmin } = useAdmin();
+    const { canDo } = useActionGuard();
     const isSelf = currentAdmin?.id === row.id;
-    const canManageUser = row.role === 'user' || currentAdmin?.role === 'super_admin';
+    const canManageUser = canManageAccount(currentAdmin?.role, row.role);
 
     return (
         <div className="flex items-center gap-1 justify-end">
@@ -46,7 +47,7 @@ export default function UserActionsCell({ row, currentAdmin, canDo, onGift, onTe
                 <button
                     type="button"
                     onClick={() => onDelete(row.id, row.email)}
-                    disabled={isSelf || isSuper}
+                    disabled={isSelf || isSuperAdminRole(row.role)}
                     className="p-2 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-xl transition-colors disabled:opacity-20 cursor-pointer"
                     title={t('admin_users.tab.delete_user')}
                 >

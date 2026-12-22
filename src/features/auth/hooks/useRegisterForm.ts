@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
+import { ROUTES } from '@shared/routes';
 import { registerUser } from '../api/authApi';
 import { getRegisterSchema } from '../validation';
 import type { RegisterFormValues } from '../validation';
@@ -27,7 +28,7 @@ export const useRegisterForm = () => {
       if (data.user?.identities?.length === 0) {
         setGlobalError(t('auth.errors.user_exists'));
       } else {
-        navigate('/register-success', { state: { email: variables.email } });
+        navigate(ROUTES.registerSuccess, { state: { email: variables.email } });
       }
     },
     onError: (e: Error) => {

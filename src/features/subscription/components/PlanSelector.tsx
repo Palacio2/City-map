@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { PlanName } from '@shared/planRules';
 import { subscriptionPlans } from '../config/subscriptionPlans';
 import type { PlanSelectorProps } from '../types';
 
@@ -8,7 +9,7 @@ export const PlanSelector = memo(({ selectedPlan, onSelectPlan }: PlanSelectorPr
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 w-full px-2 sm:px-0">
-      {Object.keys(subscriptionPlans).map((key) => {
+      {(Object.keys(subscriptionPlans) as PlanName[]).map((key) => {
         const PlanIcon = subscriptionPlans[key].icon;
         const isActive = selectedPlan === key;
         

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequireAuth, requireTab, requireSuperAdminAccess } from './adminAuthorization.js';
 
 test('fresh DB profile overrides stale JWT claims and permission revocation takes effect on next request', async () => {
-    let profile = { role: 'admin', allowed_tabs: ['manual.save'], assigned_cities: ['own'] };
+    let profile = { role: 'admin', allowed_tabs: ['manual', 'manual.save'], assigned_cities: ['own'] };
     let queries = 0;
     const client = { auth: { getUser: async () => ({ data: { user: { id: 'actor', app_metadata: { role: 'super_admin' } } } }) },
         from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => { queries++; return { data: profile }; } }) }) }) };

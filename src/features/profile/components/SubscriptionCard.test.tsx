@@ -1,11 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import type { PaidSubscription } from '@/features/subscription/types';
 import { SubscriptionCard } from './SubscriptionCard';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({
   t: (key: string, options?: { date?: string }) => options?.date ? `${key} ${options.date}` : key,
   i18n: { resolvedLanguage: 'uk' },
 }) }));
-const paid = { id: 'paid-id', plan: 'premium', status: 'active', expiresAt: '2027-01-01', cancel_at: null };
+const paid: PaidSubscription = { id: 'paid-id', plan: 'premium', status: 'active', expiresAt: '2027-01-01', cancel_at: null };
 
 describe('subscription access and paid billing', () => {
   it('shows gift expiry without a payment amount or cancellation action', () => {

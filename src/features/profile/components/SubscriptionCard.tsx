@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ACTIVE_STATUSES } from '@shared/planRules';
 import { formatDate } from '@/shared/utils/formatters';
 import type { SubscriptionCardProps } from '../types';
 
@@ -6,7 +7,7 @@ export const SubscriptionCard = ({ subscription, onManage, onCancel, isCancellin
   const { t, i18n } = useTranslation('db');
   if (!subscription) return null;
   const plan = subscription.isExpired ? 'free' : subscription.plan || 'free';
-  const active = ['active', 'trialing'].includes(subscription.status ?? '') && plan !== 'free';
+  const active = ACTIVE_STATUSES.includes(subscription.status ?? '') && plan !== 'free';
   const paid = subscription.paidSubscriptions ?? [];
   const displayDate = (value: string) => formatDate(value, i18n.resolvedLanguage);
 
