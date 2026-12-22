@@ -1,9 +1,9 @@
 # Синхронізація БД — 18.10.2026
 
-> **Випуск 23.12.2026: порядок розгортання.**
+> **Випуск 23.12.2026: виконано повністю, у такому порядку.**
 > 1. **Усі** Edge Functions разом: змінено спільні модулі `_shared/` і `shared/`. Нова функція `get-plan-prices` публічна (`verify_jwt = false`).
 > 2. Frontend. Без `get-plan-prices` він працює, але не показує ціни.
-> 3. Міграції `20261222120000_complete_ui_translations_after_refactor`, `20261222121000_store_visited_district_name`, `20261222130000_tighten_permissions_and_grants`. Остання має йти **після** функцій: `cityCountrySelect` уже повинна читати `popular_cities_view` серверним ключем. Міграція `20261018190108_complete_browser_ui_translations` теж ще не застосована.
+> 3. Міграції `20261222120000_complete_ui_translations_after_refactor`, `20261222121000_store_visited_district_name`, `20261222130000_tighten_permissions_and_grants`. Остання має йти **після** функцій: `cityCountrySelect` уже повинна читати `popular_cities_view` серверним ключем. Разом із ними застосовано й `20261018190108_complete_browser_ui_translations`.
 >
 > Секрет `STRIPE_CITY_MAP_PRODUCT_IDS` новому коду не потрібен: продукти читаються з цін `STRIPE_PRICE_*`. Не використовуються також `FREE_FILTERS_LIMIT` та `UNLOCK_ALL_*`.
 >
