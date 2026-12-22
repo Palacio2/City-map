@@ -18,6 +18,9 @@ const Header = () => {
     isMenuOpen, openMenu, closeMenu, handleAuthClick
   } = useHeader();
   const assistant = useAiAssistant();
+  const actions = {
+    theme, toggleTheme, isAuthenticated, isPremium, canUseAi, handleAiClick: assistant.open, handleAuthClick
+  };
 
   if (isLoading) {
     return (
@@ -89,27 +92,8 @@ const Header = () => {
                 onLinkClick={closeMenu}
               />
 
-              <HeaderDesktop
-                theme={theme}
-                toggleTheme={toggleTheme}
-                isAuthenticated={isAuthenticated}
-                isPremium={isPremium}
-                canUseAi={canUseAi}
-                handleAiClick={assistant.open}
-                handleAuthClick={handleAuthClick}
-              />
-
-              <HeaderMobile
-                theme={theme}
-                toggleTheme={toggleTheme}
-                isAuthenticated={isAuthenticated}
-                user={user}
-                isPremium={isPremium}
-                canUseAi={canUseAi}
-                handleAiClick={assistant.open}
-                handleAuthClick={handleAuthClick}
-                onClose={closeMenu}
-              />
+              <HeaderDesktop {...actions} />
+              <HeaderMobile {...actions} user={user} onClose={closeMenu} />
 
             </div>
           </div>

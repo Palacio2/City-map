@@ -1,6 +1,6 @@
 export interface GitHubCommit {
   sha: string;
-  version: string;
+  version?: string;
   message: string;
   date: string;
   url: string;

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getCrimeRisk } from '@/shared/utils/formatters';
 import { BooleanStatus } from '@/shared/ui/BooleanStatus';
 import { useFormat } from '@/shared/hooks/useFormat';
 import type { TransformedCategory, TransformedFieldData } from '@/shared/types/district.types';
@@ -14,11 +15,7 @@ const getRatingVariant = (rating: number): RatingVariant => {
   return 'low';
 };
 
-const getCrimeStyle = (value: number): string => {
-  if (value <= 3) return 'text-success font-bold';
-  if (value > 6) return 'text-danger font-bold';
-  return 'text-warning font-bold';
-};
+const CRIME_STYLE = { low: 'text-success font-bold', medium: 'text-warning font-bold', high: 'text-danger font-bold' };
 
 export const StatsGrid = ({ filterData, selectedCategory, country }: StatsGridProps) => {
   const { t } = useTranslation('db');
@@ -26,7 +23,7 @@ export const StatsGrid = ({ filterData, selectedCategory, country }: StatsGridPr
 
   const renderValue = ({ value, type, key }: TransformedFieldData) => {
     const text = formatFieldValue(value, type, key, { t, formatNumber, formatPrice, currency: getCurrencyInfo(country) });
-    if (type === 'crimeLevel') return <span className={getCrimeStyle(Number(value))}>{text}</span>;
+    if (type === 'crimeLevel') return <span className={CRIME_STYLE[getCrimeRisk(Number(value))]}>{text}</span>;
     if (type === 'boolean' && typeof value !== 'number') return <BooleanStatus value={Boolean(value)} useIcons />;
     return text;
   };

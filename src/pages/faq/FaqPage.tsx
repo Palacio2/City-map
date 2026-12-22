@@ -9,7 +9,7 @@ import { useFaq } from './hooks/useFaq';
 
 export default function FaqPage() {
   const { t } = useTranslation('db');
-  const { activeCategory, openIndex, questions, selectCategory, toggleQuestion } = useFaq();
+  const { categories, activeCategory, openIndex, questions, selectCategory, toggleQuestion } = useFaq();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -41,7 +41,7 @@ export default function FaqPage() {
 
         <div className="flex flex-col lg:flex-row gap-5 sm:gap-8 lg:gap-16">
           <aside className="lg:w-1/4 shrink-0 animate-slide-up-fade" style={{ animationDelay: '0.1s' }}>
-            <FaqCategoryNav activeCategory={activeCategory} onSelect={selectCategory} />
+            <FaqCategoryNav categories={categories} activeCategory={activeCategory} onSelect={selectCategory} />
           </aside>
 
           <div className="lg:w-3/4 flex flex-col gap-3 sm:gap-5 animate-slide-up-fade" style={{ animationDelay: '0.2s' }}>

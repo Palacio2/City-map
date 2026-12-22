@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
+// The same limit as at registration: otherwise a longer name could never be saved again.
+const NAME_MAX = 50;
 const LATIN_NAME_REGEX = /^[a-zA-Z\s-]+$/;
 
 export const getProfileEditSchema = (t: (key: string) => string) => z.object({
   name: z.string()
     .trim()
     .min(1, t('profile.errors.name_required'))
-    .max(30, t('profile.errors.name_long'))
+    .max(NAME_MAX, t('auth.errors.name_long'))
     .regex(LATIN_NAME_REGEX, t('profile.errors.name_latin_only')),
   email: z.string()
     .min(1, t('profile.errors.email_required'))

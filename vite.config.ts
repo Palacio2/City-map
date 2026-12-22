@@ -35,7 +35,6 @@ export default defineConfig(({ mode }) => {
           manualChunks: {
             'react-vendor': ['react', 'react-dom', 'react-router-dom'],
             'i18n-vendor': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
-            'pdf-vendor': ['jspdf', 'html2canvas-pro'],
             'ui-vendor': ['react-icons'],
             'map-vendor': ['leaflet', 'react-leaflet', 'react-leaflet-cluster', '@turf/turf'],
             'supabase-vendor': ['@supabase/supabase-js'],

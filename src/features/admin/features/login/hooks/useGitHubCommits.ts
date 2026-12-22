@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { fetchLatestCommits } from '../api/githubApi';
-import { FALLBACK_COMMITS } from '../config/loginConfig';
 import type { GitHubCommit } from '../types';
 
 export function useGitHubCommits() {
@@ -10,7 +9,7 @@ export function useGitHubCommits() {
   useEffect(() => {
     let mounted = true;
     fetchLatestCommits()
-      .catch(() => FALLBACK_COMMITS)
+      .catch(() => [])
       .then(result => {
         if (!mounted) return;
         setCommits(result);

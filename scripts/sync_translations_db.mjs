@@ -9,13 +9,13 @@ import { resolveSupabaseKey } from '../shared/supabaseKeys.js';
  *  2. Зчитує зібрані ключі з manifest файлу
  *  3. Завантажує поточні ключі з БД
  *  4. Додає нові ключі (яких немає в БД)
- *  5. Видаляє застарілі ключі (яких немає в коді) — за підтвердженням
+ *  5. Показує застарілі ключі (яких немає в коді); видаляє їх лише з прапором --delete
  *
- * Запуск: node scripts/sync_translations_db.mjs [--no-delete] [--dry-run]
+ * Запуск: node scripts/sync_translations_db.mjs [--delete] [--dry-run]
  *
  * Прапори:
  *   --dry-run    — тільки показати різницю, нічого не змінювати в БД
- *   --no-delete  — не видаляти старі ключі з БД
+ *   --delete     — видалити з БД застарілі ключі (незворотно, спершу перегляньте --dry-run)
  */
 
 import { createClient } from '@supabase/supabase-js';
@@ -34,7 +34,7 @@ dotenv.config({ path: path.resolve(__dirname, '../server/.env') });
 
 const ARGS = process.argv.slice(2);
 const DRY_RUN = ARGS.includes('--dry-run');
-const NO_DELETE = ARGS.includes('--no-delete');
+const NO_DELETE = !ARGS.includes('--delete');
 
 const MANIFEST_PATH = path.resolve(__dirname, '../src/shared/i18n/dynamicKeysManifest.ts');
 const COLLECTOR_PATH = path.resolve(__dirname, './collect_translation_keys.mjs');
@@ -113,7 +113,7 @@ async function syncTranslations() {
   console.log('\n═══════════════════════════════════════════════');
   console.log('  🌐 Синхронізація ключів перекладу з БД');
   if (DRY_RUN) console.log('  🔵 Режим: dry-run (БД не змінюється)');
-  if (NO_DELETE) console.log('  ⚠️  Видалення старих ключів вимкнено');
+  if (NO_DELETE) console.log('  ℹ️  Застарілі ключі лише показуються; для видалення додайте --delete');
   console.log('═══════════════════════════════════════════════\n');
 
   // 1. Збираємо ключі
@@ -133,19 +133,19 @@ async function syncTranslations() {
   const dbSet = new Set(dbKeys);
 
   const keysToAdd = usedKeys.filter(k => !dbSet.has(k));
-  const keysToRemove = NO_DELETE ? [] : dbKeys.filter(k => !usedSet.has(k));
+  const keysToRemove = dbKeys.filter(k => !usedSet.has(k));
 
   console.log(`\n📊 Результат порівняння:`);
   console.log(`   ➕ Нових ключів для додавання: ${keysToAdd.length}`);
-  console.log(`   ➖ Застарілих ключів для видалення: ${keysToRemove.length}${NO_DELETE ? ' (пропускається)' : ''}`);
+  console.log(`   ➖ Застарілих ключів: ${keysToRemove.length}${NO_DELETE ? ' (без --delete не видаляються)' : ''}`);
 
   if (keysToAdd.length > 0) {
     console.log('\n   Нові ключі:');
     for (const k of keysToAdd) console.log(`   + ${k}`);
   }
 
-  if (keysToRemove.length > 0 && !NO_DELETE) {
-    console.log('\n   Ключі для видалення:');
+  if (keysToRemove.length > 0) {
+    console.log('\n   Застарілі ключі:');
     for (const k of keysToRemove) console.log(`   - ${k}`);
   }
 

@@ -1,3 +1,4 @@
+import { corsHeaders, json } from '../_shared/http.ts';
 import { secretKey } from '../_shared/keys.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.112.2';
 import Stripe from 'npm:stripe@22.6.0';
@@ -10,11 +11,6 @@ import {
   startCheckout,
 } from './checkout.ts';
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
 function required(name: string) {
   const value = Deno.env.get(name);
   if (!value) throw new Error('Missing configuration: ' + name);
@@ -135,9 +131,8 @@ const deps = {
       }, { idempotencyKey: 'city-map:checkout:' + a.attempt_id }),
     ),
 };
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   try {
     const auth = req.headers.get('Authorization');

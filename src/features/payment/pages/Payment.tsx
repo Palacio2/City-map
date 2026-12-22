@@ -8,13 +8,15 @@ export default function Payment() {
   const { planKey, promoCode, changePromoCode, start, goBack, isLoading, error } = usePaymentPage();
   if (!planKey) return <Navigate to='/subscription' replace />;
   const plan = subscriptionPlans[planKey];
+  // Stripe shows the exact amount; a plan without a published price shows none here.
+  const price = t(`subscription.plans.${planKey}.price`, { defaultValue: '' });
   return (
     <main className='min-h-screen pt-28 pb-16 px-4 bg-body flex justify-center'>
       <section className='ui-glass-panel p-8 max-w-xl w-full h-fit'>
         <h1 className='ui-heading-1'>
           {t('payment.page_title', { plan: t(`subscription.plans.${planKey}.name`) })}
         </h1>
-        <p className='text-accent text-2xl mb-6'>{t(`subscription.plans.${planKey}.price`)}</p>
+        {price && <p className='text-accent text-2xl mb-6'>{price}</p>}
         <ul className='space-y-3 mb-6'>
           {plan.features.map((feature) => (
             <li key={feature}>{t(`subscription.features.${feature}`)}</li>

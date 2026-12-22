@@ -1,17 +1,12 @@
-import { publishableKey } from '../_shared/keys.ts';
-import { createClient } from 'npm:@supabase/supabase-js@2.112.2';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders, json } from '../_shared/http.ts';
+import { getPublicClient } from '../_shared/security.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   let stage = 'client';
   try {
-    const supabase = createClient(Deno.env.get('SUPABASE_URL')!, publishableKey());
+    const supabase = getPublicClient();
     stage = 'groups';
     const { data: groups, error: groupsError } = await supabase
       .from('field_groups')
@@ -78,17 +73,13 @@ Deno.serve(async (req) => {
       };
     });
 
-    return new Response(JSON.stringify(dynamicCategories), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
-    });
+    return json(dynamicCategories);
 
   } catch (error) {
     // Only a stage and allowlisted configuration name, never a credential or SQL detail.
     const configuration = error instanceof Error && /^(Invalid|Missing) SUPABASE_[A-Z_]+$/.test(error.message)
       ? error.message : 'unavailable';
     console.error('Filter configuration failed', { stage, configuration });
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 500 
-    });
+    return json({ error: 'Internal server error' }, 500);
   }
 });

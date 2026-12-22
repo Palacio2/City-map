@@ -27,7 +27,7 @@ export const PlanDetailsCard = memo(({
           {t(`subscription.plans.${selectedPlan}.name`)}
         </h2>
         <div className="font-body text-2xl sm:text-3xl font-black text-accent">
-          {isThisPlanActive ? t('subscription.actions.active') : t(`subscription.plans.${selectedPlan}.price`)}
+          {isThisPlanActive ? t('subscription.actions.active') : t(`subscription.plans.${selectedPlan}.price`, { defaultValue: '' })}
         </div>
       </div>
       

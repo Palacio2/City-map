@@ -149,7 +149,11 @@ insert into public.translations as t(translation_key,uk,en,pl) values
 ('admin_panel.tips.title_3','Контроль змін','Tracking changes','Kontrola zmian'),
 ('admin_panel.tips.item_3_1','Дії адміністраторів видно в аудиті логів','Admin actions are listed in the audit log','Działania administratorów widać w dzienniku audytu'),
 ('admin_panel.tips.item_3_2','Видалення не можна скасувати','Deletion cannot be undone','Usunięcia nie można cofnąć'),
-('stats.comparison.rating','Рейтинг','Rating','Ocena')
+('stats.comparison.rating','Рейтинг','Rating','Ocena'),
+('district.errors.pdf_failed','Не вдалося створити PDF. Спробуйте ще раз','Could not create the PDF. Please try again','Nie udało się utworzyć PDF. Spróbuj ponownie'),
+('auth.callback.link_failed','Посилання недійсне або вже використане. Увійдіть або запросіть новий лист','This link is invalid or was already used. Sign in or request a new email','Link jest nieprawidłowy lub został już użyty. Zaloguj się lub poproś o nową wiadomość'),
+('auth.callback.back_to_login','Перейти до входу','Go to sign in','Przejdź do logowania'),
+('footer.cookie_settings','Налаштування cookie','Cookie settings','Ustawienia plików cookie')
 on conflict(translation_key) do update set
 uk=case when nullif(btrim(t.uk),'') is null or t.uk in (t.translation_key,'delete') or t.uk like 'єктів%' then excluded.uk else t.uk end,
 en=case when nullif(btrim(t.en),'') is null or t.en in (t.translation_key,'delete') then excluded.en else t.en end,

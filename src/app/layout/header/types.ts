@@ -6,13 +6,18 @@ export interface HeaderNavProps {
   onLinkClick: () => void;
 }
 
-export interface HeaderDesktopProps {
+export interface HeaderActionsProps {
   theme: string;
   toggleTheme: () => void;
   isAuthenticated: boolean;
   isPremium: boolean;
   canUseAi: boolean;
   handleAiClick: () => void;
+  isMobile?: boolean;
+  onAction?: () => void;
+}
+
+export interface HeaderDesktopProps extends Omit<HeaderActionsProps, 'isMobile' | 'onAction'> {
   handleAuthClick: () => void;
 }
 

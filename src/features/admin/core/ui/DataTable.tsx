@@ -8,7 +8,7 @@ export interface Column<T extends object = Record<string, unknown>> {
     cellClassName?: string;
 }
 
-export interface DataTableProps<T extends object = Record<string, unknown>> {
+interface DataTableProps<T extends object = Record<string, unknown>> {
     columns: Column<T>[];
     data: T[];
     emptyMessage: React.ReactNode;

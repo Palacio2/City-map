@@ -6,7 +6,7 @@ let handler, access;
 globalThis.Deno = { serve: value => { handler = value; } };
 const bundle = await build({ entryPoints: ['supabase/functions/admin-dashboard-stats/index.ts'], bundle: true, write: false, format: 'esm', platform: 'node',
   plugins: [{ name: 'fixture', setup(b) {
-    b.onResolve({ filter: /_shared\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'fixture' }));
+    b.onResolve({ filter: /\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'fixture' }));
     b.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'export const corsHeaders={};export const verifyAdminUser=async()=>globalThis.dashboardAccess();' }));
   } }] });
 globalThis.dashboardAccess = () => access;
@@ -17,9 +17,8 @@ function database(users, districts) {
   const scopes = [];
   const from = table => {
     let range = [0, 999];
-    const q = { select: () => q, eq: () => q, order: () => q, in: (...args) => { scopes.push(args); return q; },
+    const q = { select: () => q, not: () => q, order: () => q, in: (...args) => { scopes.push(args); return q; },
       range: (...args) => { range = args; return q; },
-      maybeSingle: async () => ({ data: { assigned_cities: ['own'] }, error: null }),
       then: resolve => { assert.equal(table, 'districts'); resolve({ data: districts.slice(range[0], range[1] + 1), error: null }); } };
     return q;
   };
@@ -33,7 +32,7 @@ test('dashboard counts every registration and district, not only the first page'
   const districts = Array.from({ length: 1201 }, (_, id) => ({ id, city_id: 'own', is_available: true }));
   for (const isSuperAdmin of [true, false]) {
     const db = database(users, districts);
-    access = { supabaseAdmin: db.client, isSuperAdmin, hasTab: () => true, user: { id: 'actor' } };
+    access = { supabaseAdmin: db.client, isSuperAdmin, assignedCities: ['own'], hasTab: () => true, user: { id: 'actor' } };
     const response = await request();
     assert.equal(response.status, 200);
     const { stats, chartData } = await response.json();

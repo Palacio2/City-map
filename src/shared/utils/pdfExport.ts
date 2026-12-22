@@ -1,60 +1,36 @@
-import html2canvas from 'html2canvas-pro';
-import jsPDF from 'jspdf';
+const PAGE_WIDTH_PX = 794; // A4 at 96 dpi
 
-export const exportToPDF = async (elementId: string, _title = 'Report', fileName = 'report.pdf'): Promise<boolean> => {
+/** Saves `.pdf-page` blocks as separate pages, or slices one long element into pages. */
+export const exportToPDF = async (elementId: string, fileName = 'report.pdf'): Promise<boolean> => {
   const element = document.getElementById(elementId);
   if (!element) return false;
 
   try {
-    const pdf = new jsPDF('p', 'mm', 'a4');
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = pdf.internal.pageSize.getHeight();
+    // Over 600 KB of code that only an export needs.
+    const [{ default: html2canvas }, { default: JsPDF }] = await Promise.all([import('html2canvas-pro'), import('jspdf')]);
+    const pdf = new JsPDF('p', 'mm', 'a4');
+    const width = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
 
-    const pages = element.querySelectorAll('.pdf-page');
-    
-    if (pages.length > 0) {
-      for (let i = 0; i < pages.length; i++) {
-        const pageEl = pages[i] as HTMLElement;
-        const canvas = await html2canvas(pageEl, {
-          scale: 2, 
-          useCORS: true,
-          logging: false,
-          backgroundColor: '#ffffff',
-          windowWidth: 794,
-        });
-        
-        const imgData = canvas.toDataURL('image/jpeg', 0.85);
-        const imgWidth = pdfWidth; 
-        const imgHeight = (canvas.height * imgWidth) / canvas.width;
-        
-        if (i > 0) pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
-      }
-    } else {
-      const canvas = await html2canvas(element, {
-        scale: 2, 
+    const pages = Array.from(element.querySelectorAll<HTMLElement>('.pdf-page'));
+    const sources = pages.length ? pages : [element];
+    for (const [index, source] of sources.entries()) {
+      const canvas = await html2canvas(source, {
+        scale: 2,
         useCORS: true,
         logging: false,
         backgroundColor: '#ffffff',
-        windowWidth: 794, 
-        windowHeight: element.scrollHeight,
+        windowWidth: PAGE_WIDTH_PX,
+        ...(pages.length ? {} : { windowHeight: element.scrollHeight }),
       });
+      const image = canvas.toDataURL('image/jpeg', 0.85);
+      const height = (canvas.height * width) / canvas.width;
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.85);
-      const imgWidth = pdfWidth; 
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-      let heightLeft = imgHeight;
-      let position = 0;
-
-      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pdfHeight;
-
-      while (heightLeft > 0) {
-        position = heightLeft - imgHeight;
+      if (index > 0) pdf.addPage();
+      pdf.addImage(image, 'JPEG', 0, 0, width, height);
+      for (let top = pageHeight; !pages.length && top < height; top += pageHeight) {
         pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pdfHeight;
+        pdf.addImage(image, 'JPEG', 0, -top, width, height);
       }
     }
 

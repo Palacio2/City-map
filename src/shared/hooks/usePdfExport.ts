@@ -8,20 +8,10 @@ export const usePdfExport = (fileNamePrefix?: string) => {
 
   const downloadPdf = useCallback(async (elementId: string) => {
     setIsDownloading(true);
-
-    try {
-      const prefix = fileNamePrefix || t('district.pdf.default_filename');
-      const filename = `${prefix}_${new Date().toISOString().slice(0, 10)}.pdf`;
-      
-      const success = await exportToPDF(elementId, prefix, filename);
-      if (!success) {
-        console.error(t('district.errors.pdf_export'));
-      }
-    } catch (error) {
-      console.error(t('district.errors.pdf_export'), error);
-    } finally {
-      setIsDownloading(false);
-    }
+    const prefix = fileNamePrefix || t('district.pdf.default_filename');
+    const saved = await exportToPDF(elementId, `${prefix}_${new Date().toISOString().slice(0, 10)}.pdf`);
+    setIsDownloading(false);
+    if (!saved) alert(t('district.errors.pdf_failed'));
   }, [fileNamePrefix, t]);
 
   return { isDownloading, downloadPdf };

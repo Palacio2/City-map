@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { FaFilter } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 
-export interface MiniStatsChartProps {
+interface MiniStatsChartProps {
     data: Array<{ label: string; value: number }>;
     title: string;
     currentFilter?: number;

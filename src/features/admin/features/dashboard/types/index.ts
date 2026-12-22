@@ -24,7 +24,7 @@ export interface DashboardStats {
     outdatedDistricts: DistrictRowData[];
 }
 
-export interface ChartDataPoint {
+interface ChartDataPoint {
     label: string;
     value: number;
 }

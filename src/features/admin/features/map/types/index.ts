@@ -14,7 +14,7 @@ export interface MapCityOption {
     countryName?: string;
 }
 
-export interface MapEditorRow {
+interface MapEditorRow {
     id: string;
     name: string;
     geojson?: unknown;

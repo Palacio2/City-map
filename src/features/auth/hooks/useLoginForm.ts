@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
+import { setRememberSession } from '@/shared/api/authStorage';
 import { loginUser } from '../api/authApi';
 import { getLoginSchema } from '../validation';
 import type { LoginFormValues } from '../validation';
@@ -11,7 +11,6 @@ import { useSocialLogin } from './useSocialLogin';
 
 export const useLoginForm = () => {
   const { t } = useTranslation('db');
-  const navigate = useNavigate();
   const [globalError, setGlobalError] = useState('');
 
   const { socialLogin, isSocialLoading } = useSocialLogin(setGlobalError);
@@ -20,19 +19,18 @@ export const useLoginForm = () => {
     resolver: zodResolver(getLoginSchema(t)),
     defaultValues: {
       email: '',
-      rememberMe: localStorage.getItem('rememberMe') === 'true'
+      rememberMe: localStorage.getItem('rememberMe') !== 'false'
     }
   });
 
   const mutation = useMutation({
-    mutationFn: loginUser,
+    mutationFn: (values: LoginFormValues) => {
+      setRememberSession(Boolean(values.rememberMe));
+      return loginUser(values);
+    },
     onSuccess: (_, variables) => {
-      if (variables.rememberMe) {
-        localStorage.setItem('rememberMe', 'true');
-      } else {
-        localStorage.removeItem('rememberMe');
-      }
-      navigate('/', { replace: true });
+      // useAuthRedirect leaves the page as soon as the session appears.
+      localStorage.setItem('rememberMe', String(Boolean(variables.rememberMe)));
     },
     onError: (e: Error & { status?: number }) => {
       setGlobalError(e.status === 429 ? t('auth.errors.too_many_requests') : t('auth.errors.login_failed'));

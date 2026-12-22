@@ -46,7 +46,7 @@ export type AlertType = 'info' | 'error' | 'success' | 'warning';
 
 type ConfirmVariant = 'primary' | 'cancel' | 'danger' | 'success' | 'warning';
 
-export interface ConfirmOptions {
+interface ConfirmOptions {
     confirmText?: string;
     cancelText?: string;
     confirmVariant?: ConfirmVariant;

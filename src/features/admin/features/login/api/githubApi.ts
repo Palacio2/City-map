@@ -18,11 +18,11 @@ export async function fetchLatestCommits(): Promise<GitHubCommit[]> {
   if (!commitsRes.ok) throw new Error(`GitHub API error: ${commitsRes.status}`);
 
   const commits: CommitResponse[] = await commitsRes.json();
-  const tags: { name?: string }[] = tagsRes.ok ? await tagsRes.json() : [];
+  const tags: { name?: string; commit?: { sha?: string } }[] = tagsRes.ok ? await tagsRes.json() : [];
 
-  return commits.map((item, idx) => ({
+  return commits.map(item => ({
     sha: item.sha.substring(0, 7),
-    version: tags[idx]?.name || `v1.0.${Math.max(0, commits.length - idx)}`,
+    version: tags.find(tag => tag.commit?.sha === item.sha)?.name,
     message: item.commit.message.split('\n')[0],
     date: new Date(item.commit.author.date).toLocaleDateString(),
     url: item.html_url

@@ -1,6 +1,4 @@
 import { useState, useCallback, useEffect, useRef, RefObject } from 'react';
-import html2canvas from 'html2canvas-pro';
-import imageCompression from 'browser-image-compression';
 import { useTranslation } from 'react-i18next';
 
 export interface UseScreenshotReturn {
@@ -53,6 +51,10 @@ export const useScreenshot = (): UseScreenshotReturn => {
       const theme = document.documentElement.getAttribute('data-theme');
       const bgColor = getComputedStyle(document.documentElement).getPropertyValue('--bg-body') || (theme === 'dark' ? '#111318' : '#f4f5f7');
 
+      // Loaded on the first screenshot: the feedback button is on every page.
+      const [{ default: html2canvas }, { default: imageCompression }] = await Promise.all([
+        import('html2canvas-pro'), import('browser-image-compression'),
+      ]);
       const canvas = await html2canvas(targetElement, { 
         useCORS: true, 
         allowTaint: false,

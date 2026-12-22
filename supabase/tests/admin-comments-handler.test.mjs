@@ -6,7 +6,7 @@ let handler, access;
 globalThis.Deno = { serve: value => { handler = value; } };
 const bundle = await build({ entryPoints: ['supabase/functions/admin-comments-manage/index.ts'], bundle: true, write: false, format: 'esm', platform: 'node',
   plugins: [{ name: 'fixture', setup(b) {
-    b.onResolve({ filter: /_shared\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'fixture' }));
+    b.onResolve({ filter: /\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'fixture' }));
     b.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'export const corsHeaders={};export const verifyAdminUser=async()=>globalThis.commentsAccess();' }));
   } }] });
 globalThis.commentsAccess = () => access;
@@ -38,7 +38,7 @@ test('a moderator sees and changes only comments in assigned cities', async () =
   const writes = login(false, ['city-a']);
   assert.deepEqual((await call('getComments')).body.data.map(row => row.id), ['own']);
   for (const action of ['hideComment', 'deleteComment']) {
-    for (const id of ['foreign', 'missing']) assert.equal((await call(action, { id, isHidden: true })).status, 400);
+    for (const id of ['foreign', 'missing']) assert.equal((await call(action, { id, isHidden: true })).status, 403);
     assert.equal((await call(action, { id: 'own', isHidden: true })).status, 200);
   }
   assert.deepEqual(writes, [['hide', 'own'], ['delete', 'own']]);

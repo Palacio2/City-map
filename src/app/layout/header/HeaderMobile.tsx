@@ -1,50 +1,19 @@
-import { useNavigate, Link } from 'react-router-dom';
-import { FaSun, FaMoon, FaHeart, FaGlobe, FaUser } from 'react-icons/fa';
-import { useLanguageDropdown } from './hooks/useLanguageDropdown';
-import { ICON_BUTTON_CLASS, SUPPORTED_LANGUAGES } from './config';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { FaUser } from 'react-icons/fa';
+import HeaderActions from './HeaderActions';
 import type { HeaderMobileProps } from './types';
 
-const HeaderMobile = ({
-  theme, toggleTheme, isAuthenticated, user, isPremium, canUseAi, handleAiClick, handleAuthClick, onClose
-}: HeaderMobileProps) => {
-  const { t, showLanguageDropdown, setShowLanguageDropdown, langRef, changeLanguage } = useLanguageDropdown();
-  const navigate = useNavigate();
+export default function HeaderMobile({ user, handleAuthClick, onClose, ...actions }: HeaderMobileProps) {
+  const { t } = useTranslation('db');
+  const { isAuthenticated } = actions;
 
   return (
     <div className="flex lg:hidden flex-col mt-auto p-5 bg-body border-t border-borderClient rounded-t-[2rem] shadow-[0_-10px_30px_rgba(0,0,0,0.03)] shrink-0 z-10 gap-4 relative">
       
       {/* Mobile Icons Row */}
       <div className="flex flex-row items-center justify-around gap-2 bg-surface p-2 rounded-[1.25rem] border border-borderClient shadow-xs">
-        <button type="button" className={ICON_BUTTON_CLASS} onClick={toggleTheme} title={theme === 'dark' ? t('header.light_mode') : t('header.dark_mode')}>
-          {theme === 'dark' ? <FaSun className="text-lg" /> : <FaMoon className="text-lg" />}
-        </button>
-        
-        {isAuthenticated && isPremium && (
-          <button type="button" className={ICON_BUTTON_CLASS} onClick={() => { navigate('/favorites'); onClose(); }} title={t('header.favorites_title')}>
-            <FaHeart className="text-lg text-danger" />
-          </button>
-        )}
-        
-        <div className="relative shrink-0" ref={langRef}>
-          <button type="button" className={`${ICON_BUTTON_CLASS} ${showLanguageDropdown ? 'border-accent text-accent' : ''}`} onClick={() => setShowLanguageDropdown(!showLanguageDropdown)} title={t('header.language_title')}>
-            <FaGlobe className="text-lg" />
-          </button>
-          {showLanguageDropdown && (
-            <div className="absolute bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2 bg-surface border border-borderClient rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.2)] p-2 flex flex-col min-w-[140px] animate-fadeIn z-[1120]">
-              {SUPPORTED_LANGUAGES.map(lang => (
-                <button key={lang} type="button" onClick={() => changeLanguage(lang)} className="text-center px-4 py-3 text-[1rem] font-medium bg-transparent border-none text-textMain rounded-lg hover:bg-accent/10 hover:text-accent transition-colors cursor-pointer">
-                  {t(`header.lang_${lang}`)}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        
-        {canUseAi && (
-          <button type="button" className={`${ICON_BUTTON_CLASS} group`} onClick={() => { handleAiClick(); onClose(); }} title={t('header.ai_assistant')}>
-            <span className="font-heading font-extrabold text-[15px] tracking-wide group-hover:text-accent transition-colors">AI</span>
-          </button>
-        )}
+        <HeaderActions {...actions} isMobile onAction={onClose} />
       </div>
 
       {/* Mobile Account Card (User Info + Action) */}
@@ -83,6 +52,4 @@ const HeaderMobile = ({
       )}
     </div>
   );
-};
-
-export default HeaderMobile;
+}

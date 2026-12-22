@@ -6,8 +6,6 @@ export interface CountryConfig {
     features: {
         hasOtodom: boolean;
         hasGus: boolean;
-        hasOlx: boolean;
-        hasDerzhstat: boolean;
         hasWaqi: boolean;
         hasOsm: boolean;
     };
@@ -22,8 +20,6 @@ const COUNTRY_CONFIG: Record<string, CountryConfig> = {
         features: {
             hasOtodom: true,
             hasGus: true,
-            hasOlx: false,
-            hasDerzhstat: false,
             hasWaqi: true,
             hasOsm: true
         }
@@ -36,8 +32,6 @@ const COUNTRY_CONFIG: Record<string, CountryConfig> = {
         features: {
             hasOtodom: false,
             hasGus: false,
-            hasOlx: true,         
-            hasDerzhstat: true,   
             hasWaqi: true,
             hasOsm: true
         }
@@ -49,8 +43,6 @@ const COUNTRY_CONFIG: Record<string, CountryConfig> = {
         features: {
             hasOtodom: false,
             hasGus: false,
-            hasOlx: false,
-            hasDerzhstat: false,
             hasWaqi: true,
             hasOsm: true
         }

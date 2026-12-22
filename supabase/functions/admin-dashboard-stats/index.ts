@@ -1,145 +1,90 @@
-import { verifyAdminUser, corsHeaders } from "../_shared/auth.ts";
-import { collectPages } from "../_shared/pagination.ts";
+import { rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
+import { firstRow } from '../_shared/districtPhoto.ts';
+import { collectPages } from '../_shared/pagination.ts';
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+const MAX_DAYS = 90;
+const OUTDATED_MONTHS = 6;
 
-  try {
-    const { supabaseAdmin, isSuperAdmin, hasTab, user } = await verifyAdminUser(req);
+interface DistrictRow {
+  id: string; name: string; is_available: boolean; updated_at: string | null; city_id: string;
+  cities: { name: string; country_id: string } | null;
+  district_filter_data: Dates | Dates[] | null;
+  district_photos: unknown[] | object | null;
+  district_geo_data: unknown[] | object | null;
+}
+interface Dates { data_updated_at: string | null; last_updated: string | null }
 
-    const { data: profile } = await supabaseAdmin
-      .from("admin_profiles")
-      .select("assigned_cities")
-      .eq("user_id", user.id)
-      .maybeSingle();
+/** Geometry takes megabytes per city, so only its presence is requested. */
+function loadDistricts({ supabaseAdmin, isSuperAdmin, assignedCities }: AdminAccess) {
+  if (!isSuperAdmin && !assignedCities.length) return [];
+  return collectPages<DistrictRow>(async (offset, size) => {
+    let query = supabaseAdmin.from('districts').select(`
+      id, name, is_available, updated_at, city_id, cities(name, country_id),
+      district_filter_data(data_updated_at, last_updated),
+      district_photos(id),
+      district_geo_data(district_id)
+    `).not('district_geo_data.geojson', 'is', null);
+    if (!isSuperAdmin) query = query.in('city_id', assignedCities);
+    return (await rows(query.order('id').range(offset, offset + size - 1)) ?? []) as unknown as DistrictRow[];
+  });
+}
 
-    const adminCityIds = profile?.assigned_cities || [];
+function summarize(districts: DistrictRow[]) {
+  const outdatedBefore = new Date();
+  outdatedBefore.setMonth(outdatedBefore.getMonth() - OUTDATED_MONTHS);
+  const problematicDistricts = [], outdatedDistricts = [];
 
-    let stats = {
-      totalCountries: 0,
-      totalCities: 0,
-      totalDistricts: 0,
-      publishedDistricts: 0,
-      problematicDistricts: [] as any[],
-      outdatedDistricts: [] as any[]
+  for (const district of districts) {
+    const dates = firstRow(district.district_filter_data);
+    const lastUpdated = dates?.data_updated_at || dates?.last_updated || district.updated_at || null;
+    const summary = {
+      id: district.id,
+      name: district.name,
+      cityName: district.cities?.name || 'Невідомо',
+      cityId: district.city_id,
+      countryId: district.cities?.country_id,
+      isAvailable: district.is_available,
+      lastUpdated,
     };
-
-    const shouldFetchDistricts = isSuperAdmin || (adminCityIds && adminCityIds.length > 0);
-
-    if (shouldFetchDistricts) {
-      const districts = await collectPages<any>(async (offset, size) => {
-        let districtQuery = supabaseAdmin.from("districts").select(`
-          id, name, is_available, updated_at, city_id, cities(name, country_id),
-          district_filter_data(*),
-          district_photos(id),
-          district_geo_data(geojson)
-        `);
-        if (!isSuperAdmin) districtQuery = districtQuery.in("city_id", adminCityIds);
-        const { data, error } = await districtQuery.order("id").range(offset, offset + size - 1);
-        if (error) throw error;
-        return data ?? [];
-      });
-
-      const uniqueCountries = new Set();
-      const uniqueCities = new Set();
-      const problematicDistricts: any[] = [];
-      const outdatedDistricts: any[] = [];
-      let publishedDistricts = 0;
-
-      const sixMonthsAgo = new Date();
-      sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-
-      districts.forEach((d: any) => {
-        if (d.cities?.country_id) uniqueCountries.add(d.cities.country_id);
-        if (d.city_id) uniqueCities.add(d.city_id);
-
-        if (d.is_available) publishedDistricts++;
-
-        const photoObj = d.district_photos;
-        const hasPhoto = Array.isArray(photoObj) ? photoObj.length > 0 : !!photoObj;
-
-        const geoObj = d.district_geo_data;
-        const hasGeo = Array.isArray(geoObj) 
-          ? geoObj.length > 0 && !!geoObj[0]?.geojson 
-          : !!geoObj?.geojson;
-
-        const filterObj = d.district_filter_data;
-        const fData = Array.isArray(filterObj) ? filterObj[0] : filterObj;
-        const lastUpdatedStr = fData?.data_updated_at || fData?.last_updated || d.updated_at || null;
-
-        const baseDistrict = {
-          id: d.id,
-          name: d.name,
-          cityName: d.cities?.name || "Невідомо",
-          cityId: d.city_id,
-          countryId: d.cities?.country_id,
-          isAvailable: d.is_available,
-          lastUpdated: lastUpdatedStr
-        };
-
-        if (!hasPhoto || !hasGeo) {
-          problematicDistricts.push({ ...baseDistrict, missingPhoto: !hasPhoto, missingGeo: !hasGeo });
-        }
-
-        if (d.is_available && (!lastUpdatedStr || new Date(lastUpdatedStr) < sixMonthsAgo)) {
-          outdatedDistricts.push(baseDistrict);
-        }
-      });
-
-      stats = {
-        totalCountries: uniqueCountries.size,
-        totalCities: uniqueCities.size,
-        totalDistricts: districts.length,
-        publishedDistricts,
-        problematicDistricts,
-        outdatedDistricts
-      };
-    }
-
-    let chartData: any[] = [];
-    {
-      // listUsers() without paging returns only the first 50 accounts.
-      const usersList = await collectPages<any>(async (offset, size) => {
-        const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page: offset / size + 1, perPage: size });
-        if (error) throw error;
-        return data.users;
-      });
-      
-      let days = 7;
-      try {
-        if (req.body) {
-          const body = await req.clone().json();
-          if (body.days) days = parseInt(body.days, 10);
-        }
-      } catch (e) {
-        // ignore JSON parse error if body is empty
-      }
-      
-      const periodDays = [...Array(days)].map((_, i) => {
-        const d = new Date();
-        d.setDate(d.getDate() - ((days - 1) - i));
-        return new Date(d.getTime() - (d.getTimezoneOffset() * 60000)).toISOString().split("T")[0];
-      });
-
-      chartData = periodDays.map(dateStr => {
-        const [, month, day] = dateStr.split("-");
-        return {
-          label: `${day}.${month}`,
-          value: usersList.filter((u: any) => u.created_at?.startsWith(dateStr)).length
-        };
-      });
-    }
-
-    return new Response(JSON.stringify({ stats, chartData }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 200,
-    });
-  } catch (error: any) {
-    return new Response(JSON.stringify({ error: error?.message || "Error", details: error }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-      status: 400,
-    });
+    const missingPhoto = !firstRow(district.district_photos);
+    const missingGeo = !firstRow(district.district_geo_data);
+    if (missingPhoto || missingGeo) problematicDistricts.push({ ...summary, missingPhoto, missingGeo });
+    if (district.is_available && (!lastUpdated || new Date(lastUpdated) < outdatedBefore)) outdatedDistricts.push(summary);
   }
-});
+
+  const distinct = (values: unknown[]) => new Set(values.filter(Boolean)).size;
+  return {
+    totalCountries: distinct(districts.map(district => district.cities?.country_id)),
+    totalCities: distinct(districts.map(district => district.city_id)),
+    totalDistricts: districts.length,
+    publishedDistricts: districts.filter(district => district.is_available).length,
+    problematicDistricts,
+    outdatedDistricts,
+  };
+}
+
+async function registrationsPerDay({ supabaseAdmin }: AdminAccess, days: number) {
+  // listUsers() without paging returns only the first 50 accounts.
+  const users = await collectPages<{ created_at?: string }>(async (offset, size) => {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page: offset / size + 1, perPage: size });
+    if (error) throw error;
+    return data.users;
+  });
+  const counts = new Map<string, number>();
+  for (const user of users) {
+    const date = user.created_at?.slice(0, 10);
+    if (date) counts.set(date, (counts.get(date) ?? 0) + 1);
+  }
+  const today = Date.now();
+  return Array.from({ length: days }, (_, index) => {
+    const date = new Date(today - (days - 1 - index) * 86_400_000).toISOString().slice(0, 10);
+    const [, month, day] = date.split('-');
+    return { label: `${day}.${month}`, value: counts.get(date) ?? 0 };
+  });
+}
+
+serveAdmin(async ({ access, body }) => {
+  const days = Math.min(MAX_DAYS, Math.max(1, Math.trunc(Number(body.days)) || 7));
+  const [districts, chartData] = await Promise.all([loadDistricts(access), registrationsPerDay(access, days)]);
+  return { stats: summarize(districts), chartData };
+}, { unavailable: 'Dashboard unavailable' });

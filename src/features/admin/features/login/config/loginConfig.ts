@@ -1,4 +1,4 @@
-import type { AdminTip, GitHubCommit } from '../types';
+import type { AdminTip } from '../types';
 
 export const GITHUB_CONFIG = {
   owner: import.meta.env.VITE_GITHUB_OWNER || "Palacio2",
@@ -30,10 +30,4 @@ export const ADMIN_TIPS: AdminTip[] = [
       "admin_panel.tips.item_3_2"
     ]
   }
-];
-
-export const FALLBACK_COMMITS: GitHubCommit[] = [
-  { sha: '8f2a1c', version: 'v1.0.3', message: 'Security & 2FA Enforcement', date: '', url: '#' },
-  { sha: '4b1e9d', version: 'v1.0.2', message: 'Map engine & Tile styling update', date: '', url: '#' },
-  { sha: '1c9a3b', version: 'v1.0.1', message: 'API Gateway Optimization', date: '', url: '#' }
 ];

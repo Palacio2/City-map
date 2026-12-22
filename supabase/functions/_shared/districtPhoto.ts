@@ -15,7 +15,7 @@ export function districtPhotoPath(value: unknown, districtId: string): string | 
   return new RegExp(`^${districtId}-[0-9]+\\.(?:webp|jpe?g|png)$`, 'i').test(path) ? path : null;
 }
 
-export function districtPhotoUrl(districtId: string): string {
+function districtPhotoUrl(districtId: string): string {
   return `${Deno.env.get('SUPABASE_URL')}/functions/v1/get-district-photo?id=${encodeURIComponent(districtId)}`;
 }
 
@@ -25,4 +25,19 @@ export async function signDistrictPhoto(db: { storage: { from: (bucket: string) 
   const { data, error } = await db.storage.from('district-photos').createSignedUrl(path, seconds);
   if (error || !data?.signedUrl) throw new Error('Photo unavailable');
   return data.signedUrl;
+}
+
+interface PhotoRow { photo_url?: string | null; description?: string | null; is_main?: boolean | null }
+
+/** PostgREST returns an embedded relation as an object or as an array, depending on its constraints. */
+export const firstRow = <T>(value: T | T[] | null | undefined): T | null =>
+  (Array.isArray(value) ? value[0] : value) ?? null;
+
+export function districtPhotoFields(district: { id: string; name: string; district_photos?: PhotoRow | PhotoRow[] | null }) {
+  const photos = district.district_photos;
+  const main = (Array.isArray(photos) ? photos.find(photo => photo.is_main) : null) ?? firstRow(photos);
+  return {
+    photo_url: main?.photo_url ? districtPhotoUrl(district.id) : null,
+    photo_description: main?.description || district.name,
+  };
 }

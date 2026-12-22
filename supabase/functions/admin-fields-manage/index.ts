@@ -1,69 +1,40 @@
-import { verifyAdminUser, corsHeaders } from "../_shared/auth.ts";
+import { objectValue, requiredId, requireTab, rows, serveAdmin } from '../_shared/admin.ts';
+import { RequestError } from '../_shared/request.ts';
 
-function validateField(value: unknown, creating: boolean) {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid field');
-    const field = value as Record<string, unknown>;
-    if ((creating || 'field_code' in field) && (typeof field.field_code !== 'string' || !/^[a-z][a-z0-9_]*$/.test(field.field_code))) throw new Error('Invalid field code');
-    for (const key of ['is_active', 'is_premium', 'is_realtor_only', 'is_visible_form', 'is_visible_table']) {
-        if (key in field && typeof field[key] !== 'boolean') throw new Error('Invalid field flag');
-    }
-    if ('data_type' in field && !['integer', 'number', 'numeric', 'float', 'boolean', 'text'].includes(String(field.data_type))) throw new Error('Invalid field type');
+const FLAGS = ['is_active', 'is_premium', 'is_realtor_only', 'is_visible_form', 'is_visible_table'];
+const DATA_TYPES = ['integer', 'number', 'numeric', 'float', 'boolean', 'text'];
+
+function validField(value: unknown, creating: boolean) {
+  const field = objectValue(value, 'field');
+  if ((creating || 'field_code' in field) && (typeof field.field_code !== 'string' || !/^[a-z][a-z0-9_]*$/.test(field.field_code))) throw new RequestError('Invalid field code');
+  if (FLAGS.some(flag => flag in field && typeof field[flag] !== 'boolean')) throw new RequestError('Invalid field flag');
+  if ('data_type' in field && !DATA_TYPES.includes(String(field.data_type))) throw new RequestError('Invalid field type');
+  return field;
 }
 
-Deno.serve(async (req) => {
-    if (req.method === 'OPTIONS') {
-        return new Response('ok', { headers: corsHeaders });
+serveAdmin(async ({ access, body: { action, payload } }) => {
+  const { supabaseAdmin } = access;
+  const fields = supabaseAdmin.from('fields_config');
+  switch (action) {
+    case 'get_fields':
+    case 'get_groups':
+      requireTab(access, 'fields');
+      return { data: await rows((action === 'get_fields' ? fields : supabaseAdmin.from('field_groups')).select('*').order('sort_order')) };
+    case 'create_field':
+      requireTab(access, 'fields.add');
+      await rows(fields.insert([validField(payload, true)]));
+      break;
+    case 'update_field': {
+      requireTab(access, 'fields.edit');
+      const { id, updates } = objectValue(payload);
+      await rows(fields.update(validField(updates, false)).eq('id', requiredId(id)));
+      break;
     }
-
-    try {
-        const { supabaseAdmin, hasTab } = await verifyAdminUser(req);
-        const { action, payload } = await req.json();
-
-        if (action === 'get_fields') {
-            if (!hasTab('fields')) throw new Error('Forbidden: Missing fields permission');
-            const { data, error } = await supabaseAdmin.from('fields_config').select('*').order('sort_order');
-            if (error) throw error;
-            return new Response(JSON.stringify({ data }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-        }
-
-        if (action === 'get_groups') {
-            if (!hasTab('fields')) throw new Error('Forbidden: Missing fields permission');
-            const { data, error } = await supabaseAdmin.from('field_groups').select('*').order('sort_order');
-            if (error) throw error;
-            return new Response(JSON.stringify({ data }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-        }
-
-        if (action === 'create_field') {
-            if (!hasTab('fields.add')) throw new Error('Forbidden: Missing fields.add permission');
-            validateField(payload, true);
-            const { error } = await supabaseAdmin.from('fields_config').insert([payload]);
-            if (error) throw error;
-            return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-        }
-
-        if (action === 'update_field') {
-            if (!hasTab('fields.edit')) throw new Error('Forbidden: Missing fields.edit permission');
-            const { id, updates } = payload;
-            validateField(updates, false);
-            const { error } = await supabaseAdmin.from('fields_config').update(updates).eq('id', id);
-            if (error) throw error;
-            return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-        }
-
-        if (action === 'delete_field') {
-            if (!hasTab('fields.delete')) throw new Error('Forbidden: Missing fields.delete permission');
-            const { id } = payload;
-            const { error } = await supabaseAdmin.from('fields_config').delete().eq('id', String(id));
-            if (error) throw error;
-            return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
-        }
-
-        throw new Error('Unknown action');
-
-    } catch (error) {
-        return new Response(JSON.stringify({ error: (error as Error).message }), {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 400
-        });
-    }
-});
+    case 'delete_field':
+      requireTab(access, 'fields.delete');
+      await rows(fields.delete().eq('id', requiredId(objectValue(payload).id)));
+      break;
+    default: throw new RequestError('Unknown action');
+  }
+  return { success: true };
+}, { unavailable: 'Fields unavailable' });

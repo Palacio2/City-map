@@ -4,7 +4,7 @@ import { FaTimes } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import { useModalStack } from '../hooks/useModalStack';
 
-export interface BaseModalProps {
+interface BaseModalProps {
     isOpen: boolean;
     onClose: () => void;
     title?: React.ReactNode;

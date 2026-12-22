@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
@@ -7,6 +8,7 @@ import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 import { useTheme } from '@/shared/theme/useTheme';
 
 export const useHeader = () => {
+  const { t } = useTranslation('db');
   const location = useLocation();
   const navigate = useNavigate();
   const { isPremium, isRealtor } = useSubscription();
@@ -26,13 +28,19 @@ export const useHeader = () => {
 
   const handleAuthClick = useCallback(async () => {
     if (isAuthenticated) {
-      await signOut();
+      try {
+        await signOut();
+      } catch {
+        // Still signed in: leaving silently would look like a finished sign-out.
+        alert(t('auth.errors.generic'));
+        return;
+      }
       navigate('/');
     } else {
       navigate('/login');
     }
     setIsMenuOpen(false);
-  }, [isAuthenticated, signOut, navigate]);
+  }, [isAuthenticated, signOut, navigate, t]);
 
   return {
     theme, toggleTheme, isAuthenticated, user, isLoading, isPremium,

@@ -43,7 +43,7 @@ globalThis.Deno = { env: { get: key => /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$/.t
   serve: fn => { handler = fn; } };
 const bundle = await build({ entryPoints: ['supabase/functions/admin-stripe-manage/index.ts'],
   bundle: true, write: false, platform: 'node', format: 'esm', plugins: [{ name: 'fixture', setup(b) {
-    b.onResolve({ filter: /_shared\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'fixture' }));
+    b.onResolve({ filter: /\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'fixture' }));
     b.onResolve({ filter: /^npm:stripe/ }, () => ({ path: 'stripe', namespace: 'fixture' }));
     b.onLoad({ filter: /.*/, namespace: 'fixture' }, ({ path }) => ({ contents: path === 'auth'
       ? 'export const corsHeaders={}; export const verifyAdminUser=async()=>globalThis.promoFixture.access();'

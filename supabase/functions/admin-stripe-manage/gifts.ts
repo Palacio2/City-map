@@ -1,8 +1,7 @@
+import { RequestError } from '../_shared/request.ts';
 import type { verifyAdminUser } from '../_shared/auth.ts';
 
-export class GiftError extends Error {
-  constructor(message: string, readonly status = 400) { super(message); }
-}
+export class GiftError extends RequestError {}
 
 export async function manageGift(
   action: 'grant_subscription' | 'revoke_gift',

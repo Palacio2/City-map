@@ -1,9 +1,21 @@
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthCallback } from '../hooks/useAuthCallback';
 
 export default function AuthCallback() {
   const { t } = useTranslation('db');
-  useAuthCallback();
+  const { hasFailed } = useAuthCallback();
+
+  if (hasFailed) {
+    return (
+      <div className="flex justify-center items-center min-h-[100dvh] bg-body p-5">
+        <div role="alert" className="flex flex-col items-center gap-5 text-center max-w-md">
+          <p className="text-textMain font-bold text-lg m-0">{t('auth.callback.link_failed')}</p>
+          <Link to="/login" className="ui-button-primary">{t('auth.callback.back_to_login')}</Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex justify-center items-center min-h-[100dvh] bg-body p-5">

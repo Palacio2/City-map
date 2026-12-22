@@ -1,9 +1,9 @@
-export interface PermissionAction {
+interface PermissionAction {
     id: string;
     translationKey: string;
 }
 
-export interface PermissionConfig {
+interface PermissionConfig {
     id: string;
     translationKey: string;
     descriptionKey: string;

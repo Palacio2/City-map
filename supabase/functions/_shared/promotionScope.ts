@@ -1,8 +1,7 @@
+import { RequestError } from './request.ts';
 import type Stripe from 'npm:stripe@22.6.0';
 
-export class PromoError extends Error {
-  constructor(message: string, public status = 400) { super(message); }
-}
+export class PromoError extends RequestError {}
 export function promoProducts(value: string | undefined): string[] {
   const products = [...new Set((value ?? '').split(',').map(v => v.trim()).filter(Boolean))];
   if (!products.length || products.length > 20 || products.some(id => !/^prod_[A-Za-z0-9]+$/.test(id))) {

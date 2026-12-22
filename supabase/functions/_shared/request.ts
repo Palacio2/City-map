@@ -2,7 +2,8 @@ export class RequestError extends Error {
   constructor(message: string, readonly status = 400) { super(message); }
 }
 
-export async function readJsonObject(req: Request, maxBytes = 32_768): Promise<Record<string, unknown>> {
+export async function readJsonObject(req: Request, maxBytes = 32_768, allowEmpty = false): Promise<Record<string, unknown>> {
+  if (!req.body && allowEmpty) return {};
   if (!req.body) throw new RequestError('Missing request body');
   const reader = req.body.getReader();
   const decoder = new TextDecoder();
@@ -20,6 +21,7 @@ export async function readJsonObject(req: Request, maxBytes = 32_768): Promise<R
     }
     text += decoder.decode();
   } finally { reader.releaseLock(); }
+  if (!text && allowEmpty) return {};
   let value: unknown;
   try { value = JSON.parse(text); } catch { throw new RequestError('Invalid JSON'); }
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new RequestError('Invalid request');

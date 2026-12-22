@@ -75,10 +75,14 @@ export const formatDate = (
   return date.toLocaleDateString(locale, options);
 };
 
+/** The same limits as the crime filter in supabase/functions/_shared/districtSearch.ts. */
+export const getCrimeRisk = (value: number): 'low' | 'medium' | 'high' =>
+  value < 4 ? 'low' : value < 7 ? 'medium' : 'high';
+
 export const getCrimeLevelText = (value: number): string => {
-  if (value <= 2) return 'common.enums.very_low';
-  if (value <= 4) return 'common.enums.low';
-  if (value <= 6) return 'common.enums.moderate';
+  const risk = getCrimeRisk(value);
+  if (risk === 'low') return value <= 2 ? 'common.enums.very_low' : 'common.enums.low';
+  if (risk === 'medium') return 'common.enums.moderate';
   if (value <= 8) return 'common.enums.high';
   return 'common.enums.very_high';
 };

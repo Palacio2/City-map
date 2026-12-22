@@ -2,7 +2,8 @@
 
 > **Оновлення 22.12.2026: очікує розгортання.** Після рефакторингу в репозиторії є зміни, яких ще немає на сервері:
 > - міграції `20261018190108_complete_browser_ui_translations` (стан у remote history не перевірявся), `20261222120000_complete_ui_translations_after_refactor`, `20261222121000_store_visited_district_name`;
-> - Edge Functions: `admin-logs-manage`, `admin-dashboard-stats`, `admin-district-manage`, `admin-comments-manage`, `admin-cities-list` (а також `get-district-photo`, якщо локальну правку ще не розгорнуто);
+> - Edge Functions: змінено спільні модулі `_shared/http.ts`, `admin.ts`, `auth.ts`, `security.ts`, `request.ts`, тому потрібно розгорнути **всі** функції разом (а також `get-district-photo`, якщо локальну правку ще не розгорнуто);
+> - з репозиторію прибрано функції без жодного виклику: `add-favorites`, `update-user-time`, `get-dashboard-stats`. Їхні розгорнуті копії лишаються на сервері, доки їх не видалити вручну після випуску нового frontend;
 > - frontend і Node backend.
 
 Користувач підтвердив: поточний City-map проєкт `puwcmmwlpxxcolwifexp` використовується як тестовий; окремої staging-БД немає, ризик втрати тестових даних прийнятний. Це дозволило виконати синхронізацію без відкладеного Docker/restore. Дані навмисно не видалялися, reset/repair не використовувалися.

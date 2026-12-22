@@ -1,6 +1,6 @@
 export type DistrictFieldType = 'number' | 'price' | 'boolean' | 'text' | 'crimeLevel' | 'rating_10';
 
-export interface DistrictField {
+interface DistrictField {
   key: string;
   dbKey: string;
   type: DistrictFieldType;

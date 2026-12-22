@@ -28,7 +28,7 @@ globalThis.adminUserFixture = { access: () => ({ user: { id: actor }, role, allo
 globalThis.Deno = { serve: value => { handler = value; } };
 const bundle = await build({ entryPoints: ['supabase/functions/admin-users-manage/index.ts'], bundle: true,
   write: false, platform: 'node', format: 'esm', plugins: [{ name: 'fixture', setup(b) {
-    b.onResolve({ filter: /_shared\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'fixture' }));
+    b.onResolve({ filter: /\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'fixture' }));
     b.onResolve({ filter: /\.\/billing\.ts$/ }, () => ({ path: 'billing', namespace: 'billing-fixture' }));
     b.onLoad({ filter: /.*/, namespace: 'billing-fixture' }, () => ({ contents: 'export const reconcileDeletionBilling=()=>globalThis.adminUserFixture.cancel();' }));
     b.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents:

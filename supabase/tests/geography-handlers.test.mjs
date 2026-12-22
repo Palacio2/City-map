@@ -8,7 +8,7 @@ const handlers = {};
 for (const name of ['admin-geo-manage', 'admin-district-manage', 'admin-map-data', 'admin-geo-list', 'admin-cities-list']) {
     const result = await build({ entryPoints: [`supabase/functions/${name}/index.ts`], bundle: true, write: false, format: 'esm', platform: 'node',
         plugins: [{ name: 'fake-auth', setup(b) {
-            b.onResolve({ filter: /_shared\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'test' }));
+            b.onResolve({ filter: /\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'test' }));
             b.onLoad({ filter: /.*/, namespace: 'test' }, () => ({ contents: 'export const corsHeaders={}; export const verifyAdminUser=async()=>globalThis.testAccess;' }));
         } }] });
     globalThis.Deno = { serve: handler => { handlers[name] = handler; } };
@@ -100,7 +100,7 @@ test('district editor receives an error, not an empty form, when metrics or geom
     const body = { action: 'get', districtId: 'district' };
     assert.equal((await request('admin-district-manage', body)).response.status, 200);
     for (const failedTable of ['district_filter_data', 'district_geo_data']) {
-        assert.equal((await request('admin-district-manage', body, { failedTable })).response.status, 400);
+        assert.equal((await request('admin-district-manage', body, { failedTable })).response.status, 503);
     }
 });
 test('database mutation failure never reports successful save/import', async () => {

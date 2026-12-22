@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { openCookieSettings } from '@/shared/utils/analyticsConsent';
 
 export default function Footer() {
   const { t } = useTranslation('db');
@@ -77,6 +78,7 @@ export default function Footer() {
           <div className="flex items-center gap-4">
             <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
             <Link to="/terms" className="hover:text-white transition-colors">{t('footer.terms')}</Link>
+            <button type="button" onClick={openCookieSettings} className="hover:text-white transition-colors bg-transparent border-none cursor-pointer">{t('footer.cookie_settings')}</button>
           </div>
         </div>
 

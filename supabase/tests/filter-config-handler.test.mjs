@@ -25,7 +25,7 @@ await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].
 test('public filter DTO uses the same authoritative access flags as data endpoints', async () => {
   const response = await handler(new Request('https://fixture.invalid'));
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('cache-control'), 'private, no-store');
   const data = await response.json();
   assert.equal(data.economics.fields[0].isPremiumField, true);
   assert.equal(data.economics.fields[0].isRealtorOnly, true);

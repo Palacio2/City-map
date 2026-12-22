@@ -17,7 +17,7 @@ globalThis.logsFixture = { verify: async () => {
 globalThis.Deno = { serve: value => { handler = value; } };
 const bundle = await build({ entryPoints: ['supabase/functions/admin-logs-manage/index.ts'], bundle: true, write: false, format: 'esm', platform: 'node',
   plugins: [{ name: 'fixture', setup(b) {
-    b.onResolve({ filter: /_shared\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'fixture' }));
+    b.onResolve({ filter: /\/auth\.ts$/ }, () => ({ path: 'auth', namespace: 'fixture' }));
     b.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'export const corsHeaders={};export const verifyAdminUser=globalThis.logsFixture.verify;' }));
   } }],
 });

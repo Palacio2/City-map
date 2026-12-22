@@ -19,8 +19,12 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = React.mem
     return (
         <div className="flex flex-col gap-4">
             {Object.entries(groupedFields).map(([group, fields]) => {
-                const textFields = fields.filter((f: FormattedFieldItem) => f.ui_component === 'textarea' || f.type === 'text');
-                const compactFields = fields.filter((f: FormattedFieldItem) => f.ui_component !== 'textarea' && f.type !== 'text');
+                const sorted = fields.slice().sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+                const isText = (f: FormattedFieldItem) => f.ui_component === 'textarea' || f.type === 'text';
+                const sections = [
+                    { items: sorted.filter(f => !isText(f)), columns: 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6' },
+                    { items: sorted.filter(isText), columns: 'grid-cols-1' }
+                ].filter(section => section.items.length > 0);
                 const groupDisplayName = t(`common.categories.${group}`, group);
 
                 return (
@@ -32,33 +36,21 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = React.mem
                             <div className="flex-1 h-px bg-gradient-to-r from-[#d6ccbf] dark:from-[#4a3f37] to-transparent"></div>
                         </div>
 
-                        {compactFields.length > 0 && (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
-                                {compactFields.slice().sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)).map((field: FormattedFieldItem) => (
-                                    <CompactFieldRenderer
-                                        key={field.id || field.key}
-                                        field={field}
-                                        value={formData[field.key]}
-                                        onChange={onChange}
-                                        readOnly={readOnly}
-                                    />
-                                ))}
-                            </div>
-                        )}
-
-                        {textFields.length > 0 && (
-                            <div className={`grid grid-cols-1 gap-2 ${compactFields.length > 0 ? 'mt-2' : ''}`}>
-                                {textFields.slice().sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)).map((field: FormattedFieldItem) => (
-                                    <CompactFieldRenderer
-                                        key={field.id || field.key}
-                                        field={field}
-                                        value={formData[field.key]}
-                                        onChange={onChange}
-                                        readOnly={readOnly}
-                                    />
-                                ))}
-                            </div>
-                        )}
+                        <div className="flex flex-col gap-2">
+                            {sections.map(({ items, columns }) => (
+                                <div key={columns} className={`grid gap-2 ${columns}`}>
+                                    {items.map(field => (
+                                        <CompactFieldRenderer
+                                            key={field.id || field.key}
+                                            field={field}
+                                            value={formData[field.key]}
+                                            onChange={onChange}
+                                            readOnly={readOnly}
+                                        />
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 );
             })}

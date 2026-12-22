@@ -24,7 +24,7 @@ describe('PDF export with the installed jsPDF', () => {
     document.body.innerHTML = `<div id="report">${explicit ? '<div class="pdf-page"></div><div class="pdf-page"></div>' : ''}</div>`;
     vi.mocked(html2canvas).mockResolvedValue({ width: 100, height: explicit ? 100 : 200,
       toDataURL: () => pixel } as unknown as HTMLCanvasElement);
-    expect(await exportToPDF('report', 'Report', 'city.pdf')).toBe(true);
+    expect(await exportToPDF('report', 'city.pdf')).toBe(true);
     const pdf = pdfs[0];
     const output = pdf.output();
     expect(pdf.save).toHaveBeenCalledWith('city.pdf');

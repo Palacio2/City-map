@@ -57,7 +57,7 @@ export interface StatsCardsProps {
   showCompare: boolean;
 }
 
-export interface DashboardStats {
+interface DashboardStats {
   lastActive: string | null;
   favoriteDistrict?: FavoriteDistrictData;
   viewedDistricts: number;

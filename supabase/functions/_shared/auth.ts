@@ -1,13 +1,9 @@
 import { secretKey, publishableKey } from './keys.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.112.2";
+import { RequestError } from './request.ts';
 import { normalizeAdminProfile, requireVerifiedMfa } from '../../../shared/authorization.js';
 
-export const corsHeaders = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, sentry-trace, baggage",
-};
-
-export const getAdminClient = (verifiedActor?: string) => {
+const getAdminClient = (verifiedActor?: string) => {
     return createClient(
         Deno.env.get("SUPABASE_URL") ?? "",
         secretKey(),
@@ -17,7 +13,7 @@ export const getAdminClient = (verifiedActor?: string) => {
 
 export const verifyAdminUser = async (req: Request) => {
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("Missing Authorization header");
+    if (!authHeader) throw new RequestError('Unauthorized', 401);
 
     const token = authHeader.replace("Bearer ", "");
     const supabaseClient = createClient(
@@ -27,7 +23,7 @@ export const verifyAdminUser = async (req: Request) => {
     );
 
     const { data: { user }, error: userError } = await supabaseClient.auth.getUser(token);
-    if (userError || !user) throw new Error("Unauthorized");
+    if (userError || !user) throw new RequestError('Unauthorized', 401);
     requireVerifiedMfa(token);
 
     const supabaseAdmin = getAdminClient();
@@ -38,7 +34,7 @@ export const verifyAdminUser = async (req: Request) => {
         .eq("user_id", user.id)
         .maybeSingle();
 
-    if (profileError) throw new Error('Unable to verify admin permissions');
+    if (profileError) throw new RequestError('Unable to verify admin permissions', 503);
     const access = normalizeAdminProfile(profile);
 
     return {

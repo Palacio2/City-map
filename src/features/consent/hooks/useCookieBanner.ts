@@ -1,8 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ANALYTICS_CONSENT_KEY, setAnalyticsConsent } from '@/shared/utils/analyticsConsent';
+import { ANALYTICS_CONSENT_KEY, COOKIE_SETTINGS_EVENT, setAnalyticsConsent } from '@/shared/utils/analyticsConsent';
 
 export const useCookieBanner = () => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
+
+  useEffect(() => {
+    const show = () => setIsVisible(true);
+    window.addEventListener(COOKIE_SETTINGS_EVENT, show);
+    return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, show);
+  }, []);
 
   useEffect(() => {
     let consent: string | null = null;
