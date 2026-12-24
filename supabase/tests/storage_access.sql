@@ -16,7 +16,7 @@ insert into public.districts(id, city_id, name) values
   (current_setting('test.district_id')::uuid, current_setting('test.city_id')::uuid, 'A'),
   (current_setting('test.other_district_id')::uuid, current_setting('test.other_city_id')::uuid, 'B');
 insert into public.admin_profiles(user_id, role, assigned_cities, allowed_tabs) values
-  (current_setting('test.user_id')::uuid, 'admin', array[current_setting('test.city_id')::uuid], array['manual.edit']);
+  (current_setting('test.user_id')::uuid, 'admin', array[current_setting('test.city_id')::uuid], array['manual','manual.save']);
 
 do $$
 begin
@@ -52,7 +52,7 @@ $$;
 reset role;
 
 set local role authenticated;
-select set_config('request.jwt.claims', jsonb_build_object('sub',current_setting('test.user_id'),'role','authenticated')::text, true);
+select set_config('request.jwt.claims', jsonb_build_object('sub',current_setting('test.user_id'),'role','authenticated','aal','aal2')::text, true);
 do $$
 declare affected integer;
 begin
@@ -101,7 +101,7 @@ begin
 end;
 $$;
 reset role;
-update public.admin_profiles set role = 'user', allowed_tabs = array['manual.edit'] where user_id = current_setting('test.user_id')::uuid;
+update public.admin_profiles set role = 'user', allowed_tabs = array['manual','manual.save'] where user_id = current_setting('test.user_id')::uuid;
 set local role authenticated;
 do $$
 begin

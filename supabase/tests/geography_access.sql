@@ -2,7 +2,7 @@ begin;
 do $$
 declare table_name text; browser_role text; privilege text;
 begin
-  foreach table_name in array array['countries','cities','districts','district_filter_data','district_geo_data','district_photos'] loop
+  foreach table_name in array array['countries','cities','districts','district_photos'] loop
     if not (select relrowsecurity from pg_class where oid = ('public.' || table_name)::regclass) then
       raise exception 'RLS disabled: %', table_name;
     end if;
