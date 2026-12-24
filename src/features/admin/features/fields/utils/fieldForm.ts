@@ -9,7 +9,7 @@ export const initialFieldForm: FieldFormData = {
     data_type: 'integer',
     ui_group: '',
     source_type: 'osm',
-    parser_config: '{\n  "source": "osm",\n  "osm": {\n    "operator": "OR",\n    "filters": []\n  }\n}',
+    parser_config: '{\n  "osm": {\n    "operator": "OR",\n    "filters": []\n  }\n}',
     ui_component: 'input_number',
     is_visible_table: true,
     is_visible_form: true,
@@ -19,6 +19,10 @@ export const initialFieldForm: FieldFormData = {
     is_realtor_only: false
 };
 
+// Older rows use names that the form does not offer, which would leave its lists empty.
+const SOURCE_NAMES: Record<string, string> = { osm_pbf: 'osm', otodom: 'scraper' };
+const DATA_TYPE_NAMES: Record<string, string> = { number: 'numeric', float: 'numeric' };
+
 export function toFieldForm(row: FieldRow): FieldFormData {
     const config: unknown = row.parser_config;
     return {
@@ -27,9 +31,9 @@ export function toFieldForm(row: FieldRow): FieldFormData {
         admin_label: row.admin_label,
         labels: byLanguage(language => row.labels?.[language] ?? ''),
         icon: row.icon,
-        data_type: row.data_type,
+        data_type: DATA_TYPE_NAMES[row.data_type] ?? row.data_type,
         ui_group: row.ui_group,
-        source_type: row.source_type,
+        source_type: SOURCE_NAMES[row.source_type] ?? row.source_type,
         ui_component: row.ui_component || 'input_number',
         sort_order: row.sort_order,
         // Nullable in the database, while the server accepts only booleans.

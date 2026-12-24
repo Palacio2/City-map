@@ -28,9 +28,10 @@ export async function processLocalOsmData(filePath, districtsData, fieldsConfig,
         const { pois, nodeCoords } = await collectNodes(filePath, metrics, neededNodeIds, scratch);
         logger(LOGS.OSM_PASS_2(nodeCoords.size, Date.now() - startedAt), 'INFO');
 
+        const mergeMeters = Object.fromEntries(metrics.map(metric => [metric.db, metric.mergeMeters]));
         const countPoi = (poi) => {
             const district = index.find(poi.coord);
-            if (district) addPoi(results[district.id], poi);
+            if (district) addPoi(results[district.id], poi, mergeMeters);
         };
         for (const poi of pois) countPoi(poi);
         for (const { refs, matchedMetrics } of amenityWays) {

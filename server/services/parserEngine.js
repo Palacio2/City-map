@@ -2,7 +2,8 @@ export const evaluateField = (field, districtSources) => {
     let config = {};
     try { config = typeof field.parser_config === 'string' ? JSON.parse(field.parser_config) : (field.parser_config || {}); } catch (e) { config = {}; }
         
-    const source = config.source || field.source_type;
+    // The source chosen in the admin form wins over the copy inside the rule.
+    const source = field.source_type || config.source;
     const dataBucket = districtSources[source === 'osm_pbf' ? 'osm' : source] || {};
     
     // Бронебійний ключ

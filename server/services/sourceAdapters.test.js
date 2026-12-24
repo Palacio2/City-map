@@ -96,7 +96,7 @@ const flat = (id, price, area, extra = {}) => {
 };
 test('RCN prices come from market sales of whole flats inside the district', async () => {
     const requests = [];
-    const sales = [1, 2, 3, 4, 5].map(id => flat(id, id * 100000 + 700000, 50));
+    const sales = Array.from({ length: 10 }, (_, i) => flat(`s${i}`, 1000000, 50));
     let rows = [...sales, flat(6, 9000000, 50, { TRAN_RODZAJ_TRANS: 'sprzedazZBonifikata' }), flat(7, 9000000, 50, { NIER_UDZIAL: '1/2' }),
         flat(8, 2000000, 50, { TRAN_LOKALNY_ID_IIP: 'pair' }), flat(9, 2000000, 50, { TRAN_LOKALNY_ID_IIP: 'pair', LOK_FUNKCJA: 'garaz' })];
     io.get = async url => {
@@ -107,9 +107,11 @@ test('RCN prices come from market sales of whole flats inside the district', asy
     const config = box => ({ cityName: 'Kraków', districtsData: [{ district_id: 'd', name: 'D', geojson: { type: 'Polygon', coordinates: [box] } }] });
     const krakow = [[19.9, 50], [20.1, 50], [20.1, 50.1], [19.9, 50.1], [19.9, 50]];
     assert.deepEqual(await rcnAdapter.fetchData(config(krakow), [], logger), { d: { average_sale_price_sqm: 20000 } });
-    assert.match(decodeURIComponent(requests[1]), />1261</);
+    const query = decodeURIComponent(requests[1]);
+    assert.match(query, />1261</);
+    assert.match(query, new RegExp(`LessThanOrEqualTo>.*DOK_DATA.*>${new Date().toISOString().slice(0, 10)}<`));
     assert.deepEqual(await rcnAdapter.fetchData(config(krakow.map(([lon, lat]) => [lon + 1, lat])), [], logger), {});
-    rows = sales.slice(0, 4);
+    rows = sales.slice(0, 9);
     assert.deepEqual(await rcnAdapter.fetchData(config(krakow), [], logger), {});
 });
 

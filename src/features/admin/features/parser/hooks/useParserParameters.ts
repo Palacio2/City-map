@@ -22,7 +22,7 @@ export function useParserParameters() {
         const sources = new Set<string>();
         fieldsConfig.forEach(f => {
             const parserSource = typeof f.parser_config?.source === 'string' ? f.parser_config.source : '';
-            const source = (parserSource || f.source_type || '').toLowerCase();
+            const source = (f.source_type || parserSource).toLowerCase();
             if (source) sources.add(source === 'osm_pbf' ? 'osm' : source);
         });
         return Array.from(sources);

@@ -10,7 +10,7 @@ export interface FieldConfigItem {
   icon: string;
   data_type: 'integer' | 'numeric' | 'boolean' | 'text';
   ui_group: string;
-  source_type: 'osm' | 'scraper' | 'api' | 'gus' | 'rcn' | 'manual';
+  source_type: 'osm' | 'scraper' | 'api' | 'gus' | 'rcn' | 'calculated' | 'manual';
   ui_component: 'input_number' | 'input_text' | 'checkbox' | 'select' | 'textarea';
   parser_config: Record<string, unknown> | null;
   is_visible_table: boolean;

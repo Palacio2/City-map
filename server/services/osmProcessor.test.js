@@ -59,6 +59,31 @@ test('excluded tags win over matching ones', () => {
     assert.deepEqual(matchedMetricCodes(metrics, { tags: { amenity: 'university', building: 'dormitory' } }), []);
 });
 
+test('text rules find a part of a name, and one tag may hold several values', () => {
+    const metrics = buildOsmMetrics([
+        { field_code: 'kindergartens_count', parser_config: { osm: { filters: [{ key: 'amenity', value: 'kindergarten' }], exclude: [{ key: 'name', value: '~żłob|klub malucha!przedszk' }] } } },
+        { field_code: 'pools_count', parser_config: { osm: { filters: [{ key: 'sport', value: 'swimming' }] } } },
+    ]);
+    const codes = tags => matchedMetricCodes(metrics, { tags });
+    assert.deepEqual(codes({ amenity: 'kindergarten' }), ['kindergartens_count']);
+    assert.deepEqual(codes({ amenity: 'kindergarten', name: 'Żłobek nr 5' }), []);
+    assert.deepEqual(codes({ amenity: 'kindergarten', name: 'Żłobek i Przedszkole Bajka' }), ['kindergartens_count']);
+    assert.deepEqual(codes({ sport: 'fitness; swimming' }), ['pools_count']);
+    assert.deepEqual(codes({ sport: 'swimming_lessons' }), []);
+});
+
+test('objects of one place are counted once only where the rule asks for it', () => {
+    const osm = { filters: [{ key: 'leisure', value: 'fitness_station' }] };
+    const metrics = buildOsmMetrics([{ field_code: 'gyms_count', parser_config: { osm: { ...osm, merge_m: 50 } } }, { field_code: 'devices_count', parser_config: { osm } }]);
+    const mergeMeters = Object.fromEntries(metrics.map(metric => [metric.db, metric.mergeMeters]));
+    const totals = createDistrictTotals([{ id: 'd', name: 'D', areaSqm: 1 }], metrics);
+    // 0, about 22 and about 111 metres to the north of the first device.
+    for (const lat of [50, 50.0002, 50.001]) addPoi(totals.d, { coord: [20, lat], matchedMetrics: ['gyms_count', 'devices_count'] }, mergeMeters);
+    assert.equal(totals.d.gyms_count, 2);
+    assert.equal(totals.d.devices_count, 3);
+    assert.equal(totals.d.poi_data.length, 5);
+});
+
 test('tag rules support lists, wildcards and AND, and POIs are stored as lat, lon', () => {
     const metrics = buildOsmMetrics([
         { field_code: 'schools_count', osm_key: 'amenity', osm_value: 'school, kindergarten' },

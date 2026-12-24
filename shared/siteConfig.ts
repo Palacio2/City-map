@@ -18,8 +18,8 @@ export const EMAIL_SIGNUP_ENABLED: boolean = true;
  */
 export const RENT_PRICES_ENABLED: boolean = true;
 
-/** Поля, яких відвідувачі зараз не бачать. Дані мерії вже показані як населення району. */
-export const HIDDEN_FIELDS: readonly string[] = ['registered_population', ...(RENT_PRICES_ENABLED ? [] : ['average_rent_price'])];
+/** Поля, яких відвідувачі зараз не бачать. Дані мерії вже показані як населення й площа району. */
+export const HIDDEN_FIELDS: readonly string[] = ['registered_population', 'official_area_sqm', ...(RENT_PRICES_ENABLED ? [] : ['average_rent_price'])];
 
 /** Кнопка входу через Google. Спершу ввімкнути Google у Supabase (Authentication, Sign In / Providers), інакше вхід не працює. */
 export const GOOGLE_LOGIN_ENABLED: boolean = false;

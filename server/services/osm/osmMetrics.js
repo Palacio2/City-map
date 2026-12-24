@@ -14,7 +14,23 @@ function readFilters(rule, osmConfig) {
     return splitList(rule.osm_key).flatMap(key => values.map(value => ({ key, value })));
 }
 
-const matchesFilter = (tags, { key, value }) => tags[key] && (value === '*' || tags[key] === value);
+const includesAny = (text, parts) => parts.split('|').some(part => part && text.includes(part));
+
+/**
+ * `*` is any value, `~a|b` is a value containing one of the texts, `~a|b!c` the same but without `c`.
+ * OSM lists several values of one tag as `a;b`.
+ */
+function matchesFilter(tags, { key, value }) {
+    const tag = tags[key];
+    if (!tag) return false;
+    if (value === '*' || tag === value) return true;
+    if (String(value).startsWith('~')) {
+        const [wanted, unwanted = ''] = value.slice(1).toLowerCase().split('!');
+        const text = tag.toLowerCase();
+        return includesAny(text, wanted) && !includesAny(text, unwanted);
+    }
+    return tag.includes(';') && tag.split(';').some(item => item.trim() === value);
+}
 
 /** Fields without any OSM rule are left out. */
 export function buildOsmMetrics(fieldsConfig) {
@@ -27,6 +43,8 @@ export function buildOsmMetrics(fieldsConfig) {
             db: rule.field_code,
             label: rule.admin_label,
             hasOsmTags: filters.length > 0,
+            // One place is often mapped as several objects, such as every device of an outdoor gym.
+            mergeMeters: Number(osmConfig.merge_m) > 0 ? Number(osmConfig.merge_m) : 0,
             matches: (item) => Boolean(item.tags) && filters[matchMode](filter => matchesFilter(item.tags, filter))
                 && !excluded.some(filter => matchesFilter(item.tags, filter)),
         };

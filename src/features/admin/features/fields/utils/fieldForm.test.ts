@@ -23,6 +23,11 @@ it('round-trips a parser config', () => {
   expect(toFieldPayload(toFieldForm({ ...row, parser_config: config })).parser_config).toEqual(config);
 });
 
+it('shows older source and type names as the options of the form', () => {
+  const form = toFieldForm({ ...row, source_type: 'osm_pbf', data_type: 'number' } as unknown as FieldRow);
+  expect(form).toMatchObject({ source_type: 'osm', data_type: 'numeric' });
+});
+
 it('treats an empty parser config as valid and absent', () => {
   expect(isValidJson(' ')).toBe(true);
   expect(isValidJson('{')).toBe(false);

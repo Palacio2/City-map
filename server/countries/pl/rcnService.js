@@ -12,6 +12,7 @@ const SQM_PRICE = { min: 2000, max: 60000 };
 
 const equals = (field, value) => `<fes:PropertyIsEqualTo><fes:ValueReference>${field}</fes:ValueReference><fes:Literal>${value}</fes:Literal></fes:PropertyIsEqualTo>`;
 const since = (field, value) => `<fes:PropertyIsGreaterThanOrEqualTo><fes:ValueReference>${field}</fes:ValueReference><fes:Literal>${value}</fes:Literal></fes:PropertyIsGreaterThanOrEqualTo>`;
+const until = (field, value) => `<fes:PropertyIsLessThanOrEqualTo><fes:ValueReference>${field}</fes:ValueReference><fes:Literal>${value}</fes:Literal></fes:PropertyIsLessThanOrEqualTo>`;
 
 /** BDL unit 0112121 61011 → TERYT powiat 1261: the voivodeship and powiat digits of the unit id. */
 const powiatTeryt = (unitId) => unitId.slice(2, 4) + unitId.slice(7, 9);
@@ -43,9 +44,10 @@ function flatSales(records) {
     });
 }
 
-export async function fetchFlatSales(cityName, sinceDate) {
+/** The register has mistyped future dates, so the period needs both ends. */
+export async function fetchFlatSales(cityName, { from, to }) {
     const teryt = powiatTeryt((await findCity(cityName)).id);
-    const filter = `<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:And>${equals('TERYT', teryt)}${since('DOK_DATA', sinceDate)}</fes:And></fes:Filter>`;
+    const filter = `<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:And>${equals('TERYT', teryt)}${since('DOK_DATA', from)}${until('DOK_DATA', to)}</fes:And></fes:Filter>`;
     // Pages may overlap when the register changes between requests.
     const records = new Map();
     for (let page = 0; page < MAX_PAGES; page++) {

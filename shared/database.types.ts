@@ -560,6 +560,7 @@ export type Database = {
           metro_stations_count: number | null
           museums_count: number | null
           outdoor_gyms_count: number | null
+          official_area_sqm: number | null
           parcel_lockers_count: number | null
           parking_spots_count: number | null
           parks_count: number | null
@@ -642,6 +643,7 @@ export type Database = {
           metro_stations_count?: number | null
           museums_count?: number | null
           outdoor_gyms_count?: number | null
+          official_area_sqm?: number | null
           parcel_lockers_count?: number | null
           parking_spots_count?: number | null
           parks_count?: number | null
@@ -724,6 +726,7 @@ export type Database = {
           metro_stations_count?: number | null
           museums_count?: number | null
           outdoor_gyms_count?: number | null
+          official_area_sqm?: number | null
           parcel_lockers_count?: number | null
           parking_spots_count?: number | null
           parks_count?: number | null

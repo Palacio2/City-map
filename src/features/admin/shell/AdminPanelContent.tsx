@@ -85,7 +85,8 @@ export function AdminPanelContent() {
                                 <Loader variant="dots" size="lg" />
                             </div>
                         }>
-                            <div className="w-full h-full flex flex-col">
+                            {/* Only the map needs a fixed height; in other tabs it would squeeze and cut off long lists. */}
+                            <div className={`w-full flex flex-col ${activeTab === 'map' ? 'h-full' : 'min-h-full'}`}>
                                 {canDo(activeTab) ? <ActiveTab tab={activeTab} /> : <AccessDenied />}
                             </div>
                         </Suspense>

@@ -7,7 +7,7 @@ import type { ScraperRule, ScraperRuleForm } from '../types';
 const initialForm: ScraperRuleForm = {
     country_code: 'PL',
     platform: 'otodom',
-    type: 'sale',
+    type: 'rent',
     item_selector: 'article',
     price_regex: '',
     sqm_regex: '',

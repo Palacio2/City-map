@@ -31,6 +31,16 @@ describe('AdminPanelContent', () => {
         expect(screen.getByText('content of ai')).toBeInTheDocument();
     });
 
+    it('lets long tabs grow so that they scroll, and keeps the map at the height of the screen', () => {
+        state.admin = { id: '1', email: 'a@b.c', role: 'admin', cities: [], allowed_tabs: ['ai', 'map'] };
+        localStorage.setItem('admin_active_tab', 'ai');
+        render(<AdminPanelContent />);
+        const wrapperOf = (tab: string) => screen.getByText(`content of ${tab}`).closest('.flex-col.w-full');
+        expect(wrapperOf('ai')).toHaveClass('min-h-full');
+        fireEvent.click(screen.getByRole('button', { name: 'admin_panel.tabs.map' }));
+        expect(wrapperOf('map')).toHaveClass('h-full');
+    });
+
     it('does not open a remembered tab without permission', () => {
         localStorage.setItem('admin_active_tab', 'users');
         render(<AdminPanelContent />);

@@ -42,7 +42,7 @@ export const useDynamicFields = () => {
             ui_component: field.ui_component || 'input_text',
             icon: field.icon,
             source_type: field.source_type,
-            is_osm: field.source_type === 'osm_pbf' || !!field.osm_key,
+            is_osm: field.source_type === 'osm' || field.source_type === 'osm_pbf' || !!field.osm_key,
             osm_key: field.osm_key,
             osm_value: field.osm_value,
             parser_config: field.parser_config || {},

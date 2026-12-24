@@ -133,6 +133,7 @@ export function useFieldsManager() {
         { value: 'api', label: t('admin_fields.options.api') },
         { value: 'gus', label: t('admin_fields.options.gus') },
         { value: 'rcn', label: 'RCN' },
+        { value: 'calculated', label: t('admin_fields.options.calculated') },
         { value: 'manual', label: t('admin_fields.options.manual') }
     ];
 
