@@ -4,7 +4,7 @@ import type { DistrictCategory } from '@/shared/config/districtFields';
 import type { DistrictData } from '@/shared/types/district.types';
 import { buildCategoryRows } from './comparisonHelpers';
 import { transformDistrictsForDisplay } from './dataTransformers';
-import { getAverageRating, getCardStats } from './districtRatings';
+import { getAllCategoryStats, getAverageRating, getCardStats } from './districtRatings';
 
 vi.mock('@shared/siteConfig', async original => ({ ...await original<object>(), HIDDEN_RATINGS: ['security'] }));
 
@@ -18,6 +18,7 @@ it('a hidden rating is left out of the card, its average and the comparison, whi
   const [shown] = transformDistrictsForDisplay([district], config, { isFree: false, isRealtor: true });
   const stats = getCardStats(shown.filterData);
   expect(stats.map(stat => stat.key)).toEqual(['transport']);
+  expect(getAllCategoryStats(shown.filterData).map(stat => stat.key)).toEqual(['transport']);
   expect(getAverageRating(stats)).toBe('9.0');
 
   const t = ((key: string | string[]) => String(key)) as unknown as TFunction;

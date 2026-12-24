@@ -1,3 +1,4 @@
+import { HIDDEN_RATINGS } from '@shared/siteConfig';
 import type { TransformedCategory, TransformedFilterData } from '@/shared/types/district.types';
 
 export type CardStat = Pick<TransformedCategory, 'key' | 'icon' | 'rating'>;
@@ -10,10 +11,10 @@ export const getCardStats = (filterData?: TransformedFilterData | null): CardSta
       : []
   );
 
-/** Every category of the district, the best first; one without a rating comes last with 0. */
+/** Every category whose rating is not hidden, the best first; one without a rating comes last with 0. */
 export const getAllCategoryStats = (filterData?: TransformedFilterData | null): CardStat[] =>
   Object.entries(filterData ?? {}).flatMap(([key, category]) =>
-    key !== 'general' && category && 'rating' in category
+    key !== 'general' && category && 'rating' in category && !HIDDEN_RATINGS.includes(category.key)
       ? [{ key: category.key, icon: category.icon, rating: category.rating }]
       : []
   ).sort((a, b) => b.rating - a.rating);
