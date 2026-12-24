@@ -9,7 +9,7 @@ const fakes = {
     'parserHttp.js': 'export const parserHttp={get:(...a)=>globalThis.sourceFixture.get(...a),post:(...a)=>globalThis.sourceFixture.post(...a)};',
     'logger.js': 'export const logger={info(){},error(){}};',
     'supabase.js': 'export const supabase={from:()=>{const q={select:()=>q,eq:()=>q,single:async()=>({data:{min_price:700,max_price:15000}})};return q;}};',
-    'async-retry': 'export default async(run,{retries})=>{for(let i=1;;i++){try{return await run(null,i);}catch(e){if(i>retries)throw e;}}};',
+    'async-retry': 'export default async(run,{retries})=>{for(let i=1;;i++){try{return await run(null,i);}catch(e){if(e.bail||i>retries)throw e;}}};',
     'dotenv/config': '',
 };
 async function load(path, rentEnabled = true) {
@@ -73,6 +73,14 @@ test('failed rent requests are retried and never reported as a price', async () 
     assert.deepEqual(await scrape(), {});
     assert.equal(attempts, 3);
     assert.ok(logs.some(([message, status]) => status === 'ERROR' && message.includes('формат')));
+});
+
+test('a district unknown to Otodom is asked for once', async () => {
+    let attempts = 0;
+    io.get = async () => { attempts++; throw Object.assign(new Error('404'), { response: { status: 404 } }); };
+    assert.deepEqual(await scrape(), {});
+    assert.equal(attempts, 1);
+    assert.ok(logs.some(([message, status]) => status === 'ERROR' && message.includes('виправте посилання')));
 });
 
 test('the rent switch stops every request to Otodom', async () => {

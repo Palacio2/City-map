@@ -30,7 +30,11 @@ export const scraperAdapter = {
                 continue;
             }
             try {
-                const avgPrice = await retry(() => adapter.getRent(url), RETRY_OPTIONS);
+                const avgPrice = await retry(() => adapter.getRent(url).catch(error => {
+                    // Otodom has no such district, so asking again only adds load.
+                    if (error.response?.status === 404) throw Object.assign(new Error('Otodom не знає такого району, виправте посилання'), { bail: true });
+                    throw error;
+                }), RETRY_OPTIONS);
                 results[id] = { rent: { avgPrice } };
                 if (avgPrice === null) logger.log(`[SCRAPER] ⚠️ ${name}: замало оголошень, оренду не змінено`, 'WARNING');
                 else logger.log(`[SCRAPER] 🏠 ${name}: оренда ${avgPrice} zł`, 'SUCCESS');

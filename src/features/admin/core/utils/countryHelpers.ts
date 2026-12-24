@@ -43,6 +43,9 @@ const slugify = (text?: string | null): string => {
         .replace(/-+$/, '');           // Видалити дефіси в кінці
 };
 
+/** Otodom writes a space as one dash and the dash of a double name as two. */
+const otodomSlug = (text?: string | null): string => (text ?? '').split(/\s*-\s*/).map(slugify).join('--');
+
 export const getRegionsForCountry = (identifier?: string | null): string[] => {
     if (!identifier) return [];
     let key = identifier.toString().toUpperCase();
@@ -60,19 +63,12 @@ export const generatePropertyLink = (countryName: string | null | undefined, cit
     const isUA = ['ukraine', 'ua', 'ukraina', 'україна'].includes(code || '');
 
     if (isPL) {
-        let rSlug = slugify(region);
-        if (!rSlug) rSlug = 'cala-polska'; 
-        
-        // Специфічне форматування Otodom для воєводств
-        if (['kujawsko-pomorskie', 'warminsko-mazurskie', 'zachodniopomorskie'].includes(rSlug)) {
-            rSlug = rSlug.replace('-', '--');
-        }
-        
-        const cSlug = slugify(city);
-        let dSlug = slugify(district);
-        
+        const rSlug = region ? otodomSlug(region) : 'cala-polska';
+        const cSlug = otodomSlug(city);
+        let dSlug = otodomSlug(district);
+
         // Якщо назва району включає назву міста, видаляємо її (стандарт Otodom)
-        if (dSlug.startsWith(`${cSlug}-`)) dSlug = dSlug.replace(`${cSlug}-`, ''); 
+        if (dSlug.startsWith(`${cSlug}-`)) dSlug = dSlug.replace(new RegExp(`^${cSlug}-+`), '');
 
         return `https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/${rSlug}/${cSlug}/${cSlug}/${cSlug}/${dSlug}?limit=36`;
     }

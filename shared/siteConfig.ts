@@ -18,8 +18,8 @@ export const EMAIL_SIGNUP_ENABLED: boolean = true;
  */
 export const RENT_PRICES_ENABLED: boolean = true;
 
-/** Поля, яких відвідувачі зараз не бачать. */
-export const HIDDEN_FIELDS: readonly string[] = RENT_PRICES_ENABLED ? [] : ['average_rent_price'];
+/** Поля, яких відвідувачі зараз не бачать. Дані мерії вже показані як населення району. */
+export const HIDDEN_FIELDS: readonly string[] = ['registered_population', ...(RENT_PRICES_ENABLED ? [] : ['average_rent_price'])];
 
 /** Дата чинної редакції умов і політики. Змінити разом із текстом: тоді люди погодяться на нову редакцію. */
 export const LEGAL_VERSION: string = '2026-12-24';
