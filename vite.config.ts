@@ -3,13 +3,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import tailwindcss from '@tailwindcss/vite';
+import { SITE_URL } from './shared/siteConfig.ts';
 
 export default defineConfig(() => {
   return {
     plugins: [
       tailwindcss(),
       react(),
-      tsconfigPaths()
+      tsconfigPaths(),
+      { name: 'site-url', transformIndexHtml: html => html.replaceAll('__SITE_URL__', SITE_URL) }
     ],
     resolve: {
       alias: {

@@ -20,7 +20,7 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
     const {
         formData, photoPreview, loading, isMapEditorOpen, setIsMapEditorOpen,
         completeness, handleFileChange, handleSave, handleFieldChange,
-        handleSaveMapData, handleCancel
+        handleSaveMapData, handleCancel, handleDiscard, hasChanges, isRestored
     } = useManualEditor(selectedDistrict, setSelectedDistrict);
 
     if (!selectedDistrict) {
@@ -53,11 +53,15 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
                 districtName={selectedDistrict.name}
                 isPublished={formData.is_available === true}
                 loading={loading}
+                notice={hasChanges ? t(isRestored ? 'admin_manual.editor.restored' : 'admin_manual.editor.unsaved') : null}
+                onDiscard={handleDiscard}
                 onPublishToggle={isPublished => handleFieldChange('is_available', isPublished)}
                 onCancel={handleCancel}
                 onSave={handleSave}
             />
 
+            {/* Edits made while saving would be lost, because saving clears the draft. */}
+            <fieldset disabled={loading} className="contents">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CompletenessCard completeness={completeness} />
 
@@ -87,6 +91,7 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
                     readOnly={!canDo('manual.save')}
                 />
             </div>
+            </fieldset>
         </div>
     );
 }

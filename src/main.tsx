@@ -5,6 +5,10 @@ import { ThemeProvider } from '@/shared/theme/ThemeProvider';
 import '@/app/styles/index.css';
 import '@/shared/i18n/i18n';
 import * as Sentry from '@sentry/react';
+import { reloadOutdatedTab } from '@/shared/utils/reloadOutdated';
+import { GlobalErrorBoundary } from '@/shared/components/GlobalErrorBoundary';
+
+window.addEventListener('vite:preloadError', event => reloadOutdatedTab(event));
 
 if (import.meta.env.MODE === 'production') {
   Sentry.init({
@@ -12,6 +16,8 @@ if (import.meta.env.MODE === 'production') {
     release: import.meta.env.VITE_VERCEL_GIT_COMMIT_SHA,
     environment: import.meta.env.VITE_VERCEL_ENV || 'production',
     tracesSampleRate: 0,
+    // Reports of errors only: no request for every visit.
+    integrations: integrations => integrations.filter(({ name }) => name !== 'BrowserSession'),
     sendDefaultPii: false,
     beforeSend(event) {
       delete event.user;
@@ -33,8 +39,10 @@ const root = createRoot(container);
 
 root.render(
   <React.StrictMode>
-    <ThemeProvider>
-      <App />
-    </ThemeProvider>
+    <GlobalErrorBoundary>
+      <ThemeProvider>
+        <App />
+      </ThemeProvider>
+    </GlobalErrorBoundary>
   </React.StrictMode>
 );

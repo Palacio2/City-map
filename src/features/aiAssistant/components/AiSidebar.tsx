@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { FaTimes, FaPaperPlane, FaCog, FaTrashAlt } from 'react-icons/fa';
+import { AI_LIMITS } from '@shared/aiContract';
 import { useAiChat } from '../hooks/useAiChat';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 import ChatMessages from './ChatMessages';
@@ -21,10 +22,11 @@ export default function AiSidebar({ isOpen, preferences, onClose, onOpenSettings
     }
   }, [messages, isTyping, messagesEndRef]);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    sendMessage(input);
+    const question = input;
     setInput('');
+    if (!await sendMessage(question)) setInput(question);
   };
 
   const handleClear = () => {
@@ -83,6 +85,7 @@ export default function AiSidebar({ isOpen, preferences, onClose, onOpenSettings
             <input
               type="text"
               value={input}
+              maxLength={AI_LIMITS.messageChars}
               onChange={e => setInput(e.target.value)}
               placeholder={t('ia.assistant.sidebar.input_placeholder')}
               className="w-full bg-surface border border-borderClient rounded-full pl-4 pr-12 py-3 text-sm text-textMain focus:outline-hidden focus:border-accent focus:ring-1 focus:ring-accent"

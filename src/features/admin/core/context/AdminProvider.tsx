@@ -1,5 +1,6 @@
-import React, { useMemo, useCallback } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import React, { useMemo, useCallback, useEffect } from 'react';
+import { hashKey, useQuery, useQueryClient } from '@tanstack/react-query';
+import { EdgeError } from '@/shared/api/edgeClient';
 import { STORAGE_KEYS } from '@/shared/config/constants';
 import { adminQueryKeys } from '../api/adminQueryKeys';
 import { fetchCurrentAdmin, signOutAdmin } from '../api/adminSessionApi';
@@ -13,6 +14,24 @@ export const AdminProvider = ({ children }: { children: React.ReactNode }) => {
         queryFn: () => sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION_ENDED) ? null : fetchCurrentAdmin(),
         staleTime: 5 * 60 * 1000,
     });
+
+    // The server checks the rights of every request; after a refusal the panel reads them again.
+    useEffect(() => {
+        const onRefusal = (error: unknown) => {
+            if (error instanceof EdgeError && error.status === 403) void queryClient.invalidateQueries({ queryKey: adminQueryKeys.adminProfile });
+        };
+        const stops = [
+            queryClient.getQueryCache().subscribe(event => {
+                // A refused profile request is not repeated, or it would never stop.
+                if (event.type === 'updated' && event.action.type === 'error'
+                    && event.query.queryHash !== hashKey(adminQueryKeys.adminProfile)) onRefusal(event.action.error);
+            }),
+            queryClient.getMutationCache().subscribe(event => {
+                if (event.type === 'updated' && event.action.type === 'error') onRefusal(event.action.error);
+            }),
+        ];
+        return () => stops.forEach(stop => stop());
+    }, [queryClient]);
 
     const adminLogout = useCallback(async () => {
         sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION_ENDED, '1');

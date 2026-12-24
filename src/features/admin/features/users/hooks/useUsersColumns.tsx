@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatDay } from '@/features/admin/core/utils/formatDate';
 import type { Column } from '@/features/admin/core/ui/DataTable';
 import UserAccessCell from '../components/UserAccessCell';
 import UserActionsCell from '../components/UserActionsCell';
@@ -11,7 +12,7 @@ import { useCopiedId } from './useCopiedId';
 import type { useUsersManager } from './useUsersManager';
 
 export function useUsersColumns(logic: ReturnType<typeof useUsersManager>) {
-    const { t } = useTranslation('db');
+    const { t, i18n } = useTranslation('db');
     const { copiedId, copyId } = useCopiedId();
 
     return useMemo<Column<UserRow>[]>(() => [
@@ -41,7 +42,7 @@ export function useUsersColumns(logic: ReturnType<typeof useUsersManager>) {
             header: t('admin_users.tab.col_reg'),
             render: row => (
                 <span className="text-textMuted font-mono font-semibold text-xs whitespace-nowrap">
-                    {new Date(row.created_at).toLocaleDateString('uk-UA')}
+                    {formatDay(row.created_at, i18n.language)}
                 </span>
             )
         },
@@ -57,5 +58,5 @@ export function useUsersColumns(logic: ReturnType<typeof useUsersManager>) {
                 />
             )
         }
-    ], [t, logic, copiedId, copyId]);
+    ], [t, i18n.language, logic, copiedId, copyId]);
 }

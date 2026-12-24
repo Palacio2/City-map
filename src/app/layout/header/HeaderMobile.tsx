@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaUser } from 'react-icons/fa';
+import { accountName } from '@/shared/utils/accountProfile';
 import { ROUTES } from '@shared/routes';
 import HeaderActions from './HeaderActions';
 import type { HeaderMobileProps } from './types';
@@ -22,11 +23,11 @@ export default function HeaderMobile({ user, handleAuthClick, onClose, ...action
         <div className="flex flex-col bg-surface border border-borderClient rounded-[1.25rem] overflow-hidden shadow-xs">
           <Link to={ROUTES.profile} onClick={onClose} className="flex items-center gap-4 p-4 hover:bg-body transition-colors">
             <div className="w-11 h-11 rounded-full bg-accent/10 text-accent flex items-center justify-center font-bold text-[1.1rem] shrink-0">
-              {user?.user_metadata?.full_name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || <FaUser className="text-[1rem]" />}
+              {accountName(user?.user_metadata).charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || <FaUser className="text-[1rem]" />}
             </div>
             <div className="flex flex-col overflow-hidden">
               <span className="text-textMain font-bold text-[0.95rem] truncate">
-                {user?.user_metadata?.full_name || t('header.profile')}
+                {accountName(user?.user_metadata) || t('header.profile')}
               </span>
               <span className="text-textSecondary font-medium text-[0.8rem] truncate">
                 {user?.email}

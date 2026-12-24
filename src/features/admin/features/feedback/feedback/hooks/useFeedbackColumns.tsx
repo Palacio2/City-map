@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { FaBug, FaLightbulb, FaEnvelope, FaImage, FaExternalLinkAlt, FaExclamationTriangle, FaTrash } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { formatDay, formatTime } from '@/features/admin/core/utils/formatDate';
 import { Badge } from '@/features/admin/core/ui/Badge';
 import type { Column } from '@/features/admin/core/ui/DataTable';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
@@ -14,7 +15,7 @@ export const useFeedbackColumns = (
     handleStatusChange: (id: string, newStatus: string) => void,
     handleDelete: (id: string) => void
 ) => {
-    const { t } = useTranslation('db');
+    const { t, i18n } = useTranslation('db');
     const { canDo } = useActionGuard();
 
     const getTypeConfig = useCallback((type: string) => {
@@ -51,8 +52,8 @@ export const useFeedbackColumns = (
             header: t('admin_feedback.tab.col_date'),
             render: (msg) => (
                 <div className="flex flex-col text-[11px] font-mono font-bold text-textMuted whitespace-nowrap">
-                    <span>{new Date(msg.created_at).toLocaleDateString('uk-UA')}</span>
-                    <span>{new Date(msg.created_at).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}</span>
+                    <span>{formatDay(msg.created_at, i18n.language)}</span>
+                    <span>{formatTime(msg.created_at, i18n.language)}</span>
                 </div>
             )
         },
@@ -128,5 +129,5 @@ export const useFeedbackColumns = (
                 </div>
             )
         }] : [])
-    ], [t, handleStatusChange, handleDelete, canDo, getTypeConfig, statusOptions]);
+    ], [t, i18n.language, handleStatusChange, handleDelete, canDo, getTypeConfig, statusOptions]);
 };

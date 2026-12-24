@@ -79,11 +79,11 @@ export default function FieldFormModal({ logic }: { logic: ReturnType<typeof use
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer text-amber-600 dark:text-amber-500">
                         <input type="checkbox" name="is_premium" checked={logic.formData.is_premium} onChange={logic.handleInputChange} className="accent-amber-500 w-4 h-4 rounded-sm cursor-pointer" />
-                        <span className="font-bold">Premium Field</span>
+                        <span className="font-bold">{t('admin_fields.modal.premium_field')}</span>
                     </label>
                     <label className="flex items-center gap-2 cursor-pointer text-rose-600 dark:text-rose-500">
                         <input type="checkbox" name="is_realtor_only" checked={logic.formData.is_realtor_only} onChange={logic.handleInputChange} className="accent-rose-500 w-4 h-4 rounded-sm cursor-pointer" />
-                        <span className="font-bold">Realtor Only</span>
+                        <span className="font-bold">{t('admin_fields.modal.realtor_field')}</span>
                     </label>
                 </div>
 

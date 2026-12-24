@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { accountAvatar } from '@/shared/utils/accountProfile';
+import { mapSupabaseError } from '@/shared/utils/errorHandler';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { getSignedAvatarUrl } from '@/features/profile/api/storageApi';
 import { addComment, fetchComments, type CommentsPage } from '../api/commentsApi';
@@ -20,11 +22,11 @@ export const useDistrictComments = (districtId: string) => {
   const [content, setContent] = useState('');
   const [rating, setRating] = useState(DEFAULT_RATING);
 
-  const avatarPath = session?.user?.user_metadata?.avatar_url;
+  const avatarPath = accountAvatar(session?.user.user_metadata);
   const { data: ownAvatar } = useQuery({
     queryKey: ['comment-avatar', session?.user.id, avatarPath],
     queryFn: () => getSignedAvatarUrl(avatarPath),
-    enabled: typeof avatarPath === 'string' && !!avatarPath,
+    enabled: !!avatarPath,
     staleTime: AVATAR_REFRESH_MS,
     refetchInterval: AVATAR_REFRESH_MS,
     retry: false,
@@ -58,7 +60,7 @@ export const useDistrictComments = (districtId: string) => {
       // The inserted row has no author name or avatar; the list endpoint adds them.
       void queryClient.invalidateQueries({ queryKey });
     },
-    onError: (err) => alert(err.message || t('comments.add_error')),
+    onError: (err) => alert(mapSupabaseError(err, t, t('comments.add_error'))),
   });
 
   const handleSubmit = (e: FormEvent) => {

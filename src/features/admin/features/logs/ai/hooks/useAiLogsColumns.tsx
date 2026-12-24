@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/features/admin/core/ui/Badge';
 import type { Column } from '@/features/admin/core/ui/DataTable';
 import type { AiLogItem } from '@/features/admin/core/types/ui.types';
-import { formatLogDate } from '../../utils/formatLogDate';
+import { formatLogDate } from '@/features/admin/core/utils/formatDate';
 
 export const useAiLogsColumns = () => {
     const { t, i18n } = useTranslation('db');

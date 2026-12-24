@@ -21,6 +21,8 @@ export interface AiSidebarProps {
 
 export interface AiAssistantModalProps {
   readonly isOpen: boolean;
+  /** The settings saved earlier. */
+  readonly preferences: AiPreferences | null;
   readonly onClose: () => void;
   readonly onSave: (preferences: AiPreferences) => void;
 }

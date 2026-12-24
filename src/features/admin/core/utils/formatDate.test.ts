@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { formatLogDate } from './formatLogDate';
+import { formatLogDate } from './formatDate';
 
 it('uses the interface language, including Polish', () => {
     const value = '2026-03-25T12:00:00Z';

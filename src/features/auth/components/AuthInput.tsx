@@ -1,7 +1,8 @@
 import { forwardRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import { handleKeyDown, sanitizeInput } from '../utils';
+import { cleanPersonName } from '@/shared/utils/personName';
+import { blockNonAscii, keepAscii } from '../utils';
 import type { AuthInputProps } from '../types';
 
 export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
@@ -11,7 +12,7 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
 
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
       if (blockType) {
-        const sanitized = sanitizeInput(e.target.value, blockType === 'name');
+        const sanitized = blockType === 'name' ? cleanPersonName(e.target.value) : keepAscii(e.target.value);
         if (e.target.value !== sanitized) e.target.value = sanitized;
       }
       onChange?.(e);
@@ -29,7 +30,7 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
             id={props.name}
             onChange={handleChange}
             onKeyDown={(e) => {
-              if (blockType) handleKeyDown(e, blockType === 'name');
+              if (blockType === 'auth') blockNonAscii(e);
               onKeyDown?.(e);
             }}
             className={`w-full py-4 px-5 border-none ring-1 ring-borderClient rounded-2xl text-[16px] sm:text-base bg-body text-textMain transition-all font-body focus:ring-2 focus:outline-hidden ${error ? 'ring-danger focus:ring-danger' : 'focus:ring-accent'}`}

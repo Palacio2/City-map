@@ -1,3 +1,4 @@
+import { ownAvatar } from '@/shared/utils/accountProfile';
 import { supabase } from '@/shared/api/supabaseClient';
 
 export const getSignedAvatarUrl = async (path: string, expiresIn: number = 3600): Promise<string> => {
@@ -25,7 +26,7 @@ export const removeAvatarFile = async (path: string): Promise<boolean> => {
 
 export const updateUserAvatarUrl = async (avatarUrl: string): Promise<boolean> => {
   const { error } = await supabase.auth.updateUser({
-    data: { avatar_url: avatarUrl }
+    data: ownAvatar(avatarUrl)
   });
   if (error) throw new Error(error.message);
   return true;

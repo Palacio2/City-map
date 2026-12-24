@@ -23,6 +23,8 @@
     "check:db:clean": "node scripts/check-clean-db.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
     "@hookform/resolvers": "^5.2.2",
     "@sentry/react": "^10.42.0",
     "@supabase/supabase-js": "^2.112.2",

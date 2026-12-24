@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { FaInfoCircle, FaExclamationTriangle, FaCheckCircle, FaTimesCircle, FaPowerOff, FaTrash } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { formatDay } from '@/features/admin/core/utils/formatDate';
 import { Badge } from '@/features/admin/core/ui/Badge';
 import type { Column } from '@/features/admin/core/ui/DataTable';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
@@ -24,7 +25,7 @@ export const useNotificationsColumns = (
     toggleStatus: (id: string, currentStatus: boolean) => void,
     deleteNotification: (id: string) => void
 ) => {
-    const { t } = useTranslation('db');
+    const { t, i18n } = useTranslation('db');
     const { canDo } = useActionGuard();
 
     return useMemo<Column<NotificationItem>[]>(() => [
@@ -65,7 +66,7 @@ export const useNotificationsColumns = (
             header: t('admin_notifications.tab.col_created'),
             render: (n) => (
                 <span className="text-textMuted font-mono font-bold text-[11px] whitespace-nowrap">
-                    {n.created_at ? new Date(n.created_at).toLocaleDateString('uk-UA') : '-'}
+                    {formatDay(n.created_at, i18n.language)}
                 </span>
             )
         },
@@ -85,5 +86,5 @@ export const useNotificationsColumns = (
                 </div>
             )
         }
-    ], [t, toggleStatus, deleteNotification, canDo]);
+    ], [t, i18n.language, toggleStatus, deleteNotification, canDo]);
 };

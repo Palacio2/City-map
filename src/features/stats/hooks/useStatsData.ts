@@ -32,7 +32,7 @@ export function useStatsData(isPremium: boolean, isRealtor: boolean) {
     trackedDistricts: data?.trackedDistricts ?? [],
     loading: isLoading,
     // A failed background refresh keeps the last loaded statistics on screen.
-    error: error && !data ? error.message || t('stats.errors.unknown') : null,
+    error: error && !data ? t('stats.errors.unknown') : null,
     reload: refetch,
   };
 }

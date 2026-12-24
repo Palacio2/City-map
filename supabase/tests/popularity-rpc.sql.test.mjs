@@ -73,3 +73,13 @@ test('comments RPC is backend-only and stale admin claims cannot expose moderate
     for(const district of [12,13,15]) assert.deepEqual((await db.query('select * from get_district_comments_with_users($1)',[id(district)])).rows,[]);
   });
 });
+
+test('comments are signed with the name chosen on the site, not the one from the sign-in provider',async()=>{
+  const sql=await readFile(new URL('../migrations/20261224080000_comment_author_from_own_profile.sql',import.meta.url),'utf8');
+  await db.exec(sql);await db.exec(sql);
+  const authors=()=>as('service_role',()=>db.query(`select full_name,avatar_url from get_district_comments_with_users('${id(10)}')`));
+  assert.deepEqual((await authors()).rows,[{full_name:'Fixture',avatar_url:'private-avatar'}]);
+  await db.exec(`update auth.users set raw_user_meta_data=raw_user_meta_data||'{"profile_name":"Own","profile_avatar":"own-avatar"}'`);
+  assert.deepEqual((await authors()).rows,[{full_name:'Own',avatar_url:'own-avatar'}]);
+  await assert.rejects(as('authenticated',()=>db.query(`select * from get_district_comments_with_users('${id(10)}')`)));
+});

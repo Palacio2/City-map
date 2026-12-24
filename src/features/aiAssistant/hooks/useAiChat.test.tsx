@@ -14,7 +14,7 @@ describe('AI conversation request isolation', () => {
     let resolve!: (value: string) => void;
     chat.mockReturnValueOnce(new Promise(r => { resolve = r; }));
     const { result } = renderHook(() => useAiChat(null));
-    let pending!: Promise<void>;
+    let pending!: Promise<unknown>;
     act(() => { pending = result.current.sendMessage('First'); void result.current.sendMessage('Duplicate'); });
     expect(chat).toHaveBeenCalledTimes(1);
     expect(chat).toHaveBeenCalledWith('First', [], null);
@@ -49,8 +49,8 @@ describe('AI conversation request isolation', () => {
     chat.mockReturnValueOnce(new Promise(r => { oldResolve = r; }))
       .mockReturnValueOnce(new Promise(r => { newResolve = r; }));
     const { result } = renderHook(() => useAiChat(null));
-    let oldRequest!: Promise<void>;
-    let newRequest!: Promise<void>;
+    let oldRequest!: Promise<unknown>;
+    let newRequest!: Promise<unknown>;
     act(() => { oldRequest = result.current.sendMessage('Old'); });
     act(() => result.current.clearChat());
     act(() => { newRequest = result.current.sendMessage('New'); });

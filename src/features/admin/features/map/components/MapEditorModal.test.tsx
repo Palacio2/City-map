@@ -67,3 +67,14 @@ it('passes points as arrays, so a district without boundaries can be fitted by i
   expect(Array.isArray(viewer.props.pois?.[0])).toBe(true);
   expect(viewer.props.pois?.[0].originalIndex).toBe(0);
 });
+
+it('asks before closing with edited points, but not without them', () => {
+  const onClose = vi.fn();
+  render(<MapEditorModal isOpen onClose={onClose} rowData={createRow()} onSaveMapData={vi.fn()} />);
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(onClose).toHaveBeenCalledTimes(1);
+  addSchoolAt(50.5, 30.5);
+  fireEvent.keyDown(document, { key: 'Escape' });
+  expect(onClose).toHaveBeenCalledTimes(1);
+  expect(modals.showConfirm).toHaveBeenCalledTimes(1);
+});

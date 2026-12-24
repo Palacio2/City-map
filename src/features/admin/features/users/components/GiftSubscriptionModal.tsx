@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaGift, FaCrown, FaUserShield, FaTrash } from 'react-icons/fa';
 import { GIFT_PLANS } from '@shared/planRules';
+import { formatDay } from '@/features/admin/core/utils/formatDate';
 import BaseModal from '@/features/admin/core/ui/BaseModal';
 import { Button } from '@/features/admin/core/ui/Button';
 import { Input, FormGroup } from '@/features/admin/core/ui/Input';
@@ -13,6 +15,7 @@ const PLAN_ICONS = {
 } satisfies Record<typeof GIFT_PLANS[number], ReactNode>;
 
 const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevoke, t }: GiftSubscriptionModalProps) => {
+    const { i18n } = useTranslation('db');
     const [planName, setPlanName] = useState<string>(GIFT_PLANS[0]);
     const [days, setDays] = useState<number | string>(30);
     const [loading, setLoading] = useState(false);
@@ -100,7 +103,7 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
                     <p role="alert" className="m-0 p-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-xs text-textMain leading-relaxed">
                         {t('admin_users.gift_modal.replace_warning', {
                             plan: t(`admin_users.plans.${replaced.plan}`),
-                            date: new Date(replaced.ends_at).toLocaleDateString('uk-UA')
+                            date: formatDay(replaced.ends_at, i18n.language)
                         })}
                     </p>
                 )}
@@ -127,7 +130,7 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
                                         : 'bg-surface border-[#d6ccbf] dark:border-[#4a3f37] hover:bg-hover text-textMuted'
                                 }`}
                             >
-                                +{preset}д
+                                {t('admin_users.gift_modal.preset_days', { count: preset })}
                             </button>
                         ))}
                     </div>

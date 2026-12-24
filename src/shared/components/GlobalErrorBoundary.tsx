@@ -1,7 +1,11 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import * as Sentry from '@sentry/react';
 import { FaExclamationTriangle } from 'react-icons/fa';
+import i18n from '@/shared/i18n/i18n';
 import { ROUTES } from '@shared/routes';
+
+/** The translations themselves may be what failed to load. */
+const text = (key: 'title' | 'text' | 'reload' | 'home', fallback: string) => i18n.t(`error_boundary.${key}`, { ns: 'db', defaultValue: fallback });
 
 interface Props {
   children?: ReactNode;
@@ -35,23 +39,23 @@ export class GlobalErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen flex flex-col items-center justify-center bg-body p-6 text-center">
           <FaExclamationTriangle className="text-danger text-6xl mb-4 opacity-80" />
           <h1 className="text-3xl font-bold text-textMain mb-2 font-heading">
-            Щось пішло не так
+            {text('title', 'Something went wrong')}
           </h1>
           <p className="text-textSecondary mb-6 max-w-md">
-            Виникла непередбачувана помилка. Ми вже отримали звіт і працюємо над її вирішенням.
+            {text('text', 'An unexpected error occurred. Please reload the page.')}
           </p>
           <div className="flex gap-4">
             <button
               onClick={() => window.location.reload()}
               className="px-6 py-3 bg-primary text-white font-bold rounded-xl shadow-md hover:-translate-y-0.5 transition-all"
             >
-              Оновити сторінку
+              {text('reload', 'Reload the page')}
             </button>
             <button
               onClick={() => window.location.href = ROUTES.home}
               className="px-6 py-3 bg-surface text-textMain font-bold rounded-xl border border-border shadow-xs hover:bg-hover transition-all"
             >
-              На головну
+              {text('home', 'Home page')}
             </button>
           </div>
         </div>

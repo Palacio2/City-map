@@ -23,4 +23,12 @@ export const updateDistrictDraft = (districtId: string, changes: DistrictFields)
     }
 };
 
-export const clearDistrictDraft = (districtId: string) => localStorage.removeItem(draftKey(districtId));
+// A picture is too large for the browser storage, so it is kept until the page is reloaded.
+const photoDrafts = new Map<string, File>();
+export const readPhotoDraft = (districtId: string) => photoDrafts.get(districtId) ?? null;
+export const savePhotoDraft = (districtId: string, photo: File) => { photoDrafts.set(districtId, photo); };
+
+export const clearDistrictDraft = (districtId: string) => {
+    photoDrafts.delete(districtId);
+    localStorage.removeItem(draftKey(districtId));
+};

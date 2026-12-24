@@ -1,5 +1,6 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { supabase } from '@/shared/api/supabaseClient';
+import { ownName } from '@/shared/utils/accountProfile';
 import type { LoginFormValues, RegisterFormValues } from '../validation';
 
 export const loginUser = async (credentials: LoginFormValues) => {
@@ -16,7 +17,7 @@ export const registerUser = async (data: RegisterFormValues) => {
     email: data.email,
     password: data.password,
     options: {
-      data: { full_name: data.name.trim() },
+      data: ownName(data.name),
       emailRedirectTo: `${globalThis.location.origin}/auth/callback`
     }
   });

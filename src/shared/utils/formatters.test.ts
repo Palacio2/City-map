@@ -7,6 +7,9 @@ describe('formatters at the dynamic data boundary', () => {
     expect(getCurrencyInfo('Ukraine').code).toBe('UAH');
     expect(getCurrencyInfo('EU').code).toBe('EUR');
     expect(getCurrencyInfo('GBP').code).toBe('GBP');
+    expect(getCurrencyInfo('Spain').code).toBe('EUR');
+    expect(getCurrencyInfo('Чехія').code).toBe('CZK');
+    expect(formatPrice(1200, getCurrencyInfo('Atlantis')).replace(/\s/g, '')).toBe('1200');
   });
   it('preserves zero and finite numeric strings', () => {
     expect(formatNumber(0, 'en-US')).toBe('0');

@@ -5,7 +5,7 @@ import DashboardTab from './DashboardTab';
 // Mocks
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => key
+    t: (key: string) => key, i18n: { language: 'uk' }
   })
 }));
 

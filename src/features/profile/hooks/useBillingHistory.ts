@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tansta
 import { useTranslation } from 'react-i18next';
 import { cancelUserSubscription, fetchUnpaidInvoiceUrl, fetchUserBillingHistory, resumeUserSubscription } from '../api/billingApi';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
-import { errorTextOr } from '../utils/errorText';
+import { mapSupabaseError } from '@/shared/utils/errorHandler';
 
 const ITEMS_PER_PAGE = 5;
 
@@ -38,11 +38,11 @@ export const useBillingHistory = (enabled = true) => {
       setCancellationError(null);
     },
     onError: (error: unknown) => {
-      setCancellationError(errorTextOr(error, t, t('billing.errors.cancel')));
+      setCancellationError(mapSupabaseError(error, t, t('billing.errors.cancel')));
     }
   });
 
-  const failed = (error: unknown) => setCancellationError(errorTextOr(error, t, t('billing.errors.action')));
+  const failed = (error: unknown) => setCancellationError(mapSupabaseError(error, t, t('billing.errors.action')));
   const resumeMutation = useMutation({
     mutationFn: resumeUserSubscription,
     onMutate: () => setCancellationError(null),

@@ -4,7 +4,7 @@ import FiltersPanel from '@/features/filters/components/FiltersPanel';
 import SeoMeta from '@/shared/seo/SeoMeta';
 import DistrictDetailsModal from '@/features/districtDetails/components/DistrictDetailsModal';
 import { DistrictsMap } from '../components/DistrictsMap';
-import { ErrorDisplay } from '../components/ErrorDisplay';
+import { LoadError } from '@/shared/ui/LoadError';
 import { useDistrictMap } from '../hooks/useDistrictMap';
 
 export default function DistrictMap() {
@@ -48,7 +48,7 @@ export default function DistrictMap() {
             </p>
           </div>
         ) : error ? (
-          <ErrorDisplay error={error} onRetry={refetch} />
+          <LoadError onRetry={refetch} />
         ) : (
           <DistrictsMap
             key={listKey}

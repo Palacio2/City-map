@@ -4,9 +4,12 @@ import { FaCookieBite, FaTimes } from 'react-icons/fa';
 import { ROUTES } from '@shared/routes';
 import { useCookieBanner } from '../hooks/useCookieBanner';
 
+/** Both answers look the same, so that neither is easier to give. */
+const CHOICE_CLASS = 'flex-1 md:flex-none bg-textMain text-surface font-heading font-bold text-sm md:text-xs px-6 py-3.5 md:py-3 rounded-xl md:rounded-full hover:bg-accent hover:text-white transition-colors shadow-xs cursor-pointer';
+
 export default function CookieBanner() {
   const { t } = useTranslation('db');
-  const { isVisible, acceptCookies, closeBanner } = useCookieBanner();
+  const { isVisible, acceptCookies, rejectCookies, canClose, closeBanner } = useCookieBanner();
 
   if (!isVisible) return null;
 
@@ -25,21 +28,18 @@ export default function CookieBanner() {
           </div>
         </div>
         <div className="flex items-center justify-between md:justify-end gap-4 w-full md:w-auto mt-2 md:mt-0">
-          <button
-            type="button"
-            className="flex-1 md:flex-none bg-textMain text-surface font-heading font-bold text-sm md:text-xs uppercase tracking-widest px-8 py-3.5 md:py-3 rounded-xl md:rounded-full hover:bg-accent hover:text-white transition-all md:hover:-translate-y-0.5 shadow-xs cursor-pointer"
-            onClick={acceptCookies}
-          >
-            {t('cookie.accept')}
-          </button>
-          <button
-            type="button"
-            className="p-2 text-textSecondary hover:text-textMain hover:rotate-90 transition-all flex items-center justify-center bg-transparent border-none cursor-pointer"
-            onClick={closeBanner}
-            aria-label={t('cookie.close')}
-          >
-            <FaTimes className="text-xl" />
-          </button>
+          <button type="button" className={CHOICE_CLASS} onClick={rejectCookies}>{t('cookie.reject')}</button>
+          <button type="button" className={CHOICE_CLASS} onClick={acceptCookies}>{t('cookie.accept')}</button>
+          {canClose && (
+            <button
+              type="button"
+              className="p-2 text-textSecondary hover:text-textMain transition-colors flex items-center justify-center bg-transparent border-none cursor-pointer"
+              onClick={closeBanner}
+              aria-label={t('cookie.close')}
+            >
+              <FaTimes className="text-xl" />
+            </button>
+          )}
         </div>
       </div>
     </div>

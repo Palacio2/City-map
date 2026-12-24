@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { LocationDualSelector } from './LocationDualSelector';
 import type { SelectOption } from '../types';
 
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { count?: number }) => options?.count === undefined ? key : `${key} ${options.count}` }) }));
 const scrollIntoView = vi.fn();
 beforeEach(() => { scrollIntoView.mockClear(); Element.prototype.scrollIntoView = scrollIntoView; });
 
@@ -52,7 +52,7 @@ it('counts only the cities that can be chosen', () => {
   render(<Form />);
   fireEvent.focus(countryInput());
   fireEvent.click(screen.getByText('Poland'));
-  expect(screen.getByText('1 доступно')).toBeInTheDocument();
+  expect(screen.getByText('city.available_total 1')).toBeInTheDocument();
 });
 
 it('reports a failed load instead of claiming there are no countries', () => {

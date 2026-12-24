@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
+import PageLoader from '@/shared/ui/PageLoader';
 import { useAuthSession } from '../hooks/useAuthSession';
 import type { AuthContextType } from '../types';
 import { AccountQueryProvider } from './AccountQueryProvider';
@@ -17,7 +18,7 @@ export const AuthProvider = ({ children }: { readonly children: ReactNode }) => 
 
   return (
     <AuthContext.Provider value={value}>
-      {!isLoading && <AccountQueryProvider key={accountKey}>{children}</AccountQueryProvider>}
+      {isLoading ? <PageLoader /> : <AccountQueryProvider key={accountKey}>{children}</AccountQueryProvider>}
     </AuthContext.Provider>
   );
 };

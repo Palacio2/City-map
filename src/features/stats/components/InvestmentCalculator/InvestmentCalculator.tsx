@@ -2,23 +2,26 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaUndo } from 'react-icons/fa';
 import { useInvestmentCalculator } from '../../hooks/useInvestmentCalculator';
-import { useNativeValidation } from '../../hooks/useNativeValidation';
-import { calculatorConstraints, type CalculatorField } from '../../utils/investment';
+import { calculatorConstraints, calculatorError, type CalculatorField } from '../../utils/investment';
 import CalculatorResults from './CalculatorResults';
 
 export default function InvestmentCalculator() {
   const { t } = useTranslation('db');
   const { values, currency, results, handleChange, handleCurrencyChange, handleReset, currencies } = useInvestmentCalculator();
-  const { containerRef, errors } = useNativeValidation(values);
   const inputId = useId();
+
+  const errorOf = (field: string) => {
+    const error = calculatorError(values, field as CalculatorField);
+    return error && t(`stats.calculator.errors.${error.reason}`, { limit: error.limit });
+  };
 
   const inputFields = [
     { name: 'propertyPrice', label: t('stats.calculator.property_price'), suffix: `(${currency.symbol})` },
     { name: 'downPayment', label: t('stats.calculator.down_payment'), suffix: `(${currency.symbol})` },
     { name: 'interestRate', label: t('stats.calculator.interest_rate'), suffix: '(%)' },
     { name: 'loanTerm', label: t('stats.calculator.loan_term'), suffix: `(${t('stats.calculator.years')})` },
-    { name: 'rentalIncome', label: t('stats.calculator.rental_income'), suffix: `(${currency.symbol}/mo)` },
-    { name: 'expenses', label: t('stats.calculator.expenses'), suffix: `(${currency.symbol}/mo)`, placeholder: t('stats.calculator.placeholders.expenses') }
+    { name: 'rentalIncome', label: t('stats.calculator.rental_income'), suffix: `(${currency.symbol}/${t('stats.calculator.per_month')})` },
+    { name: 'expenses', label: t('stats.calculator.expenses'), suffix: `(${currency.symbol}/${t('stats.calculator.per_month')})`, placeholder: t('stats.calculator.placeholders.expenses') }
   ];
 
   return (
@@ -49,8 +52,8 @@ export default function InvestmentCalculator() {
           </div>
         </div>
 
-        <div ref={containerRef} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {inputFields.map((field) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {inputFields.map(field => ({ ...field, error: errorOf(field.name) })).map((field) => (
             <div key={field.name} className="flex flex-col gap-1.5">
               <label htmlFor={`${inputId}-${field.name}`} className="text-[0.65rem] sm:text-xs uppercase tracking-widest text-textSecondary font-semibold flex justify-between">
                 <span>{field.label}</span>
@@ -64,12 +67,12 @@ export default function InvestmentCalculator() {
                 onChange={handleChange}
                 required
                 {...calculatorConstraints(values, field.name as CalculatorField)}
-                aria-invalid={!!errors[field.name]}
-                aria-describedby={errors[field.name] ? `${inputId}-${field.name}-error` : undefined}
+                aria-invalid={!!field.error}
+                aria-describedby={field.error ? `${inputId}-${field.name}-error` : undefined}
                 placeholder={field.placeholder}
                 className="w-full bg-body dark:bg-white/5 border border-borderClient dark:border-white/10 text-textMain rounded-lg px-4 py-2.5 text-[0.95rem] font-medium transition-all outline-hidden hover:border-accent/50 dark:hover:border-accent focus:border-accent focus:ring-1 focus:ring-accent"
               />
-              {errors[field.name] && <span id={`${inputId}-${field.name}-error`} className="text-xs text-danger" aria-live="polite">{errors[field.name]}</span>}
+              {field.error && <span id={`${inputId}-${field.name}-error`} className="text-xs text-danger" aria-live="polite">{field.error}</span>}
             </div>
           ))}
         </div>

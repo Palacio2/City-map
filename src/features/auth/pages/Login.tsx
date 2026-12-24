@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaEnvelope, FaLock } from 'react-icons/fa';
 import { ROUTES } from '@shared/routes';
@@ -10,6 +10,7 @@ import { useLoginForm } from '../hooks/useLoginForm';
 
 export default function Login() {
   const { t } = useTranslation('db');
+  const returnState: unknown = useLocation().state;
   const isAutoLoginAttempted = useAuthRedirect();
   const { form, onSubmit, globalError, isLoading, socialLogin } = useLoginForm();
 
@@ -92,7 +93,7 @@ export default function Login() {
         
         <div className="text-center text-textSecondary text-[0.95rem] mt-6 pt-4 border-t border-borderClient/50">
           {t('auth.login.no_account')} 
-          <Link to={ROUTES.register} className="text-accent font-bold hover:opacity-80 ml-2 transition-opacity">
+          <Link to={ROUTES.register} state={returnState} className="text-accent font-bold hover:opacity-80 ml-2 transition-opacity">
             {t('auth.login.register_link')}
           </Link>
         </div>

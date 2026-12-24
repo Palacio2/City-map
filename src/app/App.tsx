@@ -7,7 +7,8 @@ import { AuthProvider } from '@/features/auth/context/AuthProvider';
 import { SubscriptionProvider } from '@/features/subscription/context/SubscriptionProvider';
 import { FavoritesProvider } from '@/features/favorites/context/FavoritesProvider';
 import { GlobalErrorBoundary } from '@/shared/components/GlobalErrorBoundary';
-import PageLoader from './components/PageLoader';
+import PageLoader from '@/shared/ui/PageLoader';
+import DefaultSeo from './components/DefaultSeo';
 import { queryClient } from './config/queryClient';
 import './styles/client.css';
 
@@ -17,6 +18,7 @@ export default function App() {
       <HelmetProvider>
         <Suspense fallback={<PageLoader />}>
           <BrowserRouter>
+            <DefaultSeo />
             <AuthProvider>
               <SubscriptionProvider>
                 <FavoritesProvider>

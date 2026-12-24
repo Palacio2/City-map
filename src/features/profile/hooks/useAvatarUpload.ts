@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getSignedAvatarUrl, uploadAvatarFile, removeAvatarFile, updateUserAvatarUrl } from '../api/storageApi';
 import { AVATAR_EXTENSIONS, AVATAR_MAX_BYTES } from '../config/avatar';
-import { errorTextOr } from '../utils/errorText';
+import { mapSupabaseError } from '@/shared/utils/errorHandler';
 
 export const useAvatarUpload = (uid: string | null, filePath: string | null) => {
   const { t } = useTranslation('db');
@@ -45,7 +45,7 @@ export const useAvatarUpload = (uid: string | null, filePath: string | null) => 
   return {
     signedUrl,
     isProcessing: uploadMutation.isPending || isLoadingUrl,
-    error: uploadMutation.error ? errorTextOr(uploadMutation.error, t, t('profile.edit_page.errors.avatar_load_error')) : null,
+    error: uploadMutation.error ? mapSupabaseError(uploadMutation.error, t, t('profile.edit_page.errors.avatar_load_error')) : null,
     handleFileChange
   };
 };

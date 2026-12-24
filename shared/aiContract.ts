@@ -1,4 +1,4 @@
-export const AI_LIMITS = { messageChars: 4000, historyMessages: 20, historyChars: 16000, responseChars: 16000, outputTokens: 4096, hourlyRequests: 30, dailyRequests: 100 } as const;
+export const AI_LIMITS = { messageChars: 4000, contextChars: 200, historyMessages: 20, historyChars: 16000, responseChars: 16000, outputTokens: 4096, hourlyRequests: 30, dailyRequests: 100 } as const;
 export interface AiChatRequest {
   message: string;
   history: { role: 'user' | 'assistant'; content: string }[];
@@ -24,7 +24,7 @@ export function parseAiRequest(value: Record<string, unknown>): AiChatRequest {
   if (raw != null) {
     if (typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Invalid context');
     const data = raw as Record<string, unknown>;
-    if (['city', 'budget', 'purpose'].some(key => typeof data[key] !== 'string' || (data[key] as string).length > 200)) throw new Error('Invalid context');
+    if (['city', 'budget', 'purpose'].some(key => typeof data[key] !== 'string' || (data[key] as string).length > AI_LIMITS.contextChars)) throw new Error('Invalid context');
     context = { city: data.city as string, budget: data.budget as string, purpose: data.purpose as string };
   }
   const language = value.language ?? 'uk';

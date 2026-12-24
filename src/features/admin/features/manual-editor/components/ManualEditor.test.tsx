@@ -5,14 +5,14 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import imageCompression from 'browser-image-compression';
 import ManualEditor from './ManualEditor';
 
-const backend = vi.hoisted(() => ({ invoke: vi.fn(), upload: vi.fn() }));
+const backend = vi.hoisted(() => ({ invoke: vi.fn(), upload: vi.fn(), remove: vi.fn() }));
 const modals = vi.hoisted(() => ({ showAlert: vi.fn(), showConfirm: vi.fn() }));
 vi.mock('react-i18next', () => { const t = (key: string) => key; return { useTranslation: () => ({ t }) }; });
 vi.mock('browser-image-compression', () => ({ default: vi.fn() }));
 vi.mock('@/shared/api/supabaseClient', () => ({
   supabase: {
     functions: { invoke: backend.invoke },
-    storage: { from: () => ({ upload: backend.upload, getPublicUrl: () => ({ data: { publicUrl: 'https://cdn/new.webp' } }) }) },
+    storage: { from: () => ({ upload: backend.upload, remove: backend.remove, getPublicUrl: () => ({ data: { publicUrl: 'https://cdn/new.webp' } }) }) },
   },
 }));
 vi.mock('@/features/admin/core/context/useModals', () => ({ useModals: () => modals }));
@@ -51,6 +51,7 @@ beforeEach(() => {
   URL.revokeObjectURL = vi.fn();
   stored = { id: 'd', population: 100, average_rent_price: 700, is_available: true, photo_url: 'https://cdn/old.webp' };
   backend.upload.mockResolvedValue({ error: null });
+  backend.remove.mockResolvedValue({ error: null });
   backend.invoke.mockImplementation(async (_name, { body }) => ({ data: body.action === 'get' ? { data: stored } : { success: true }, error: null }));
 });
 
@@ -135,4 +136,35 @@ it('uploads the photo chosen last when an earlier one finishes processing later'
   await act(async () => resolveFirst(new File(['1'], 'first.webp')));
   await save();
   expect(backend.upload.mock.calls[0][1]).toBe(last);
+});
+
+it('keeps edits and a photo after leaving the district, says so and discards them only after a confirmation', async () => {
+  vi.mocked(imageCompression).mockResolvedValue(new File(['x'], 'x.webp'));
+  const { container, unmount } = renderEditor();
+  await screen.findByText(/rent 700/);
+  expect(screen.queryByRole('status')).toBeNull();
+  fireEvent.click(screen.getByText(/edit population/));
+  await pickPhoto(container);
+  expect(screen.getByRole('status')).toHaveTextContent('admin_manual.editor.unsaved');
+  unmount();
+  renderEditor();
+  expect(await screen.findByRole('status')).toHaveTextContent('admin_manual.editor.restored');
+  fireEvent.click(screen.getByText('admin_manual.editor.discard'));
+  expect(screen.getByRole('status')).toBeInTheDocument();
+  await act(async () => modals.showConfirm.mock.calls[0][2]());
+  await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+  await save();
+  expect(saves()[0]).toEqual({});
+});
+
+it('removes the uploaded photo when the district could not be saved', async () => {
+  vi.mocked(imageCompression).mockResolvedValue(new File(['x'], 'x.webp'));
+  const { container } = renderEditor();
+  await screen.findByText(/rent 700/);
+  await pickPhoto(container);
+  backend.invoke.mockResolvedValue({ data: null, error: new Error('refused') });
+  fireEvent.click(screen.getByText('admin_manual.editor.save_btn'));
+  await waitFor(() => expect(modals.showAlert).toHaveBeenCalledWith('common.error', 'refused', 'error'));
+  expect(backend.remove).toHaveBeenCalledWith([backend.upload.mock.calls[0][0]]);
+  expect(screen.getByRole('status')).toBeInTheDocument();
 });

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaLandmark, FaLaptopCode, FaPalette, FaWater, FaCity, FaArrowRight, FaMapMarkerAlt } from 'react-icons/fa';
 import type { LocationCardProps } from '../types';
 
@@ -19,7 +20,8 @@ const getIcon = (type?: string): ReactNode => {
 };
 
 export const LocationCard = ({ item, onClick }: LocationCardProps) => {
-  const displayTag = item.districtsCount ? `${item.districtsCount} районів` : null;
+  const { t } = useTranslation('db');
+  const displayTag = item.districtsCount ? t('city.districts_total', { count: item.districtsCount }) : null;
 
   return (
     <button
@@ -50,7 +52,7 @@ export const LocationCard = ({ item, onClick }: LocationCardProps) => {
         <div className="flex items-center justify-between text-xs text-textSecondary font-medium">
           <span>{item.country}</span>
           <span className="inline-flex items-center gap-1 font-semibold text-primary opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-200">
-            Відкрити <FaArrowRight className="text-[10px]" />
+            {t('city.open')} <FaArrowRight className="text-[10px]" />
           </span>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { takeSessionExpired } from '@/shared/api/authStorage';
 import { adminAuthApi } from '@/shared/api/adminAuthApi';
 import { signOutAdmin } from '@/features/admin/core/api/adminSessionApi';
 import { useAdmin } from '@/features/admin/core/context/useAdmin';
@@ -16,7 +17,7 @@ export function useAdminAuth() {
   const [factorId, setFactorId] = useState<string | null>(null);
   const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => takeSessionExpired() ? t('auth.errors.session_expired') : null);
 
   const startMfa = useCallback((challenge: MfaChallenge) => {
     setFactorId(challenge.factorId);

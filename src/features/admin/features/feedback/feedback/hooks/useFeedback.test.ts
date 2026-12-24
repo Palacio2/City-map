@@ -49,7 +49,7 @@ describe('feedback operations with real React Query', () => {
     const { result } = renderHook(() => useFeedback(true), { wrapper });
     act(() => result.current.handleDelete('1'));
     act(() => mocks.confirm.mock.calls[0][2]());
-    await waitFor(() => expect(mocks.alert).toHaveBeenCalledWith('Error', 'Attachment deletion failed', 'error'));
+    await waitFor(() => expect(mocks.alert).toHaveBeenCalledWith('common.error', 'Attachment deletion failed', 'error'));
     expect(mocks.alert).toHaveBeenCalledTimes(1);
   });
 

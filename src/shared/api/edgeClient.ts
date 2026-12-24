@@ -1,4 +1,5 @@
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
+import { markSessionExpired } from './authStorage';
 import { supabase } from './supabaseClient';
 
 interface EdgeOptions {
@@ -32,7 +33,10 @@ async function renewSession(): Promise<boolean> {
   const { data, error } = await supabase.auth.refreshSession();
   if (data.session) return true;
   // Without a network the session may still be good.
-  if (error && !isAuthRetryableFetchError(error)) await supabase.auth.signOut({ scope: 'local' });
+  if (error && !isAuthRetryableFetchError(error)) {
+    markSessionExpired();
+    await supabase.auth.signOut({ scope: 'local' });
+  }
   return false;
 }
 

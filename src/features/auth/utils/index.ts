@@ -1,16 +1,14 @@
 import type { KeyboardEvent } from 'react';
 
-const ALLOWED_KEYS = ['Backspace', 'Tab', 'Enter', 'Delete', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Control', 'Meta', 'Alt', 'Shift', 'CapsLock', 'Escape'];
+/** Email and password fields take only what every keyboard layout can repeat at the next sign-in. */
+const NOT_ASCII = /[^\x21-\x7E]/g;
 
-export const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>, allowSpace: boolean = false): void => {
-  if (ALLOWED_KEYS.includes(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
-  const isValid = allowSpace ? /^[a-zA-Z -]$/.test(e.key) : /^[\x21-\x7E]$/.test(e.key);
-  if (e.key.length === 1 && !isValid) e.preventDefault();
+export const blockNonAscii = (e: KeyboardEvent<HTMLInputElement>): void => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key.length === 1 && e.key.replace(NOT_ASCII, '') === '') e.preventDefault();
 };
 
-export const sanitizeInput = (value: string, allowSpace: boolean = false): string => {
-  return allowSpace ? value.replace(/[^a-zA-Z -]/g, '').replace(/ {2,}/g, ' ').replace(/^ /, '') : value.replace(/[^\x21-\x7E]/g, '');
-};
+export const keepAscii = (value: string): string => value.replace(NOT_ASCII, '');
 
 export const calculatePasswordStrength = (pass: string): number => {
   if (!pass) return 0;

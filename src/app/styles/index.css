@@ -1,5 +1,6 @@
 @import "leaflet/dist/leaflet.css";
-@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap');
+@import "@fontsource-variable/lora";
+@import "@fontsource-variable/manrope";
 
 @layer base {
 /* =========================================================
@@ -7,8 +8,8 @@
    ========================================================= */
 :root {
   /* Шрифти */
-  --font-heading: 'Lora', serif;
-  --font-body: 'Manrope', sans-serif;
+  --font-heading: 'Lora Variable', serif;
+  --font-body: 'Manrope Variable', sans-serif;
 
   /* Базові поверхні та фони */
   --bg-main: #f4f5f6;            /* Нейтральний м'який світло-сірий */

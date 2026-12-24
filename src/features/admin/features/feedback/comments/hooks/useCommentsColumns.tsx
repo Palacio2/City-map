@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatDay, formatTime } from '@/features/admin/core/utils/formatDate';
 import { FaTrash, FaEye, FaEyeSlash, FaStar, FaUserCircle } from 'react-icons/fa';
 import { Badge } from '@/features/admin/core/ui/Badge';
 import type { Column } from '@/features/admin/core/ui/DataTable';
@@ -13,7 +14,7 @@ interface CommentsColumnsOptions {
 }
 
 export const useCommentsColumns = ({ usersMap, handleToggleHide, handleDelete }: CommentsColumnsOptions) => {
-  const { t } = useTranslation('db');
+  const { t, i18n } = useTranslation('db');
   const { canDo } = useActionGuard();
 
   return useMemo<Column<AdminComment>[]>(() => [
@@ -21,14 +22,13 @@ export const useCommentsColumns = ({ usersMap, handleToggleHide, handleDelete }:
       header: t('admin_comments.tab.col_date'),
       render: (c) => {
         if (!c.created_at) return '—';
-        const dateObj = new Date(c.created_at);
         return (
           <div className="flex flex-col">
             <span className="font-mono font-bold text-xs text-textMain whitespace-nowrap">
-              {dateObj.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+              {formatDay(c.created_at, i18n.language)}
             </span>
             <span className="font-mono font-semibold text-[10px] text-textMuted whitespace-nowrap">
-              {dateObj.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })}
+              {formatTime(c.created_at, i18n.language)}
             </span>
           </div>
         );
@@ -110,5 +110,5 @@ export const useCommentsColumns = ({ usersMap, handleToggleHide, handleDelete }:
         </div>
       )
     }
-  ], [usersMap, t, handleToggleHide, handleDelete, canDo]);
+  ], [usersMap, t, i18n.language, handleToggleHide, handleDelete, canDo]);
 };

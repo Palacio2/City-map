@@ -4,14 +4,22 @@ import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
 const PHOTO_BUCKET = 'district-photos';
 
 export const manualEditorApi = {
-    uploadDistrictPhoto: async (districtId: string, photo: File): Promise<string> => {
+    saveDistrict: async (districtId: string, payload: Record<string, unknown>, photo: File | null): Promise<void> => {
+        if (!photo) {
+            await adminGeoApi.manageDistrict({ action: 'save', districtId, payload });
+            return;
+        }
         const fileName = `${districtId}-${Date.now()}.webp`;
         const bucket = supabase.storage.from(PHOTO_BUCKET);
         const { error } = await bucket.upload(fileName, photo, { contentType: 'image/webp' });
         if (error) throw error;
-        return bucket.getPublicUrl(fileName).data.publicUrl;
-    },
-
-    saveDistrict: (districtId: string, payload: Record<string, unknown>) =>
-        adminGeoApi.manageDistrict({ action: 'save', districtId, payload })
+        try {
+            const photo_url = bucket.getPublicUrl(fileName).data.publicUrl;
+            await adminGeoApi.manageDistrict({ action: 'save', districtId, payload: { ...payload, photo_url } });
+        } catch (reason) {
+            // Without the saved row nothing points to the new picture.
+            await bucket.remove([fileName]).catch(() => undefined);
+            throw reason;
+        }
+    }
 };

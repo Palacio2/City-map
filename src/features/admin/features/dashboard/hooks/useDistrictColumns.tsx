@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { FaEdit } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { formatDay } from '@/features/admin/core/utils/formatDate';
 import { Badge } from '@/features/admin/core/ui/Badge';
 import { saveActiveTab } from '@/features/admin/core/utils/activeTab';
 import type { Column } from '@/features/admin/core/ui/DataTable';
@@ -13,7 +14,7 @@ const openDistrictEditor = (district: AttentionDistrict) => {
 };
 
 export const useDistrictColumns = (canEdit: boolean) => {
-    const { t } = useTranslation('db');
+    const { t, i18n } = useTranslation('db');
 
     return useMemo(() => {
         const cols: Column<AttentionDistrict>[] = [
@@ -42,7 +43,7 @@ export const useDistrictColumns = (canEdit: boolean) => {
             {
                 header: t('admin_dashboard.tab.last_parsed'),
                 render: (d) => d.lastUpdated
-                    ? <span className={`font-mono text-xs font-semibold ${d.isOutdated ? 'text-rose-600' : 'text-textMain'}`}>{new Date(d.lastUpdated).toLocaleDateString('uk-UA')}</span>
+                    ? <span className={`font-mono text-xs font-semibold ${d.isOutdated ? 'text-rose-600' : 'text-textMain'}`}>{formatDay(d.lastUpdated, i18n.language)}</span>
                     : <Badge variant="danger">{t('admin_dashboard.tab.never')}</Badge>
             },
             {
@@ -75,5 +76,5 @@ export const useDistrictColumns = (canEdit: boolean) => {
             });
         }
         return cols;
-    }, [t, canEdit]);
+    }, [t, i18n.language, canEdit]);
 };

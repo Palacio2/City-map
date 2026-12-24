@@ -15,6 +15,7 @@ export default function HeaderAiAssistant({ assistant, canUseAi, userId }: Heade
     <Suspense fallback={null}>
       {assistant.isModalOpen && <AiAssistantModal
         isOpen={assistant.isModalOpen}
+        preferences={assistant.preferences}
         onClose={assistant.closeModal}
         onSave={assistant.saveSettings}
       />}

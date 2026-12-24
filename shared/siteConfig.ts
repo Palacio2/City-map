@@ -15,6 +15,9 @@ export const EMAIL_SIGNUP_ENABLED: boolean = true;
 /** Дата чинної редакції умов і політики. Змінити разом із текстом: тоді люди погодяться на нову редакцію. */
 export const LEGAL_VERSION: string = '2026-12-24';
 
+/** Адреса сайту без косої риски в кінці. Після купівлі домену змінити тут і в public/sitemap.xml та robots.txt. */
+export const SITE_URL: string = 'https://city-map-alpha.vercel.app';
+
 /** Показуються на сторінці контактів і в юридичних текстах. */
 export const CONTACTS = {
   email: 'youworkday@gmail.com',

@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/api/supabaseClient';
+import { accountAvatar, accountName, ownName } from '@/shared/utils/accountProfile';
 import type { UserProfile, ProfileEditPayload } from '../types';
 
 export const getProfile = async (): Promise<UserProfile> => {
@@ -7,10 +8,10 @@ export const getProfile = async (): Promise<UserProfile> => {
 
   return {
     id: user.id,
-    full_name: user.user_metadata?.full_name || '',
+    full_name: accountName(user.user_metadata),
     email: user.email || '',
     phone: user.user_metadata?.phone || '',
-    avatar_url: user.user_metadata?.avatar_url || ''
+    avatar_url: accountAvatar(user.user_metadata)
   };
 };
 
@@ -18,7 +19,7 @@ export const getProfile = async (): Promise<UserProfile> => {
 export const updateProfile = async ({ full_name, phone, email }: ProfileEditPayload): Promise<void> => {
   const { error } = await supabase.auth.updateUser({
     ...(email ? { email } : {}),
-    data: { full_name, phone }
+    data: { ...ownName(full_name), phone }
   });
   if (error) throw error;
 };

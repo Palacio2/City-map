@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { FaShieldAlt, FaTimes } from 'react-icons/fa';
 import type { AdminTab } from '@shared/permissions';
 import type { AdminSidebarProps } from '@/features/admin/core/types/admin.types';
@@ -12,6 +13,7 @@ export default function AdminSidebar({
     isMobileOpen = false, 
     setIsMobileOpen 
 }: AdminSidebarProps) {
+    const { t } = useTranslation('db');
     const handleSelectTab = (tabId: AdminTab) => {
         setActiveTab(tabId);
         if (setIsMobileOpen) {
@@ -61,7 +63,7 @@ export default function AdminSidebar({
                             type="button"
                             onClick={() => setIsMobileOpen(false)}
                             className="md:hidden p-2 rounded-xl text-textMuted hover:text-textMain hover:bg-hover transition-colors cursor-pointer"
-                            aria-label="Close Sidebar"
+                            aria-label={t('common.close')}
                         >
                             <FaTimes className="text-sm" />
                         </button>

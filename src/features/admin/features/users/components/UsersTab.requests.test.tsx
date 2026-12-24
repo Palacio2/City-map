@@ -10,7 +10,7 @@ const api = vi.hoisted(() => ({
 vi.mock('../api/adminUsersAPI', () => ({ adminUsersAPI: api }));
 vi.mock('react-i18next', () => {
   const t = (key: string) => key;
-  return { useTranslation: () => ({ t }) };
+  return { useTranslation: () => ({ t, i18n: { language: 'uk' } }) };
 });
 vi.mock('@/features/admin/core/context/useAdmin', () => ({
   useAdmin: () => ({ currentAdmin: { id: 'root', role: 'super_admin' } }),

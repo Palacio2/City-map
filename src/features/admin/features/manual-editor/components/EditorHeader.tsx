@@ -8,12 +8,15 @@ interface EditorHeaderProps {
     districtName: string;
     isPublished: boolean;
     loading: boolean;
+    /** Shown while something is not saved. */
+    notice: string | null;
+    onDiscard: () => void;
     onPublishToggle: (isPublished: boolean) => void;
     onCancel: () => void;
     onSave: () => void;
 }
 
-export default function EditorHeader({ cityName, districtName, isPublished, loading, onPublishToggle, onCancel, onSave }: EditorHeaderProps) {
+export default function EditorHeader({ cityName, districtName, isPublished, loading, notice, onDiscard, onPublishToggle, onCancel, onSave }: EditorHeaderProps) {
     const { t } = useTranslation('db');
     const { canDo } = useActionGuard();
 
@@ -33,6 +36,14 @@ export default function EditorHeader({ cityName, districtName, isPublished, load
                 <h2 className="m-0 text-base sm:text-lg font-bold text-textMain tracking-tight">
                     {districtName}
                 </h2>
+                {notice && (
+                    <p role="status" className="m-0 mt-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                        {notice}{' '}
+                        <button type="button" onClick={onDiscard} disabled={loading} className="underline cursor-pointer disabled:opacity-50">
+                            {t('admin_manual.editor.discard')}
+                        </button>
+                    </p>
+                )}
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
                 {canDo('manual.save') && (

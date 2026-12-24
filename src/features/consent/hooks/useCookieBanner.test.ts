@@ -12,5 +12,9 @@ it('lets a visitor withdraw an earlier consent', () => {
   act(openCookieSettings);
   expect(result.current.isVisible).toBe(true);
   act(() => result.current.closeBanner());
+  expect(hasAnalyticsConsent()).toBe(true);
+  document.cookie = '_ga_TEST=1; path=/';
+  act(() => result.current.rejectCookies());
   expect(hasAnalyticsConsent()).toBe(false);
+  expect(document.cookie).not.toContain('_ga');
 });

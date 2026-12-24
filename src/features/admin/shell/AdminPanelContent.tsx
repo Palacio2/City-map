@@ -55,7 +55,7 @@ export function AdminPanelContent() {
                                 type="button"
                                 onClick={() => setIsMobileOpen(true)}
                                 className="p-2 rounded-xl text-textMuted hover:text-textMain hover:bg-hover border border-[#d6ccbf] dark:border-[#4a3f37] shadow-xs transition-colors"
-                                aria-label="Open navigation menu"
+                                aria-label={t('admin_panel.menu_open')}
                             >
                                 <FaBars className="text-sm" />
                             </button>

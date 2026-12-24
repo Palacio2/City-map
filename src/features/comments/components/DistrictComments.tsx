@@ -3,6 +3,7 @@ import { FaUserCircle, FaStar } from 'react-icons/fa';
 import { useDistrictComments } from '../hooks/useDistrictComments';
 import { CommentForm } from './CommentForm';
 import { CommentItem } from './CommentItem';
+import { accountName } from '@/shared/utils/accountProfile';
 import { LoadError } from '@/shared/ui/LoadError';
 
 export const DistrictComments = ({ districtId }: { readonly districtId: string }) => {
@@ -35,7 +36,7 @@ export const DistrictComments = ({ districtId }: { readonly districtId: string }
     <div className="flex flex-col gap-6 mt-2 max-w-3xl mx-auto w-full pb-8">
       {user ? (
         <CommentForm
-          authorName={user.user_metadata?.full_name || user.email}
+          authorName={accountName(user.user_metadata) || user.email}
           avatarUrl={ownAvatar}
           content={content}
           rating={rating}

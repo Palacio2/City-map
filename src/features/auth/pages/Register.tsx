@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaUser, FaEnvelope, FaLock } from 'react-icons/fa';
 import { ROUTES } from '@shared/routes';
@@ -11,6 +11,7 @@ import { calculatePasswordStrength } from '../utils';
 
 export default function Register() {
   const { t } = useTranslation('db');
+  const returnState: unknown = useLocation().state;
   const isAutoLoginAttempted = useAuthRedirect();
   const { form, onSubmit, globalError, isLoading, socialLogin } = useRegisterForm();
 
@@ -114,7 +115,7 @@ export default function Register() {
         
         <div className="text-center text-textSecondary text-[0.95rem] mt-6 pt-4 border-t border-borderClient/50">
           {t('auth.register.has_account')} 
-          <Link to={ROUTES.login} className="text-accent font-bold hover:opacity-80 ml-2 transition-opacity">
+          <Link to={ROUTES.login} state={returnState} className="text-accent font-bold hover:opacity-80 ml-2 transition-opacity">
             {t('auth.register.login_link')}
           </Link>
         </div>

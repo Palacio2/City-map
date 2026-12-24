@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { setRememberSession } from '@/shared/api/authStorage';
+import { setRememberSession, takeSessionExpired } from '@/shared/api/authStorage';
 import { loginUser } from '../api/authApi';
 import { getLoginSchema } from '../validation';
 import type { LoginFormValues } from '../validation';
@@ -12,7 +12,7 @@ import { STORAGE_KEYS } from '@/shared/config/constants';
 
 export const useLoginForm = () => {
   const { t } = useTranslation('db');
-  const [globalError, setGlobalError] = useState('');
+  const [globalError, setGlobalError] = useState(() => takeSessionExpired() ? t('auth.errors.session_expired') : '');
 
   const { socialLogin, isSocialLoading } = useSocialLogin(setGlobalError);
 

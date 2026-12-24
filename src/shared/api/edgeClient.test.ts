@@ -1,4 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest';
+import { takeSessionExpired } from './authStorage';
 import { callEdge, edgeRes, isTooManyRequests } from './edgeClient';
 
 const { invoke, auth } = vi.hoisted(() => ({ invoke: vi.fn(), auth: { getSession: vi.fn(), refreshSession: vi.fn(), signOut: vi.fn() } }));
@@ -38,4 +39,5 @@ it('leaves a session that was ended elsewhere', async () => {
   await expect(callEdge('get-districts')).rejects.toMatchObject({ status: 401 });
   expect(invoke).toHaveBeenCalledTimes(1);
   expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  expect([takeSessionExpired(), takeSessionExpired()]).toEqual([true, false]);
 });

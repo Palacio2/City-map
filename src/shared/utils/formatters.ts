@@ -1,9 +1,4 @@
 import { getCrimeRisk } from '@shared/planRules';
-const POLISH_IDENTIFIERS = ['pl', 'poland', 'polska', 'польща'];
-const EUROPEAN_IDENTIFIERS = ['eu', 'eur', 'de', 'fr', 'es', 'it', 'germany', 'france'];
-const ANGLO_IDENTIFIERS = ['us', 'usa', 'uk', 'gb', 'сша'];
-const UK_IDENTIFIERS = ['uk', 'gb'];
-
 const numberFormatCache = new Map<string, Intl.NumberFormat>();
 const getNumberFormatter = (locale: string, options?: Intl.NumberFormatOptions) => {
   const cacheKey = `${locale}-${JSON.stringify(options || {})}`;
@@ -27,22 +22,31 @@ export const getValue = (obj: Record<string, unknown> | null | undefined, path: 
   }, obj);
 };
 
+const PLN: CurrencyInfo = { code: 'PLN', locale: 'pl-PL', symbol: 'zł' };
+/** A price is shown without a sign: a wrong currency is worse than none. */
+const UNKNOWN_CURRENCY: CurrencyInfo = { code: '', locale: 'pl-PL', symbol: '' };
+
+/** Names and codes of countries as the database and the parser write them, in English, Ukrainian and Polish. */
+const CURRENCIES: [CurrencyInfo, string[]][] = [
+  [PLN, ['pl', 'pln', 'poland', 'polska', 'польща']],
+  [{ code: 'UAH', locale: 'uk-UA', symbol: '₴' }, ['ua', 'uah', 'ukraine', 'ukraina', 'україна']],
+  [{ code: 'EUR', locale: 'de-DE', symbol: '€' }, [
+    'eu', 'eur', 'de', 'germany', 'німеччина', 'niemcy', 'fr', 'france', 'франція', 'francja', 'es', 'spain', 'іспанія', 'hiszpania',
+    'it', 'italy', 'італія', 'włochy', 'at', 'austria', 'австрія', 'nl', 'netherlands', 'нідерланди', 'holandia', 'niderlandy',
+    'be', 'belgium', 'бельгія', 'belgia', 'pt', 'portugal', 'португалія', 'portugalia', 'ie', 'ireland', 'ірландія', 'irlandia',
+    'gr', 'greece', 'греція', 'grecja', 'fi', 'finland', 'фінляндія', 'finlandia', 'sk', 'slovakia', 'словаччина', 'słowacja',
+    'si', 'slovenia', 'словенія', 'słowenia', 'ee', 'estonia', 'естонія', 'lv', 'latvia', 'латвія', 'łotwa',
+    'lt', 'lithuania', 'литва', 'litwa', 'hr', 'croatia', 'хорватія', 'chorwacja',
+  ]],
+  [{ code: 'CZK', locale: 'cs-CZ', symbol: 'Kč' }, ['cz', 'czk', 'czechia', 'czech republic', 'чехія', 'czechy']],
+  [{ code: 'GBP', locale: 'en-GB', symbol: '£' }, ['uk', 'gb', 'gbp', 'united kingdom', 'велика британія', 'wielka brytania']],
+  [{ code: 'USD', locale: 'en-US', symbol: '$' }, ['us', 'usa', 'usd', 'united states', 'сша', 'stany zjednoczone']],
+];
+
 export const getCurrencyInfo = (countryName?: string | null): CurrencyInfo => {
-  if (!countryName) return { code: 'PLN', locale: 'pl-PL', symbol: 'zł' };
-  const normalized = countryName.toLowerCase().trim();
-  
-  if (['ua', 'uah', 'ukraine', 'ukraina', 'україна'].includes(normalized)) return { code: 'UAH', locale: 'uk-UA', symbol: '₴' };
-  if (POLISH_IDENTIFIERS.includes(normalized) || normalized === 'pln') {
-    return { code: 'PLN', locale: 'pl-PL', symbol: 'zł' };
-  }
-  if (EUROPEAN_IDENTIFIERS.includes(normalized)) {
-    return { code: 'EUR', locale: 'de-DE', symbol: '€' };
-  }
-  if (ANGLO_IDENTIFIERS.includes(normalized) || ['usd', 'gbp', 'united kingdom', 'united states'].includes(normalized)) {
-    if (UK_IDENTIFIERS.includes(normalized) || ['gbp', 'united kingdom'].includes(normalized)) return { code: 'GBP', locale: 'en-GB', symbol: '£' };
-    return { code: 'USD', locale: 'en-US', symbol: '$' };
-  }
-  return { code: 'USD', locale: 'en-US', symbol: '$' };
+  if (!countryName) return PLN;
+  const name = countryName.toLowerCase().trim();
+  return CURRENCIES.find(([, names]) => names.includes(name))?.[0] ?? UNKNOWN_CURRENCY;
 };
 
 export const formatNumber = (value: unknown, locale: string = 'pl-PL'): string => {
@@ -56,7 +60,8 @@ export const formatPrice = (value: unknown, info?: CurrencyInfo): string => {
   if (typeof value !== 'number' && typeof value !== 'string') return '';
   const num = Number(value);
   if (!Number.isFinite(num) || String(value).trim() === '') return '';
-  const currency = info || { code: 'PLN', locale: 'pl-PL', symbol: 'zł' };
+  const currency = info ?? PLN;
+  if (!currency.code) return getNumberFormatter(currency.locale, { maximumFractionDigits: 0 }).format(num);
   return getNumberFormatter(currency.locale, {
     style: 'currency',
     currency: currency.code,

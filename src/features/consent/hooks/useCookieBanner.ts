@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { COOKIE_SETTINGS_EVENT, setAnalyticsConsent } from '@/shared/utils/analyticsConsent';
-import { STORAGE_KEYS } from '@/shared/config/constants';
+import { COOKIE_SETTINGS_EVENT, hasAnalyticsChoice, setAnalyticsConsent } from '@/shared/utils/analyticsConsent';
 
 export const useCookieBanner = () => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
@@ -12,9 +11,7 @@ export const useCookieBanner = () => {
   }, []);
 
   useEffect(() => {
-    let consent: string | null = null;
-    try { consent = localStorage.getItem(STORAGE_KEYS.COOKIE_CONSENT); } catch { /* Show the choice when storage is unavailable. */ }
-    if (!consent) {
+    if (!hasAnalyticsChoice()) {
       const timer = setTimeout(() => setIsVisible(true), 1000);
       return () => clearTimeout(timer);
     }
@@ -25,10 +22,13 @@ export const useCookieBanner = () => {
     setIsVisible(false);
   }, []);
 
-  const closeBanner = useCallback(() => {
+  const rejectCookies = useCallback(() => {
     setAnalyticsConsent(false);
     setIsVisible(false);
   }, []);
 
-  return { isVisible, acceptCookies, closeBanner };
+  /** Only for a choice that was made earlier: closing keeps it. */
+  const closeBanner = useCallback(() => setIsVisible(false), []);
+
+  return { isVisible, acceptCookies, rejectCookies, canClose: hasAnalyticsChoice(), closeBanner };
 };

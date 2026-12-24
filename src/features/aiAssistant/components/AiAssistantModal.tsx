@@ -3,13 +3,14 @@ import type { FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { FaTimes, FaRobot } from 'react-icons/fa';
+import { AI_LIMITS } from '@shared/aiContract';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 import type { AiAssistantModalProps, AiPreferences } from '../types';
 
-export default function AiAssistantModal({ isOpen, onClose, onSave }: AiAssistantModalProps) {
+export default function AiAssistantModal({ isOpen, preferences, onClose, onSave }: AiAssistantModalProps) {
   const { t } = useTranslation('db');
 
-  const [prefs, setPrefs] = useState<AiPreferences>({
+  const [prefs, setPrefs] = useState<AiPreferences>(preferences ?? {
     city: '',
     budget: '',
     purpose: 'living'
@@ -53,6 +54,7 @@ export default function AiAssistantModal({ isOpen, onClose, onSave }: AiAssistan
               type="text"
               id="ai-city"
               value={prefs.city}
+              maxLength={AI_LIMITS.contextChars}
               onChange={e => setPrefs(prev => ({ ...prev, city: e.target.value }))}
               placeholder={t('ia.assistant.modal.city_placeholder')}
               className="w-full px-4 py-3 rounded-xl border border-borderClient bg-body text-textMain focus:outline-hidden focus:border-accent"
@@ -81,6 +83,7 @@ export default function AiAssistantModal({ isOpen, onClose, onSave }: AiAssistan
               type="text"
               id="ai-budget"
               value={prefs.budget}
+              maxLength={AI_LIMITS.contextChars}
               onChange={e => setPrefs(prev => ({ ...prev, budget: e.target.value }))}
               placeholder={t('ia.assistant.modal.budget_placeholder')}
               className="w-full px-4 py-3 rounded-xl border border-borderClient bg-body text-textMain focus:outline-hidden focus:border-accent"

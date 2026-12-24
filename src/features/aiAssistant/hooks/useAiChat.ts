@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { EdgeError } from '@/shared/api/edgeClient';
 import { aiApi } from '../api/aiApi';
-import { AI_LIMITS } from '../../../../shared/aiContract';
+import { AI_LIMITS } from '@shared/aiContract';
 import type { AiChatError, AiMessage, AiPreferences } from '../types';
 
 /** Tells the person whether to wait, to come back later or simply to try again. */
@@ -32,10 +32,11 @@ export const useAiChat = (preferences: AiPreferences | null) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   useEffect(() => () => { generation.current++; busy.current = false; }, []);
 
-  const sendMessage = useCallback(async (text: string) => {
+  /** False: the question was not answered and has to stay in the input. */
+  const sendMessage = useCallback(async (text: string): Promise<boolean> => {
     const content = text.trim();
-    if (!content || busy.current) return;
-    if (content.length > AI_LIMITS.messageChars) { setError('too_long'); return; }
+    if (!content || busy.current) return false;
+    if (content.length > AI_LIMITS.messageChars) { setError('too_long'); return false; }
     busy.current = true;
     setIsTyping(true);
     setError(null);
@@ -45,14 +46,16 @@ export const useAiChat = (preferences: AiPreferences | null) => {
     setMessages([...transcript.current, userMessage]);
     try {
       const reply = await aiApi.chat(content, history, preferences);
-      if (generation.current !== requestGeneration) return;
+      if (generation.current !== requestGeneration) return true;
       const assistant: AiMessage = { id: crypto.randomUUID(), role: 'assistant', content: reply, timestamp: Date.now() };
       transcript.current = boundedHistory([...transcript.current, userMessage, assistant]);
       setMessages(transcript.current);
+      return true;
     } catch (reason) {
-      if (generation.current !== requestGeneration) return;
+      if (generation.current !== requestGeneration) return true;
       setMessages(transcript.current);
       setError(chatError(reason));
+      return false;
     } finally {
       if (generation.current === requestGeneration) {
         busy.current = false;

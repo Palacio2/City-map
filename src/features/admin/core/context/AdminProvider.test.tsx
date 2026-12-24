@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EdgeError } from '@/shared/api/edgeClient';
 import { AdminProvider } from './AdminProvider';
 import { useAdmin } from './useAdmin';
 
@@ -67,6 +68,18 @@ describe('AdminProvider', () => {
         await act(async () => { await result.current.adminLogout(); });
         expect(sdk.signOut).toHaveBeenLastCalledWith({ scope: 'local' });
         await waitFor(() => expect(result.current.currentAdmin).toBeNull());
+    });
+
+    it('reads the rights again after a refused request, but does not repeat a refused profile request', async () => {
+        const result = await renderAdmin();
+        const refusal = new EdgeError('Forbidden', 403, 'Forbidden');
+        sdk.getAdminProfile.mockResolvedValue({ role: 'admin', assigned_cities: ['c1'], allowed_tabs: [] });
+        await act(async () => { await client.fetchQuery({ queryKey: ['x'], queryFn: () => Promise.reject(refusal) }).catch(() => undefined); });
+        await waitFor(() => expect(result.current.currentAdmin?.allowed_tabs).toEqual([]));
+        sdk.getAdminProfile.mockRejectedValue(refusal);
+        act(() => { result.current.adminLogin(); });
+        await act(() => new Promise<void>(resolve => { setTimeout(resolve, 50); }));
+        expect(sdk.getAdminProfile).toHaveBeenCalledTimes(3);
     });
 
     it('ignores a profile request that finishes after logout', async () => {

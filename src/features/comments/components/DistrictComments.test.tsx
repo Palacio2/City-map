@@ -56,7 +56,7 @@ it('keeps the draft when a submit fails', async () => {
   api.addComment.mockRejectedValue(new Error('quota'));
   fireEvent.change(screen.getByRole('textbox'), { target: { value: 'draft' } });
   fireEvent.click(screen.getByRole('button', { name: 'comments.submit' }));
-  await waitFor(() => expect(window.alert).toHaveBeenCalledWith('quota'));
+  await waitFor(() => expect(window.alert).toHaveBeenCalledWith('comments.add_error'));
   expect(screen.getByRole('textbox')).toHaveValue('draft');
 });
 

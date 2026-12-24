@@ -15,12 +15,19 @@ export function calculatorConstraints(values: CalculatorValues, field: Calculato
   return { min: 0, max: 1e12, step: 'any' };
 }
 
+export interface CalculatorError { reason: 'required' | 'min' | 'max' | 'integer'; limit: number }
+
+export function calculatorError(values: CalculatorValues, field: CalculatorField): CalculatorError | null {
+  const value = Number(values[field]);
+  const { min, max, step } = calculatorConstraints(values, field);
+  if (!values[field].trim() || !Number.isFinite(value)) return { reason: 'required', limit: 0 };
+  if (value < min) return { reason: 'min', limit: min };
+  if (value > max) return { reason: 'max', limit: max };
+  return step === '1' && !Number.isInteger(value) ? { reason: 'integer', limit: 0 } : null;
+}
+
 export function calculateInvestment(values: CalculatorValues) {
-  for (const field of Object.keys(INITIAL_CALCULATOR_VALUES) as CalculatorField[]) {
-    const value = Number(values[field]);
-    const { min, max, step } = calculatorConstraints(values, field);
-    if (!values[field].trim() || !Number.isFinite(value) || value < min || value > max || (step === '1' && !Number.isInteger(value))) return null;
-  }
+  if ((Object.keys(INITIAL_CALCULATOR_VALUES) as CalculatorField[]).some(field => calculatorError(values, field))) return null;
   const propertyPrice = Number(values.propertyPrice);
   const downPayment = Number(values.downPayment);
   const principal = propertyPrice - downPayment;

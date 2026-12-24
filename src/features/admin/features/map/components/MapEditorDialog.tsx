@@ -12,7 +12,7 @@ export default function MapEditorDialog({ onClose, rowData, onSaveMapData, readO
     return (
         <BaseModal
             isOpen
-            onClose={onClose}
+            onClose={logic.requestClose}
             title={
                 <div className="flex items-center gap-2">
                     <FaGlobe className="text-primary text-sm" />
@@ -22,7 +22,7 @@ export default function MapEditorDialog({ onClose, rowData, onSaveMapData, readO
             maxWidth="90vw"
             actions={!readOnly && (
                 <>
-                    <Button variant="cancel" size="sm" onClick={onClose}>{logic.t('admin_map.editor.cancel')}</Button>
+                    <Button variant="cancel" size="sm" onClick={logic.requestClose}>{logic.t('admin_map.editor.cancel')}</Button>
                     <Button variant="success" size="sm" onClick={logic.handleSave}>
                         <FaCheckCircle className="text-xs" /> {logic.t('admin_map.editor.apply', 'Застосувати')}
                     </Button>

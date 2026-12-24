@@ -16,7 +16,7 @@ import { getUpdatedPoiCounts, toPoiType } from '../utils/poiCounts';
  */
 export function useMapEditor({ rowData, onSaveMapData, onClose }: Pick<MapEditorModalProps, 'rowData' | 'onSaveMapData' | 'onClose'>) {
     const { t } = useTranslation('db');
-    const { showAlert } = useModals();
+    const { showAlert, showConfirm } = useModals();
     const { metricGroups, fieldsConfig } = useDynamicFields();
 
     const [initialPois] = useState<NormalizedPoiPoint[]>(() => normalizePoiData(rowData?.poi_data));
@@ -64,6 +64,13 @@ export function useMapEditor({ rowData, onSaveMapData, onClose }: Pick<MapEditor
         onClose();
     }, [fieldsConfig, initialPois, localPois, onSaveMapData, onClose]);
 
+    /** Escape and a click outside must not throw away edited points. */
+    const requestClose = () => {
+        if (localPois === initialPois) return onClose();
+        showConfirm(t('admin_manual.editor.discard_title'), t('admin_map.editor.discard_desc'), onClose,
+            { confirmVariant: 'danger', confirmText: t('admin_manual.editor.discard') });
+    };
+
     const filteredPois = useMemo(() => localPois
         // Keep real tuples: the map fits its bounds only to array points.
         .map((poi, originalIndex): IndexedPoiPoint => Object.assign([...poi] as NormalizedPoiPoint, { originalIndex }))
@@ -81,7 +88,7 @@ export function useMapEditor({ rowData, onSaveMapData, onClose }: Pick<MapEditor
     return {
         t, metricGroups, fieldsConfig, activeFilters, localPois, selectedPoiIndex, setSelectedPoiIndex,
         isAddingMode, setIsAddingMode, newPoiType, setNewPoiType, mapRef, getFieldByPoiType,
-        handleMapClick, handleDeletePoi, handleSave, filteredPois, poiFields, handleFilterToggle
+        handleMapClick, handleDeletePoi, handleSave, requestClose, filteredPois, poiFields, handleFilterToggle
     };
 }
 

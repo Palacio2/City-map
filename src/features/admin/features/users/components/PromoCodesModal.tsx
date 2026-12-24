@@ -21,7 +21,7 @@ const PromoCodesModal = ({ isOpen, onClose, adminUsersAPI, t }: PromoCodesModalP
                     {t('admin_users.promo_modal.title')}
                 </h2>
                 <p className="text-[11px] sm:text-xs font-semibold text-textMuted m-0 mt-0.5">
-                    Створюйте знижки для нових користувачів
+                    {t('admin_users.promo_modal.subtitle')}
                 </p>
             </div>
         </div>

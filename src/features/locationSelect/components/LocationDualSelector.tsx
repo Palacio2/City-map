@@ -68,7 +68,7 @@ export const LocationDualSelector = ({
             hasError={isCitiesError}
             badge={
               selectedCountry && availableCityCount > 0
-                ? `${availableCityCount} доступно`
+                ? t('city.available_total', { count: availableCityCount })
                 : undefined
             }
           />
