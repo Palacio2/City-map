@@ -15,6 +15,7 @@ export default function PaymentSuccess() {
       defaultValue: 'Не вдалося підтвердити оплату. Перевірте підписку у своєму профілі.',
     }),
     loading: t('payment.status.loading'),
+    ready: t('payment.checkout.ready'),
     confirmed: t('payment.checkout.confirmed', {
       defaultValue: 'Оплату підтверджено. Доступ оновиться після синхронізації підписки.',
     }),

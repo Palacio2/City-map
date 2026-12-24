@@ -74,7 +74,7 @@ function fixture(patch: Partial<Attempt> = {}, changes: Partial<CheckoutDependen
       calls.push('expire');
       return { ...session, status: 'expired' };
     },
-    subscriptionTerminated: async () => false,
+    subscriptionStatus: async () => 'active',
     findSession: async () => null,
     isRejection: () => false,
     createSession: async (a) => {
@@ -195,7 +195,7 @@ test('completed paid or awaiting-payment checkout is returned without creating a
 });
 test('terminated previous subscription allows a new attempt retaining customer mapping', async () => {
   const f = fixture({ session_id: 'cs_test_one', customer_id: 'cus_one' }, {
-    subscriptionTerminated: async () => true,
+    subscriptionStatus: async () => 'canceled',
   });
   f.session.status = 'complete';
   f.session.subscription = 'sub_old';
@@ -208,6 +208,14 @@ test('terminated previous subscription allows a new attempt retaining customer m
   await f.run();
   assert.equal(f.row().attempt_id, 'new');
   assert.equal(f.row().customer_id, 'cus_one');
+});
+test('a subscription with a failed renewal is not reported as a new successful payment', async () => {
+  for (const status of ['past_due', 'unpaid', 'paused']) {
+    const f = fixture({ session_id: 'cs_test_one', customer_id: 'cus_one' }, { subscriptionStatus: async () => status });
+    f.session.status = 'complete';
+    f.session.subscription = 'sub_one';
+    await assert.rejects(f.run(), /payment_past_due/);
+  }
 });
 test('existing subscription or failed lookup prevents Stripe creation', async () => {
   for (const message of ['already active', 'database down']) {

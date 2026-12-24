@@ -20,4 +20,5 @@ export const CheckoutStatusSchema = z.object({
   status: z.enum(['open', 'complete', 'expired']),
   paymentStatus: z.enum(['paid', 'unpaid', 'no_payment_required']),
   confirmed: z.boolean(),
+  access: z.boolean().default(false),
 });

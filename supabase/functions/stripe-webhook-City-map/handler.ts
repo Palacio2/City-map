@@ -1,16 +1,11 @@
 import { errorDetails } from '../_shared/errorDetails.ts';
-import { eventSubscriptionId, object, subscriptionRecord } from '../_shared/stripeSubscription.ts';
+import { eventSubscriptionId, object } from '../_shared/stripeSubscription.ts';
+import { syncSubscription, type SyncDependencies } from '../_shared/subscriptionSync.ts';
 
-type RecordData = ReturnType<typeof subscriptionRecord>;
-export interface WebhookDependencies {
+export interface WebhookDependencies extends SyncDependencies {
   verify(body: string, signature: string): Promise<unknown>;
-  claim(eventId: string, subscriptionId: string): Promise<{ state: string; token?: string }>;
-  retrieve(subscriptionId: string): Promise<unknown>;
-  owner(subscriptionId: string): Promise<string | null>;
-  finish(eventId: string, subscriptionId: string, type: string, token: string, record: RecordData): Promise<void>;
-  release(subscriptionId: string, token: string): Promise<void>;
-  prices: Record<string, string>;
-  livemode: boolean;
+  /** Cancels the City-map subscription whose latest payment was returned in full; null when it is not ours. */
+  endRefunded(paymentIntentId: string): Promise<string | null>;
 }
 export function createWebhookHandler(deps: WebhookDependencies) {
   return async (req: Request): Promise<Response> => {
@@ -20,28 +15,19 @@ export function createWebhookHandler(deps: WebhookDependencies) {
     let event;
     try { event = object(await deps.verify(await req.text(), signature)); }
     catch { return new Response('Invalid signature', { status: 400 }); }
-    let subscriptionId: string | null = null, token: string | undefined;
     try {
       if (event.livemode !== deps.livemode) throw new Error('Stripe mode mismatch');
       if (typeof event.id !== 'string' || !/^evt_[A-Za-z0-9]+$/.test(event.id) || typeof event.type !== 'string') throw new Error('Invalid event');
-      subscriptionId = eventSubscriptionId(event.type, object(event.data).object);
-      if (!subscriptionId) return Response.json({ received: true, ignored: true });
-      const claim = await deps.claim(event.id, subscriptionId);
-      if (claim.state === 'duplicate') return Response.json({ received: true, duplicate: true });
-      if (claim.state !== 'claimed' || !claim.token) return new Response('Retry later', { status: 503, headers: { 'Retry-After': '5' } });
-      token = claim.token;
-      // Read after taking the per-subscription lease: even an old invoice event
-      // reconciles current Stripe state instead of replaying stale access.
-      const current = await deps.retrieve(subscriptionId);
-      if (object(current).id !== subscriptionId || object(current).livemode !== deps.livemode) throw new Error('Stripe object mismatch');
-      const owner = await deps.owner(subscriptionId);
-      const record = subscriptionRecord(current, deps.prices, owner);
-      await deps.finish(event.id, subscriptionId, event.type, token, record);
-      return Response.json({ received: true });
-    } catch (error) {
-      if (subscriptionId && token) {
-        try { await deps.release(subscriptionId, token); } catch { /* Lease expiry permits retry after a database outage. */ }
+      const payload = object(object(event.data).object);
+      let subscriptionId = eventSubscriptionId(event.type, payload);
+      if (event.type === 'charge.refunded' && payload.refunded === true && typeof payload.payment_intent === 'string') {
+        subscriptionId = await deps.endRefunded(payload.payment_intent);
       }
+      if (!subscriptionId) return Response.json({ received: true, ignored: true });
+      const { state } = await syncSubscription(deps, event.id, subscriptionId, event.type);
+      if (state === 'busy') return new Response('Retry later', { status: 503, headers: { 'Retry-After': '5' } });
+      return Response.json(state === 'duplicate' ? { received: true, duplicate: true } : { received: true });
+    } catch (error) {
       // Do not echo payloads, customer data or provider errors.
       console.error('Stripe webhook reconciliation failed', errorDetails(error));
       return new Response('Webhook processing failed', { status: 500 });

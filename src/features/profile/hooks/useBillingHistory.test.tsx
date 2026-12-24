@@ -11,7 +11,7 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ subscription: fixture.subscription,
   updateSubscription: fixture.refresh, isLoading: false }) }));
-vi.mock('../api/billingApi', () => ({ cancelUserSubscription: fixture.cancel,
+vi.mock('../api/billingApi', () => ({ cancelUserSubscription: fixture.cancel, resumeUserSubscription: vi.fn(), fetchUnpaidInvoiceUrl: vi.fn(),
   fetchUserBillingHistory: async () => ({ subscriptions: [{ id: 'gift-from-history', status: 'active' }], count: 30 }) }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/shared/utils/errorHandler', () => ({ mapSupabaseError: () => 'cancel failed' }));

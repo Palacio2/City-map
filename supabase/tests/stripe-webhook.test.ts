@@ -48,7 +48,7 @@ function harness(overrides: Partial<WebhookDependencies> = {}, incoming: unknown
     retrieve: async () => { calls.push('retrieve'); return subscription(); },
     owner: async () => { calls.push('owner'); return owner; },
     finish: async (_e, _s, _t, _lease, record) => { calls.push('finish'); saved = record; },
-    release: async () => { calls.push('release'); }, ...overrides,
+    release: async () => { calls.push('release'); }, endRefunded: async () => { calls.push('refund'); return 'sub_city'; }, ...overrides,
   };
   const handler = createWebhookHandler(deps);
   return { calls, saved: () => saved, send: (headers = { 'stripe-signature': 'valid' }, method = 'POST') => handler(new Request('https://example.invalid', { method, headers, ...(method === 'POST' ? { body: '{}' } : {}) })) };
@@ -103,4 +103,15 @@ test('overlapping delivery never reads Stripe under another worker lease', async
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal((await h.send()).status, 503); unlock();
   assert.equal((await first).status, 200); assert.equal(reads, 1); assert.equal(writes, 1);
+});
+test('only a full refund ends access; foreign and partial refunds are ignored', async () => {
+  const refund = (object: object) => ({ ...event('charge.refunded'), data: { object } });
+  const full = harness({ retrieve: async () => ({ ...subscription(), status: 'canceled' }) }, refund({ refunded: true, payment_intent: 'pi_city' }));
+  assert.equal((await full.send()).status, 200);
+  assert.deepEqual(full.calls, ['verify', 'refund', 'claim', 'owner', 'finish']);
+  assert.equal((full.saved() as { status: string }).status, 'canceled');
+  const partial = harness({}, refund({ refunded: false, payment_intent: 'pi_city' }));
+  assert.equal((await partial.send()).status, 200); assert.deepEqual(partial.calls, ['verify']);
+  const foreign = harness({ endRefunded: async () => null }, refund({ refunded: true, payment_intent: 'pi_other' }));
+  assert.equal((await foreign.send()).status, 200); assert.deepEqual(foreign.calls, ['verify']);
 });

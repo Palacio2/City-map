@@ -22,7 +22,7 @@ export const fetchUserBillingHistory = async (page: number, limit: number, signa
   return data;
 };
 
-export const cancelUserSubscription = async (subscriptionId: string): Promise<void> => {
+async function billingAction(action: 'cancel' | 'resume' | 'invoice', subscriptionId: string) {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) throw new Error('Unauthorized');
 
@@ -32,9 +32,20 @@ export const cancelUserSubscription = async (subscriptionId: string): Promise<vo
       'Authorization': `Bearer ${session.access_token}`,
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ action: 'cancel', subscriptionId })
+    body: JSON.stringify({ action, subscriptionId })
   });
 
   const data = await response.json().catch(() => null);
-  if (!response.ok || !data) throw new Error(data?.error || 'Failed to cancel subscription');
+  if (!response.ok || !data) throw new Error(data?.error || 'Billing action failed');
+  return data;
+}
+
+export const cancelUserSubscription = async (id: string): Promise<void> => { await billingAction('cancel', id); };
+export const resumeUserSubscription = async (id: string): Promise<void> => { await billingAction('resume', id); };
+
+/** Address of the Stripe page where the overdue invoice is paid. */
+export const fetchUnpaidInvoiceUrl = async (id: string): Promise<string> => {
+  const url = new URL(String((await billingAction('invoice', id)).url));
+  if (url.protocol !== 'https:' || url.hostname !== 'invoice.stripe.com') throw new Error('Invalid invoice address');
+  return url.href;
 };

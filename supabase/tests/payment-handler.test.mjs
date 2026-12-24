@@ -5,6 +5,7 @@ import { paymentsMode } from './lib/site-mode.mjs';
 let handler;
 const writes = [];
 let cancelRow, stripeSubscription, retrieveError, persistenceError;
+let invoice;
 let checkoutEnabled, checkoutRow, checkoutSession, promotionApp;
 beforeEach(() => { cancelRow = null; stripeSubscription = null; retrieveError = persistenceError = false;
   checkoutEnabled = false; checkoutRow = checkoutSession = null; promotionApp = 'city-map'; });
@@ -77,6 +78,7 @@ class FakeStripe {
       },
     },
   };
+  invoices = { retrieve: async () => invoice };
   subscriptions = {
     list: async () => ({ data: [], has_more: false }),
     retrieve: async id => {
@@ -86,7 +88,7 @@ class FakeStripe {
     },
     update: async (id, patch) => {
       writes.push({ type: 'stripe-update', id, patch });
-      return { ...stripeSubscription, cancel_at: 1893456000 };
+      return { ...stripeSubscription, cancel_at: patch.cancel_at_period_end ? 1893456000 : null };
     },
   };
 }
@@ -94,7 +96,7 @@ globalThis.paymentTest = { db, FakeStripe };
 globalThis.Deno = {
   env: {
     get: (name) =>
-      /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$/.test(name) ? undefined :
+      /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$|^STRIPE_PREVIOUS/.test(name) ? undefined :
       name === 'APP_URL'
         ? 'https://city-map-alpha.vercel.app'
         : name.startsWith('STRIPE_PRICE_')
@@ -210,7 +212,7 @@ test('cancel rejects a foreign or missing DB subscription before Stripe mutation
 const cancellation = { action: 'cancel', subscriptionId: '11111111-1111-4111-8111-111111111111' };
 function ownedSubscription() {
   cancelRow = { payment_id: 'SUB_sub_owned' };
-  stripeSubscription = { status: 'active', metadata: { user_id: 'user', app: 'city-map' },
+  stripeSubscription = { id: 'sub_owned', status: 'active', latest_invoice: 'in_last', metadata: { user_id: 'user', app: 'city-map' },
     items: { has_more: false, data: [{ price: { id: 'price_WEEKLY' } }] } };
 }
 test('paid cancellation schedules Stripe renewal stop and preserves current entitlement', async () => {
@@ -243,4 +245,24 @@ test('Stripe or persistence failures never report successful cancellation', asyn
   assert.equal(writes.some(write => write.type === 'stripe-update'), false);
   retrieveError = false; persistenceError = true;
   assert.equal((await request(cancellation)).status, 503);
+});
+test('a scheduled cancellation can be taken back by its owner', async () => {
+  ownedSubscription();
+  assert.equal((await request({ ...cancellation, action: 'resume' })).status, 200);
+  assert.deepEqual(writes[1], { type: 'stripe-update', id: 'sub_owned', patch: { cancel_at_period_end: false } });
+  assert.equal(writes[2].patch.cancel_at, null);
+  ownedSubscription(); stripeSubscription.metadata.user_id = 'other';
+  assert.equal((await request({ ...cancellation, action: 'resume' })).status, 403);
+});
+test('an unpaid invoice opens only on the Stripe page and only for its owner', async () => {
+  const pay = { ...cancellation, action: 'invoice' };
+  ownedSubscription(); stripeSubscription.status = 'past_due';
+  invoice = { status: 'open', hosted_invoice_url: 'https://invoice.stripe.com/i/one' };
+  assert.deepEqual(await (await request(pay)).json(), { url: 'https://invoice.stripe.com/i/one' });
+  invoice.status = 'paid';
+  assert.equal((await request(pay)).status, 409);
+  invoice = { status: 'open', hosted_invoice_url: 'https://invoice.stripe.com.evil.example/' };
+  assert.equal((await request(pay)).status, 503);
+  stripeSubscription.metadata.user_id = 'other';
+  assert.equal((await request(pay)).status, 403);
 });

@@ -48,6 +48,7 @@ it('a completed paid session refreshes access after server confirmation', async 
     status: 'complete',
     paymentStatus: 'paid',
     confirmed: true,
+    access: false,
   });
   mount();
   await screen.findByText('Оплату підтверджено. Доступ оновиться після синхронізації підписки.');
@@ -59,8 +60,23 @@ it('unpaid or incomplete results do not claim success even with inconsistent con
     status: 'complete',
     paymentStatus: 'unpaid',
     confirmed: true,
+    access: false,
   });
   mount();
   await screen.findByText('Оплату ще не підтверджено. Перевірте її стан у своєму профілі.');
   expect(update).not.toHaveBeenCalled();
+});
+it('keeps asking until access is open', async () => {
+  const answer = { sessionId: 'cs_test_one', status: 'complete' as const, paymentStatus: 'paid' as const, confirmed: true };
+  vi.mocked(fetchCheckoutStatus).mockResolvedValueOnce({ ...answer, access: false }).mockResolvedValue({ ...answer, access: true });
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    mount();
+    await screen.findByText(/^Оплату підтверджено/);
+    await vi.advanceTimersByTimeAsync(3100);
+    await screen.findByText('payment.checkout.ready');
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(fetchCheckoutStatus).toHaveBeenCalledTimes(2);
+    expect(update).toHaveBeenCalledTimes(2);
+  } finally { vi.useRealTimers(); }
 });

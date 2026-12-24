@@ -53,6 +53,8 @@ export interface SubscriptionCardProps {
   readonly subscription: SubscriptionData | null;
   readonly onManage: () => void;
   readonly onCancel?: (id: string) => void;
+  readonly onResume?: (id: string) => void;
+  readonly onPay?: (id: string) => void;
   readonly isCancelling: boolean;
   readonly error?: string | null;
 }

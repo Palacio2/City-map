@@ -18,7 +18,7 @@ globalThis.billingFixture = {
     return {data:invoiceRows.slice(start,start+100),has_more:start+100<invoiceRows.length};
   }} },
 };
-globalThis.Deno={serve:value=>{handler=value;},env:{get:key=>key==='SUPABASE_SECRET_KEY'?'sb_secret_fixture':key.startsWith('STRIPE_PRICE_')?'price_'+key.slice(13).toLowerCase():'fixture'}};
+globalThis.Deno={serve:value=>{handler=value;},env:{get:key=>key.startsWith('STRIPE_PREVIOUS')?undefined:key==='SUPABASE_SECRET_KEY'?'sb_secret_fixture':key.startsWith('STRIPE_PRICE_')?'price_'+key.slice(13).toLowerCase():'fixture'}};
 const bundle=await build({entryPoints:['supabase/functions/get-billing-history/index.ts'],bundle:true,write:false,format:'esm',platform:'node',
   plugins:[{name:'fixture',setup(b){
     b.onResolve({filter:/^npm:/},args=>({path:args.path.includes('stripe@')?'stripe':'db',namespace:'fixture'}));

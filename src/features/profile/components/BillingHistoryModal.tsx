@@ -28,6 +28,8 @@ export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
     subscription,
     confirmCancellation,
     selectSubscriptionForCancellation,
+    resumeSubscription,
+    payInvoice,
     toggleModal,
     setPage
   } = useBillingHistory(isOpen);
@@ -86,6 +88,8 @@ export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
               subscription={subscription}
               onManage={() => navigate(ROUTES.subscription)}
               onCancel={selectSubscriptionForCancellation}
+              onResume={resumeSubscription}
+              onPay={payInvoice}
               isCancelling={isCancelling}
               error={cancellationError}
             />

@@ -9,6 +9,19 @@ export function planPrices(): Record<PaidPlan, string> {
   return Object.fromEntries(prices) as Record<PaidPlan, string>;
 }
 
-/** The same table the other way round: which plan a Stripe price buys. */
-export const plansByPrice = (): Record<string, PaidPlan> =>
-  Object.fromEntries(Object.entries(planPrices()).map(([plan, price]) => [price, plan as PaidPlan]));
+/**
+ * Which plan a Stripe price buys. New sales use only the current price, but people who
+ * subscribed earlier keep the old one, so before changing a price add the old id to
+ * STRIPE_PREVIOUS_PRICES_<PLAN> (comma separated).
+ */
+export function plansByPrice(): Record<string, PaidPlan> {
+  const plans: Record<string, PaidPlan> = {};
+  for (const [plan, current] of Object.entries(planPrices()) as [PaidPlan, string][]) {
+    const previous = (Deno.env.get('STRIPE_PREVIOUS_PRICES_' + plan.toUpperCase()) ?? '').split(',').map(id => id.trim()).filter(Boolean);
+    for (const price of [current, ...previous]) {
+      if (!/^price_[A-Za-z0-9]+$/.test(price) || Object.hasOwn(plans, price)) throw new Error('Invalid Stripe price configuration');
+      plans[price] = plan;
+    }
+  }
+  return plans;
+}

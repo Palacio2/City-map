@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { fetchUserBillingHistory, cancelUserSubscription } from '../api/billingApi';
+import { cancelUserSubscription, fetchUnpaidInvoiceUrl, fetchUserBillingHistory, resumeUserSubscription } from '../api/billingApi';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { errorTextOr } from '../utils/errorText';
 
@@ -42,6 +42,20 @@ export const useBillingHistory = (enabled = true) => {
     }
   });
 
+  const failed = (error: unknown) => setCancellationError(errorTextOr(error, t, t('billing.errors.action')));
+  const resumeMutation = useMutation({
+    mutationFn: resumeUserSubscription,
+    onMutate: () => setCancellationError(null),
+    onSuccess: () => updateSubscription(),
+    onError: failed,
+  });
+  const payMutation = useMutation({
+    mutationFn: fetchUnpaidInvoiceUrl,
+    onMutate: () => setCancellationError(null),
+    onSuccess: url => window.location.assign(url),
+    onError: failed,
+  });
+
   const confirmCancellation = useCallback(() => {
     if (selectedSubscriptionId && !cancelMutation.isPending) cancelMutation.mutate(selectedSubscriptionId);
   }, [cancelMutation, selectedSubscriptionId]);
@@ -71,7 +85,9 @@ export const useBillingHistory = (enabled = true) => {
     toggleModal,
     confirmCancellation,
     selectSubscriptionForCancellation,
-    isCancelling: cancelMutation.isPending,
+    resumeSubscription: (id: string) => resumeMutation.mutate(id),
+    payInvoice: (id: string) => payMutation.mutate(id),
+    isCancelling: cancelMutation.isPending || resumeMutation.isPending || payMutation.isPending,
     cancellationError,
     subscription
   };

@@ -3,7 +3,10 @@ import { ACTIVE_STATUSES } from '@shared/planRules';
 import { formatDate } from '@/shared/utils/formatters';
 import type { SubscriptionCardProps } from '../types';
 
-export const SubscriptionCard = ({ subscription, onManage, onCancel, isCancelling, error }: SubscriptionCardProps) => {
+/** The renewal failed: access is closed until the invoice is paid. */
+const UNPAID_STATUSES = ['past_due', 'unpaid', 'incomplete'];
+
+export const SubscriptionCard = ({ subscription, onManage, onCancel, onResume, onPay, isCancelling, error }: SubscriptionCardProps) => {
   const { t, i18n } = useTranslation('db');
   if (!subscription) return null;
   const plan = subscription.isExpired ? 'free' : subscription.plan || 'free';
@@ -38,6 +41,21 @@ export const SubscriptionCard = ({ subscription, onManage, onCancel, isCancellin
               ) : item.expiresAt ? (
                 <p className="text-sm text-textSecondary">{t('billing.period_end', { date: displayDate(item.expiresAt) })}</p>
               ) : null}
+              {UNPAID_STATUSES.includes(item.status) && (
+                <p role="alert" className="text-sm text-danger">{t('billing.payment_failed')}</p>
+              )}
+              {onPay && UNPAID_STATUSES.includes(item.status) && (
+                <button type="button" onClick={() => onPay(item.id)} disabled={isCancelling}
+                  className="p-3 rounded-xl bg-accent text-white font-bold disabled:opacity-50">
+                  {t('billing.pay_invoice')}
+                </button>
+              )}
+              {onResume && item.cancel_at && (
+                <button type="button" onClick={() => onResume(item.id)} disabled={isCancelling}
+                  className="p-3 rounded-xl border border-borderClient text-textMain font-bold disabled:opacity-50">
+                  {t('billing.resume_sub')}
+                </button>
+              )}
               {onCancel && !item.cancel_at && (
                 <button type="button" onClick={() => onCancel(item.id)} disabled={isCancelling}
                   className="p-3 rounded-xl bg-danger text-white font-bold disabled:opacity-50">

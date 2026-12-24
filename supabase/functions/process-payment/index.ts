@@ -5,14 +5,17 @@ import { createClient } from 'npm:@supabase/supabase-js@2.112.2';
 import type Stripe from 'npm:stripe@22.6.0';
 import { PAYMENTS_ENABLED } from '../../../shared/siteConfig.ts';
 import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
-import { planPrices } from '../_shared/planPrices.ts';
+import { planPrices, plansByPrice } from '../_shared/planPrices.ts';
 import { stripeClient } from '../_shared/stripe.ts';
+import { syncDependencies, syncNow } from '../_shared/subscriptionSync.ts';
 import { errorDetails } from '../_shared/errorDetails.ts';
 import { resolvePromotion } from './promotion.ts';
 import {
   assertSessionOwner,
   type Attempt,
   CheckoutError,
+  isOverdue,
+  isTerminal,
   type Session,
   startCheckout,
 } from './checkout.ts';
@@ -27,7 +30,7 @@ const db = createClient(required('SUPABASE_URL'), secretKey());
 const origin = new URL(Deno.env.get('APP_URL') || 'https://city-map-alpha.vercel.app').origin;
 if (!origin.startsWith('https://')) throw new Error('APP_URL must use HTTPS');
 const prices: Record<string, string> = planPrices();
-const terminal = (status: string) => ['canceled', 'incomplete_expired'].includes(status);
+const knownPrices = plansByPrice();
 const reference = (value: string | { id: string } | null): string | null =>
   typeof value === 'string' ? value : value?.id ?? null;
 function session(value: Stripe.Checkout.Session): Session {
@@ -47,6 +50,46 @@ async function rpc(name: string, args: Record<string, unknown>) {
   if (error) throw error;
   return data;
 }
+function refuseSecondSubscription(status: string) {
+  if (isTerminal(status)) return;
+  throw new CheckoutError(isOverdue(status) ? 'payment.errors.payment_past_due' : 'payment.errors.already_active');
+}
+/** The Stripe subscription behind a row of this user, after checking that it is really theirs. */
+async function ownedSubscription(userId: string, rowId: unknown): Promise<Stripe.Subscription | Response> {
+  if (typeof rowId !== 'string' || !/^[0-9a-f-]{36}$/i.test(rowId)) return json({ error: 'Invalid subscription' }, 400);
+  const { data, error } = await db.from('user_subscriptions').select('payment_id').eq('id', rowId).eq('user_id', userId).maybeSingle();
+  if (error) throw error;
+  if (!data || !/^SUB_sub_[A-Za-z0-9]+$/.test(data.payment_id ?? '')) return json({ error: 'Subscription not found' }, 404);
+  const sub = await stripe.subscriptions.retrieve(data.payment_id.slice(4));
+  if (
+    sub.metadata.user_id !== userId || (sub.metadata.app && sub.metadata.app !== 'city-map') ||
+    sub.items.has_more || sub.items.data.length !== 1 ||
+    !Object.hasOwn(knownPrices, sub.items.data[0].price.id)
+  ) throw new CheckoutError('payment.errors.checkout_owner', 403);
+  if (isTerminal(sub.status)) return json({ error: 'Subscription already ended' }, 409);
+  return sub;
+}
+async function setCancellation(userId: string, rowId: unknown, cancel: boolean) {
+  const sub = await ownedSubscription(userId, rowId);
+  if (sub instanceof Response) return sub;
+  const updated = await stripe.subscriptions.update(sub.id, { cancel_at_period_end: cancel });
+  const { error } = await db.from('user_subscriptions').update({
+    cancel_at: updated.cancel_at ? new Date(updated.cancel_at * 1000).toISOString() : null,
+  }).eq('id', rowId).eq('user_id', userId);
+  if (error) throw error;
+  return json({ success: true });
+}
+/** Stripe's own page for the unpaid invoice of this subscription only: the account is shared with another product. */
+async function unpaidInvoiceUrl(userId: string, rowId: unknown) {
+  const sub = await ownedSubscription(userId, rowId);
+  if (sub instanceof Response) return sub;
+  const invoiceId = reference(sub.latest_invoice);
+  const invoice = invoiceId ? await stripe.invoices.retrieve(invoiceId) : null;
+  if (!invoice || invoice.status !== 'open' || !invoice.hosted_invoice_url) throw new CheckoutError('payment.errors.no_open_invoice');
+  const url = new URL(invoice.hosted_invoice_url);
+  if (url.protocol !== 'https:' || url.hostname !== 'invoice.stripe.com') throw new Error('Invalid invoice URL');
+  return json({ url: url.href });
+}
 async function ensureNoExistingSubscription(userId: string, customerId: string | null) {
   const { data, error } = await db.from('user_subscriptions').select('payment_id,status,ends_at')
     .eq('user_id', userId).limit(101);
@@ -55,7 +98,7 @@ async function ensureNoExistingSubscription(userId: string, customerId: string |
   for (const row of data) {
     if (typeof row.payment_id === 'string' && /^SUB_sub_[A-Za-z0-9]+$/.test(row.payment_id)) {
       const sub = await stripe.subscriptions.retrieve(row.payment_id.slice(4));
-      if (!terminal(sub.status)) throw new CheckoutError('payment.errors.already_active');
+      refuseSecondSubscription(sub.status);
     } else if (
       ACTIVE_STATUSES.includes(row.status) && Date.parse(row.ends_at) > Date.now()
     ) throw new CheckoutError('payment.errors.already_active');
@@ -72,9 +115,7 @@ async function ensureNoExistingSubscription(userId: string, customerId: string |
       limit: 100,
     });
     if (subscriptions.has_more) throw new CheckoutError('payment.errors.checkout_reconciliation');
-    if (subscriptions.data.some((sub) => !terminal(sub.status))) {
-      throw new CheckoutError('payment.errors.already_active');
-    }
+    for (const sub of subscriptions.data) refuseSecondSubscription(sub.status);
   }
 }
 const deps = {
@@ -107,8 +148,7 @@ const deps = {
     })).id,
   retrieveSession: async (id: string) => session(await stripe.checkout.sessions.retrieve(id)),
   expireSession: async (id: string) => session(await stripe.checkout.sessions.expire(id)),
-  subscriptionTerminated: async (id: string) =>
-    terminal((await stripe.subscriptions.retrieve(id)).status),
+  subscriptionStatus: async (id: string) => (await stripe.subscriptions.retrieve(id)).status,
   findSession: async (a: Attempt) => {
     const sessions = await stripe.checkout.sessions.list({ customer: a.customer_id!, limit: 100 });
     const found = sessions.data.find((value) => value.metadata?.attempt_id === a.attempt_id);
@@ -153,7 +193,7 @@ Deno.serve(async (req: Request) => {
     } catch {
       return json({ error: 'Invalid request' }, 400);
     }
-    if (['status', 'cancel', 'checkout'].includes(String(body.action))) action = String(body.action);
+    if (['status', 'cancel', 'resume', 'invoice', 'checkout'].includes(String(body.action))) action = String(body.action);
     if (body.action === 'status') {
       if (typeof body.sessionId !== 'string' || !/^cs_[A-Za-z0-9_]+$/.test(body.sessionId)) {
         return json({ error: 'Invalid session' }, 400);
@@ -166,40 +206,18 @@ Deno.serve(async (req: Request) => {
       if (!data?.customer_id) throw new CheckoutError('payment.errors.checkout_owner', 403);
       const value = session(await stripe.checkout.sessions.retrieve(body.sessionId));
       assertSessionOwner(value, user.id, data.customer_id);
-      return json({
-        sessionId: value.id,
-        status: value.status,
-        paymentStatus: value.payment_status,
-        confirmed: value.status === 'complete' &&
-          ['paid', 'no_payment_required'].includes(value.payment_status),
-      });
-    }
-    if (body.action === 'cancel') {
-      if (
-        typeof body.subscriptionId !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.subscriptionId)
-      ) return json({ error: 'Invalid subscription' }, 400);
-      const { data, error } = await db.from('user_subscriptions').select('payment_id').eq(
-        'id',
-        body.subscriptionId,
-      ).eq('user_id', user.id).maybeSingle();
-      if (error) throw error;
-      if (!data || !/^SUB_sub_[A-Za-z0-9]+$/.test(data.payment_id ?? '')) {
-        return json({ error: 'Subscription not found' }, 404);
+      const confirmed = value.status === 'complete' && ['paid', 'no_payment_required'].includes(value.payment_status);
+      let access = false;
+      if (confirmed && value.subscription) {
+        // Do the work of the webhook at once; if it is already running, the page asks again.
+        const synced = await syncNow(syncDependencies(stripe, db), value.subscription);
+        access = synced.state === 'done' && ACTIVE_STATUSES.includes(synced.record?.status ?? '');
       }
-      const id = data.payment_id.slice(4), sub = await stripe.subscriptions.retrieve(id);
-      if (
-        sub.metadata.user_id !== user.id || (sub.metadata.app && sub.metadata.app !== 'city-map') ||
-        sub.items.has_more || sub.items.data.length !== 1 ||
-        !Object.values(prices).includes(sub.items.data[0].price.id)
-      ) throw new CheckoutError('payment.errors.checkout_owner', 403);
-      if (terminal(sub.status)) return json({ error: 'Subscription already ended' }, 409);
-      const updated = await stripe.subscriptions.update(id, { cancel_at_period_end: true });
-      const { error: writeError } = await db.from('user_subscriptions').update({
-        cancel_at: updated.cancel_at ? new Date(updated.cancel_at * 1000).toISOString() : null,
-      }).eq('id', body.subscriptionId).eq('user_id', user.id);
-      if (writeError) throw writeError;
-      return json({ success: true });
+      return json({ sessionId: value.id, status: value.status, paymentStatus: value.payment_status, confirmed, access });
     }
+    if (body.action === 'cancel') return await setCancellation(user.id, body.subscriptionId, true);
+    if (body.action === 'resume') return await setCancellation(user.id, body.subscriptionId, false);
+    if (body.action === 'invoice') return await unpaidInvoiceUrl(user.id, body.subscriptionId);
     // Reject the retired automatic PaymentIntent contract before any Stripe write.
     if (
       body.action !== 'checkout' || typeof body.planKey !== 'string' ||

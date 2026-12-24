@@ -31,6 +31,16 @@ describe('subscription access and paid billing', () => {
     expect(screen.getAllByRole('button', { name: 'billing.cancel_sub' })).toHaveLength(1);
     expect(screen.getByText(/^billing\.cancellation_scheduled/)).toBeInTheDocument();
   });
+  it('offers to pay an overdue invoice and to take back a planned cancellation', () => {
+    const pay = vi.fn(), resume = vi.fn();
+    render(<SubscriptionCard subscription={{ plan: 'free', paidSubscriptions: [{ ...paid, id: 'overdue', status: 'past_due' },
+      { ...paid, id: 'scheduled', cancel_at: '2027-01-01' }] }} onManage={vi.fn()} onPay={pay} onResume={resume} isCancelling={false} />);
+    expect(screen.getByRole('alert')).toHaveTextContent('billing.payment_failed');
+    fireEvent.click(screen.getByRole('button', { name: 'billing.pay_invoice' }));
+    fireEvent.click(screen.getByRole('button', { name: 'billing.resume_sub' }));
+    expect(pay).toHaveBeenCalledWith('overdue');
+    expect(resume).toHaveBeenCalledWith('scheduled');
+  });
   it('opens billing management from the profile instead of presenting an immediate cancel action', () => {
     const manage = vi.fn();
     render(<SubscriptionCard subscription={{ plan: 'premium', paidSubscriptions: [paid] }} onManage={manage} isCancelling={false} />);

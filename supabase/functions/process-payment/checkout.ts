@@ -39,7 +39,7 @@ export interface CheckoutDependencies {
   createCustomer(userId: string, key: string): Promise<string>;
   retrieveSession(id: string): Promise<Session>;
   expireSession(id: string): Promise<Session>;
-  subscriptionTerminated(id: string): Promise<boolean>;
+  subscriptionStatus(id: string): Promise<string>;
   createSession(attempt: Attempt): Promise<Session>;
   /** The session Stripe created for this attempt, if any. */
   findSession(attempt: Attempt): Promise<Session | null>;
@@ -47,6 +47,9 @@ export interface CheckoutDependencies {
   isRejection(error: unknown): boolean;
   now(): number;
 }
+/** The subscription exists, but its last payment failed: it needs payment, not a second purchase. */
+export const isOverdue = (status: string) => ['past_due', 'unpaid', 'paused'].includes(status);
+export const isTerminal = (status: string) => ['canceled', 'incomplete_expired'].includes(status);
 export function assertSessionOwner(session: Session, userId: string, customerId?: string | null) {
   if (
     session.metadata?.app !== 'city-map' || session.metadata?.user_id !== userId ||
@@ -92,9 +95,9 @@ export async function startCheckout(
       let previous = await deps.retrieveSession(attempt.session_id);
       assertSessionOwner(previous, userId, attempt.customer_id);
       if (previous.status === 'complete') {
-        if (!previous.subscription || !await deps.subscriptionTerminated(previous.subscription)) {
-          return result(previous);
-        }
+        const status = previous.subscription ? await deps.subscriptionStatus(previous.subscription) : 'active';
+        if (isOverdue(status)) throw new CheckoutError('payment.errors.payment_past_due');
+        if (!isTerminal(status)) return result(previous);
       } else if (previous.status === 'open') {
         if (matches() && previous.allow_promotion_codes !== true) {
           await deps.ensureNoExistingSubscription(userId, attempt.customer_id);
