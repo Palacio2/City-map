@@ -1,3 +1,0 @@
-export const FEATURES_CONFIG = {
-  ENABLE_SUBSCRIPTIONS_PAGE: true,
-};

@@ -20,3 +20,6 @@ window.matchMedia = window.matchMedia || function() {
     removeListener: function() {}
   };
 };
+
+// Tests describe the mode with payments unless they switch it off themselves; see src/features/earlyAccess.
+vi.mock('./shared/siteConfig.ts', async original => ({ ...await original(), PAYMENTS_ENABLED: true }));

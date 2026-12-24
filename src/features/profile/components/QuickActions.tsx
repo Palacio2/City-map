@@ -13,7 +13,9 @@ export const QuickActions = ({ onEditClick, onChangePasswordClick, onBillingClic
     <div className="flex flex-col gap-3">
       <QuickAction icon={FaUserEdit} iconClass="bg-blue-500/10 text-blue-500" label={t('profile.actions.edit')} onClick={onEditClick} />
       <QuickAction icon={FaLock} iconClass="bg-orange-500/10 text-orange-500" label={t('profile.actions.change_password')} onClick={onChangePasswordClick} />
-      <QuickAction icon={FaCreditCard} iconClass="bg-emerald-500/10 text-emerald-500" label={t('profile.quick_actions.billing_title')} onClick={onBillingClick} />
+      {onBillingClick && (
+        <QuickAction icon={FaCreditCard} iconClass="bg-emerald-500/10 text-emerald-500" label={t('profile.quick_actions.billing_title')} onClick={onBillingClick} />
+      )}
       {isPremium && (
         <QuickAction icon={FaChartBar} iconClass="bg-purple-500/10 text-purple-500" label={t('profile.quick_actions.stats_title')} to={ROUTES.stats} />
       )}

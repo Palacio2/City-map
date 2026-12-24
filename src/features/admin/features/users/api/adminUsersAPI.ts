@@ -1,5 +1,6 @@
 import { invokeAdminApi } from '@/features/admin/core/api/adminApiClient';
 import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
+import type { EarlyAccessRow } from '../types/signups.types';
 import type { UserRow, AdminUsersAPI, CityData } from '../types';
 
 export const adminUsersAPI: AdminUsersAPI & {
@@ -11,6 +12,8 @@ export const adminUsersAPI: AdminUsersAPI & {
     updateRole: (userId: string, role: string) => Promise<Record<string, unknown>>;
     deleteUser: (userId: string) => Promise<Record<string, unknown>>;
     terminateUserSessions: (userId: string) => Promise<Record<string, unknown>>;
+    getSignups: () => Promise<EarlyAccessRow[]>;
+    deleteSignup: (id: string) => Promise<Record<string, unknown>>;
 } = {
     getUsers: async () => {
         const data = await invokeAdminApi<{ users?: UserRow[] } | UserRow[]>('admin-users-manage', { action: 'get_all' });
@@ -30,4 +33,6 @@ export const adminUsersAPI: AdminUsersAPI & {
         adminUsersAPI.updateUser(userId, 'update_role', { role }),
     deleteUser: (userId: string) => adminUsersAPI.updateUser(userId, 'delete_user'),
     terminateUserSessions: (userId: string) => adminUsersAPI.updateUser(userId, 'terminate_sessions'),
+    getSignups: async () => (await invokeAdminApi<{ signups: EarlyAccessRow[] }>('admin-users-manage', { action: 'list_signups' })).signups,
+    deleteSignup: (id: string) => invokeAdminApi<Record<string, unknown>>('admin-users-manage', { action: 'delete_signup', payload: { id } }),
 };

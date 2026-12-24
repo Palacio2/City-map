@@ -3,6 +3,7 @@ import { ROUTES } from '../../../shared/routes.ts';
 import { secretKey } from '../_shared/keys.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.112.2';
 import type Stripe from 'npm:stripe@22.6.0';
+import { PAYMENTS_ENABLED } from '../../../shared/siteConfig.ts';
 import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
 import { planPrices } from '../_shared/planPrices.ts';
 import { stripeClient } from '../_shared/stripe.ts';
@@ -194,6 +195,8 @@ Deno.serve(async (req: Request) => {
       body.action !== 'checkout' || typeof body.planKey !== 'string' ||
       !Object.hasOwn(prices, body.planKey)
     ) return json({ error: 'payment.errors.invalid_request' }, 400);
+    // Cancelling and checking an earlier payment stay available above.
+    if (!PAYMENTS_ENABLED) return json({ error: 'payment.errors.payments_disabled' }, 403);
     if ('promotionId' in body || 'discounts' in body || 'coupon' in body) return json({ error: 'payment.errors.invalid_request' }, 400);
     const promotion = await resolvePromotion(stripe, body.promoCode, prices[body.planKey],
       Object.values(prices));

@@ -1,6 +1,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
+import { paymentsMode } from './lib/site-mode.mjs';
 let plan, configError, subscriptionError, fields, authError, available, aiArgs, quota, quotaError, aiCalls;
 let districtRows;
 const handlers = {};
@@ -49,7 +50,7 @@ globalThis.Deno = { env: { get: key => /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$/.t
 for (const name of ['get-districts', 'get-district-geo', 'favorites', 'get-tracked-districts', 'gemini-chat']) {
   globalThis.Deno.serve = handler => { handlers[name] = handler; };
   const bundle = await build({ entryPoints: [`supabase/functions/${name}/index.ts`], bundle: true,
-    write: false, platform: 'node', format: 'esm', plugins: [{ name: 'fixture', setup(b) {
+    write: false, platform: 'node', format: 'esm', plugins: [paymentsMode(true), { name: 'fixture', setup(b) {
       b.onResolve({ filter: /^npm:/ }, args => ({ path: args.path.includes('google') ? 'google' : 'supabase', namespace: 'fixture' }));
       b.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: args.path === 'google' ? 'export class GoogleGenerativeAI { constructor(){return globalThis.fieldFixture.ai;} } export const SchemaType={};' : 'export const createClient=(url,key,options)=>{ if(key==="SUPABASE_SERVICE_ROLE_KEY" && options?.global?.headers?.Authorization) throw Error("Leaked caller token"); return {...globalThis.fieldFixture.db,role:key}; };' }));
     } }] });

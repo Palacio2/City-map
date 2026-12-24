@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@shared/routes';
+import { CONTACTS } from '@shared/siteConfig';
 import { openCookieSettings } from '@/shared/utils/analyticsConsent';
 
 export default function Footer() {
@@ -55,17 +56,17 @@ export default function Footer() {
             </h4>
             <div className="flex flex-col gap-3 sm:gap-4 w-full">
               <a 
-                href={`mailto:${t('footer.email')}`} 
+                href={`mailto:${CONTACTS.email}`} 
                 className="text-sm sm:text-base font-medium text-white/70 hover:text-white transition-colors relative pb-0.5 sm:pb-1 group w-max"
               >
-                {t('footer.email')}
+                {CONTACTS.email}
                 <span className="absolute bottom-0 left-0 w-0 h-[2px] rounded-full bg-primary transition-all duration-300 group-hover:w-full" />
               </a>
               <a 
-                href={`tel:${t('footer.phone_raw')}`} 
+                href={`tel:${CONTACTS.phone.replace(/\s/g, '')}`} 
                 className="text-sm sm:text-base font-medium text-white/70 hover:text-white transition-colors relative pb-0.5 sm:pb-1 group w-max whitespace-nowrap"
               >
-                {t('footer.phone')}
+                {CONTACTS.phone}
                 <span className="absolute bottom-0 left-0 w-0 h-[2px] rounded-full bg-primary transition-all duration-300 group-hover:w-full" />
               </a>
             </div>
@@ -79,6 +80,7 @@ export default function Footer() {
           <div className="flex items-center gap-4">
             <span className="w-1.5 h-1.5 rounded-full bg-white/20" />
             <Link to={ROUTES.terms} className="hover:text-white transition-colors">{t('footer.terms')}</Link>
+            <Link to={ROUTES.privacy} className="hover:text-white transition-colors">{t('footer.privacy')}</Link>
             <button type="button" onClick={openCookieSettings} className="hover:text-white transition-colors bg-transparent border-none cursor-pointer">{t('footer.cookie_settings')}</button>
           </div>
         </div>

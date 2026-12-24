@@ -2,6 +2,7 @@ import { publishableKey, secretKey } from './keys.ts';
 import { createClient } from 'npm:@supabase/supabase-js@2.112.2';
 import { subscriptionState } from './subscriptionState.ts';
 import { RequestError } from './request.ts';
+import { PAYMENTS_ENABLED } from '../../../shared/siteConfig.ts';
 import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
 import { visibleFields, type FieldRule, type UserAccess } from './fieldAccess.ts';
 export { corsHeaders } from './http.ts';
@@ -36,6 +37,7 @@ export async function getUserAccess(req: Request): Promise<UserAccess> {
   const db = getSupabaseClient(header);
   const { data: { user }, error: authError } = await db.auth.getUser();
   if (authError || !user) return { ...free };
+  if (!PAYMENTS_ENABLED) return { isFree: false, isPremium: true, isRealtor: true };
   const { data, error } = await db.from('user_subscriptions')
     .select('id, plan_name, status, payment_id, starts_at, ends_at, cancel_at')
     .eq('user_id', user.id).in('status', ACTIVE_STATUSES).limit(501);

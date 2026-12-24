@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FEATURES_CONFIG } from '@/shared/config/features';
+import { PAYMENTS_ENABLED } from '@shared/siteConfig';
 import Loader from '@/shared/ui/Loader';
 import SeoMeta from '@/shared/seo/SeoMeta';
 import { useProfilePage } from '../hooks/useProfilePage';
@@ -47,6 +47,9 @@ export default function ProfilePage() {
     );
   }
 
+  // A subscription from before the free launch must stay visible: it can still be charged.
+  const showBilling = PAYMENTS_ENABLED || Boolean(subscription.paidSubscriptions?.length);
+
   return (
     <div className="bg-body py-6 sm:py-8 px-4 md:px-8 animate-fadeIn pb-24 relative min-h-[100dvh] overflow-hidden">
       <SeoMeta title={t('profile.title')} description={t('profile.title')} />
@@ -62,11 +65,11 @@ export default function ProfilePage() {
           <QuickActions 
             onEditClick={() => openModal('edit')} 
             onChangePasswordClick={() => openModal('password')}
-            onBillingClick={() => openModal('billing')}
+            onBillingClick={showBilling ? () => openModal('billing') : undefined}
           />
         </div>
         
-        {FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE && (
+        {showBilling && (
           <div className="animate-slide-up-fade mt-2">
             <SubscriptionCard
               subscription={subscription}

@@ -7,6 +7,7 @@ export const ROUTES = {
   contacts: '/contacts',
   faq: '/faq',
   terms: '/terms',
+  privacy: '/privacy',
   subscription: '/subscription',
   payment: '/payment',
   paymentSuccess: '/payment-success',

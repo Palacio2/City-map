@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { FaArrowRight } from 'react-icons/fa';
+import { useTranslation } from 'react-i18next';
+import { PAYMENTS_ENABLED } from '@shared/siteConfig';
 import { ROUTES } from '@shared/routes';
 
 interface CtaSectionProps {
@@ -7,6 +9,7 @@ interface CtaSectionProps {
 }
 
 export function CtaSection({ cta }: CtaSectionProps) {
+  const { t } = useTranslation('db');
   return (
     <section className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-surface border border-borderClient p-8 sm:p-12 md:p-16 text-center shadow-card hover:shadow-hover transition-all mt-16 sm:mt-24 group">
       <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent opacity-50 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
@@ -22,7 +25,7 @@ export function CtaSection({ cta }: CtaSectionProps) {
             {cta.map_btn} <FaArrowRight className="ml-1" />
           </Link>
           <Link to={ROUTES.subscription} className="w-full sm:w-auto px-8 py-4 rounded-xl border-2 border-borderClient text-textMain hover:border-accent hover:text-accent font-bold transition-all flex items-center justify-center">
-            {cta.plans_btn}
+            {PAYMENTS_ENABLED ? cta.plans_btn : t('early_access.nav')}
           </Link>
           <Link to={ROUTES.contacts} className="ui-link mt-2 sm:mt-0 sm:ml-2">
             {cta.support_btn}

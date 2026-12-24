@@ -1,6 +1,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
+import { paymentsMode } from './lib/site-mode.mjs';
 let handler;
 const writes = [];
 let cancelRow, stripeSubscription, retrieveError, persistenceError;
@@ -110,7 +111,7 @@ const bundle = await build({
   write: false,
   format: 'esm',
   platform: 'node',
-  plugins: [{
+  plugins: [paymentsMode(true), {
     name: 'mock-io',
     setup(b) {
       b.onResolve({ filter: /^(https:|npm:)/ }, (args) => ({ path: args.path, namespace: 'mock' }));

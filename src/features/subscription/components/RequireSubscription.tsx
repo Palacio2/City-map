@@ -9,10 +9,10 @@ export const RequireSubscription = ({
   fallback = null,
   showLockFallback = false
 }: RequireSubscriptionProps) => {
-  const { subscription, isFree } = useSubscription();
+  const { subscription, isFree, isRealtor } = useSubscription();
 
   const isRestricted = requirePremium || allowedPlans.length > 0;
-  const hasAccess = !isRestricted || (!isFree && (requirePremium || allowedPlans.includes(subscription.plan)));
+  const hasAccess = !isRestricted || isRealtor || (!isFree && (requirePremium || allowedPlans.includes(subscription.plan)));
 
   if (hasAccess) return <>{children}</>;
   return showLockFallback ? <SubscriptionLock /> : <>{fallback}</>;

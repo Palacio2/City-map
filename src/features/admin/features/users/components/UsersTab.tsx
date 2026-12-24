@@ -1,4 +1,4 @@
-import { FaUsers, FaTag } from 'react-icons/fa';
+import { FaUsers, FaTag, FaEnvelope } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import DataTable from '@/features/admin/core/ui/DataTable';
 import { Button } from '@/features/admin/core/ui/Button';
@@ -10,6 +10,7 @@ import { useUsersColumns } from '../hooks/useUsersColumns';
 import { useUsersManager } from '../hooks/useUsersManager';
 import AdminTabsModal from './AdminTabsModal';
 import CityAssignmentModal from './CityAssignmentModal';
+import EarlyAccessModal from './EarlyAccessModal';
 import GiftSubscriptionModal from './GiftSubscriptionModal';
 import PromoCodesModal from './PromoCodesModal';
 import UsersToolbar from './UsersToolbar';
@@ -46,6 +47,9 @@ export default function UsersTab() {
                 </div>
 
                 <div className="flex items-center gap-2.5 self-end sm:self-auto">
+                    <Button variant="cancel" size="md" onClick={() => logic.setSignupsOpen(true)} className="text-xs font-bold">
+                        <FaEnvelope className="text-xs" /> <span>{t('admin_users.signups.title')}</span>
+                    </Button>
                     {canDo('users.promo_codes') && (
                         <Button 
                             variant="primary" 
@@ -124,6 +128,13 @@ export default function UsersTab() {
                 selectedUser={logic.selectedUserForGift}
                 onGrant={logic.handleGrantSubscription}
                 onRevoke={logic.handleRevokeSubscription}
+                t={t}
+            />
+
+            <EarlyAccessModal
+                isOpen={logic.signupsOpen}
+                onClose={() => logic.setSignupsOpen(false)}
+                canDelete={canDo('users.delete')}
                 t={t}
             />
 

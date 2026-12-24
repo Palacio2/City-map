@@ -12,6 +12,7 @@ export function useUsersManager(currentAdmin: AdminUser | null | undefined, t: T
     const access = useAdminAccess(manageUser);
     const gift = useGiftSubscription(currentAdmin?.id, t);
     const [promoModalOpen, setPromoModalOpen] = useState(false);
+    const [signupsOpen, setSignupsOpen] = useState(false);
 
-    return { ...list, ...management, ...access, ...gift, promoModalOpen, setPromoModalOpen };
+    return { ...list, ...management, ...access, ...gift, promoModalOpen, setPromoModalOpen, signupsOpen, setSignupsOpen };
 }

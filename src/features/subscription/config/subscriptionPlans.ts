@@ -26,7 +26,7 @@ export const subscriptionPlans: Record<PlanName, PlanConfig> = {
     icon: FaBriefcase,
     features: [
       'all_premium_features', 'roi_calculator', 'white_label_pdf', 'compare_4_districts',
-      'full_filter_access', 'full_district_info', 'popular_districts_monitor', 'growth_tracking'
+      'full_filter_access', 'full_district_info', 'popular_districts_monitor'
     ],
     disabledFeatures: [],
   },

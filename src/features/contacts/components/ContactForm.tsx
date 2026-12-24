@@ -90,8 +90,8 @@ export function ContactForm({ contactForm }: ContactFormProps) {
           <Trans
             i18nKey="contacts.form.consent"
             t={t}
-            components={[<Link to={ROUTES.terms} className="font-bold text-textMain hover:text-accent underline decoration-borderClient hover:decoration-accent transition-all ml-1" key="terms-link" />]}
-            defaults="Я погоджуюсь з <0>умовами використання</0> та політикою конфіденційності."
+            components={[<Link to={ROUTES.privacy} className="font-bold text-textMain hover:text-accent underline decoration-borderClient hover:decoration-accent transition-all ml-1" key="terms-link" />]}
+            defaults="Я приймаю <0>політику конфіденційності</0>."
           />
         </label>
       </div>

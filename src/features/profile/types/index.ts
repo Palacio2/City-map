@@ -46,7 +46,7 @@ export interface ProfileHeaderProps {
 export interface QuickActionsProps {
   readonly onEditClick: () => void;
   readonly onChangePasswordClick: () => void;
-  readonly onBillingClick: () => void;
+  readonly onBillingClick?: () => void;
 }
 
 export interface SubscriptionCardProps {

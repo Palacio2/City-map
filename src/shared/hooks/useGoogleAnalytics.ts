@@ -15,7 +15,7 @@ function gtag(..._args: unknown[]) {
 }
 const configuredIds = new Set<string>();
 
-const PUBLIC_PAGES: string[] = [ROUTES.home, ROUTES.map, ROUTES.city, ROUTES.about, ROUTES.faq, ROUTES.terms, ROUTES.contacts, ROUTES.subscription];
+const PUBLIC_PAGES: string[] = [ROUTES.home, ROUTES.map, ROUTES.city, ROUTES.about, ROUTES.faq, ROUTES.terms, ROUTES.privacy, ROUTES.contacts, ROUTES.subscription];
 export const useGoogleAnalytics = (measurementId: string | undefined) => {
   const { pathname } = useLocation();
   const [consent, setConsent] = useState(hasAnalyticsConsent);

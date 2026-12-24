@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { FaChartBar, FaMapMarkerAlt, FaHistory, FaBookmark, FaCalculator } from 'react-icons/fa';
 import { ROUTES } from '@shared/routes';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
-import { FEATURES_CONFIG } from '@/shared/config/features';
 import StatsCards from './StatsCards/StatsCards';
 import { RequireSubscription } from '@/features/subscription/components/RequireSubscription';
 import WeeklyChart from './WeeklyChart/WeeklyChart';
@@ -29,11 +28,7 @@ export default function StatsOverview({ stats, weeklyActivity, trackedDistricts 
   const handleNavigateToSaved = useCallback(() => navigate(ROUTES.favorites), [navigate]);
   
   const handleNavigateToCompare = useCallback(() => {
-    if (isRealtor) {
-      navigate(ROUTES.comparison);
-    } else if (FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE) {
-      navigate(ROUTES.subscription);
-    }
+    navigate(isRealtor ? ROUTES.comparison : ROUTES.subscription);
   }, [isRealtor, navigate]);
 
   return (

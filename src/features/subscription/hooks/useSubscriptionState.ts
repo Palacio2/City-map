@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchSubscriptionStatus, FREE_PLAN_DATA } from '../api/subscriptionApi';
 import { subscribeToSubscriptionChanges } from '../api/subscriptionRealtime';
+import { PAYMENTS_ENABLED } from '@shared/siteConfig';
 import { isPaidPlan } from '@shared/planRules';
 import type { SubscriptionContextType } from '../types';
 import { normalizeSubscription } from '../utils/subscriptionAccess';
@@ -51,16 +52,18 @@ export const useSubscriptionState = (userId: string | undefined): SubscriptionCo
   }, [userId, updateSubscription]);
 
   return useMemo<SubscriptionContextType>(() => {
-    const isPremium = isPaidPlan(subscription.plan) && !subscription.isExpired;
+    // Without payments a signed-in user has every feature, whatever the billing status says.
+    const openAccess = !PAYMENTS_ENABLED && Boolean(userId);
+    const isPremium = openAccess || (isPaidPlan(subscription.plan) && !subscription.isExpired);
     return {
       subscription,
-      isLoading,
-      hasFeature: (feature: string) => Boolean(subscription.features?.includes(feature)),
+      isLoading: isLoading && !openAccess,
+      hasFeature: (feature: string) => openAccess || Boolean(subscription.features?.includes(feature)),
       isPremium,
-      isRealtor: subscription.plan === 'realtor' && isPremium,
+      isRealtor: openAccess || (subscription.plan === 'realtor' && isPremium),
       isFree: !isPremium,
       updateSubscription,
       getFeatureKeys: () => subscription.features || []
     };
-  }, [subscription, isLoading, updateSubscription]);
+  }, [subscription, isLoading, updateSubscription, userId]);
 };

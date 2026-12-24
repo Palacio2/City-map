@@ -1,21 +1,23 @@
 import { lazy } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
+import { PAYMENTS_ENABLED } from '@shared/siteConfig';
 import { ROUTES } from '@shared/routes';
 import MainLayout from '../layout/MainLayout';
 import PrivateRoute from './PrivateRoute';
 import ProtectedRoute from './ProtectedRoute';
 import AdminRoute from './AdminRoute';
 import { useGoogleAnalytics } from '@/shared/hooks/useGoogleAnalytics';
-import { FEATURES_CONFIG } from '@/shared/config/features';
 
 const DistrictMap = lazy(() => import('@/features/districtMap/pages/DistrictMap'));
 const Contacts = lazy(() => import('@/features/contacts/pages/Contacts'));
 const Subscription = lazy(() => import('@/features/subscription/pages/Subscription'));
+const EarlyAccess = lazy(() => import('@/features/earlyAccess/pages/EarlyAccess'));
 const Login = lazy(() => import('@/features/auth/pages/Login'));
 const Register = lazy(() => import('@/features/auth/pages/Register'));
 const ForgotPassword = lazy(() => import('@/features/auth/pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/features/auth/pages/ResetPassword'));
 const TermsOfService = lazy(() => import('@/pages/terms/TermsOfService'));
+const PrivacyPolicy = lazy(() => import('@/pages/terms/PrivacyPolicy'));
 const About = lazy(() => import('@/pages/about/About'));
 const Payment = lazy(() => import('@/features/payment/pages/Payment'));
 const RegisterSuccess = lazy(() => import('@/features/auth/pages/RegisterSuccess'));
@@ -43,9 +45,8 @@ export default function AppRoutes() {
         <Route path={ROUTES.about} element={<About />} />
         <Route path={ROUTES.faq} element={<FaqPage />} />
         <Route path={ROUTES.terms} element={<TermsOfService />} />
-        {FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE && (
-          <Route path={ROUTES.subscription} element={<Subscription />} />
-        )}
+        <Route path={ROUTES.privacy} element={<PrivacyPolicy />} />
+        <Route path={ROUTES.subscription} element={PAYMENTS_ENABLED ? <Subscription /> : <EarlyAccess />} />
         <Route path={ROUTES.login} element={<Login />} />
         <Route path={ROUTES.register} element={<Register />} />
         <Route path={ROUTES.forgotPassword} element={<ForgotPassword />} />
@@ -88,7 +89,10 @@ export default function AppRoutes() {
         <Route path={ROUTES.profile}>
           <Route index element={<PrivateRoute><ProfilePage /></PrivateRoute>} />
         </Route>
-        <Route path={ROUTES.payment} element={<PrivateRoute><Payment /></PrivateRoute>} />
+        <Route
+          path={ROUTES.payment}
+          element={PAYMENTS_ENABLED ? <PrivateRoute><Payment /></PrivateRoute> : <Navigate to={ROUTES.subscription} replace />}
+        />
         <Route path={ROUTES.paymentSuccess} element={<PaymentSuccess />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

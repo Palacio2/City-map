@@ -61,6 +61,13 @@ async function listUsers({ supabaseAdmin }: AdminAccess) {
   }).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 }
 
+const listSignups = ({ supabaseAdmin }: AdminAccess) => collectPages<any>(async (offset, size) => {
+  const { data, error } = await supabaseAdmin.from('early_access_signups').select('id, email, plan, note, language, created_at')
+    .order('created_at', { ascending: false }).order('id').range(offset, offset + size - 1);
+  if (error || !data) throw new RequestError('Unable to load sign-ups', 503);
+  return data;
+});
+
 async function deleteUser({ supabaseAdmin, user }: AdminAccess, targetUserId: string) {
   // Retain reconciliation links even for locally terminal subscriptions.
   // The database trigger repeats this guard atomically with Auth deletion.
@@ -84,6 +91,16 @@ serveAdmin(async ({ access, body }) => {
   if (action === 'get_all') {
     requireAction(access, 'users');
     return { users: await listUsers(access) };
+  }
+
+  if (action === 'list_signups') {
+    requireAction(access, 'users');
+    return { signups: await listSignups(access) };
+  }
+  if (action === 'delete_signup') {
+    requireAction(access, 'users.delete');
+    await rows(supabaseAdmin.from('early_access_signups').delete().eq('id', payload.id));
+    return { success: true };
   }
 
   await requireManageableTarget(access, targetUserId);

@@ -6,6 +6,7 @@ import TermsOfService from './TermsOfService';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({
   t: (key: string, options?: { date?: string }) => options?.date ?? key, i18n: { language: 'en' },
 }) }));
+vi.mock('@shared/siteConfig', async original => ({ ...await original<object>(), PAYMENTS_ENABLED: true, LEGAL_VERSION: '2025-06-20' }));
 vi.mock('@/shared/seo/SeoMeta', () => ({ default: () => null }));
 
 afterEach(() => vi.unstubAllEnvs());

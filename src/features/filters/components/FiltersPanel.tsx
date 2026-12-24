@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaFilter, FaChevronDown, FaSpinner, FaTrash } from 'react-icons/fa';
-import { FEATURES_CONFIG } from '@/shared/config/features';
 import { useFiltersPanel } from '../hooks/useFiltersPanel';
 import type { FiltersPanelProps } from '../types';
 import FiltersUpgradeBanner from './FiltersUpgradeBanner';
@@ -93,7 +92,7 @@ const FiltersPanel = memo((props: FiltersPanelProps) => {
             />
           ))}
 
-          {(isFree && FEATURES_CONFIG.ENABLE_SUBSCRIPTIONS_PAGE) && <FiltersUpgradeBanner />}
+          {isFree && <FiltersUpgradeBanner />}
         </div>
 
         <div className="shrink-0 p-4 border-t border-borderClient bg-surface flex gap-3 z-10 shadow-[0_-4px_15px_-5px_rgba(0,0,0,0.05)]">

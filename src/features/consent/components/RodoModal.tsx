@@ -37,7 +37,7 @@ export default function RodoModal({ onAccept, onDecline }: RodoModalProps) {
           </div>
         </div>
         <p className="text-xs text-textSecondary/70 mb-6 md:mb-8">
-          {t('rodo.analytics_notice')} <Link to={ROUTES.terms} className="text-accent hover:underline">{t('rodo.terms_link')}</Link>
+          {t('rodo.analytics_notice')} <Link to={ROUTES.privacy} className="text-accent hover:underline">{t('rodo.terms_link')}</Link>
         </p>
         <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full mt-auto">
           <button

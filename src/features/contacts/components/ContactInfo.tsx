@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { FaEnvelope, FaPhone } from 'react-icons/fa';
+import { CONTACTS } from '@shared/siteConfig';
 
 export function ContactInfo() {
   const { t } = useTranslation('db');
-  const email = t('contacts.info.email');
-  const phone = t('contacts.info.phone');
+  const { email, phone } = CONTACTS;
 
   return (
     <div className="flex flex-col gap-8">

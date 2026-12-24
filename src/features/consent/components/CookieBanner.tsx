@@ -19,7 +19,7 @@ export default function CookieBanner() {
           </div>
           <div className="text-[0.95rem] text-textMain leading-relaxed font-medium">
             {t('cookie.text')}{' '}
-            <Link to={ROUTES.terms} className="text-accent underline decoration-accent/40 hover:text-accent-hover transition-colors whitespace-nowrap">
+            <Link to={ROUTES.privacy} className="text-accent underline decoration-accent/40 hover:text-accent-hover transition-colors whitespace-nowrap">
               {t('cookie.link')}
             </Link>
           </div>
