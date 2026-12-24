@@ -1,0 +1,32 @@
+[Unit]
+Description=KVARTAL parser server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kvartal
+Group=kvartal
+# ./data (maps, polygons, logs) is resolved from here.
+WorkingDirectory=/var/lib/kvartal
+EnvironmentFile=/etc/kvartal/parser.env
+ExecStart=/opt/kvartal/node/bin/node /opt/kvartal/current/server/index.js
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=20
+# The machine is shared: the parser gives way to the other services.
+Nice=15
+CPUWeight=20
+IOSchedulingClass=idle
+MemoryHigh=1000M
+MemoryMax=1300M
+OOMScoreAdjust=800
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/kvartal
+
+[Install]
+WantedBy=multi-user.target

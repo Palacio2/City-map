@@ -9,6 +9,11 @@ import { interruptActiveJobs } from './services/parserRunner.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+// Behind nginx on the same machine the server listens on 127.0.0.1 only.
+const HOST = process.env.HOST || '0.0.0.0';
+
+// Only a proxy on this machine may name the visitor's address: the request limits count per address.
+app.set('trust proxy', 'loopback');
 
 app.use(helmet());
 
@@ -51,7 +56,7 @@ app.use((err, req, res, next) => {
     });
 });
 
-const server = app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, HOST, () => {
     logger.info(`🚀 Backend API Parser Server running on port ${PORT}`);
 });
 
