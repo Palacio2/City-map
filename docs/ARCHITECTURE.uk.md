@@ -36,6 +36,7 @@
 | Безкоштовно чи з підписками, контакти, продавець, адреса сайту | `shared/siteConfig.ts` |
 | Ролі та права адміністраторів (сайт, Edge Functions, сервер парсера) | `shared/permissions.ts` |
 | Тарифи, безкоштовні ліміти, статуси підписок, рівні злочинності | `shared/planRules.ts` |
+| Мови сайту | `shared/languages.ts` |
 | Адреси сторінок | `shared/routes.ts` |
 | Ключі сховища браузера | `src/shared/config/constants.ts` |
 | Ціни | лише Stripe; сайт отримує їх через функцію `get-plan-prices` |

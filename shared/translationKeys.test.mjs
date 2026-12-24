@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { LANGUAGES } from './languages.ts';
 import { readFileSync } from 'node:fs';
 import { extractKeys, KEYS_FILE } from '../scripts/extract-keys.mjs';
 
@@ -11,7 +12,7 @@ test('the list of keys used by the code is current (npm run extract-keys)', () =
 });
 test('every key used by the code has a text in all languages', () => {
   const keys = extractKeys().filter(key => !/[._]$/.test(key));
-  for (const language of ['uk', 'en', 'pl']) {
+  for (const language of LANGUAGES) {
     const texts = locale(language);
     assert.deepEqual(keys.filter(key => !texts[key]), [], language);
   }

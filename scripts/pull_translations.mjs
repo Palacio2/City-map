@@ -1,3 +1,4 @@
+import { byLanguage, LANGUAGES } from '../shared/languages.ts';
 import { resolveSupabaseKey } from '../shared/supabaseKeys.ts';
 
 import { createClient } from '@supabase/supabase-js';
@@ -22,21 +23,16 @@ async function pull() {
     else from += limit;
   }
 
-  const bundles = { uk: {}, en: {}, pl: {} };
+  const bundles = byLanguage(() => ({}));
   allData.forEach(item => {
-    if (item.uk) bundles.uk[item.translation_key] = item.uk;
-    if (item.en) bundles.en[item.translation_key] = item.en;
-    if (item.pl) bundles.pl[item.translation_key] = item.pl;
+    for (const language of LANGUAGES) if (item[language]) bundles[language][item.translation_key] = item[language];
   });
 
   if (!fs.existsSync('./public/locales')) fs.mkdirSync('./public/locales', { recursive: true });
   
-  // Write to individual language files
-  fs.writeFileSync('./public/locales/uk.json', JSON.stringify(bundles.uk, null, 2));
-  fs.writeFileSync('./public/locales/en.json', JSON.stringify(bundles.en, null, 2));
-  fs.writeFileSync('./public/locales/pl.json', JSON.stringify(bundles.pl, null, 2));
-  
-  console.log('✅ Переклади збережено в public/locales (uk.json, en.json, pl.json)');
+  for (const language of LANGUAGES) fs.writeFileSync(`./public/locales/${language}.json`, JSON.stringify(bundles[language], null, 2));
+
+  console.log('✅ Переклади збережено в public/locales');
 }
 
 pull();

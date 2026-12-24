@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { ALL_PERMISSIONS, PERMISSION_SECTIONS } from '../../shared/permissions.ts';
+import { LANGUAGES } from '../../shared/languages.ts';
 import { listSourceFiles } from '../../scripts/lib/sourceFiles.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -43,7 +44,7 @@ test('every action is enforced on a server and offered in the panel, and nothing
 });
 
 test('every permission has a label in each language', async () => {
-  for (const language of ['uk', 'en', 'pl']) {
+  for (const language of LANGUAGES) {
     const texts = JSON.parse(await read(`public/locales/${language}.json`));
     const keys = tabs.flatMap(tab => [`admin_roles.desc.${tab.id}`, ...tab.actions.map(id => `admin_roles.actions.${id.replaceAll('.', '_')}`)]);
     assert.deepEqual(keys.filter(key => !texts[key]), [], language);

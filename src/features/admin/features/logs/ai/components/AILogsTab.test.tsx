@@ -86,7 +86,7 @@ describe('AILogsTab Access Control', () => {
     render(<AiLogsTab />);
     
     expect(screen.getByText('test@test.com')).toBeInTheDocument();
-    expect(screen.getByText('admin_ai.tab.type_system')).toBeInTheDocument();
+    expect(screen.getByText('admin_ai.tab.ai_enabled')).toBeInTheDocument();
   });
 
   it('does not claim that AI is active when the status could not be loaded', () => {

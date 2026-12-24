@@ -9,6 +9,7 @@
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
+import { byLanguage } from '../shared/languages.ts';
 import { resolveSupabaseKey } from '../shared/supabaseKeys.ts';
 import { extractKeys } from './extract-keys.mjs';
 
@@ -53,7 +54,7 @@ console.log(`Missing in the database (${missing.length}):`, missing);
 console.log(`Unused in the code (${unused.length}):`, unused);
 if (!apply) console.log('Nothing was changed. Add --apply to write to the database.');
 else {
-  await inBatches(missing, keys => table().insert(keys.map(translation_key => ({ translation_key, uk: '', en: '', pl: '' }))));
+  await inBatches(missing, keys => table().insert(keys.map(translation_key => ({ translation_key, ...byLanguage(() => '') }))));
   if (deleteUnused) await inBatches(unused, keys => table().delete().in('translation_key', keys));
   console.log(`Added ${missing.length}, deleted ${deleteUnused ? unused.length : 0}.`);
 }

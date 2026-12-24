@@ -1,7 +1,7 @@
+import { DEFAULT_LANGUAGE, isLanguage } from '../../../shared/languages.ts';
 import { PAID_PLANS, isPaidPlan } from '../../../shared/planRules.ts';
 import { RequestError } from '../_shared/request.ts';
 
-const LANGUAGES = ['uk', 'en', 'pl'];
 const MAX_NOTE = 1000;
 
 export function earlyAccessRequest(body: Record<string, unknown>) {
@@ -14,7 +14,7 @@ export function earlyAccessRequest(body: Record<string, unknown>) {
     email,
     plan: isPaidPlan(body.plan) ? body.plan : null,
     note: typeof body.note === 'string' && body.note.trim() ? body.note.trim() : null,
-    language: LANGUAGES.includes(String(body.language)) ? String(body.language) : 'uk',
+    language: isLanguage(body.language) ? body.language : DEFAULT_LANGUAGE,
     // A field hidden from people; only automatic form fillers complete it.
     isBot: typeof body.website === 'string' && body.website !== '',
   };

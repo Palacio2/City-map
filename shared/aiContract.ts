@@ -1,9 +1,11 @@
+import { DEFAULT_LANGUAGE, isLanguage, type Language } from './languages.ts';
+
 export const AI_LIMITS = { messageChars: 4000, contextChars: 200, historyMessages: 20, historyChars: 16000, responseChars: 16000, outputTokens: 4096, hourlyRequests: 30, dailyRequests: 100 } as const;
 export interface AiChatRequest {
   message: string;
   history: { role: 'user' | 'assistant'; content: string }[];
   context: { city: string; budget: string; purpose: string } | null;
-  language: 'uk' | 'en' | 'pl';
+  language: Language;
 }
 export function parseAiRequest(value: Record<string, unknown>): AiChatRequest {
   if (typeof value.message !== 'string' || !value.message.trim() || value.message.length > AI_LIMITS.messageChars) throw new Error('Invalid message');
@@ -27,7 +29,7 @@ export function parseAiRequest(value: Record<string, unknown>): AiChatRequest {
     if (['city', 'budget', 'purpose'].some(key => typeof data[key] !== 'string' || (data[key] as string).length > AI_LIMITS.contextChars)) throw new Error('Invalid context');
     context = { city: data.city as string, budget: data.budget as string, purpose: data.purpose as string };
   }
-  const language = value.language ?? 'uk';
-  if (!['uk', 'en', 'pl'].includes(String(language))) throw new Error('Invalid language');
-  return { message: value.message.trim(), history: messages, context, language: language as AiChatRequest['language'] };
+  const language = value.language ?? DEFAULT_LANGUAGE;
+  if (!isLanguage(language)) throw new Error('Invalid language');
+  return { message: value.message.trim(), history: messages, context, language };
 }

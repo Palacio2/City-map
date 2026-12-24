@@ -39,15 +39,11 @@ export const useCommentsColumns = ({ usersMap, handleToggleHide, handleDelete }:
       render: (c) => {
         const authorInfo = usersMap[c.user_id];
         const authorDisplay = authorInfo?.email || t('admin_comments.tab.anonymous');
-        const name = c.full_name || authorDisplay.split('@')[0];
+        const name = authorDisplay.split('@')[0];
         return (
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-surface border border-border flex items-center justify-center text-textMuted text-sm shrink-0 overflow-hidden shadow-xs">
-              {c.avatar_url ? (
-                <img src={c.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
-              ) : (
-                <FaUserCircle className="text-textMuted/60" />
-              )}
+              <FaUserCircle className="text-textMuted/60" />
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-bold text-textMain text-xs truncate">{name}</span>
@@ -63,7 +59,7 @@ export const useCommentsColumns = ({ usersMap, handleToggleHide, handleDelete }:
       header: t('admin_comments.tab.col_rating'),
       render: (c) => (
         <span className="inline-flex items-center gap-1.5 bg-amber-500/10 text-amber-600 border border-amber-500/20 px-2.5 py-1 rounded-lg text-xs font-mono font-bold">
-          {c.rating || 5} <FaStar className="text-[10px] mb-0.5" />
+          {c.rating ?? '—'} <FaStar className="text-[10px] mb-0.5" />
         </span>
       )
     },

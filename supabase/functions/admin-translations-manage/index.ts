@@ -1,18 +1,18 @@
 import { requireAction } from '../../../shared/authorization.ts';
+import { isLanguage, type Language } from '../../../shared/languages.ts';
 import { objectValue, requiredId, rows, serveAdmin } from '../_shared/admin.ts';
 import { collectPages } from '../_shared/pagination.ts';
 import { RequestError } from '../_shared/request.ts';
 
 const MAX_DELETE = 999;
-const LANGUAGES = ['uk', 'pl', 'en'];
 
 /** Only the texts can be written: an update must not rename a key or touch service columns. */
 function texts(value: unknown) {
   const entries = Object.entries(objectValue(value, 'translation')).filter(([key]) => key !== 'translation_key');
-  if (!entries.length || entries.some(([key, text]) => !LANGUAGES.includes(key) || (text !== null && typeof text !== 'string'))) {
+  if (!entries.length || entries.some(([key, text]) => !isLanguage(key) || (text !== null && typeof text !== 'string'))) {
     throw new RequestError('Invalid translation');
   }
-  return Object.fromEntries(entries) as { uk?: string | null; pl?: string | null; en?: string | null };
+  return Object.fromEntries(entries) as Partial<Record<Language, string | null>>;
 }
 function translationKey(value: unknown) {
   if (typeof value !== 'string' || !/^\S{1,200}$/.test(value)) throw new RequestError('Invalid translation key');

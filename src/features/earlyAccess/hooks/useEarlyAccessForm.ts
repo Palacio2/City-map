@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
+import { DEFAULT_LANGUAGE } from '@shared/languages';
 import type { PaidPlan } from '@shared/planRules';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { joinEarlyAccess } from '../api/earlyAccessApi';
@@ -22,7 +23,7 @@ export const useEarlyAccessForm = () => {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!consent || isPending) return;
-    mutate({ email, plan, note, website, language: i18n.resolvedLanguage ?? 'uk' });
+    mutate({ email, plan, note, website, language: i18n.resolvedLanguage ?? DEFAULT_LANGUAGE });
   };
 
   return {

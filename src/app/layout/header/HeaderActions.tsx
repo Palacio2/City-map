@@ -2,7 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { FaSun, FaMoon, FaHeart, FaGlobe } from 'react-icons/fa';
 import { ROUTES } from '@shared/routes';
 import { useLanguageDropdown } from './hooks/useLanguageDropdown';
-import { ICON_BUTTON_CLASS, SUPPORTED_LANGUAGES } from './config';
+import { LANGUAGES } from '@shared/languages';
+import { ICON_BUTTON_CLASS } from './config';
 import type { HeaderActionsProps } from './types';
 
 const DESKTOP = {
@@ -52,7 +53,7 @@ export default function HeaderActions({
         </button>
         {showLanguageDropdown && (
           <div className={`absolute bg-surface border border-borderClient rounded-xl p-2 flex flex-col animate-fadeIn ${style.menu}`}>
-            {SUPPORTED_LANGUAGES.map(lang => (
+            {LANGUAGES.map(lang => (
               <button key={lang} type="button" lang={lang} onClick={() => changeLanguage(lang)} className={`px-4 font-medium bg-transparent border-none text-textMain rounded-lg hover:bg-accent/10 hover:text-accent transition-colors cursor-pointer ${style.menuItem}`}>
                 {t(`header.lang_${lang}`)}
               </button>

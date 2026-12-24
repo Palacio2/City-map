@@ -1,4 +1,3 @@
-import { useState, useMemo } from 'react';
 import { FaRobot, FaPowerOff, FaSyncAlt } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import DataTable from '@/features/admin/core/ui/DataTable';
@@ -12,22 +11,9 @@ export default function AiLogsTab() {
     const { t } = useTranslation('db');
     const { canDo } = useActionGuard();
     const canManageAi = canDo('ai.toggle');
-    const [activeFilter, setActiveFilter] = useState<'all' | 'system' | 'chat'>('all');
     const { aiEnabled, logs, loading, isError, saving, toggleAi, fetchData } = useAiLogs(canManageAi);
 
-    const filteredLogs = useMemo(() => {
-        if (activeFilter === 'all') return logs;
-        return logs.filter((log) => log.log_type === activeFilter);
-    }, [logs, activeFilter]);
-
     const columns = useAiLogsColumns();
-
-    const getFilterClass = (filterName: 'all' | 'system' | 'chat') => 
-        `px-2.5 py-1 rounded-sm text-xs font-medium transition-colors ${
-            activeFilter === filterName 
-                ? 'bg-primary text-onAccent shadow-subtle' 
-                : 'text-textMuted hover:text-textMain'
-        }`;
 
     if (loading && logs.length === 0) {
         return (
@@ -80,18 +66,8 @@ export default function AiLogsTab() {
 
             
             <div className="bg-surface rounded-xl border border-border shadow-subtle overflow-hidden flex flex-col">
-                <div className="p-3 border-b border-border bg-main/40 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-                    <div className="flex gap-1 bg-surface p-1 rounded-lg border border-border">
-                        <button className={getFilterClass('all')} onClick={() => setActiveFilter('all')}>
-                            {t('admin_ai.tab.filter_all')}
-                        </button>
-                        <button className={getFilterClass('system')} onClick={() => setActiveFilter('system')}>
-                            {t('admin_ai.tab.filter_system')}
-                        </button>
-                        <button className={getFilterClass('chat')} onClick={() => setActiveFilter('chat')}>
-                            {t('admin_ai.tab.filter_chat')}
-                        </button>
-                    </div>
+                <div className="p-3 border-b border-border bg-main/40 flex justify-between items-center gap-3">
+                    <h3 className="m-0 text-sm font-semibold text-textMain">{t('admin_ai.tab.history_title')}</h3>
 
                     <button
                         onClick={() => fetchData()}
@@ -104,7 +80,7 @@ export default function AiLogsTab() {
 
                 <DataTable
                     columns={columns}
-                    data={filteredLogs}
+                    data={logs}
                     emptyMessage={isError ? t('common.error') : t('admin_ai.tab.empty_history')}
                 />
             </div>

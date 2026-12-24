@@ -97,12 +97,9 @@ export interface NotificationItem {
 export interface AiLogItem {
     id: string;
     created_at?: string | null;
-    log_type?: 'system' | 'chat' | string | null;
     user_id?: string | null;
     user_email?: string | null;
     system_action?: string | null;
-    prompt?: string | null;
-    response?: string | null;
 }
 
 export interface AuditLogItem {

@@ -2,6 +2,7 @@ import { serveJson } from '../_shared/http.ts';
 import { getDistrictDataClient, getFieldsConfig, getUserAccess, requireUser } from '../_shared/security.ts';
 import { districtToolFilters, districtToolData, rankDistricts } from './districtTool.ts';
 import { AI_LIMITS, parseAiRequest } from '../../../shared/aiContract.ts';
+import type { Language } from '../../../shared/languages.ts';
 import { readJsonObject, RequestError } from '../_shared/request.ts';
 import { runChat } from './model.ts';
 
@@ -9,7 +10,7 @@ const NOTICES = {
   uk: { disabled: 'Адміністратор тимчасово вимкнув AI-помічника.', blocked: 'Я не можу відповісти на це запитання. Спробуйте запитати про райони чи нерухомість.', truncated: 'Відповідь скорочено. Попросіть продовжити або поставте вужче запитання.' },
   en: { disabled: 'The administrator has temporarily switched off the AI assistant.', blocked: 'I cannot answer this question. Try asking about districts or real estate.', truncated: 'The answer was cut short. Ask me to continue or ask a narrower question.' },
   pl: { disabled: 'Administrator tymczasowo wyłączył asystenta AI.', blocked: 'Nie mogę odpowiedzieć na to pytanie. Zapytaj o dzielnice lub nieruchomości.', truncated: 'Odpowiedź została skrócona. Poproś o kontynuację lub zadaj węższe pytanie.' },
-} as const;
+} satisfies Record<Language, Record<'disabled' | 'blocked' | 'truncated', string>>;
 
 serveJson(async req => {
   const { user } = await requireUser(req);
