@@ -1,4 +1,4 @@
-import { districtToolFilters, districtToolData } from '../functions/gemini-chat/districtTool.ts';
+import { districtToolFilters, districtToolData, rankDistricts } from '../functions/gemini-chat/districtTool.ts';
 import type { FieldRule } from '../functions/_shared/fieldAccess.ts';
 const fields: FieldRule[] = [
   { field_code: 'average_rent_price', is_active: true, is_premium: true, is_realtor_only: false },
@@ -28,4 +28,13 @@ Deno.test('AI tool only sends entitled fields to the model, for object and array
     if (output.includes('777') || output.includes('999') || !output.includes('metro_stations_count')) throw new Error('Leaked fields');
     if (!JSON.stringify(districtToolData(rows, fields, premium)).includes('777')) throw new Error('Missing entitled data');
   }
+});
+Deno.test('AI gets the best matches in a stable order, whatever the order of rows', () => {
+  const rows = [['C', 900, 5], ['A', 700, 9], ['B', 700, 1]].map(([name, average_rent_price, safety_rating]) =>
+    ({ name, cities: null, district_filter_data: { average_rent_price, safety_rating } }));
+  const names = (filters: { column: string; operator: string }[], input = rows) => rankDistricts(input as never, filters).districts.map(row => row.name).join('');
+  const cheap = [{ column: 'average_rent_price', operator: 'lte' }];
+  if (names(cheap) !== 'ABC' || names(cheap, rows.toReversed()) !== 'ABC') throw new Error('Unstable order');
+  if (names([{ column: 'metro_stations_count', operator: 'gt' }, { column: 'safety_rating', operator: 'gte' }]) !== 'ACB') throw new Error('Not the safest first');
+  if (names([]) !== 'ACB') throw new Error('Not the best rated first');
 });

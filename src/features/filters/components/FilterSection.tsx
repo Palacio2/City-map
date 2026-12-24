@@ -1,7 +1,7 @@
 import { memo, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaChevronDown } from 'react-icons/fa';
-import { isFilterActive } from '../utils/filterLogic';
+import { isFilterActive } from '@shared/planRules';
 import type { FilterSectionProps } from '../types';
 import FilterInput from './FilterInput';
 

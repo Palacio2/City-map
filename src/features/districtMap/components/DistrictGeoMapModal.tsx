@@ -10,7 +10,7 @@ import Loader from '@/shared/ui/Loader';
 import { useGeoMapData } from '../hooks/useGeoMapData';
 import type { DistrictGeoMapModalProps } from '../types/geo';
 import { GeoMapSidebar } from './GeoMapSidebar';
-import { LoadError } from './LoadError';
+import { LoadError } from '@/shared/ui/LoadError';
 import { MapMarkers } from './MapMarkers';
 import { MapUpdater } from './MapUpdater';
 

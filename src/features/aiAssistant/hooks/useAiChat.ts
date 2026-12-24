@@ -1,7 +1,16 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { EdgeError } from '@/shared/api/edgeClient';
 import { aiApi } from '../api/aiApi';
 import { AI_LIMITS } from '../../../../shared/aiContract';
-import type { AiMessage, AiPreferences } from '../types';
+import type { AiChatError, AiMessage, AiPreferences } from '../types';
+
+/** Tells the person whether to wait, to come back later or simply to try again. */
+function chatError(error: unknown): AiChatError {
+  const status = error instanceof EdgeError ? error.status : null;
+  if (status === 429) return 'limit';
+  if (status === 401 || status === 403) return 'access';
+  return status === 503 ? 'unavailable' : 'failed';
+}
 
 // Only completed turns belong in the next request's history.
 function boundedHistory(messages: AiMessage[]) {
@@ -16,7 +25,7 @@ function boundedHistory(messages: AiMessage[]) {
 export const useAiChat = (preferences: AiPreferences | null) => {
   const [messages, setMessages] = useState<AiMessage[]>([]);
   const [isTyping, setIsTyping] = useState(false);
-  const [isError, setIsError] = useState(false);
+  const [error, setError] = useState<AiChatError | null>(null);
   const transcript = useRef<AiMessage[]>([]);
   const generation = useRef(0);
   const busy = useRef(false);
@@ -26,10 +35,10 @@ export const useAiChat = (preferences: AiPreferences | null) => {
   const sendMessage = useCallback(async (text: string) => {
     const content = text.trim();
     if (!content || busy.current) return;
-    if (content.length > AI_LIMITS.messageChars) { setIsError(true); return; }
+    if (content.length > AI_LIMITS.messageChars) { setError('too_long'); return; }
     busy.current = true;
     setIsTyping(true);
-    setIsError(false);
+    setError(null);
     const requestGeneration = generation.current;
     const history = boundedHistory(transcript.current);
     const userMessage: AiMessage = { id: crypto.randomUUID(), role: 'user', content, timestamp: Date.now() };
@@ -40,10 +49,10 @@ export const useAiChat = (preferences: AiPreferences | null) => {
       const assistant: AiMessage = { id: crypto.randomUUID(), role: 'assistant', content: reply, timestamp: Date.now() };
       transcript.current = boundedHistory([...transcript.current, userMessage, assistant]);
       setMessages(transcript.current);
-    } catch {
+    } catch (reason) {
       if (generation.current !== requestGeneration) return;
       setMessages(transcript.current);
-      setIsError(true);
+      setError(chatError(reason));
     } finally {
       if (generation.current === requestGeneration) {
         busy.current = false;
@@ -58,7 +67,7 @@ export const useAiChat = (preferences: AiPreferences | null) => {
     transcript.current = [];
     setMessages([]);
     setIsTyping(false);
-    setIsError(false);
+    setError(null);
   }, []);
-  return { messages, isTyping, isError, sendMessage, clearChat, messagesEndRef };
+  return { messages, isTyping, error, sendMessage, clearChat, messagesEndRef };
 };

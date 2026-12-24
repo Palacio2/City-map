@@ -1,21 +1,15 @@
-import { supabase } from '@/shared/api/supabaseClient';
+import { z } from 'zod';
+import { callEdge } from '@/shared/api/edgeClient';
 import type { Country, City, PopularCityItem } from '../types';
 
 const EDGE_FUNCTION_NAME = 'cityCountrySelect';
 
-interface RawLocationItem {
-  name: string;
-  is_available?: boolean;
-}
+const LocationsSchema = z.array(z.object({ name: z.string(), is_available: z.boolean().optional() }));
+const readLocations = async (path: string) =>
+  LocationsSchema.parse(await callEdge(`${EDGE_FUNCTION_NAME}/${path}`, { method: 'GET' }));
 
 export const fetchCountries = async (): Promise<Country[]> => {
-  const { data, error } = await supabase.functions.invoke(`${EDGE_FUNCTION_NAME}/countries`, {
-    method: 'GET',
-  });
-
-  if (error) throw new Error(error.message);
-
-  return (data || []).map((item: RawLocationItem) => ({
+  return (await readLocations('countries')).map(item => ({
     value: item.name,
     label: item.name,
     is_available: item.is_available,
@@ -25,15 +19,7 @@ export const fetchCountries = async (): Promise<Country[]> => {
 export const fetchCitiesByCountry = async (country: string): Promise<City[]> => {
   if (!country) return [];
 
-  const encodedName = encodeURIComponent(country);
-  
-  const { data, error } = await supabase.functions.invoke(`${EDGE_FUNCTION_NAME}/cities/${encodedName}`, {
-    method: 'GET',
-  });
-
-  if (error) throw new Error(error.message);
-
-  return (data || []).map((item: RawLocationItem) => ({
+  return (await readLocations(`cities/${encodeURIComponent(country)}`)).map(item => ({
     value: item.name,
     name: item.name,
     is_available: item.is_available,
@@ -45,13 +31,8 @@ export const fetchPopularCities = async (country?: string): Promise<PopularCityI
     ? `${EDGE_FUNCTION_NAME}/popular-cities/${encodeURIComponent(country)}`
     : `${EDGE_FUNCTION_NAME}/popular-cities`;
 
-  const { data, error } = await supabase.functions.invoke(endpoint, {
-    method: 'GET',
-  });
-
-  if (error) throw new Error(error.message);
-
-  return (data || []).map((item: Record<string, unknown>) => ({
+  const cities = z.array(z.record(z.string(), z.unknown())).parse(await callEdge(endpoint, { method: 'GET' }));
+  return cities.map(item => ({
     id: String(item.id || `${item.country}_${item.city}`),
     city: String(item.city),
     country: String(item.country),

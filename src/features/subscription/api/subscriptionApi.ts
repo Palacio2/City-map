@@ -1,3 +1,4 @@
+import { callEdge } from '@/shared/api/edgeClient';
 import { supabase } from '@/shared/api/supabaseClient';
 import { normalizeSubscription } from '../utils/subscriptionAccess';
 import type { SubscriptionData } from '../types';
@@ -10,9 +11,7 @@ export const fetchSubscriptionStatus = async (): Promise<SubscriptionData> => {
   if (sessionError) throw sessionError;
   if (!session) return FREE_PLAN_DATA;
 
-  const { data, error } = await supabase.functions.invoke('get-subscription-status');
-  if (error) throw error;
-  if (!data || data.error) throw new Error('Subscription status unavailable');
-
+  const data = await callEdge('get-subscription-status');
+  if (!data || typeof data !== 'object') throw new Error('Subscription status unavailable');
   return normalizeSubscription(data);
 };

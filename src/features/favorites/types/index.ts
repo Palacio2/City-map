@@ -18,8 +18,3 @@ export interface FavoriteDistrictCardProps {
   readonly onRemove: (id: string | number) => void;
 }
 
-export interface CategoryScore {
-  key: string;
-  icon: string;
-  rating: number;
-}

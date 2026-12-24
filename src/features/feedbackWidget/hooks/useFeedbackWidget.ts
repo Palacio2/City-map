@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
+import { isTooManyRequests } from '@/shared/api/edgeClient';
 import { useScreenshot } from '@/shared/hooks/useScreenshot';
 import { feedbackApi } from '../api/feedbackApi';
 import { useFeedbackHint } from './useFeedbackHint';
@@ -51,8 +52,8 @@ export const useFeedbackWidget = () => {
       setSent(true);
       setErrorMsg('');
     },
-    onError: () => {
-      setErrorMsg(t('feedback.errors.submit_failed'));
+    onError: error => {
+      setErrorMsg(t(isTooManyRequests(error) ? 'common.too_many_requests' : 'feedback.errors.submit_failed'));
     }
   });
 

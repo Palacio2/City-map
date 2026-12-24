@@ -1,7 +1,7 @@
 import { useState, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DistrictCardProps } from '../types';
-import { getAverageRating, getCardStats, getRatingTextClass } from '../utils/cardStats';
+import { getAverageRating, getCardStats, getRatingTextClass } from '@/shared/utils/districtRatings';
 import { CategoryIcon } from './CategoryIcon';
 
 export const DistrictCard = memo(({ district, onClick, isPriority = false }: DistrictCardProps) => {

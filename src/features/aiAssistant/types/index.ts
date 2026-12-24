@@ -24,3 +24,5 @@ export interface AiAssistantModalProps {
   readonly onClose: () => void;
   readonly onSave: (preferences: AiPreferences) => void;
 }
+
+export type AiChatError = 'limit' | 'access' | 'unavailable' | 'too_long' | 'failed';

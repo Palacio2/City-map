@@ -12,7 +12,7 @@ interface ContactFormProps {
 export function ContactForm({ contactForm }: ContactFormProps) {
   const { t } = useTranslation('db');
   const {
-    form, consent, setConsent, status, canSubmit, captchaAttempt, hasError,
+    form, consent, setConsent, status, canSubmit, captchaAttempt, errorKey,
     handleChange, handleSubmit, handleCaptchaToken, handleCaptchaError
   } = contactForm;
 
@@ -96,9 +96,9 @@ export function ContactForm({ contactForm }: ContactFormProps) {
         </label>
       </div>
 
-      {hasError && (
+      {errorKey && (
         <div className="p-4 rounded-2xl bg-danger/10 text-danger border border-danger/20 font-medium text-center animate-popIn text-sm">
-          {t('contacts.errors.generic')}
+          {t(errorKey)}
         </div>
       )}
 

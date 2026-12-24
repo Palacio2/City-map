@@ -72,6 +72,20 @@ it('logout removes private data and does not pretend success when the SDK reject
   await screen.findByText('guest'); expect(screen.queryByText('profile-A')).not.toBeInTheDocument();
 });
 
+it('keeps private browser data while the connection is down, and removes it for the next account', async () => {
+  window.localStorage.setItem('sb-project-auth-token', 'expired');
+  mount(); await screen.findByText('profile-A');
+  window.localStorage.setItem('draft_district_1', 'unsaved');
+  act(() => { listener('INITIAL_SESSION', null); });
+  await screen.findByText('guest');
+  expect(window.localStorage.getItem('draft_district_1')).toBe('unsaved');
+  act(() => { listener('TOKEN_REFRESHED', session('A')); });
+  await screen.findByText('profile-A');
+  expect(window.localStorage.getItem('draft_district_1')).toBe('unsaved');
+  act(() => { listener('SIGNED_IN', session('B')); });
+  expect(window.localStorage.getItem('draft_district_1')).toBeNull();
+});
+
 it('a late initial session lookup cannot restore a signed-out account', async () => {
   let resolve!: (value: unknown) => void;
   sdk.getSession.mockReturnValue(new Promise(done => { resolve = done; }));

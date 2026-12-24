@@ -11,14 +11,14 @@ export const useAiLogs = (canManageAi: boolean) => {
     const { currentAdmin } = useAdmin();
     const queryClient = useQueryClient();
 
-    const { data: logs = [], isLoading: loading, isLoadingError: isError, refetch } = useQuery({
+    const { data, isLoading: loading, isLoadingError: isError, refetch } = useQuery({
         queryKey: adminQueryKeys.aiLogs,
         queryFn: () => adminLogsApi.getAiLogs(),
         refetchInterval: 30000
     });
 
-    const systemLog = logs.find(l => l.log_type === 'system');
-    const aiEnabled = systemLog ? systemLog.system_action === 'enabled_ai' : true;
+    const logs = data?.logs ?? [];
+    const aiEnabled = data?.enabled ?? true;
 
     const toggleMutation = useMutation({
         mutationFn: async () => {
@@ -26,9 +26,6 @@ export const useAiLogs = (canManageAi: boolean) => {
 
             const newAction = aiEnabled ? 'disabled_ai' : 'enabled_ai';
             await adminLogsApi.insertAiLog({
-                user_id: currentAdmin.id,
-                user_email: currentAdmin.email,
-                log_type: 'system',
                 system_action: newAction
             });
         },

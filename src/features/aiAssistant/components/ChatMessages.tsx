@@ -2,16 +2,24 @@ import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaExclamationCircle } from 'react-icons/fa';
 import ReactMarkdown from 'react-markdown';
-import type { AiMessage } from '../types';
+import type { AiChatError, AiMessage } from '../types';
+
+const ERROR_TEXTS: Record<AiChatError, string> = {
+  limit: 'ia.assistant.sidebar.error_limit',
+  access: 'ia.assistant.sidebar.error_access',
+  unavailable: 'ia.assistant.sidebar.error_unavailable',
+  too_long: 'ia.assistant.sidebar.error_too_long',
+  failed: 'ia.assistant.sidebar.error_msg',
+};
 
 interface ChatMessagesProps {
   readonly messages: AiMessage[];
   readonly isTyping: boolean;
-  readonly isError: boolean;
+  readonly error: AiChatError | null;
   readonly endRef: RefObject<HTMLDivElement>;
 }
 
-export default function ChatMessages({ messages, isTyping, isError, endRef }: ChatMessagesProps) {
+export default function ChatMessages({ messages, isTyping, error, endRef }: ChatMessagesProps) {
   const { t } = useTranslation('db');
 
   return (
@@ -44,10 +52,10 @@ export default function ChatMessages({ messages, isTyping, isError, endRef }: Ch
           </div>
         </div>
       )}
-      {isError && (
-        <div className="flex items-center gap-2 text-danger bg-danger/10 p-3 rounded-lg text-sm">
+      {error && (
+        <div role="alert" className="flex items-center gap-2 text-danger bg-danger/10 p-3 rounded-lg text-sm">
           <FaExclamationCircle />
-          {t('ia.assistant.sidebar.error_msg')}
+          {t(ERROR_TEXTS[error])}
         </div>
       )}
       <div ref={endRef} />

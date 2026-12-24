@@ -5,7 +5,7 @@ const filters = [
   ['max_sale_sqm', 'average_sale_price_sqm', 'lte'],
   ['min_safety', 'safety_rating', 'gte'],
   ['min_transport', 'transport_rating', 'gte'],
-  ['min_ecology', 'social_rating', 'gte'],
+  ['min_social', 'social_rating', 'gte'],
   ['needs_metro', 'metro_stations_count', 'gt'],
   ['needs_parks', 'parks_count', 'gt'],
 ] as const;
@@ -35,4 +35,21 @@ export function districtToolData(rows: Record<string, any>[], fields: FieldRule[
     const raw = Array.isArray(row.district_filter_data) ? row.district_filter_data[0] : row.district_filter_data;
     return { name: row.name, cities: row.cities, district_filter_data: visibleFields(raw ?? {}, fields, access) };
   });
+}
+
+type ToolDistrict = ReturnType<typeof districtToolData>[number];
+
+/** The same request always gives the same districts: cheapest or highest rated first, then by name. */
+export function rankDistricts(districts: ToolDistrict[], filters: { column: string; operator: string }[]) {
+  const main = filters.find(filter => filter.operator !== 'gt');
+  const value = ({ district_filter_data: data }: ToolDistrict) => {
+    if (main) return Number(data[main.column]) || 0;
+    const ratings = Object.entries(data).filter(([key, rating]) => key.endsWith('_rating') && Number(rating) > 0).map(([, rating]) => Number(rating));
+    return ratings.length ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : 0;
+  };
+  const direction = main?.operator === 'lte' ? 1 : -1;
+  return {
+    sortedBy: main ? `${main.column} (${direction === 1 ? 'ascending' : 'descending'})` : 'average of the ratings (descending)',
+    districts: [...districts].sort((a, b) => (value(a) - value(b)) * direction || String(a.name).localeCompare(String(b.name))),
+  };
 }

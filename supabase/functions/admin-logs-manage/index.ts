@@ -21,17 +21,25 @@ serveAdmin(async ({ req, access, body: { action, limit = 100, selectedDate, log 
       }
       return { data: await rows(query) };
     }
-    case 'get_ai_logs':
+    case 'get_ai_logs': {
       requireAction(access, 'ai');
-      return { data: await rows(supabaseAdmin.from('ai_system_logs').select('*').order('created_at', { ascending: false }).limit(Number(limit))) };
+      const [logs, settings] = await Promise.all([
+        rows(supabaseAdmin.from('ai_system_logs').select('*').order('created_at', { ascending: false }).limit(Number(limit))),
+        rows(supabaseAdmin.from('ai_settings').select('enabled')),
+      ]);
+      return { data: { logs, enabled: settings?.[0]?.enabled === true } };
+    }
     case 'insert_ai_log': {
       requireAction(access, 'ai.toggle');
       const { system_action } = objectValue(log, 'log');
       if (typeof system_action !== 'string' || system_action.length > 1000) throw new RequestError('Invalid system action');
-      // gemini-chat and the admin panel read the latest 'system' row as the AI switch.
-      const logType = ['enabled_ai', 'disabled_ai'].includes(system_action) ? 'system' : 'client_event';
+      if (['enabled_ai', 'disabled_ai'].includes(system_action)) {
+        // Changes the setting that gemini-chat reads and writes the log line together with it.
+        await rows(supabaseAdmin.rpc('set_ai_enabled', { p_actor: user.id, p_enabled: system_action === 'enabled_ai' }));
+        break;
+      }
       await rows(supabaseAdmin.from('ai_system_logs')
-        .insert([{ log_type: logType, system_action, user_id: user.id, user_email: user.email }]));
+        .insert([{ log_type: 'client_event', system_action, user_id: user.id, user_email: user.email }]));
       break;
     }
     case 'insert_client_event': {

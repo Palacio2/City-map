@@ -10,7 +10,7 @@ import type { AiSidebarProps } from '../types';
 
 export default function AiSidebar({ isOpen, preferences, onClose, onOpenSettings, onClearPreferences }: AiSidebarProps) {
   const { t } = useTranslation('db');
-  const { messages, isTyping, isError, sendMessage, clearChat, messagesEndRef } = useAiChat(preferences);
+  const { messages, isTyping, error, sendMessage, clearChat, messagesEndRef } = useAiChat(preferences);
   const [input, setInput] = useState('');
 
   useBodyScrollLock(isOpen);
@@ -76,7 +76,7 @@ export default function AiSidebar({ isOpen, preferences, onClose, onOpenSettings
           </div>
         </header>
 
-        <ChatMessages messages={messages} isTyping={isTyping} isError={isError} endRef={messagesEndRef} />
+        <ChatMessages messages={messages} isTyping={isTyping} error={error} endRef={messagesEndRef} />
 
         <form onSubmit={handleSubmit} className="p-4 border-t border-borderClient bg-body/50">
           <div className="relative flex items-center">

@@ -6,7 +6,7 @@ import AppRoutes from './Routes';
 
 const state = vi.hoisted(() => ({
   auth: { isAuthenticated: false, isLoading: false, user: null },
-  subscription: { isLoading: false, isPremium: false, isRealtor: false },
+  subscription: { isLoading: false, isPremium: false, isRealtor: false, subscription: { billingUnavailable: false }, updateSubscription: vi.fn() },
 }));
 vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => state.auth }));
 vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => state.subscription }));
@@ -40,6 +40,7 @@ beforeEach(() => {
   state.auth.isAuthenticated = false;
   state.auth.isLoading = false;
   state.subscription.isLoading = false;
+  state.subscription.subscription.billingUnavailable = false;
   state.subscription.isPremium = false;
   state.subscription.isRealtor = false;
 });
@@ -56,6 +57,14 @@ describe('application routes on React Router 7', () => {
   it('redirects guests to login and preserves their destination', async () => {
     visit('/payment');
     expect(await screen.findByText('Login from /payment')).toBeInTheDocument();
+  });
+  it('offers a retry instead of the price list when the plan could not be read', async () => {
+    state.auth.isAuthenticated = true;
+    state.subscription.subscription.billingUnavailable = true;
+    visit('/favorites');
+    fireEvent.click(await screen.findByText('district.actions.retry'));
+    expect(state.subscription.updateSubscription).toHaveBeenCalledOnce();
+    expect(screen.queryByText('Subscription content')).toBeNull();
   });
   it('allows authenticated profile access', async () => {
     state.auth.isAuthenticated = true;

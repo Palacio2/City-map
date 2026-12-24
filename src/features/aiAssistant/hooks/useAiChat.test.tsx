@@ -2,7 +2,9 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAiChat } from './useAiChat';
 import { aiApi } from '../api/aiApi';
+import { EdgeError } from '@/shared/api/edgeClient';
 
+vi.mock('@/shared/api/supabaseClient', () => ({ supabase: {} }));
 vi.mock('../api/aiApi', () => ({ aiApi: { chat: vi.fn() } }));
 const chat = vi.mocked(aiApi.chat);
 beforeEach(() => chat.mockReset());
@@ -26,10 +28,19 @@ describe('AI conversation request isolation', () => {
     chat.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce('Recovered');
     const { result } = renderHook(() => useAiChat(null));
     await act(async () => { await result.current.sendMessage('Failed'); });
-    expect(result.current.isError).toBe(true);
+    expect(result.current.error).toBe('failed');
     await act(async () => { await result.current.sendMessage('Retry'); });
     expect(chat.mock.calls[1][1]).toEqual([]);
     expect(result.current.messages.map(row => row.content)).toEqual(['Retry', 'Recovered']);
+  });
+
+  it('tells a used-up limit and a switched-off service from an ordinary failure', async () => {
+    const { result } = renderHook(() => useAiChat(null));
+    for (const [status, expected] of [[429, 'limit'], [403, 'access'], [503, 'unavailable'], [500, 'failed']] as const) {
+      chat.mockRejectedValueOnce(new EdgeError('non-2xx', status, 'reason'));
+      await act(async () => { await result.current.sendMessage('Question'); });
+      expect(result.current.error).toBe(expected);
+    }
   });
 
   it('discards a stale answer after clearing without unlocking a newer request', async () => {

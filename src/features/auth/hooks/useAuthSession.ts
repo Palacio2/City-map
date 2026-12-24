@@ -2,9 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 import { fetchVerifiedSession, signOutUser, subscribeToAuthChanges } from '../api/authApi';
+import { hasStoredSession } from '@/shared/api/authStorage';
 import { prepareAccountStorage } from '../utils/accountStorage';
 
 const AUTH_QUERY_KEY = ['authUser'];
+
+/**
+ * No session does not yet mean a sign-out: without a connection an expired token cannot be renewed.
+ * While the token is still stored the private data waits for its owner; anybody else clears it.
+ */
+const syncAccountStorage = (userId: string | null) => {
+  if (userId || !hasStoredSession()) prepareAccountStorage(userId);
+};
 
 export const useAuthSession = () => {
   const queryClient = useQueryClient();
@@ -15,10 +24,10 @@ export const useAuthSession = () => {
     queryFn: async ({ signal }) => {
       try {
         const verified = await fetchVerifiedSession();
-        if (!signal.aborted) prepareAccountStorage(verified?.user.id ?? null);
+        if (!signal.aborted) syncAccountStorage(verified?.user.id ?? null);
         return verified;
       } catch (error) {
-        if (!signal.aborted) prepareAccountStorage(null);
+        if (!signal.aborted) syncAccountStorage(null);
         throw error;
       }
     },
@@ -26,14 +35,15 @@ export const useAuthSession = () => {
   });
   const session = data ?? null;
 
-  useEffect(() => subscribeToAuthChanges((_event, nextSession) => {
+  useEffect(() => subscribeToAuthChanges((event, nextSession) => {
     // Keep this callback synchronous; never await another Auth call inside it.
     void queryClient.cancelQueries({ queryKey: AUTH_QUERY_KEY, exact: true });
     const previous = queryClient.getQueryData<Session | null>(AUTH_QUERY_KEY);
     if ((previous?.user.id ?? null) !== (nextSession?.user.id ?? null)) {
       setAccountGeneration(generation => generation + 1);
     }
-    prepareAccountStorage(nextSession?.user.id ?? null);
+    if (event === 'SIGNED_OUT') prepareAccountStorage(null);
+    else syncAccountStorage(nextSession?.user.id ?? null);
     queryClient.setQueryData(AUTH_QUERY_KEY, nextSession);
   }), [queryClient]);
 

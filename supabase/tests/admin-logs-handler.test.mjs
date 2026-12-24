@@ -6,7 +6,7 @@ const actor = 'verified-actor';
 globalThis.logsFixture = { verify: async () => {
   if (denied) throw new Error('Unauthorized');
   return { user: { id: actor, email: 'actor@example.invalid' }, role: 'admin', allowedTabs: permission ? ['audit', 'ai', 'ai.toggle'] : [],
-    supabaseAdmin: { from: () => {
+    supabaseAdmin: { rpc: async (name, args) => { writes.push([name, args]); return { error: dbError }; }, from: () => {
       const q = { select: () => q, order: () => q, limit: () => q, gte: () => q, lte: () => q,
         insert: async row => { writes.push(row); return { error: dbError }; },
         then: resolve => { reads++; resolve({ data: [], error: dbError }); } };
@@ -40,11 +40,14 @@ test('client events cannot impersonate another admin or authoritative server aud
   assert.equal(writes[0].new_data.source, 'client');
 });
 test('AI switch is stored as the system state read by gemini-chat, other entries stay client events', async () => {
-  for (const [system_action, log_type] of [['disabled_ai', 'system'], ['enabled_ai', 'system'], ['note', 'client_event']]) {
+  for (const [system_action, expected] of [
+    ['disabled_ai', ['set_ai_enabled', { p_actor: actor, p_enabled: false }]], ['enabled_ai', ['set_ai_enabled', { p_actor: actor, p_enabled: true }]],
+    ['note', [{ log_type: 'client_event', system_action: 'note', user_id: actor, user_email: 'actor@example.invalid' }]],
+  ]) {
     writes = [];
     const response = await request({ action: 'insert_ai_log', log: { log_type: 'system', system_action, user_id: 'victim' } });
     assert.equal(response.status, 200);
-    assert.deepEqual(writes[0], [{ log_type, system_action, user_id: actor, user_email: 'actor@example.invalid' }]);
+    assert.deepEqual(writes, [expected]);
   }
 });
 test('log reads are bounded and database errors never become successful writes', async () => {

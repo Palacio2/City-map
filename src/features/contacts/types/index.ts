@@ -12,4 +12,4 @@ export interface ContactFormState {
   message: string;
 }
 
-export type ContactFormStatus = 'idle' | 'loading' | 'success' | 'error';
+export type ContactFormStatus = 'idle' | 'loading' | 'success' | 'error' | 'limited';

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { paymentsMode } from './lib/site-mode.mjs';
 let plan, configError, subscriptionError, fields, authError, available, aiArgs, quota, quotaError, aiCalls;
-let districtRows;
+let districtRows, aiEnabled;
 const handlers = {};
 const row = { schools_count: 2, average_rent_price: 777, coworking_count: 888, unknown_secret: 999 };
 const district = { is_available: true, id: 'district', name: 'District', cities: { name: 'City', countries: { name: 'Country' } },
@@ -26,7 +26,7 @@ const db = {
       }
     }
     const q = { select: value => { selection = value; return q; }, eq: (key, value) => { conditions.set(key, value); return q; }, in: () => q, gt: () => q, gte: () => q, lte: () => q, insert: async () => ({ error: null }), single: async () => ({ data: null, error: null }), order: () => q, limit: () => q,
-      maybeSingle: () => { verify(); return Promise.resolve({ data: !available ? null : { geojson: null, poi_data: JSON.stringify([
+      maybeSingle: () => { verify(); if (table === 'ai_settings') return Promise.resolve({ data: { enabled: aiEnabled }, error: null }); return Promise.resolve({ data: !available ? null : { geojson: null, poi_data: JSON.stringify([
         { type: 'schools', value: 2 }, { type: 'average_rent_price', value: 777 },
         { type: 'coworking', value: 888 }, { type: 'unknown', value: 999 },
       ]) }, error: null }); },
@@ -67,14 +67,14 @@ for (const name of ['get-districts', 'get-district-geo', 'favorites', 'get-track
   await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].text + `\n//# sourceURL=${name}.test-bundle.js`).toString('base64'));
 }
 beforeEach(() => {
-  modelReply = askForDistricts;
+  modelReply = askForDistricts; aiEnabled = true;
   districtRows = [district];
   quota = true; quotaError = null; aiCalls = 0;
   aiArgs = { city: 'City' };
   authError = false; available = true;
   plan = 'free'; configError = subscriptionError = false;
   fields = [
-    { field_code: 'schools_count', is_active: true, is_premium: false, is_realtor_only: false },
+    { field_code: 'schools_count', ui_group: 'medicine', is_active: true, is_premium: false, is_realtor_only: false },
     { field_code: 'average_rent_price', is_active: true, is_premium: true, is_realtor_only: false },
     { field_code: 'coworking_count', is_active: true, is_premium: false, is_realtor_only: true },
   ];
@@ -122,10 +122,13 @@ test('price filters use authoritative field configuration and ignore missing val
   assert.equal(response.status,200);assert.deepEqual((await response.json()).map(item=>item.id),['district-2']);
 });
 test('crime categories remain valid for numeric configuration and missing scores do not match',async()=>{
-  fields.push({field_code:'crime_level',is_active:true,is_premium:false,is_realtor_only:false,ui_component:'input_number'});
+  plan='premium';
+  fields.push({field_code:'crime_level',ui_group:'security',is_active:true,is_premium:false,is_realtor_only:false,ui_component:'input_number'});
   districtRows=[null,2,5,9].map((score,i)=>({...district,id:`district-${i}`,district_filter_data:[{crime_level:score}]}));
-  const response=await handlers['get-districts'](new Request('https://fixture.invalid/get-districts',{method:'POST',
+  const search=headers=>handlers['get-districts'](new Request('https://fixture.invalid/get-districts',{method:'POST',headers,
     body:JSON.stringify({country:'Country',city:'City',filters:JSON.stringify({crime_level:'low'})})}));
+  assert.equal((await search({})).status,403,'a guest filters only by the categories of the free plan');
+  const response=await search({Authorization:'Bearer fixture'});
   assert.equal(response.status,200);assert.deepEqual((await response.json()).map(item=>item.id),['district-1']);
 });
 const request = (name, auth = true) => handlers[name](new Request(`https://fixture.invalid/${name === 'favorites' ? 'favorites/get' : name}?ids=district&districtId=district`,
@@ -138,6 +141,13 @@ test('AI quota exhaustion and database failures never reach the paid provider', 
   const response = await request('gemini-chat');
   assert.equal(response.status, 503);
   assert.equal((await response.text()).includes('private database detail'), false);
+  assert.equal(aiCalls, 0);
+});
+test('a switched-off assistant says so and never reaches the paid provider', async () => {
+  plan = 'realtor'; aiEnabled = false;
+  const response = await request('gemini-chat');
+  assert.equal(response.status, 200);
+  assert.match((await response.json()).text, /вимкнув/);
   assert.equal(aiCalls, 0);
 });
 test('AI rejects malformed history before the paid provider', async () => {

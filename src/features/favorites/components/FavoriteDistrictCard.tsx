@@ -4,7 +4,7 @@ import { FaTrashAlt } from 'react-icons/fa';
 import { useFormat } from '@/shared/hooks/useFormat';
 import { extractBaseVal } from '@/shared/utils/districtExtractors';
 import type { FavoriteDistrictCardProps } from '../types';
-import { getAverageScore, getCategoryScores, getScoreTextClass } from '../utils/districtScores';
+import { getAverageRating, getCardStats, getRatingTextClass } from '@/shared/utils/districtRatings';
 
 export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryClick, onRemove }: FavoriteDistrictCardProps) => {
   const { t } = useTranslation('db');
@@ -17,8 +17,8 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
 
   const price = extractBaseVal(district, 'average_sale_price_sqm');
 
-  const scores = useMemo(() => getCategoryScores(district.filterData), [district.filterData]);
-  const avgScore = getAverageScore(scores);
+  const scores = useMemo(() => getCardStats(district.filterData), [district.filterData]);
+  const avgScore = getAverageRating(scores);
   const topStats = [...scores].sort((a, b) => b.rating - a.rating).slice(0, 4);
 
   const getTranslatedLabel = (key: string) => {
@@ -121,7 +121,7 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
                 <span className="text-accent text-[10px]">{stat.icon || '📌'}</span>
                 <span className="truncate max-w-[50px] sm:max-w-[60px]">{getTranslatedLabel(stat.key)}</span>
               </span>
-              <span className={`font-bold shrink-0 ml-1.5 ${getScoreTextClass(stat.rating)}`}>
+              <span className={`font-bold shrink-0 ml-1.5 ${getRatingTextClass(stat.rating)}`}>
                 {stat.rating.toFixed(1)}
               </span>
             </button>

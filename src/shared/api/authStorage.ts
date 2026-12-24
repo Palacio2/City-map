@@ -24,3 +24,11 @@ export const authStorage = {
     window.localStorage.removeItem(key);
   },
 };
+
+/** True until a sign-out, even when the token has expired and there is no connection to renew it. */
+export function hasStoredSession(): boolean {
+  try {
+    return [window.localStorage, window.sessionStorage].some(storage =>
+      Object.keys(storage).some(key => /^sb-.+-auth-token$/.test(key)));
+  } catch { return false; }
+}

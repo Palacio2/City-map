@@ -3,7 +3,7 @@ import { FaUserCircle, FaStar } from 'react-icons/fa';
 import { useDistrictComments } from '../hooks/useDistrictComments';
 import { CommentForm } from './CommentForm';
 import { CommentItem } from './CommentItem';
-import { LoadError } from './LoadError';
+import { LoadError } from '@/shared/ui/LoadError';
 
 export const DistrictComments = ({ districtId }: { readonly districtId: string }) => {
   const { t } = useTranslation('db');

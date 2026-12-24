@@ -1,4 +1,4 @@
-import { isFilterActive } from '@/features/filters/utils/filterLogic';
+import { isFilterActive } from '@shared/planRules';
 import type { Filters, FilterValue } from '@/features/filters/types';
 import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import { isTooManyRequests } from '@/shared/api/edgeClient';
 import { contactsAPI } from '../api/contactsAPI';
 import type { ContactFormState, ContactFormStatus } from '../types';
 
@@ -39,8 +40,8 @@ export const useContactForm = () => {
       setStatus('success');
       setForm(EMPTY_FORM);
       setConsent(false);
-    } catch {
-      setStatus('error');
+    } catch (error) {
+      setStatus(isTooManyRequests(error) ? 'limited' : 'error');
     } finally {
       // Tokens are single-use, so every attempt needs a fresh widget.
       setCaptchaToken('');
@@ -51,7 +52,8 @@ export const useContactForm = () => {
   return {
     form, consent, setConsent, status, canSubmit, captchaAttempt,
     // Without a token the button stays disabled, so a failed check must be visible too.
-    hasError: status === 'error' || captchaFailed,
+    errorKey: status === 'limited' ? 'common.too_many_requests'
+      : status === 'error' || captchaFailed ? 'contacts.errors.generic' : null,
     handleChange, handleSubmit, handleCaptchaToken, handleCaptchaError,
     startNewMessage: () => setStatus('idle')
   };

@@ -35,5 +35,5 @@ it('retrieves exact search totals without requiring all district payloads',async
   expect(await fetchDistrictSearch('Country','City',{schools_count:true})).toEqual(data);
   expect(invoke).toHaveBeenCalledWith('get-districts',{body:{country:'Country',city:'City',filters:'{"schools_count":true}',includeTotals:true},signal:undefined});
   invoke.mockResolvedValue({data:[],error:null});
-  await expect(fetchDistrictSearch('Country','City',{})).rejects.toThrow('Invalid search response');
+  await expect(fetchDistrictSearch('Country','City',{})).rejects.toThrow('expected object');
 });

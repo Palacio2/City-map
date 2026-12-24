@@ -1,12 +1,13 @@
+import { z } from 'zod';
+import { callEdge } from '@/shared/api/edgeClient';
 import { supabase } from '@/shared/api/supabaseClient';
 import i18n from '@/shared/i18n/i18n';
 import type { TrackedDistrictPayload, TrackedDistrict } from '../types';
 
-export const fetchTrackedDistrictsWithStats = async (): Promise<TrackedDistrict[]> => {
-  const { data, error } = await supabase.functions.invoke<TrackedDistrict[]>('get-tracked-districts');
-  if (error) throw new Error(error.message);
-  return data || [];
-};
+const TrackedSchema = z.array(z.custom<TrackedDistrict>(row => Boolean(row) && typeof row === 'object' && 'id' in (row as object)));
+
+export const fetchTrackedDistrictsWithStats = async (): Promise<TrackedDistrict[]> =>
+  TrackedSchema.parse(await callEdge('get-tracked-districts'));
 
 export const addTrackedDistrict = async (payload: TrackedDistrictPayload): Promise<TrackedDistrict> => {
   const { data, error } = await supabase
