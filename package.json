@@ -18,6 +18,7 @@
     "test:security": "node scripts/check-security.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "test:run": "vitest run",
+    "test:e2e": "playwright test",
     "check": "npm run lint && npm run test:run && npm run test:security && npm run build",
     "check:edge": "node scripts/check-edge.mjs",
     "check:db:clean": "node scripts/check-clean-db.mjs"
@@ -57,6 +58,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.10",
     "@eslint/js": "^8.57.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^7.0.1",

@@ -40,3 +40,21 @@ jobs:
       - run: npm run check:edge
       - run: npm audit --audit-level=moderate
       - run: npm audit --prefix server --audit-level=moderate
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # A fictitious backend inside the browser; no real service is called.
+      - run: npm run test:e2e

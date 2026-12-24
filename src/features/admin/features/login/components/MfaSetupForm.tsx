@@ -26,18 +26,18 @@ export default function MfaSetupForm({
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="text-center p-3.5 bg-[#fbf9f5] rounded-2xl border border-dashed border-[#d8cec2]">
+      <div className="text-center p-3.5 bg-[#fbf9f5] dark:bg-[#1a1614] rounded-2xl border border-dashed border-[#d8cec2] dark:border-[#423932]">
         <div className="flex items-center justify-center gap-1.5 mb-2 text-[#c25e26] font-bold text-xs uppercase tracking-wider">
           <FaQrcode /> {t('admin_panel.login.scan_qr')}
         </div>
         <div className="bg-white p-2 inline-block rounded-xl shadow-xs border border-[#e8e0d5]">
           {qrCodeUrl && <QRCodeSVG value={qrCodeUrl} size={130} />}
         </div>
-        <p className="text-[11px] text-[#7d736a] mt-2 leading-tight">
+        <p className="text-[11px] text-[#7d736a] dark:text-[#b8ada2] mt-2 leading-tight">
           {t('admin_panel.login.scan_desc')}
         </p>
         {secret && (
-          <p className="text-[11px] text-[#61574f] mt-2 leading-tight">
+          <p className="text-[11px] text-[#61574f] dark:text-[#b8ada2] mt-2 leading-tight">
             {t('admin_panel.login.secret_key')}
             <code className="block mt-1 font-bold break-all select-all">{secret}</code>
           </p>
@@ -45,7 +45,7 @@ export default function MfaSetupForm({
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="admin-mfa-code" className="text-[10px] font-bold text-center uppercase tracking-wider text-[#61574f]">
+        <label htmlFor="admin-mfa-code" className="text-[10px] font-bold text-center uppercase tracking-wider text-[#61574f] dark:text-[#b8ada2]">
           {t('admin_panel.login.six_digit')}
         </label>
         <input
@@ -58,7 +58,7 @@ export default function MfaSetupForm({
           required
           placeholder="000 000"
           maxLength={6}
-          className="w-full p-2.5 bg-[#fbf9f5] border-2 border-[#e2d9cd] rounded-xl focus:border-[#c25e26] focus:bg-white text-center tracking-[6px] text-lg font-bold outline-hidden transition-all"
+          className="w-full p-2.5 bg-[#fbf9f5] dark:bg-[#1a1614] border-2 border-[#e2d9cd] dark:border-[#423932] rounded-xl focus:border-[#c25e26] focus:bg-white dark:focus:bg-[#1a1614] text-[#2a2421] dark:text-[#faf7f2] text-center tracking-[6px] text-lg font-bold outline-hidden transition-all"
         />
       </div>
 
@@ -67,7 +67,7 @@ export default function MfaSetupForm({
           type="button"
           onClick={onCancel}
           disabled={loading}
-          className="flex-1 py-2 bg-white text-[#524942] border border-[#d8cec2] rounded-xl text-xs font-bold hover:bg-[#fbf9f5] cursor-pointer"
+          className="flex-1 py-2 bg-white dark:bg-[#2b2420] text-[#524942] dark:text-[#faf7f2] border border-[#d8cec2] dark:border-[#423932] rounded-xl text-xs font-bold hover:brightness-95 cursor-pointer"
         >
           {t('admin_panel.login.cancel')}
         </button>

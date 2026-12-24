@@ -22,11 +22,11 @@ export default function MfaVerifyForm({
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <div className="text-center">
-        <div className="w-10 h-10 bg-[#fbf2eb] rounded-full flex items-center justify-center mx-auto mb-2 text-[#c25e26] border border-[#f3ded0]">
+        <div className="w-10 h-10 bg-[#fbf2eb] dark:bg-[#2b2420] rounded-full flex items-center justify-center mx-auto mb-2 text-[#c25e26] border border-[#f3ded0] dark:border-[#423932]">
           <FaMobileAlt className="text-base" />
         </div>
-        <p className="text-sm font-bold text-[#2a2421]">{t('admin_panel.login.two_factor')}</p>
-        <p className="text-[11px] text-[#7d736a]">{t('admin_panel.login.enter_code')}</p>
+        <p className="text-sm font-bold text-[#2a2421] dark:text-[#faf7f2]">{t('admin_panel.login.two_factor')}</p>
+        <p className="text-[11px] text-[#7d736a] dark:text-[#b8ada2]">{t('admin_panel.login.enter_code')}</p>
       </div>
 
       <input
@@ -40,17 +40,17 @@ export default function MfaVerifyForm({
         placeholder="000 000"
         maxLength={6}
         autoFocus
-        className="w-full p-2.5 bg-[#fbf9f5] border-2 border-[#e2d9cd] rounded-xl focus:border-[#c25e26] focus:bg-white text-center tracking-[8px] text-xl font-bold outline-hidden transition-all"
+        className="w-full p-2.5 bg-[#fbf9f5] dark:bg-[#1a1614] border-2 border-[#e2d9cd] dark:border-[#423932] rounded-xl focus:border-[#c25e26] focus:bg-white dark:focus:bg-[#1a1614] text-[#2a2421] dark:text-[#faf7f2] text-center tracking-[8px] text-xl font-bold outline-hidden transition-all"
       />
 
-      <p className="m-0 text-[11px] text-center text-[#61574f] leading-tight">{t('admin_login.lost_device')}</p>
+      <p className="m-0 text-[11px] text-center text-[#61574f] dark:text-[#b8ada2] leading-tight">{t('admin_login.lost_device')}</p>
 
       <div className="flex gap-2">
         <button
           type="button"
           onClick={onBack}
           disabled={loading}
-          className="flex-1 py-2 bg-white text-[#524942] border border-[#d8cec2] rounded-xl text-xs font-bold hover:bg-[#fbf9f5] cursor-pointer"
+          className="flex-1 py-2 bg-white dark:bg-[#2b2420] text-[#524942] dark:text-[#faf7f2] border border-[#d8cec2] dark:border-[#423932] rounded-xl text-xs font-bold hover:brightness-95 cursor-pointer"
         >
           {t('admin_panel.login.back')}
         </button>
