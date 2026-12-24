@@ -4,64 +4,57 @@ import { PARSER_CONFIG } from '../../config/parserConfig.js';
 const BDL_VARS = {
     SALARY: 64428,
     UNEMPLOYMENT: 60270,
-    DENSITY: 60559,
     POPULATION: 1645341
 };
 
-export const fetchCityMacroStats = async (cityName) => {
-    if (!cityName) return {};
-    
+const GMINA_LEVEL = 6;
+const URBAN_GMINA = '1';
+const MIXED_GMINA = '3';
+
+/** "M.st.Warszawa od 2002" is Warszawa; units closed in the past ("… do 2001") have no current name. */
+function currentName(name) {
+    if (/ do \d{4}$/.test(name)) return null;
+    return name.replace(/^m\.\s*st\.\s*/i, '').replace(/ od \d{4}$/, '').trim().toLowerCase();
+}
+
+/** The gmina of the city itself. A guess would publish the figures of another town, so doubts are errors. */
+export async function findCity(cityName) {
+    const { data } = await parserHttp.get(PARSER_CONFIG.API.BDL_UNITS_URL(cityName, GMINA_LEVEL), { timeout: 8000 });
+    const wanted = cityName.trim().toLowerCase();
+    const matches = (data?.results ?? []).filter(unit => unit.level === GMINA_LEVEL && currentName(unit.name) === wanted);
+    const urban = matches.filter(unit => unit.kind === URBAN_GMINA);
+    const cities = urban.length > 0 ? urban : matches.filter(unit => unit.kind === MIXED_GMINA);
+    if (cities.length === 0) throw new Error(`місто "${cityName}" не знайдено в базі BDL`);
+    if (cities.length > 1) throw new Error(`у базі BDL кілька міст з назвою "${cityName}"`);
+    return cities[0];
+}
+
+/** Newest value of a variable; null when it is missing or the request failed. */
+async function latestValue(variableId, unitId) {
     try {
-        const searchUrl = PARSER_CONFIG.API.BDL_UNITS_URL(cityName);
-        const searchRes = await parserHttp.get(searchUrl, { timeout: 8000 });
-        
-        if (!searchRes.data?.results?.length) {
-            throw new Error("Місто не знайдено в базі BDL");
-        }
-
-        const powiatUnit = searchRes.data.results.find(u => u.level === 5) || searchRes.data.results[0];
-        const gminaUnit = searchRes.data.results.find(u => u.level === 6) || powiatUnit;
-        
-        const getVar = async (varId, unitId) => {
-            try {
-                const url = PARSER_CONFIG.API.BDL_DATA_URL(unitId, varId);
-                const res = await parserHttp.get(url, { timeout: 6000 });
-                const values = res.data?.results?.[0]?.values;
-                if (values && values.length > 0) {
-                    const latest = values.reduce((prev, current) => (prev.year > current.year) ? prev : current);
-                    if (latest.val == null || latest.val === '') return null;
-                    const value = Number(latest.val);
-                    return Number.isFinite(value) && value >= 0 ? value : null;
-                }
-                return null;
-            } catch(e) {
-                return null;
-            }
-        };
-
-        const [salary, unemployment, density, populationThousands] = await Promise.all([
-            getVar(BDL_VARS.SALARY, powiatUnit.id),
-            getVar(BDL_VARS.UNEMPLOYMENT, powiatUnit.id),
-            getVar(BDL_VARS.DENSITY, gminaUnit.id),
-            getVar(BDL_VARS.POPULATION, gminaUnit.id)
-        ]);
-
-        const population = populationThousands == null ? null : populationThousands * 1000;
-
-        let utilities_cost = salary > 0 ? 12 : null;
-        if (salary > 8500) utilities_cost = 16;
-        else if (salary > 7500) utilities_cost = 14;
-        else if (salary < 6000 && salary > 0) utilities_cost = 10;
-
-        return { 
-            salary: salary == null ? null : Math.round(salary),
-            unemployment,
-            population: population == null ? null : Math.round(population),
-            density,
-            utilities_cost: utilities_cost
-        };
-    } catch (error) {
-        console.error(`[GUS ERROR] Помилка BDL API: ${error.message}`);
-        return {};
+        const { data } = await parserHttp.get(PARSER_CONFIG.API.BDL_DATA_URL(unitId, variableId), { timeout: 6000 });
+        const values = data?.results?.[0]?.values ?? [];
+        if (values.length === 0) return null;
+        const latest = values.reduce((best, item) => Number(item.year) > Number(best.year) ? item : best);
+        if (latest.val == null || latest.val === '') return null;
+        const value = Number(latest.val);
+        return Number.isFinite(value) && value >= 0 ? value : null;
+    } catch {
+        return null;
     }
-};
+}
+
+/** City-wide figures. Salary and unemployment are published only for the powiat, the parent of the gmina. */
+export async function fetchCityMacroStats(cityName) {
+    const city = await findCity(cityName);
+    const [salary, unemployment, populationThousands] = await Promise.all([
+        latestValue(BDL_VARS.SALARY, city.parentId),
+        latestValue(BDL_VARS.UNEMPLOYMENT, city.parentId),
+        latestValue(BDL_VARS.POPULATION, city.id)
+    ]);
+    return {
+        salary: salary == null ? null : Math.round(salary),
+        unemployment,
+        population: populationThousands == null ? null : Math.round(populationThousands * 1000)
+    };
+}

@@ -24,8 +24,7 @@
     },
     "server": {
       "entry": [
-        "**/*.test.js",
-        "services/browser.smoke.mjs"
+        "**/*.test.js"
       ],
       "project": [
         "**/*.{js,mjs}"

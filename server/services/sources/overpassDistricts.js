@@ -14,7 +14,7 @@ async function queryElements(endpoint, query) {
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             'Accept': 'application/json',
-            'User-Agent': 'CityMapsParserBot/1.0 (Contact: admin@citymaps.com)'
+            'User-Agent': 'KvartalParser/1.0'
         },
         timeout: 15000
     });

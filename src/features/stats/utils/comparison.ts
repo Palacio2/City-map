@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { HIDDEN_FIELDS } from '@shared/siteConfig';
 import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 import type { RowDef } from '@/shared/types/comparison.types';
 import type { TransformedDistrict } from '@/shared/types/district.types';
@@ -61,6 +62,7 @@ export function buildComparisonRows(
       format: (_, d) => formatNumber(extractBaseVal(d, 'population')),
     },
   ];
-  if (!config) return baseRows;
-  return [...baseRows, ...Object.values(config).flatMap(cat => buildCategoryRows(cat.key, cat, t, ratingRenderer))];
+  const visibleRows = baseRows.filter(row => !HIDDEN_FIELDS.includes(row.key ?? ''));
+  if (!config) return visibleRows;
+  return [...visibleRows, ...Object.values(config).flatMap(cat => buildCategoryRows(cat.key, cat, t, ratingRenderer))];
 }

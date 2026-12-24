@@ -22,7 +22,6 @@ jobs:
       VITE_SUPABASE_ANON_KEY: fixture-anon-key
       SUPABASE_URL: https://fixture.invalid
       SUPABASE_SERVICE_ROLE_KEY: fixture-service-key
-      PUPPETEER_SKIP_DOWNLOAD: 'true'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -49,8 +48,6 @@ jobs:
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      PUPPETEER_SKIP_DOWNLOAD: 'true'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:

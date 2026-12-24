@@ -1,3 +1,4 @@
+import { RENT_PRICES_ENABLED } from '@shared/siteConfig';
 import { useState, useEffect, useMemo } from 'react';
 import { useDynamicFields } from '@/features/admin/core/hooks/useDynamicFields';
 import { generatePropertyLink } from '@/features/admin/core/utils/countryHelpers';
@@ -9,7 +10,7 @@ type CountryFeature = keyof ReturnType<typeof getCountryConfig>['features'];
 
 // Only sources that the parser server can run.
 const SOURCE_FEATURES: Record<string, CountryFeature> = {
-    api: 'hasWaqi', waqi: 'hasWaqi', osm: 'hasOsm', gus: 'hasGus', scraper: 'hasOtodom', otodom: 'hasOtodom'
+    api: 'hasWaqi', waqi: 'hasWaqi', osm: 'hasOsm', gus: 'hasGus', rcn: 'hasRcn', scraper: 'hasOtodom', otodom: 'hasOtodom'
 };
 
 export function useParserParameters() {
@@ -35,19 +36,22 @@ export function useParserParameters() {
         setPropertyUrls(Object.fromEntries(selectedDistricts.map(d => [d.id, generatePropertyLink(country?.name, city?.name, d.name, region)])));
     }, [availableSources, selectedDistricts, country, city, region]);
 
-    const useOtodom = features.hasOtodom && Boolean(scrapers.otodom || scrapers.scraper);
+    const rentAvailable = RENT_PRICES_ENABLED && features.hasOtodom;
+    const useOtodom = rentAvailable && Boolean(scrapers.otodom || scrapers.scraper);
 
     const getConfig = (): ParserConfig => ({
         useOSM: features.hasOsm && Boolean(scrapers.osm),
         useWAQI: features.hasWaqi && Boolean(scrapers.waqi || scrapers.api),
         useOtodom,
         useGUS: features.hasGus && Boolean(scrapers.gus),
+        useRCN: features.hasRcn && Boolean(scrapers.rcn),
         // The server accepts Otodom links only and rejects the whole run because of any other.
         propertyUrls: useOtodom ? propertyUrls : {}
     });
 
     return {
-        visibleSources: availableSources.filter(source => SOURCE_FEATURES[source] && features[SOURCE_FEATURES[source]]),
+        visibleSources: availableSources.filter(source => SOURCE_FEATURES[source] && features[SOURCE_FEATURES[source]]
+            && (SOURCE_FEATURES[source] !== 'hasOtodom' || rentAvailable)),
         scrapers,
         toggleScraper: (key: string) => setScrapers(prev => ({ ...prev, [key]: !prev[key] })),
         showPropertyUrls: useOtodom && selectedDistricts.length > 0,

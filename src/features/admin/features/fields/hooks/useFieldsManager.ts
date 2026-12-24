@@ -128,6 +128,7 @@ export function useFieldsManager() {
         { value: 'scraper', label: t('admin_fields.options.scraper') },
         { value: 'api', label: t('admin_fields.options.api') },
         { value: 'gus', label: t('admin_fields.options.gus') },
+        { value: 'rcn', label: 'RCN' },
         { value: 'manual', label: t('admin_fields.options.manual') }
     ];
 

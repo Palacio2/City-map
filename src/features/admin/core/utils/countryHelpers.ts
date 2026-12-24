@@ -74,7 +74,7 @@ export const generatePropertyLink = (countryName: string | null | undefined, cit
         // Якщо назва району включає назву міста, видаляємо її (стандарт Otodom)
         if (dSlug.startsWith(`${cSlug}-`)) dSlug = dSlug.replace(`${cSlug}-`, ''); 
 
-        return `https://www.otodom.pl/pl/wyniki/sprzedaz/mieszkanie/${rSlug}/${cSlug}/${cSlug}/${cSlug}/${dSlug}?limit=36`;
+        return `https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/${rSlug}/${cSlug}/${cSlug}/${cSlug}/${dSlug}?limit=36`;
     }
 
     if (isUA) {

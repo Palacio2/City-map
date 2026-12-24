@@ -11,6 +11,7 @@ export const evaluateField = (field, districtSources) => {
     switch (source) {
         case 'osm':
         case 'osm_pbf':
+        case 'rcn':
             return dataBucket[fieldKey] ?? null;
             
         case 'api':

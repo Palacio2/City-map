@@ -12,6 +12,15 @@ export const PAYMENTS_ENABLED: boolean = false;
 /** Форма «Залиш email» на сторінці тарифів, поки оплату вимкнено. */
 export const EMAIL_SIGNUP_ENABLED: boolean = true;
 
+/**
+ * Ціни оренди з Otodom. false: парсер їх не збирає, а сайт, фільтри й AI не показують. Уже зібрані цифри лишаються в базі.
+ * Правила Otodom забороняють показувати їхні дані на інших сайтах, тож на вимогу Otodom вимкнути й випустити сайт із функціями.
+ */
+export const RENT_PRICES_ENABLED: boolean = true;
+
+/** Поля, яких відвідувачі зараз не бачать. */
+export const HIDDEN_FIELDS: readonly string[] = RENT_PRICES_ENABLED ? [] : ['average_rent_price'];
+
 /** Дата чинної редакції умов і політики. Змінити разом із текстом: тоді люди погодяться на нову редакцію. */
 export const LEGAL_VERSION: string = '2026-12-24';
 
