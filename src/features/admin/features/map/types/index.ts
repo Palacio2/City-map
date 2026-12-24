@@ -1,11 +1,5 @@
 import type { NormalizedPoiPoint } from '@/features/admin/core/types/geo.types';
 
-export interface MapCity {
-    name: string;
-    coords: [number, number];
-    zoom?: number;
-}
-
 export type MapLayer = 'polygons' | 'markers' | 'all';
 
 export interface MapCityOption {

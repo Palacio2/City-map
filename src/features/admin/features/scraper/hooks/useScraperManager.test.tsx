@@ -7,9 +7,6 @@ import { useScraperManager } from './useScraperManager';
 const api = vi.hoisted(() => ({ getRules: vi.fn(), insertRule: vi.fn(), updateRule: vi.fn(), deleteRule: vi.fn() }));
 vi.mock('../api/adminScraperApi', () => ({ adminScraperApi: api }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({
-  useActionLogger: () => ({ withLogging: (_name: string, run: () => Promise<unknown>) => run() }),
-}));
 
 it('stores the country code in the case the scraper looks up', async () => {
   api.getRules.mockResolvedValue([]);

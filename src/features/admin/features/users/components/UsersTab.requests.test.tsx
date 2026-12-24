@@ -15,9 +15,6 @@ vi.mock('react-i18next', () => {
 vi.mock('@/features/admin/core/context/useAdmin', () => ({
   useAdmin: () => ({ currentAdmin: { id: 'root', role: 'super_admin' } }),
 }));
-vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({
-  useActionLogger: () => ({ withLogging: (_name: string, run: () => Promise<unknown>) => run() }),
-}));
 
 const mount = () => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>

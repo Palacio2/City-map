@@ -19,7 +19,6 @@ export const STORAGE_KEYS = {
   ADMIN_SESSION_ENDED: 'admin_session_ended',
   ADMIN_ACTIVE_TAB: 'admin_active_tab',
   ADMIN_CHART_DAYS: 'admin_dashboard_chart_days',
-  ADMIN_CITY_COORDS: 'city_coords_cache',
   PARSER_FILE: 'parser_file',
   PARSER_COUNTRY: 'parser_country',
   PARSER_CITY: 'parser_city',

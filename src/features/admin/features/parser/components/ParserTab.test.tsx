@@ -13,7 +13,6 @@ const fields = vi.hoisted(() => ({
 vi.mock('react-i18next', () => { const t = (key: string) => key; const i18n = { language: 'uk' }; return { useTranslation: () => ({ t, i18n }) }; });
 vi.mock('@/features/admin/core/context/useAdmin', () => ({ useAdmin: () => ({ currentAdmin: { role: 'super_admin' } }) }));
 vi.mock('@/features/admin/core/hooks/useActionGuard', () => ({ useActionGuard: () => ({ canDo: guard.canDo, isSuperAdmin: true }) }));
-vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({ useActionLogger: () => ({ withLogging: vi.fn() }) }));
 vi.mock('@/features/admin/core/hooks/useDynamicFields', () => ({ useDynamicFields: () => fields }));
 vi.mock('@/features/admin/core/api/adminGeoApi', () => ({ adminGeoApi: { getCountries: vi.fn(), getCities: vi.fn(), getDistricts: vi.fn() } }));
 vi.mock('../api/adminParserApi', () => ({

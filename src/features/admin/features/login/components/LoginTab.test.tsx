@@ -12,14 +12,6 @@ vi.mock('../hooks/useAdminAuth', () => ({
   useAdminAuth: vi.fn()
 }));
 
-vi.mock('./BackgroundMap', () => ({
-  default: () => <div data-testid="background-map" />
-}));
-
-vi.mock('./AdminSidebarInfo', () => ({
-  default: () => <div data-testid="sidebar-info" />
-}));
-
 import { useAdminAuth } from '../hooks/useAdminAuth';
 
 describe('LoginTab', () => {

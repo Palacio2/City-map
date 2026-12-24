@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useModals } from '@/features/admin/core/context/useModals';
-import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import type { FieldGroupItem } from '@/features/admin/core/types/schemas.types';
 import type { SelectOption } from '@/shared/ui/CustomSelect';
 import { adminFieldsApi } from '../api/adminFieldsApi';
@@ -18,7 +17,6 @@ export function useFieldsManager() {
     const queryClient = useQueryClient();
     const { t } = useTranslation('db');
     const { showConfirm, showAlert } = useModals();
-    const { withLogging } = useActionLogger();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
@@ -74,7 +72,7 @@ export function useFieldsManager() {
             t('common.confirm_delete'),
             async () => {
                 try {
-                    await withLogging('delete_field', () => adminFieldsApi.deleteField(id), { id });
+                    await adminFieldsApi.deleteField(id);
                     refreshFields();
                     showAlert(t('common.success'), t('admin_fields.field_deleted'), 'success');
                 } catch (error: unknown) {
@@ -93,9 +91,9 @@ export function useFieldsManager() {
             const payload = toFieldPayload(formData);
             const { id } = formData;
             if (isEditing && id) {
-                await withLogging('update_field', () => adminFieldsApi.updateField(id, payload), { id, payload });
+                await adminFieldsApi.updateField(id, payload);
             } else {
-                await withLogging('insert_field', () => adminFieldsApi.insertField(payload), { payload });
+                await adminFieldsApi.insertField(payload);
             }
             setIsModalOpen(false);
             refreshFields();

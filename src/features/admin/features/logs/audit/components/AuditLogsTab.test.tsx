@@ -22,7 +22,7 @@ describe('AuditLogsTab', () => {
     { 
       id: '1', 
       admin_id: 'admin123', 
-      action: 'UPDATE', 
+      action: 'admin_update', 
       target_table: 'users', 
       new_data: { role: 'admin' }, 
       created_at: '2023-01-01T00:00:00Z' 
@@ -34,7 +34,7 @@ describe('AuditLogsTab', () => {
     mocked(useAuditLogs).mockReturnValue({
       logs: baseLogs,
       loading: false,
-      adminMap: { 'admin123': 'admin@test.com' },
+      adminName: (id: string) => ({ admin123: 'admin@test.com' })[id] ?? id,
       fetchLogs: vi.fn(),
       selectedDate: '',
       setSelectedDate: vi.fn()
@@ -50,14 +50,14 @@ describe('AuditLogsTab', () => {
     // Check if log data is rendered
     expect(screen.getByText('admin@test.com')).toBeInTheDocument();
     expect(screen.getByText('users')).toBeInTheDocument();
-    expect(screen.getByText('UPDATE')).toBeInTheDocument();
+    expect(screen.getByText('admin_update')).toBeInTheDocument();
   });
 
   it('should render loading state when loading', () => {
     mocked(useAuditLogs).mockReturnValue({
       logs: [],
       loading: true,
-      adminMap: {},
+      adminName: (id: string) => id,
       fetchLogs: vi.fn(),
       selectedDate: '',
       setSelectedDate: vi.fn()
@@ -72,7 +72,7 @@ describe('AuditLogsTab', () => {
     mocked(useAuditLogs).mockReturnValue({
       logs: [],
       loading: false,
-      adminMap: {},
+      adminName: (id: string) => id,
       fetchLogs: vi.fn(),
       selectedDate: '',
       setSelectedDate: vi.fn()

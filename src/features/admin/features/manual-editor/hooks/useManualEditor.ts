@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
 import { geoQueryKeys } from '../config/geoQueryKeys';
 import { useModals } from '@/features/admin/core/context/useModals';
-import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import type { NormalizedPoiPoint } from '@/features/admin/core/types/geo.types';
 import { manualEditorApi } from '../api/manualEditorApi';
@@ -20,7 +19,6 @@ const GIS_FIELDS = ['geojson', 'poi_data'];
 export const useManualEditor = (selectedDistrict: Entity | null, setSelectedDistrict: (d: Entity | null) => void) => {
     const { t } = useTranslation('db');
     const { showAlert } = useModals();
-    const { withLogging } = useActionLogger();
     const { canDo } = useActionGuard();
     const queryClient = useQueryClient();
 
@@ -89,7 +87,7 @@ export const useManualEditor = (selectedDistrict: Entity | null, setSelectedDist
             const payload = Object.fromEntries(Object.entries(changes).filter(([key]) => !excluded.includes(key)));
             if (photoFile) payload.photo_url = await manualEditorApi.uploadDistrictPhoto(districtId, photoFile);
 
-            await withLogging('update_district_data', () => manualEditorApi.saveDistrict(districtId, payload), { districtId, payload });
+            await manualEditorApi.saveDistrict(districtId, payload);
 
             clearDistrictDraft(districtId);
             setChanges({});

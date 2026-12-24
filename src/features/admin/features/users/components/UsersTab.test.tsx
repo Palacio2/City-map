@@ -32,9 +32,6 @@ vi.mock('@tanstack/react-query', () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() })
 }));
 
-vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({
-  useActionLogger: () => ({ withLogging: vi.fn() })
-}));
 
 describe('UsersTab', () => {
   beforeEach(() => {

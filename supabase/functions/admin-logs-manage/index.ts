@@ -2,22 +2,31 @@ import { requireAction } from '../../../shared/authorization.js';
 import { objectValue, rows, serveAdmin } from '../_shared/admin.ts';
 import { RequestError } from '../_shared/request.ts';
 
-function dayRange(value: unknown): [string, string] {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value))) throw new RequestError('Invalid log date');
-  return [`${value}T00:00:00.000Z`, `${value}T23:59:59.999Z`];
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
+const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+function timestamp(value: unknown): string {
+  if (typeof value !== 'string' || !TIMESTAMP.test(value) || !Number.isFinite(Date.parse(value))) throw new RequestError('Invalid log date');
+  return value;
 }
 
-serveAdmin(async ({ req, access, body: { action, limit = 100, selectedDate, log } }) => {
+serveAdmin(async ({ req, access, body: { action, limit = 100, from, to, before, log } }) => {
   const { user, supabaseAdmin } = access;
   if (!Number.isInteger(limit) || Number(limit) < 1 || Number(limit) > 500) throw new RequestError('Invalid log limit');
 
   switch (action) {
     case 'get_audit_logs': {
       requireAction(access, 'audit');
-      let query = supabaseAdmin.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(Number(limit));
-      if (selectedDate) {
-        const [from, to] = dayRange(selectedDate);
-        query = query.gte('created_at', from).lte('created_at', to);
+      let query = supabaseAdmin.from('audit_logs').select('*')
+        .order('created_at', { ascending: false }).order('id', { ascending: false }).limit(Number(limit));
+      // The browser sends the borders of a day in its own time zone.
+      if (from) query = query.gte('created_at', timestamp(from));
+      if (to) query = query.lt('created_at', timestamp(to));
+      if (before) {
+        const last = objectValue(before, 'log position');
+        const time = timestamp(last.created_at);
+        if (typeof last.id !== 'string' || !UUID.test(last.id)) throw new RequestError('Invalid log position');
+        query = query.or(`created_at.lt."${time}",and(created_at.eq."${time}",id.lt.${last.id})`);
       }
       return { data: await rows(query) };
     }
@@ -40,15 +49,6 @@ serveAdmin(async ({ req, access, body: { action, limit = 100, selectedDate, log 
       }
       await rows(supabaseAdmin.from('ai_system_logs')
         .insert([{ log_type: 'client_event', system_action, user_id: user.id, user_email: user.email }]));
-      break;
-    }
-    case 'insert_client_event': {
-      const event = objectValue(log, 'client event');
-      if (typeof event.action !== 'string' || event.action.length < 1 || event.action.length > 150) throw new RequestError('Invalid event action');
-      await rows(supabaseAdmin.from('audit_logs').insert({
-        admin_id: user.id, action: 'client_event', target_table: 'client',
-        new_data: { source: 'client', claimed_action: event.action, details: event.details ?? null },
-      }));
       break;
     }
     case 'insert_auth_log':

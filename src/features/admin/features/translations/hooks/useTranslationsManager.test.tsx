@@ -10,9 +10,6 @@ vi.mock('react-i18next', () => {
   const t = (key: string) => key;
   return { useTranslation: () => ({ t }) };
 });
-vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({
-  useActionLogger: () => ({ withLogging: (_name: string, run: () => Promise<unknown>) => run() }),
-}));
 
 it('refreshes the texts of the admin interface after an edit', async () => {
   const row = { translation_key: 'common.save', uk: 'Зберегти', pl: 'Zapisz', en: 'Save' };

@@ -3,7 +3,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
 import { useModals } from '@/features/admin/core/context/useModals';
-import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import { geoQueryKeys } from '@/features/admin/features/manual-editor/config/geoQueryKeys';
 import { adminParserApi } from '../api/adminParserApi';
 import type { EntityItem, FoundDistrict, LogEntry } from '../types';
@@ -17,7 +16,6 @@ interface GeoJsonFeature {
 export function useDistrictActions(city: EntityItem | null, setLogs: (logs: LogEntry[]) => void) {
     const { t, i18n } = useTranslation('db');
     const { showConfirm, showAlert } = useModals();
-    const { withLogging } = useActionLogger();
     const queryClient = useQueryClient();
     const [loading, setLoading] = useState(false);
     // Scan results belong to the scanned city and must not be offered to another one.
@@ -53,7 +51,7 @@ export function useDistrictActions(city: EntityItem | null, setLogs: (logs: LogE
         setLoading(true);
         try {
             const names = districts.map(d => d.name);
-            await withLogging('create_districts_from_osm', () => adminGeoApi.createDistricts(cityId, names), { cityId, names });
+            await adminGeoApi.createDistricts(cityId, names);
             await refreshDistricts();
             hideFoundDistricts(names);
         } catch {
@@ -66,7 +64,7 @@ export function useDistrictActions(city: EntityItem | null, setLogs: (logs: LogE
     const deleteDbDistrict = (id: string) => {
         showConfirm(t('parserLogic.deleteWarningTitle'), t('parserLogic.deleteWarningMessage'), async () => {
             try {
-                await withLogging('delete_district', () => adminGeoApi.deleteDistrict(id), { id });
+                await adminGeoApi.deleteDistrict(id);
                 await refreshDistricts();
             } catch (error: unknown) {
                 showError(error);
@@ -84,7 +82,7 @@ export function useDistrictActions(city: EntityItem | null, setLogs: (logs: LogE
                 .filter(feature => feature.properties?.name)
                 .map(feature => ({ name: feature.properties?.name, geojson: feature }));
 
-            const result = await withLogging('import_geojson_boundaries', () => adminGeoApi.importGeoJson(cityId, features), { cityId, count: features.length });
+            const result = await adminGeoApi.importGeoJson(cityId, features);
 
             setLogs([{
                 id: Date.now(),

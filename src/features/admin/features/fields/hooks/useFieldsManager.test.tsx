@@ -10,9 +10,6 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock('../api/adminFieldsApi', () => ({ adminFieldsApi: api }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({
-  useActionLogger: () => ({ withLogging: (_name: string, run: () => Promise<unknown>) => run() }),
-}));
 
 const row = { id: '1', field_code: 'parks', admin_label: 'Parks', parser_config: {}, is_active: true } as FieldRow;
 let client: QueryClient;

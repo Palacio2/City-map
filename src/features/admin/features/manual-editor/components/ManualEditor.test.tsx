@@ -17,7 +17,6 @@ vi.mock('@/shared/api/supabaseClient', () => ({
 }));
 vi.mock('@/features/admin/core/context/useModals', () => ({ useModals: () => modals }));
 vi.mock('@/features/admin/core/hooks/useActionGuard', () => ({ useActionGuard: () => ({ canDo: () => true }) }));
-vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({ useActionLogger: () => ({ withLogging: (_name: string, action: () => unknown) => action() }) }));
 vi.mock('@/features/admin/core/hooks/useDynamicFields', () => ({ useDynamicFields: () => ({ fieldsConfig: [] }) }));
 vi.mock('@/features/admin/features/map/components/MapEditorModal', () => ({ default: ({ isOpen }: { isOpen: boolean }) => isOpen ? <div data-testid="map-editor" /> : null }));
 vi.mock('@/features/admin/core/ui/DynamicFormRenderer', () => ({

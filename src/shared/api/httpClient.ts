@@ -4,9 +4,6 @@ import { supabase } from './supabaseClient';
 const LOCAL_API_URL = import.meta.env.VITE_API_URL || '';
 const TUNNEL_HEADERS = { 'ngrok-skip-browser-warning': 'true' };
 
-export const pingLocal = async (): Promise<boolean> =>
-  (await fetch(`${LOCAL_API_URL}/health`, { headers: TUNNEL_HEADERS })).ok;
-
 /** Authenticated request to the Node parser server. */
 export const requestLocal = async (endpoint: string, method: string = 'GET', body: Record<string, unknown> | null = null, isText: boolean = false, signal?: AbortSignal) => {
   const { data: { session } } = await supabase.auth.getSession();

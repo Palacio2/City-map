@@ -7,6 +7,7 @@ export const adminQueryKeys = {
     publicConfigFields: ['fieldsConfig'] as const,
 
     // Logs
+    /** `date` is a day in the browser's time zone, or an empty string for all days. */
     auditLogs: (date: string) => ['auditLogs', date] as const,
     aiLogs: ['aiLogs'] as const,
 

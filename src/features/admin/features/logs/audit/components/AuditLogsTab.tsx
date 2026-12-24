@@ -7,9 +7,9 @@ import { useAuditLogsColumns } from '../hooks/useAuditLogsColumns';
 
 export default function AuditLogsTab() {
     const { t } = useTranslation('db');
-    const { logs, loading, isError, adminMap, fetchLogs, selectedDate, setSelectedDate } = useAuditLogs();
+    const { logs, loading, isError, adminName, fetchLogs, selectedDate, setSelectedDate, hasMore, loadMore, loadingMore } = useAuditLogs();
 
-    const columns = useAuditLogsColumns(adminMap);
+    const columns = useAuditLogsColumns(adminName);
 
     if (loading && logs.length === 0) {
         return (
@@ -33,7 +33,7 @@ export default function AuditLogsTab() {
                             {t('admin_audit.tab.title')}
                         </h2>
                         <p className="m-0 text-textMuted text-xs mt-0.5">
-                            {t('admin_audit.tab.subtitle')} ({logs.length})
+                            {t('admin_audit.tab.subtitle')} ({logs.length}{hasMore ? '+' : ''})
                         </p>
                     </div>
                 </div>
@@ -61,6 +61,11 @@ export default function AuditLogsTab() {
                     emptyMessage={isError ? t('common.error') : t('admin_audit.tab.empty')}
                 />
             </div>
+            {hasMore && (
+                <Button variant="cancel" size="sm" className="self-center" onClick={() => loadMore()} disabled={loadingMore}>
+                    {t('admin_audit.tab.load_more')}
+                </Button>
+            )}
         </div>
     );
 }

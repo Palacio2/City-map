@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { adminFeedbackApi } from '../api/adminFeedbackApi';
 import { useTranslation } from 'react-i18next';
 import { useModals } from '@/features/admin/core/context/useModals';
-import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
 
@@ -11,7 +10,6 @@ export const useFeedback = (canDelete: boolean) => {
     const { t } = useTranslation('db');
     const { showConfirm, showAlert } = useModals();
     const queryClient = useQueryClient();
-    const { withLogging } = useActionLogger();
     const [filter, setFilter] = useState('all');
 
     const { data: messages = [], isLoading: loading, isLoadingError: isError, refetch } = useQuery({
@@ -23,9 +21,7 @@ export const useFeedback = (canDelete: boolean) => {
     });
 
     const deleteMutation = useAdminMutation({
-        mutationFn: ({ id }: { id: string }) => withLogging(
-            'feedback.delete', () => adminFeedbackApi.deleteMessage(id), { id },
-        ),
+        mutationFn: ({ id }: { id: string }) => adminFeedbackApi.deleteMessage(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: adminQueryKeys.feedbackMessages });
             showAlert(t('common.success'), t('admin_feedback.tab.delete_success'), 'success');
@@ -33,9 +29,7 @@ export const useFeedback = (canDelete: boolean) => {
     });
 
     const statusMutation = useAdminMutation({
-        mutationFn: ({ id, newStatus }: { id: string, newStatus: string }) => withLogging(
-            'feedback.status', () => adminFeedbackApi.updateStatus(id, newStatus), { id, newStatus },
-        ),
+        mutationFn: ({ id, newStatus }: { id: string, newStatus: string }) => adminFeedbackApi.updateStatus(id, newStatus),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: adminQueryKeys.feedbackMessages });
         }

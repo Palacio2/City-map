@@ -7,12 +7,10 @@ import { useFeedback } from './useFeedback';
 const mocks = vi.hoisted(() => ({
   getMessages: vi.fn(), deleteMessage: vi.fn(), updateStatus: vi.fn(),
   confirm: vi.fn(), alert: vi.fn(),
-  withLogging: vi.fn((_action: string, operation: () => Promise<unknown>) => operation()),
 }));
 vi.mock('../api/adminFeedbackApi', () => ({ adminFeedbackApi: mocks }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/features/admin/core/context/useModals', () => ({ useModals: () => ({ showConfirm: mocks.confirm, showAlert: mocks.alert }) }));
-vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({ useActionLogger: () => ({ withLogging: mocks.withLogging }) }));
 
 let client: QueryClient;
 const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
@@ -44,7 +42,6 @@ describe('feedback operations with real React Query', () => {
     act(() => mocks.confirm.mock.calls[0][2]());
     await waitFor(() => expect(mocks.alert).toHaveBeenCalledWith('common.success', 'admin_feedback.tab.delete_success', 'success'));
     expect(mocks.deleteMessage).toHaveBeenCalledExactlyOnceWith('1');
-    expect(mocks.withLogging).toHaveBeenCalledWith('feedback.delete', expect.any(Function), { id: '1' });
   });
 
   it('shows backend deletion failures without reporting success', async () => {

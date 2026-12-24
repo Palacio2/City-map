@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useModals } from '@/features/admin/core/context/useModals';
-import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
 import type { TranslateFn } from '@/shared/types/i18n.types';
 import { adminUsersAPI } from '../api/adminUsersAPI';
@@ -17,15 +16,10 @@ interface ManageUserRequest {
 export function useUserManagement(t: TranslateFn) {
     const { showConfirm, showAlert } = useModals();
     const queryClient = useQueryClient();
-    const { withLogging } = useActionLogger();
     const [processingId, setProcessingId] = useState<string | null>(null);
 
     const mutation = useAdminMutation({
-        mutationFn: ({ action, targetUserId, payload }: ManageUserRequest) => withLogging(
-            `users_manage_${action}`,
-            () => adminUsersAPI.updateUser(targetUserId, action, payload),
-            { targetUserId, payload }
-        ),
+        mutationFn: ({ action, targetUserId, payload }: ManageUserRequest) => adminUsersAPI.updateUser(targetUserId, action, payload),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: adminQueryKeys.users });
             queryClient.invalidateQueries({ queryKey: adminQueryKeys.adminProfile });

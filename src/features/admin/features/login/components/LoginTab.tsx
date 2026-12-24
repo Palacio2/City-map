@@ -1,16 +1,13 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaShieldAlt, FaInfoCircle } from 'react-icons/fa';
-import BackgroundMap from './BackgroundMap';
-import AdminSidebarInfo from './AdminSidebarInfo';
+import { FaShieldAlt } from 'react-icons/fa';
 import CredentialsForm from './CredentialsForm';
 import MfaSetupForm from './MfaSetupForm';
 import MfaVerifyForm from './MfaVerifyForm';
 import { useAdminAuth } from '../hooks/useAdminAuth';
 
+/** Visitors see only the form: nothing about the project is requested or shown before sign-in. */
 export default function LoginTab() {
   const { t } = useTranslation('db');
-  const [mobileInfoOpen, setMobileInfoOpen] = useState(false);
   const {
     step,
     email,
@@ -28,37 +25,7 @@ export default function LoginTab() {
   } = useAdminAuth();
 
   return (
-    <div className="fixed top-16 bottom-0 left-0 right-0 z-30 w-screen flex flex-col md:flex-row overflow-hidden font-sans select-none bg-[#faf7f2] dark:bg-[#1a1614]">
-      
-      {/* Десктопний сайдбар (прихований на мобільних пристроях) */}
-      <div className="hidden md:block w-[360px] lg:w-[420px] xl:w-[460px] h-full border-r border-[#e8e0d5] dark:border-[#38312c] shrink-0">
-        <AdminSidebarInfo />
-      </div>
-
-      {/* Мобільний Drawer для перегляду інформації сайдбару */}
-      {mobileInfoOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex justify-start animate-fadeIn">
-          <div className="w-[85%] max-w-[360px] h-full shadow-2xl">
-            <AdminSidebarInfo onCloseMobile={() => setMobileInfoOpen(false)} />
-          </div>
-          <div className="flex-1 h-full" onClick={() => setMobileInfoOpen(false)} />
-        </div>
-      )}
-
-      {/* Права зона: Фонова мапа + Форма авторизації */}
-      <div className="flex-1 h-full relative flex items-center justify-center md:justify-end p-4 sm:p-6 md:pr-10 lg:pr-20 overflow-hidden bg-[#e5e0d8] dark:bg-[#14110f]">
-        <BackgroundMap />
-
-        {/* Мобільна кнопка виклику панелі інформації */}
-        <button
-          type="button"
-          onClick={() => setMobileInfoOpen(true)}
-          className="md:hidden absolute top-4 left-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#faf7f2]/90 dark:bg-[#1f1a17]/90 backdrop-blur-md border border-[#e8e0d5] dark:border-[#38312c] text-[#2a2421] dark:text-[#faf7f2] text-xs font-semibold shadow-md"
-        >
-          <FaInfoCircle className="text-[#c25e26]" /> {t('admin_panel.login.info_btn')}
-        </button>
-
-        {/* Картка авторизації */}
+    <div className="fixed top-16 bottom-0 left-0 right-0 z-30 flex items-center justify-center p-4 sm:p-6 overflow-y-auto font-sans bg-[#e5e0d8] dark:bg-[#14110f]">
         <div className="relative z-10 w-full max-w-[360px] sm:max-w-[380px] bg-white/90 dark:bg-[#1f1a17]/90 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#ece4d9]/80 dark:border-[#38312c] transition-all duration-300">
           <div className="mx-auto w-11 h-11 bg-[#fbf2eb] dark:bg-[#2b2420] border border-[#f3ded0] dark:border-[#423932] rounded-2xl flex items-center justify-center mb-4 text-[#c25e26] shadow-inner">
             <FaShieldAlt className="text-lg" />
@@ -111,7 +78,6 @@ export default function LoginTab() {
             )}
           </div>
         </div>
-      </div>
     </div>
   );
 }

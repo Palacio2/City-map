@@ -18,7 +18,6 @@ vi.mock('react-i18next', () => { const t = (key: string) => key; const i18n = { 
 vi.mock('@/features/admin/core/context/useModals', () => ({ useModals: () => modals }));
 vi.mock('@/features/admin/core/context/useAdmin', () => ({ useAdmin: () => ({ currentAdmin: { role: 'super_admin' } }) }));
 vi.mock('@/features/admin/core/hooks/useActionGuard', () => ({ useActionGuard: () => ({ canDo: () => true, isSuperAdmin: true }) }));
-vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({ useActionLogger: () => ({ withLogging: (_name: string, action: () => unknown) => action() }) }));
 vi.mock('@/features/admin/core/hooks/useDynamicFields', () => ({ useDynamicFields: () => fields }));
 vi.mock('@/features/admin/core/api/adminGeoApi', () => ({
   adminGeoApi: { getCountries: vi.fn(), getCities: vi.fn(), getDistricts: vi.fn(), importGeoJson: vi.fn(), updateDistrictStatus: vi.fn() },

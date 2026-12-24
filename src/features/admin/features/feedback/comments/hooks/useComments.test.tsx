@@ -11,7 +11,6 @@ vi.mock('@/features/admin/core/api/adminGeoApi', () => ({ adminGeoApi: { getCiti
 vi.mock('@/features/admin/features/users/api/adminUsersAPI', () => ({ adminUsersAPI: { getUsers: mocks.getUsers } }));
 vi.mock('@/features/admin/core/context/useAdmin', () => ({ useAdmin: () => ({ currentAdmin: mocks.admin }) }));
 vi.mock('@/features/admin/core/context/useModals', () => ({ useModals: () => ({ showConfirm: vi.fn(), showAlert: vi.fn() }) }));
-vi.mock('@/features/admin/core/hooks/useActionLogger', () => ({ useActionLogger: () => ({ withLogging: vi.fn() }) }));
 
 const comments = [
     { id: 'c1', district_id: 'd1', districts: { city_id: 'kyiv' } },

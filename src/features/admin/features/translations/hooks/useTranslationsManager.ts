@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useModals } from '@/features/admin/core/context/useModals';
-import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import { adminTranslationsApi } from '../api/adminTranslationsApi';
 import type { TranslationData } from '../types';
 import { auditTranslations } from '../utils/translationAudit';
@@ -15,7 +14,6 @@ const initialForm = { translation_key: '', uk: '', pl: '', en: '' };
 export function useTranslationsManager() {
     const { t } = useTranslation('db');
     const { showAlert, showConfirm } = useModals();
-    const { withLogging } = useActionLogger();
     const queryClient = useQueryClient();
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
@@ -99,7 +97,7 @@ export function useTranslationsManager() {
             t('common.confirm_delete'),
             async () => {
                 try {
-                    await withLogging('delete_translation', () => adminTranslationsApi.delete(key), { key });
+                    await adminTranslationsApi.delete(key);
                     refreshTranslations();
                     showAlert(t('common.success'), t('admin_translations.key_deleted'), 'success');
                 } catch (error: unknown) {
@@ -117,9 +115,9 @@ export function useTranslationsManager() {
         try {
             if (isEditing) {
                 const payload = { uk: formData.uk, pl: formData.pl, en: formData.en };
-                await withLogging('update_translation', () => adminTranslationsApi.update(formData.translation_key, payload), { key: formData.translation_key, payload });
+                await adminTranslationsApi.update(formData.translation_key, payload);
             } else {
-                await withLogging('insert_translation', () => adminTranslationsApi.insert(formData), { formData });
+                await adminTranslationsApi.insert(formData);
             }
             setIsModalOpen(false);
             refreshTranslations();

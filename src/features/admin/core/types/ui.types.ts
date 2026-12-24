@@ -105,7 +105,9 @@ export interface AiLogItem {
 export interface AuditLogItem {
     id: string;
     created_at: string;
-    admin_id?: string;
+    admin_id?: string | null;
+    /** Stays when the account of the admin is deleted. */
+    actor_id?: string | null;
     action: string;
     target_table?: string;
     new_data?: Record<string, unknown> | null;

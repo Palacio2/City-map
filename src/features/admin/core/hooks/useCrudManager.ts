@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAdminMutation } from './useAdminMutation';
 import { useModals } from '../context/useModals';
-import { useActionLogger } from './useActionLogger';
 import { useTranslation } from 'react-i18next';
 
 export interface CrudOptions<T> {
@@ -18,7 +17,6 @@ export interface CrudOptions<T> {
 export function useCrudManager<T extends { id?: string | number }>(options: CrudOptions<T>) {
     const { t } = useTranslation('db');
     const { showConfirm, showAlert } = useModals();
-    const { withLogging } = useActionLogger();
     const queryClient = useQueryClient();
 
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -33,9 +31,9 @@ export function useCrudManager<T extends { id?: string | number }>(options: Crud
     const saveMutation = useAdminMutation({
         mutationFn: async (data: T) => {
             if (data.id && isEditing) {
-                return await withLogging(`update_${options.entityName}`, () => options.updateFn(data.id!, data), { id: data.id, data });
+                return await options.updateFn(data.id!, data);
             } else {
-                return await withLogging(`create_${options.entityName}`, () => options.createFn(data), { data });
+                return await options.createFn(data);
             }
         },
         onSuccess: () => {
@@ -47,7 +45,7 @@ export function useCrudManager<T extends { id?: string | number }>(options: Crud
 
     const deleteMutation = useAdminMutation({
         mutationFn: async (id: string | number) => {
-            return await withLogging(`delete_${options.entityName}`, () => options.deleteFn(id), { id });
+            return await options.deleteFn(id);
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: options.queryKey });

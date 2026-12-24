@@ -6,7 +6,6 @@ import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useAdmin } from '@/features/admin/core/context/useAdmin';
 import { useModals } from '@/features/admin/core/context/useModals';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
-import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
 import { adminUsersAPI } from '@/features/admin/features/users/api/adminUsersAPI';
 import { adminCommentsApi } from '../api/adminCommentsApi';
@@ -18,7 +17,6 @@ const NO_AUTHORS: CommentAuthors = {};
 export const useComments = () => {
     const { t } = useTranslation('db');
     const { showConfirm, showAlert } = useModals();
-    const { withLogging } = useActionLogger();
     const { currentAdmin } = useAdmin();
     const { canDo, isSuperAdmin } = useActionGuard();
     const canSeeUsers = canDo('users');
@@ -75,12 +73,12 @@ export const useComments = () => {
 
     const toggleMutation = useAdminMutation({
         mutationFn: ({ id, hidden }: { id: string, hidden: boolean }) =>
-            withLogging('toggle_comment_visibility', () => adminCommentsApi.hideComment(id, hidden), { id, hidden }),
+            adminCommentsApi.hideComment(id, hidden),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: adminQueryKeys.comments })
     });
 
     const deleteMutation = useAdminMutation({
-        mutationFn: (id: string) => withLogging('delete_comment', () => adminCommentsApi.deleteComment(id), { id }),
+        mutationFn: (id: string) => adminCommentsApi.deleteComment(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: adminQueryKeys.comments });
             showAlert(t('common.success'), t('admin_comments.tab.delete_success'), 'success');
