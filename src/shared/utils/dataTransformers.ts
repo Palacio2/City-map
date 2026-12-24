@@ -1,3 +1,4 @@
+import { HIDDEN_RATINGS } from '@shared/siteConfig';
 import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 import type { UserAccess } from '@/shared/types/access.types';
 import { getVisibleConfig } from './accessPolicy';
@@ -60,7 +61,7 @@ const transformDistrictForDisplay = (
   Object.values(allowedConfig).forEach(category => {
     const transformedCategory: TransformedCategory = {
       key: category.key,
-      rating: safeParseFloat(filterData[category.ratingDbKey]) || 0,
+      rating: HIDDEN_RATINGS.includes(category.key) ? 0 : safeParseFloat(filterData[category.ratingDbKey]) || 0,
       icon: category.icon || '📌',
       fields: {}
     };

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
+import { HIDDEN_RATINGS } from '@shared/siteConfig';
 import type { DistrictCategory } from '@/shared/config/districtFields';
 import { extractRating } from './districtExtractors';
 import { formatFieldValue } from './fieldFormatting';
@@ -61,5 +62,5 @@ export const buildCategoryRows = (
     };
   });
 
-  return [catHeader, ratingRow, ...fieldRows];
+  return [catHeader, ...(HIDDEN_RATINGS.includes(catKey) ? [] : [ratingRow]), ...fieldRows];
 };

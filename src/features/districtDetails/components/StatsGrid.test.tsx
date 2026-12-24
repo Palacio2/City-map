@@ -4,6 +4,7 @@ import type { TransformedFilterData } from '@/shared/types/district.types';
 import { StatsGrid } from './StatsGrid';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }) }));
+vi.mock('@shared/siteConfig', async original => ({ ...await original<object>(), HIDDEN_RATINGS: ['security'] }));
 
 it('shows a percent sign for percentage fields, which have no unit translation', () => {
   const filterData = {
@@ -24,4 +25,15 @@ it('shows an area without fractions of a metre', () => {
   } } } as unknown as TransformedFilterData;
   render(<StatsGrid filterData={filterData} />);
   expect(screen.getByText(/^180.310 common\.units\.sqm$/)).toBeInTheDocument();
+});
+
+it('a hidden rating leaves no badge, while its counts and other missing ratings are shown', () => {
+  const category = (key: string, field: string, value: number) => ({ key, rating: 0, icon: '', fields: { [field]: { key: field, value, type: 'number' } } });
+  const show = (data: object) => render(<StatsGrid filterData={data as TransformedFilterData} />);
+  const { unmount } = show({ security: category('security', 'cctv_count', 30) });
+  expect(screen.getByText('30')).toBeInTheDocument();
+  expect(screen.queryByText('district.status.na')).not.toBeInTheDocument();
+  unmount();
+  show({ transport: category('transport', 'bus_stops_count', 12) });
+  expect(screen.getByText('district.status.na')).toBeInTheDocument();
 });

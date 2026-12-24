@@ -1,3 +1,4 @@
+import { SAFETY_RATING_ENABLED } from '../../../shared/siteConfig.ts';
 import { visibleFields, type FieldRule, type UserAccess } from '../_shared/fieldAccess.ts';
 
 const filters = [
@@ -19,7 +20,7 @@ export const analyzeDistrictsTool = (cities: string[]) => ({
       city: { type: 'STRING', description: 'Місто: точна назва зі списку, навіть якщо користувач написав її іншою мовою чи з помилкою', ...(cities.length && { enum: cities }) },
       max_rent: { type: 'NUMBER', description: 'Максимальна ціна оренди' },
       max_sale_sqm: { type: 'NUMBER', description: 'Максимальна ціна за м2 при купівлі' },
-      min_safety: { type: 'NUMBER', description: 'Мінімальний рейтинг безпеки (0-10)' },
+      ...(SAFETY_RATING_ENABLED && { min_safety: { type: 'NUMBER', description: 'Мінімальний рейтинг безпеки (0-10)' } }),
       min_transport: { type: 'NUMBER', description: 'Мінімальний рейтинг транспорту (0-10)' },
       needs_metro: { type: 'BOOLEAN', description: 'Чи потрібне метро' },
       needs_parks: { type: 'BOOLEAN', description: 'Чи потрібні парки' },

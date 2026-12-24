@@ -22,9 +22,9 @@ export const StatCard = ({
         </span>
         <h3 className="m-0 font-heading text-sm sm:text-base font-semibold text-textMain leading-snug tracking-wide">{title}</h3>
       </div>
-      <div className={`font-body text-xs sm:text-[0.9rem] font-bold py-1 px-2.5 rounded-md min-w-[36px] text-center border shrink-0 ${RATING_VARIANTS[ratingVariant]}`}>
+      {ratingValue !== undefined && <div className={`font-body text-xs sm:text-[0.9rem] font-bold py-1 px-2.5 rounded-md min-w-[36px] text-center border shrink-0 ${RATING_VARIANTS[ratingVariant]}`}>
         {ratingValue}
-      </div>
+      </div>}
     </div>
     <div className="flex flex-col gap-0">
       {children}
