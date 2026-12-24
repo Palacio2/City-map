@@ -64,7 +64,7 @@ export const DistrictsMap = ({
         {districts.length > 0 && (
           <div className="self-start sm:self-auto">
             <span className="inline-flex items-center bg-body py-0.5 sm:py-1 px-2.5 sm:px-3 rounded-full text-[11px] sm:text-xs text-textSecondary border border-borderClient font-medium">
-              {t('district.status.stats_shown', { shown: filteredTotal, total: dbTotal, defaultValue: `${filteredTotal} з ${dbTotal}` })}
+              {t('district.status.stats_shown', { shown: isFree ? shownCount : filteredTotal, total: dbTotal })}
               {isFree && filteredTotal > shownCount && (
                 <span className="ml-1 text-accent font-semibold">
                   (+{filteredTotal - shownCount})

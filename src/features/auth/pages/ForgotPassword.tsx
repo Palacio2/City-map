@@ -1,17 +1,17 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaEnvelope, FaArrowLeft } from 'react-icons/fa';
 import { ROUTES } from '@shared/routes';
+import { useGoBack } from '@/shared/hooks/useGoBack';
 import { AuthInput } from '../components/AuthInput';
 import { ForgotPasswordSent } from '../components/ForgotPasswordSent';
 import { useForgotPasswordForm } from '../hooks/useForgotPasswordForm';
 
 export default function ForgotPassword() {
   const { t } = useTranslation('db');
-  const navigate = useNavigate();
   const { form, onSubmit, globalError, isSubmitted, setIsSubmitted, isLoading } = useForgotPasswordForm();
 
-  const handleBack = () => navigate(-1);
+  const handleBack = useGoBack(ROUTES.login);
 
   if (isSubmitted) {
     return (

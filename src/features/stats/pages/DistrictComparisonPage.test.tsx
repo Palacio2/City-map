@@ -8,7 +8,7 @@ import DistrictComparisonPage from './DistrictComparisonPage';
 configure({ asyncUtilTimeout: 4000 });
 const t = (key: string) => key;
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t, i18n: { language: 'en' } }) }));
-vi.mock('react-router-dom', () => ({ useNavigate: () => vi.fn() }));
+vi.mock('@/shared/hooks/useGoBack', () => ({ useGoBack: () => vi.fn() }));
 vi.mock('@/shared/ui/Loader', () => ({ default: () => null }));
 vi.mock('../components/DistrictComparison/ExportSettingsModal', () => ({ default: () => null }));
 vi.mock('../hooks/useDistrictComparison', () => ({

@@ -18,6 +18,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "test:run": "vitest run",
     "test:e2e": "playwright test",
+    "check:buttons": "node e2e/buttons.check.mjs",
     "check": "npm run lint && npm run test:run && npm run test:security && npm run build",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check:unused": "npx --yes knip@6",

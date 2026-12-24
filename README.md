@@ -25,6 +25,7 @@ There is no separate test database: a filled-in `.env` points to the live projec
 | --- | --- |
 | `npm run check` | lint, unit tests, security tests, types and build; Vercel runs it too |
 | `npm run test:e2e` | the built site in a browser with a fictitious backend and the real security headers; `E2E_BROWSER=msedge` or `chrome` uses an installed browser, otherwise run `npx playwright install chromium` once |
+| `npm run check:buttons` | presses every button of every page and dialog on the same tested site; about 25 minutes, run by hand while `vite preview --outDir node_modules/.cache/e2e-site --port 4179` is serving it |
 | `npm run check:edge` | types, tests and dependency audit of Edge Functions |
 | `npm test --prefix server` | parser server |
 | `npm run check:secrets` | looks for keys in files; prints paths, never values |
