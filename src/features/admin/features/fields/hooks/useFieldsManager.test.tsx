@@ -11,7 +11,7 @@ const api = vi.hoisted(() => ({
 vi.mock('../api/adminFieldsApi', () => ({ adminFieldsApi: api }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
-const row = { id: '1', field_code: 'parks', admin_label: 'Parks', parser_config: {}, is_active: true } as FieldRow;
+const row = { id: '1', field_code: 'parks', admin_label: 'Parks', parser_config: {}, ui_group: 'g', is_active: true } as FieldRow;
 let client: QueryClient;
 const mount = () => renderHook(() => useFieldsManager(), {
   wrapper: ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>,
@@ -43,4 +43,15 @@ it('refreshes the public filters and the admin forms after a field is saved', as
   expect(api.updateField).toHaveBeenCalledWith('1', expect.objectContaining({ admin_label: 'Parks' }));
   expect(client.getQueryState(['filtersConfig'])?.isInvalidated).toBe(true);
   expect(client.getQueryState(['fieldsConfig'])?.isInvalidated).toBe(true);
+});
+
+it('does not save a field without a group and puts a new field last', async () => {
+  api.getFields.mockResolvedValue([{ ...row, sort_order: 7 }]);
+  const { result } = mount();
+  await waitFor(() => expect(result.current.fields).toHaveLength(1));
+  act(() => result.current.handleAddNew());
+  expect(result.current.formData.sort_order).toBe(8);
+  await act(() => result.current.handleSubmit({ preventDefault: () => {} } as FormEvent));
+  expect(result.current.groupError).toBe('admin_fields.modal.group_required');
+  expect(api.insertField).not.toHaveBeenCalled();
 });

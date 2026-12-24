@@ -55,7 +55,9 @@ export default defineConfig(() => {
       // Tests also run before every release: never let them see the real project.
       env: { VITE_SUPABASE_URL: 'https://fixture.invalid', VITE_SUPABASE_ANON_KEY: 'fixture', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture' },
       setupFiles: './vitest.setup.js',
-      include: ['src/**/*.test.{ts,tsx}']
+      include: ['src/**/*.test.{ts,tsx}'],
+      // The contrast test reads the theme colours.
+      css: { include: [/app\/styles\/index\.css/] }
     }
   };
 });

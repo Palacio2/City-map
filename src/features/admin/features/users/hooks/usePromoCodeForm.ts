@@ -7,7 +7,7 @@ import type { AdminUsersAPI } from '../types';
 import { PROMO_CODES_KEY } from './usePromoCodesList';
 
 export function usePromoCodeForm(adminUsersAPI: AdminUsersAPI, t: TranslateFn) {
-    const { showAlert } = useModals();
+    const { showAlert, showConfirm } = useModals();
     const queryClient = useQueryClient();
     const [code, setCode] = useState('');
     const [percentOff, setPercentOff] = useState(20);
@@ -32,7 +32,16 @@ export function usePromoCodeForm(adminUsersAPI: AdminUsersAPI, t: TranslateFn) {
 
     const handleCreate = () => {
         if (!validCode) return;
-        createMutation.mutate();
+        if (percentOff < 100 && duration !== 'forever') {
+            createMutation.mutate();
+            return;
+        }
+        showConfirm(
+            t('admin_users.promo_modal.confirm_title'),
+            t('admin_users.promo_modal.confirm_desc', { code, percent: percentOff, duration: t(`admin_users.promo_modal.${duration}`) }),
+            () => createMutation.mutate(),
+            { confirmVariant: 'warning' }
+        );
     };
 
     return {

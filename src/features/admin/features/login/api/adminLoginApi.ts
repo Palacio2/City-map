@@ -10,7 +10,7 @@ async function createMfaChallenge(email: string): Promise<MfaChallenge> {
   // `factors.totp` holds verified factors only; abandoned setups are visible in `factors.all`.
   const totpFactors = factors.all.filter(factor => factor.factor_type === 'totp');
   const verifiedFactor = totpFactors.find(factor => factor.status === 'verified');
-  if (verifiedFactor) return { step: 'mfa_verify', factorId: verifiedFactor.id, qrCodeUrl: null };
+  if (verifiedFactor) return { step: 'mfa_verify', factorId: verifiedFactor.id, qrCodeUrl: null, secret: null };
 
   // An abandoned setup keeps its friendly name taken and would make the new enrolment fail.
   for (const factor of totpFactors) {
@@ -24,7 +24,7 @@ async function createMfaChallenge(email: string): Promise<MfaChallenge> {
     friendlyName: email
   });
   if (enrollError) throw enrollError;
-  return { step: 'mfa_setup', factorId: enrolled.id, qrCodeUrl: enrolled.totp.uri };
+  return { step: 'mfa_setup', factorId: enrolled.id, qrCodeUrl: enrolled.totp.uri, secret: enrolled.totp.secret };
 }
 
 let pendingChallenge: Promise<MfaChallenge> | null = null;

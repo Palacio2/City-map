@@ -5,6 +5,7 @@ import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
 import { geoQueryKeys } from '../config/geoQueryKeys';
 import { useModals } from '@/features/admin/core/context/useModals';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
+import { adminErrorText } from '@/features/admin/core/utils/adminErrorText';
 import type { Entity, EntityType, ManualSelection } from '../types';
 
 // The admin lists, plus the public pickers and other sections showing the same data.
@@ -17,7 +18,7 @@ const AFFECTED_QUERY_KEYS: Record<EntityType, string[][]> = {
 export function useManualEntityActions(selection: ManualSelection) {
     const { selectedCountry, selectedCity, selectedDistrict, setSelectedCountry, setSelectedCity, setSelectedDistrict } = selection;
     const { t } = useTranslation('db');
-    const { showConfirm } = useModals();
+    const { showConfirm, showAlert } = useModals();
     const queryClient = useQueryClient();
     const [createModal, setCreateModal] = useState<{ isOpen: boolean; type: EntityType; title: string }>({ isOpen: false, type: 'country', title: '' });
 
@@ -70,12 +71,30 @@ export function useManualEntityActions(selection: ManualSelection) {
         setCreateModal({ isOpen: true, type, title: titles[type] });
     };
 
-    const confirmDelete = (type: EntityType, item: Entity) => {
+    /** Deleting a parent deletes everything inside it, so its size is shown and its name has to be typed. */
+    const describeLoss = async (type: EntityType, { id, name }: Entity) => {
+        if (type === 'district') return t('admin_manual.sidebar.confirm_delete_msg', { name });
+        if (type === 'city') {
+            return t('admin_manual.sidebar.confirm_delete_city', { name, districts: (await adminGeoApi.getDistricts(id)).length });
+        }
+        const cities = await adminGeoApi.getCities(id);
+        const districts = await Promise.all(cities.map(city => adminGeoApi.getDistricts(city.id)));
+        return t('admin_manual.sidebar.confirm_delete_country', { name, cities: cities.length, districts: districts.flat().length });
+    };
+
+    const confirmDelete = async (type: EntityType, item: Entity) => {
+        let message: string;
+        try {
+            message = await describeLoss(type, item);
+        } catch (error) {
+            showAlert(t('common.error'), adminErrorText(error, t), 'error');
+            return;
+        }
         showConfirm(
             t('admin_manual.sidebar.confirm_delete_title'),
-            t('admin_manual.sidebar.confirm_delete_msg', { name: item.name }),
+            message,
             () => deleteMutation.mutate({ type, id: item.id }),
-            { confirmVariant: 'danger' }
+            { confirmVariant: 'danger', requiredText: type === 'district' ? undefined : item.name }
         );
     };
 

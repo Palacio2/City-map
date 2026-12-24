@@ -6,6 +6,7 @@ import { useAdmin } from '@/features/admin/core/context/useAdmin';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import { useDBTranslations } from '@/features/admin/core/hooks/useDBTranslations';
 import { readActiveTab, saveActiveTab } from '@/features/admin/core/utils/activeTab';
+import { Button } from '@/features/admin/core/ui/Button';
 import { Loader } from '@/features/admin/core/ui/Loader';
 import LoginTab from '@/features/admin/features/login/components/LoginTab';
 import { AccessDenied } from './AccessDenied';
@@ -16,7 +17,7 @@ import { TabCrashed } from './TabCrashed';
 
 export function AdminPanelContent() {
     const { t } = useTranslation('db');
-    const { currentAdmin, loadingAdmin, adminLogout } = useAdmin();
+    const { currentAdmin, loadingAdmin, adminFailed, reloadAdmin, adminLogout } = useAdmin();
     const { canDo } = useActionGuard();
     useDBTranslations();
 
@@ -29,6 +30,16 @@ export function AdminPanelContent() {
         return (
             <div className="h-screen w-screen flex flex-col items-center justify-center bg-main text-textMain gap-3 font-sans">
                 <Loader variant="pulse" size="xl" text={t('common.loading')} />
+            </div>
+        );
+    }
+
+    if (adminFailed) {
+        return (
+            <div role="alert" className="h-screen w-screen flex flex-col items-center justify-center bg-main text-textMain gap-4 p-6 text-center font-sans">
+                <p className="m-0 max-w-sm text-sm font-medium">{t('admin_login.profile_failed')}</p>
+                <Button variant="primary" size="sm" onClick={reloadAdmin}>{t('stats.actions.retry')}</Button>
+                <Button variant="cancel" size="sm" onClick={adminLogout}>{t('header.logout')}</Button>
             </div>
         );
     }

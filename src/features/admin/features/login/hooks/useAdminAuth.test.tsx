@@ -5,7 +5,7 @@ import { useAdminAuth } from './useAdminAuth';
 
 const auth = vi.hoisted(() => ({
   getSession: vi.fn(), signInWithPassword: vi.fn(), signOut: vi.fn(),
-  mfa: { listFactors: vi.fn(), unenroll: vi.fn(), enroll: vi.fn(), getAuthenticatorAssuranceLevel: vi.fn() },
+  mfa: { challenge: vi.fn(), verify: vi.fn(), listFactors: vi.fn(), unenroll: vi.fn(), enroll: vi.fn(), getAuthenticatorAssuranceLevel: vi.fn() },
 }));
 vi.mock('@/shared/api/supabaseClient', () => ({ supabase: { auth } }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
@@ -26,7 +26,7 @@ describe('useAdminAuth', () => {
     auth.mfa.getAuthenticatorAssuranceLevel.mockResolvedValue({ data: { currentLevel: 'aal1' }, error: null });
     auth.mfa.listFactors.mockResolvedValue(factors([{ id: 'f1', status: 'verified' }]));
     auth.mfa.unenroll.mockResolvedValue({ data: {}, error: null });
-    auth.mfa.enroll.mockResolvedValue({ data: { id: 'new', totp: { uri: 'otpauth://x' } }, error: null });
+    auth.mfa.enroll.mockResolvedValue({ data: { id: 'new', totp: { uri: 'otpauth://x', secret: 'KEY' } }, error: null });
   });
   afterEach(cleanup);
 
@@ -67,6 +67,20 @@ describe('useAdminAuth', () => {
     expect(auth.mfa.unenroll).toHaveBeenCalledExactlyOnceWith({ factorId: 'abandoned' });
     expect(result.current.step).toBe('mfa_setup');
     expect(result.current.qrCodeUrl).toBe('otpauth://x');
+    expect(result.current.secret).toBe('KEY');
+  });
+
+  it.each([
+    [Object.assign(new Error('Invalid TOTP code entered'), { code: 'mfa_verification_failed' }), 'admin_login.invalid_code'],
+    [Object.assign(new Error('MFA challenge expired'), { code: 'mfa_challenge_expired' }), 'admin_login.code_expired'],
+    [new TypeError('Failed to fetch'), 'profile.errors.network_error'],
+  ])('explains why the code was not accepted: %s', async (error, message) => {
+    auth.mfa.challenge.mockResolvedValue({ data: { id: 'c1' }, error: null });
+    auth.mfa.verify.mockResolvedValue({ data: null, error });
+    const result = await renderReady();
+    await act(async () => { await result.current.handleLoginSubmit(submit); });
+    await act(async () => { await result.current.handleMfaSubmit(submit); });
+    expect(result.current.error).toBe(message);
   });
 
   it('signs out an account without an admin role', async () => {

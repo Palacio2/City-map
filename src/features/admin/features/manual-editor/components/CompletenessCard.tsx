@@ -26,6 +26,7 @@ export default function CompletenessCard({ completeness }: { completeness: Compl
                 <StatusBadge status={completeness.geo} label={t('admin_manual.status.geo')} />
                 <StatusBadge status={completeness.infra} label={t('admin_manual.status.infra')} />
                 <StatusBadge status={completeness.prices} label={t('admin_manual.status.economy')} />
+                <StatusBadge status={completeness.pop} label={t('admin_manual.status.population')} />
                 <StatusBadge status={completeness.photo} label={t('admin_manual.status.photo')} />
             </div>
         </div>

@@ -22,6 +22,7 @@ export function useFieldsManager() {
     const [isEditing, setIsEditing] = useState(false);
     const [formData, setFormData] = useState<FieldFormData>(initialFieldForm);
     const [jsonError, setJsonError] = useState<string | null>(null);
+    const [groupError, setGroupError] = useState<string | null>(null);
 
     const { data, isFetching, isLoadingError, refetch } = useQuery({
         queryKey: FIELDS_KEY,
@@ -56,20 +57,21 @@ export function useFieldsManager() {
 
     const handleSelectChange = (name: string, value: unknown) => {
         setFormData(prev => ({ ...prev, [name]: value }));
+        if (name === 'ui_group' && value) setGroupError(null);
     };
 
     const openForm = (form: FieldFormData, editing: boolean) => {
         setFormData(form);
         setIsEditing(editing);
-        if (form.parser_config.trim()) checkJson(form.parser_config);
-        else setJsonError(null);
+        checkJson(form.parser_config);
+        setGroupError(null);
         setIsModalOpen(true);
     };
 
-    const handleDelete = (id: string) => {
+    const handleDelete = ({ id, field_code, admin_label }: FieldRow) => {
         showConfirm(
             t('common.confirm_delete_title'),
-            t('common.confirm_delete'),
+            t('admin_fields.confirm_delete', { name: admin_label, code: field_code }),
             async () => {
                 try {
                     await adminFieldsApi.deleteField(id);
@@ -86,6 +88,10 @@ export function useFieldsManager() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (jsonError) return;
+        if (!formData.ui_group) {
+            setGroupError(t('admin_fields.modal.group_required'));
+            return;
+        }
         setIsSaving(true);
         try {
             const payload = toFieldPayload(formData);
@@ -137,13 +143,14 @@ export function useFieldsManager() {
         isEditing,
         formData,
         jsonError,
+        groupError,
         groupOptions,
         dataTypeOptions,
         sourceTypeOptions,
         handleInputChange,
         handleSelectChange,
         handleEdit: (row: FieldRow) => openForm(toFieldForm(row), true),
-        handleAddNew: () => openForm(initialFieldForm, false),
+        handleAddNew: () => openForm({ ...initialFieldForm, sort_order: Math.max(0, ...fields.map(field => field.sort_order ?? 0)) + 1 }, false),
         handleDelete,
         handleSubmit
     };

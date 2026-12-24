@@ -8,7 +8,7 @@ import type { UserRow } from '../types';
 
 interface UserRoleCellProps {
     row: UserRow;
-    onRoleChange: (userId: string, role: string) => void;
+    onRoleChange: (user: UserRow, role: string) => void;
 }
 
 export default function UserRoleCell({ row, onRoleChange }: UserRoleCellProps) {
@@ -36,7 +36,7 @@ export default function UserRoleCell({ row, onRoleChange }: UserRoleCellProps) {
                 {!isSelf && isSuperAdmin && (
                     <button
                         type="button"
-                        onClick={() => onRoleChange(row.id, 'user')}
+                        onClick={() => onRoleChange(row, 'user')}
                         className={`${BADGE_BASE} bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border-rose-500/60 hover:border-rose-500 cursor-pointer active:scale-95`}
                         title={t('admin_users.tab.revoke_admin')}
                     >
@@ -52,7 +52,7 @@ export default function UserRoleCell({ row, onRoleChange }: UserRoleCellProps) {
     return isSuperAdmin ? (
         <button
             type="button"
-            onClick={() => onRoleChange(row.id, 'admin')}
+            onClick={() => onRoleChange(row, 'admin')}
             className={`${BADGE_BASE} bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/60 hover:border-emerald-500 cursor-pointer active:scale-95`}
             title={t('admin_users.tab.make_admin')}
         >

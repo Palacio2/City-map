@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaEnvelope, FaLock, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { ROUTES } from '@shared/routes';
 
 interface CredentialsFormProps {
   email: string;
@@ -35,6 +37,7 @@ export default function CredentialsForm({
           <input
             id="admin-email"
             type="email"
+            autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -49,9 +52,9 @@ export default function CredentialsForm({
           <label htmlFor="admin-password" className="text-[10px] font-bold text-[#61574f] dark:text-[#b8ada2] uppercase tracking-wider">
             {t('admin_panel.login.password')}
           </label>
-          <a href="#forgot" className="text-[11px] font-semibold text-[#c25e26] hover:underline">
+          <Link to={ROUTES.forgotPassword} className="text-[11px] font-semibold text-[#c25e26] hover:underline">
             {t('admin_panel.login.forgot')}
-          </a>
+          </Link>
         </div>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#a69c92]">
@@ -60,6 +63,7 @@ export default function CredentialsForm({
           <input
             id="admin-password"
             type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -69,6 +73,7 @@ export default function CredentialsForm({
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
+            aria-label={t(showPassword ? 'auth.actions.hide_password' : 'auth.actions.show_password')}
             className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#a69c92] hover:text-[#c25e26] transition-colors cursor-pointer"
           >
             {showPassword ? <FaEyeSlash className="text-xs" /> : <FaEye className="text-xs" />}

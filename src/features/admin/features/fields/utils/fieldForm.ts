@@ -40,6 +40,7 @@ export function toFieldForm(row: FieldRow): FieldFormData {
 }
 
 export function isValidJson(text: string): boolean {
+    if (!text.trim()) return true;
     try {
         JSON.parse(text);
         return true;
@@ -48,7 +49,7 @@ export function isValidJson(text: string): boolean {
     }
 }
 
-/** A field stored without a parser config keeps having none. */
+/** An empty parser config means that the field has none. */
 export function toFieldPayload(form: FieldFormData): Record<string, unknown> {
-    return { ...form, parser_config: form.parser_config.trim() ? JSON.parse(form.parser_config) : null };
+    return { ...form, sort_order: Number(form.sort_order) || 0, parser_config: form.parser_config.trim() ? JSON.parse(form.parser_config) : null };
 }

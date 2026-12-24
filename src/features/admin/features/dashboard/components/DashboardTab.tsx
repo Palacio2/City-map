@@ -9,13 +9,14 @@ import {
 import { useTranslation } from 'react-i18next';
 import MiniStatsChart from '@/features/admin/core/ui/MiniStatsChart';
 import { StatCard } from '@/features/admin/core/ui/StatCard';
+import { Button } from '@/features/admin/core/ui/Button';
 import { Loader } from '@/features/admin/core/ui/Loader';
 import { useDashboard } from '../hooks/useDashboard';
 import { AttentionDistricts } from './AttentionDistricts';
 
 export default function DashboardTab() {
     const { t } = useTranslation('db');
-    const { stats, chartData, loading, chartDays, setChartDays } = useDashboard();
+    const { stats, chartData, loading, reload, chartDays, setChartDays } = useDashboard();
 
     if (loading) {
         return (
@@ -28,9 +29,10 @@ export default function DashboardTab() {
 
     if (!stats) {
         return (
-            <div className="p-8 text-rose-600 text-center font-semibold text-xs bg-rose-500/10 rounded-2xl sm:rounded-3xl border border-rose-500/20 flex flex-col items-center gap-2">
+            <div role="alert" className="p-8 text-rose-600 text-center font-semibold text-xs bg-rose-500/10 rounded-2xl sm:rounded-3xl border border-rose-500/20 flex flex-col items-center gap-2">
                 <FaExclamationCircle className="text-xl" />
                 <div>{t('common.error')}</div>
+                <Button variant="cancel" size="sm" onClick={reload}>{t('common.refresh')}</Button>
             </div>
         );
     }

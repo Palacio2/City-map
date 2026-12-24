@@ -17,6 +17,7 @@ export default function LoginTab() {
     mfaCode,
     setMfaCode,
     qrCodeUrl,
+    secret,
     loading,
     error,
     handleLoginSubmit,
@@ -60,6 +61,7 @@ export default function LoginTab() {
             {step === 'mfa_setup' && (
               <MfaSetupForm
                 qrCodeUrl={qrCodeUrl}
+                secret={secret}
                 mfaCode={mfaCode}
                 setMfaCode={setMfaCode}
                 loading={loading}

@@ -23,6 +23,7 @@ export const ModalProvider = ({ children }: { children: React.ReactNode }) => {
             confirmText: options.confirmText || t('common.confirm'),
             cancelText: options.cancelText || t('common.cancel'),
             confirmVariant: options.confirmVariant || 'danger',
+            requiredText: options.requiredText,
             isLoading: false
         });
     }, [t]);
@@ -57,7 +58,7 @@ export const ModalProvider = ({ children }: { children: React.ReactNode }) => {
     return (
         <ModalContext.Provider value={value}>
             {children}
-            <ConfirmDialog state={confirmState} onClose={closeConfirm} onConfirm={handleConfirmSubmit} />
+            <ConfirmDialog key={confirmState.id} state={confirmState} onClose={closeConfirm} onConfirm={handleConfirmSubmit} />
             <AlertDialog state={alertState} onClose={closeAlert} />
         </ModalContext.Provider>
     );

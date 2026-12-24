@@ -19,7 +19,6 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
     const [planName, setPlanName] = useState<string>(GIFT_PLANS[0]);
     const [days, setDays] = useState<number | string>(30);
     const [loading, setLoading] = useState(false);
-    const [revoking, setRevoking] = useState(false);
 
     if (!isOpen || !selectedUser) return null;
 
@@ -46,19 +45,6 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
         }
     };
 
-    const handleRevoke = async () => {
-        if (!onRevoke) return;
-        setRevoking(true);
-        try {
-            await onRevoke(selectedUser.id);
-            onClose();
-        } catch (error) {
-            console.error(error);
-        } finally {
-            setRevoking(false);
-        }
-    };
-
     const modalTitle = (
         <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-xl bg-amber-500/10 text-amber-600 border border-amber-500/20 flex items-center justify-center text-xs">
@@ -70,15 +56,15 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
 
     const modalActions = (
         <>
-            {onRevoke && (
-                <Button variant="danger" size="sm" onClick={handleRevoke} disabled={loading || revoking} className="mr-auto">
-                    {revoking ? '...' : <><FaTrash /> {t('admin_users.gift_modal.revoke_gift', { defaultValue: 'Відкликати подарунок' })}</>}
+            {selectedUser.gift && (
+                <Button variant="danger" size="sm" onClick={() => onRevoke(selectedUser)} disabled={loading} className="mr-auto">
+                    <FaTrash /> {t('admin_users.gift_modal.revoke_gift')}
                 </Button>
             )}
-            <Button variant="cancel" size="sm" onClick={onClose} disabled={loading || revoking}>
+            <Button variant="cancel" size="sm" onClick={onClose} disabled={loading}>
                 {t('admin_users.gift_modal.cancel')}
             </Button>
-            <Button variant="success" size="sm" onClick={handleSubmit} disabled={loading || revoking || !Number.isInteger(Number(days)) || Number(days) < 1 || Number(days) > 365}>
+            <Button variant="success" size="sm" onClick={handleSubmit} disabled={loading || !Number.isInteger(Number(days)) || Number(days) < 1 || Number(days) > 365}>
                 {loading ? t('admin_users.gift_modal.granting') : <><FaGift /> {t(replaced ? 'admin_users.gift_modal.replace_btn' : 'admin_users.gift_modal.grant_btn')}</>}
             </Button>
         </>

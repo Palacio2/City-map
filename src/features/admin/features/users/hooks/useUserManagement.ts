@@ -5,6 +5,7 @@ import { useModals } from '@/features/admin/core/context/useModals';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
 import type { TranslateFn } from '@/shared/types/i18n.types';
 import { adminUsersAPI } from '../api/adminUsersAPI';
+import type { UserRow } from '../types';
 
 interface ManageUserRequest {
     action: string;
@@ -32,11 +33,14 @@ export function useUserManagement(t: TranslateFn) {
         mutation.mutate(request, { onSuccess });
     };
 
-    const handleRoleChange = (userId: string, newRole: string) => {
+    const handleRoleChange = ({ id, email, allowed_tabs = [], cities = [] }: UserRow, newRole: string) => {
         showConfirm(
             t('admin_users.confirm.role_title'),
-            t('admin_users.confirm.role_desc'),
-            () => manageUser({ action: 'update_role', targetUserId: userId, payload: { role: newRole } }),
+            // An account that has been an administrator before gets its former rights back.
+            newRole === 'user'
+                ? t('admin_users.confirm.role_revoke_desc', { email })
+                : t('admin_users.confirm.role_desc', { email, tabs: allowed_tabs.length || 1, cities: cities.length }),
+            () => manageUser({ action: 'update_role', targetUserId: id, payload: { role: newRole } }),
             { confirmText: t('admin_users.confirm.change_role_btn'), confirmVariant: 'primary' }
         );
     };

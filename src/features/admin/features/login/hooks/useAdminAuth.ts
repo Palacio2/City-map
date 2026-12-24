@@ -3,9 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { takeSessionExpired } from '@/shared/api/authStorage';
 import { adminAuthApi } from '@/shared/api/adminAuthApi';
 import { signOutAdmin } from '@/features/admin/core/api/adminSessionApi';
+import { mapSupabaseError } from '@/shared/utils/errorHandler';
 import { useAdmin } from '@/features/admin/core/context/useAdmin';
 import { resumeMfaChallenge, signInAdmin, verifyMfaCode } from '../api/adminLoginApi';
 import type { AuthStep, MfaChallenge } from '../types';
+
+const authErrorCode = (error: unknown) => (error as { code?: unknown } | null)?.code;
 
 export function useAdminAuth() {
   const { t } = useTranslation('db');
@@ -16,12 +19,14 @@ export function useAdminAuth() {
   const [mfaCode, setMfaCode] = useState('');
   const [factorId, setFactorId] = useState<string | null>(null);
   const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
+  const [secret, setSecret] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(() => takeSessionExpired() ? t('auth.errors.session_expired') : null);
 
   const startMfa = useCallback((challenge: MfaChallenge) => {
     setFactorId(challenge.factorId);
     setQrCodeUrl(challenge.qrCodeUrl);
+    setSecret(challenge.secret);
     setStep(challenge.step);
   }, []);
 
@@ -46,7 +51,7 @@ export function useAdminAuth() {
       if (challenge) startMfa(challenge);
       else setError(t('admin_login.access_denied'));
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : t('admin_login.auth_error'));
+      setError(authErrorCode(err) === 'invalid_credentials' ? t('auth.errors.login_failed') : mapSupabaseError(err, t, t('admin_login.auth_error')));
     } finally {
       setLoading(false);
     }
@@ -64,8 +69,11 @@ export function useAdminAuth() {
 
       // Активуємо адмін-сесію (очищаємо прапорець виходу)
       adminLogin();
-    } catch {
-      setError(t('admin_login.invalid_code'));
+    } catch (err: unknown) {
+      const code = authErrorCode(err);
+      if (code === 'mfa_verification_failed') setError(t('admin_login.invalid_code'));
+      else if (code === 'mfa_challenge_expired') setError(t('admin_login.code_expired'));
+      else setError(mapSupabaseError(err, t, t('admin_login.auth_error')));
       setMfaCode('');
     } finally {
       setLoading(false);
@@ -86,6 +94,7 @@ export function useAdminAuth() {
     mfaCode,
     setMfaCode,
     qrCodeUrl,
+    secret,
     loading,
     error,
     handleLoginSubmit,

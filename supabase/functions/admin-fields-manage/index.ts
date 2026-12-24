@@ -9,6 +9,7 @@ const DATA_TYPES = ['integer', 'number', 'numeric', 'float', 'boolean', 'text'];
 function validField(value: unknown, creating: boolean) {
   const field = objectValue(value, 'field');
   if ((creating || 'field_code' in field) && (typeof field.field_code !== 'string' || !/^[a-z][a-z0-9_]*$/.test(field.field_code))) throw new RequestError('Invalid field code');
+  if ((creating || 'ui_group' in field) && (typeof field.ui_group !== 'string' || !field.ui_group.trim())) throw new RequestError('Field group is required');
   if (FLAGS.some(flag => flag in field && typeof field[flag] !== 'boolean')) throw new RequestError('Invalid field flag');
   if ('data_type' in field && !DATA_TYPES.includes(String(field.data_type))) throw new RequestError('Invalid field type');
   // The database rejects unknown columns and missing required ones.

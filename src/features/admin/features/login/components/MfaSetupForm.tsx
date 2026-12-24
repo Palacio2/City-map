@@ -5,6 +5,7 @@ import { FaQrcode } from 'react-icons/fa';
 
 interface MfaSetupFormProps {
   qrCodeUrl: string | null;
+  secret: string | null;
   mfaCode: string;
   setMfaCode: (val: string) => void;
   loading: boolean;
@@ -14,6 +15,7 @@ interface MfaSetupFormProps {
 
 export default function MfaSetupForm({
   qrCodeUrl,
+  secret,
   mfaCode,
   setMfaCode,
   loading,
@@ -34,6 +36,12 @@ export default function MfaSetupForm({
         <p className="text-[11px] text-[#7d736a] mt-2 leading-tight">
           {t('admin_panel.login.scan_desc')}
         </p>
+        {secret && (
+          <p className="text-[11px] text-[#61574f] mt-2 leading-tight">
+            {t('admin_panel.login.secret_key')}
+            <code className="block mt-1 font-bold break-all select-all">{secret}</code>
+          </p>
+        )}
       </div>
 
       <div className="flex flex-col gap-1">
@@ -43,6 +51,8 @@ export default function MfaSetupForm({
         <input
           id="admin-mfa-code"
           type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
           value={mfaCode}
           onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ''))}
           required

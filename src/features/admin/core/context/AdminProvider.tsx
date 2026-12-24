@@ -9,7 +9,7 @@ import { AdminContext } from './AdminContext';
 export const AdminProvider = ({ children }: { children: React.ReactNode }) => {
     const queryClient = useQueryClient();
 
-    const { data: currentAdmin, isLoading: loadingAdmin } = useQuery({
+    const { data: currentAdmin, isLoading: loadingAdmin, isLoadingError: adminFailed, refetch } = useQuery({
         queryKey: adminQueryKeys.adminProfile,
         queryFn: () => sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION_ENDED) ? null : fetchCurrentAdmin(),
         staleTime: 5 * 60 * 1000,
@@ -49,9 +49,11 @@ export const AdminProvider = ({ children }: { children: React.ReactNode }) => {
     const value = useMemo(() => ({
         currentAdmin,
         loadingAdmin,
+        adminFailed,
+        reloadAdmin: () => { void refetch(); },
         adminLogout,
         adminLogin,
-    }), [currentAdmin, loadingAdmin, adminLogout, adminLogin]);
+    }), [currentAdmin, loadingAdmin, adminFailed, refetch, adminLogout, adminLogin]);
 
     return (
         <AdminContext.Provider value={value}>

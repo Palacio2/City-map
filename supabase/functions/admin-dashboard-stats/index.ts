@@ -53,15 +53,25 @@ function summarize(districts: DistrictRow[]) {
     if (district.is_available && (!lastUpdated || new Date(lastUpdated) < outdatedBefore)) outdatedDistricts.push(summary);
   }
 
-  const distinct = (values: unknown[]) => new Set(values.filter(Boolean)).size;
   return {
-    totalCountries: distinct(districts.map(district => district.cities?.country_id)),
-    totalCities: distinct(districts.map(district => district.city_id)),
     totalDistricts: districts.length,
     publishedDistricts: districts.filter(district => district.is_available).length,
     problematicDistricts,
     outdatedDistricts,
   };
+}
+
+/** Includes the places that have no districts yet. */
+async function countPlaces({ supabaseAdmin, isSuperAdmin, assignedCities }: AdminAccess) {
+  const cities = !isSuperAdmin && !assignedCities.length ? [] : await collectPages<{ country_id: string }>(async (offset, size) => {
+    let query = supabaseAdmin.from('cities').select('id, country_id');
+    if (!isSuperAdmin) query = query.in('id', assignedCities);
+    return await rows(query.order('id').range(offset, offset + size - 1)) ?? [];
+  });
+  const totalCountries = isSuperAdmin
+    ? (await rows(supabaseAdmin.from('countries').select('id')) ?? []).length
+    : new Set(cities.map(city => city.country_id)).size;
+  return { totalCountries, totalCities: cities.length };
 }
 
 async function registrationsPerDay({ supabaseAdmin }: AdminAccess, days: number) {
@@ -87,6 +97,6 @@ async function registrationsPerDay({ supabaseAdmin }: AdminAccess, days: number)
 serveAdmin(async ({ access, body }) => {
   requireAction(access, 'dashboard');
   const days = Math.min(MAX_DAYS, Math.max(1, Math.trunc(Number(body.days)) || 7));
-  const [districts, chartData] = await Promise.all([loadDistricts(access), registrationsPerDay(access, days)]);
-  return { stats: summarize(districts), chartData };
+  const [districts, places, chartData] = await Promise.all([loadDistricts(access), countPlaces(access), registrationsPerDay(access, days)]);
+  return { stats: { ...summarize(districts), ...places }, chartData };
 }, { unavailable: 'Dashboard unavailable' });

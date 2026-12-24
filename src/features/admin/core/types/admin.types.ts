@@ -11,6 +11,8 @@ export interface AdminUser {
 export interface AdminContextType {
     currentAdmin: AdminUser | null | undefined;
     loadingAdmin: boolean;
+    adminFailed: boolean;
+    reloadAdmin: () => void;
     adminLogout: () => void | Promise<void>;
     adminLogin: () => void;
 }

@@ -69,7 +69,7 @@ const MiniStatsChart: React.FC<MiniStatsChartProps> = ({ data, title, currentFil
                 </div>
                 <div className="flex items-end justify-between gap-1.5 sm:gap-4 h-full relative z-10 px-2">
                     {data.map((item, index) => {
-                        const heightPct = Math.max((item.value / maxValue) * 100, 6);
+                        const heightPct = item.value > 0 ? Math.max((item.value / maxValue) * 100, 6) : 0;
                         const opacityClass = index > data.length - 3
                             ? 'bg-primary shadow-md shadow-primary/40'
                             : 'bg-primary/20 hover:bg-primary/50';

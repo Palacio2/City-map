@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import LoginTab from './LoginTab';
 
 vi.mock('react-i18next', () => ({
@@ -35,7 +36,7 @@ describe('LoginTab', () => {
       setPassword: mockSetPassword,
       mfaCode: '',
       setMfaCode: mockSetMfaCode,
-      qrCodeUrl: step === 'mfa_setup' ? 'otpauth://totp/...' : null,
+      secret: null, qrCodeUrl: step === 'mfa_setup' ? 'otpauth://totp/...' : null,
       loading: false,
       error,
       handleLoginSubmit: mockHandleLoginSubmit,
@@ -46,7 +47,7 @@ describe('LoginTab', () => {
 
   it('should render credentials form initially', () => {
     setupMock('credentials');
-    render(<LoginTab />);
+    render(<LoginTab />, { wrapper: MemoryRouter });
     
     expect(screen.getByText('admin_panel.login.title')).toBeInTheDocument();
     
@@ -57,14 +58,14 @@ describe('LoginTab', () => {
 
   it('should render error message if present', () => {
     setupMock('credentials', 'Invalid credentials');
-    render(<LoginTab />);
+    render(<LoginTab />, { wrapper: MemoryRouter });
     
     expect(screen.getByText('Invalid credentials')).toBeInTheDocument();
   });
 
   it('should render mfa setup form when step is mfa_setup', () => {
     setupMock('mfa_setup');
-    render(<LoginTab />);
+    render(<LoginTab />, { wrapper: MemoryRouter });
     
     expect(screen.getByText('admin_panel.login.scan_qr')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('000 000')).toBeInTheDocument();
@@ -72,7 +73,7 @@ describe('LoginTab', () => {
 
   it('should render mfa verify form when step is mfa_verify', () => {
     setupMock('mfa_verify');
-    render(<LoginTab />);
+    render(<LoginTab />, { wrapper: MemoryRouter });
     
     expect(screen.getByText('admin_panel.login.two_factor')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('000 000')).toBeInTheDocument();

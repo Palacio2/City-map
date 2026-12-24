@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { toFieldForm, toFieldPayload } from './fieldForm';
+import { isValidJson, toFieldForm, toFieldPayload } from './fieldForm';
 import type { FieldRow } from '../types';
 
 const row = {
@@ -21,4 +21,9 @@ it('sends booleans for flags that are null in the database', () => {
 it('round-trips a parser config', () => {
   const config = { source: 'osm', osm: { filters: [] } };
   expect(toFieldPayload(toFieldForm({ ...row, parser_config: config })).parser_config).toEqual(config);
+});
+
+it('treats an empty parser config as valid and absent', () => {
+  expect(isValidJson(' ')).toBe(true);
+  expect(isValidJson('{')).toBe(false);
 });

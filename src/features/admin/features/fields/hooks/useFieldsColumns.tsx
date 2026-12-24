@@ -12,7 +12,7 @@ interface FieldsColumnsOptions {
     groups: FieldGroupItem[];
     canDo: CanDo;
     onEdit: (row: FieldRow) => void;
-    onDelete: (id: string) => void;
+    onDelete: (row: FieldRow) => void;
 }
 
 export function useFieldsColumns({ t, groups, canDo, onEdit, onDelete }: FieldsColumnsOptions) {
@@ -48,7 +48,7 @@ export function useFieldsColumns({ t, groups, canDo, onEdit, onDelete }: FieldsC
                         <button onClick={() => onEdit(row)} className="p-1.5 text-textMuted hover:text-primary hover:bg-primary-subtle rounded-lg transition-colors cursor-pointer" title={t('common.edit')}><FaEdit className="text-xs" /></button>
                     )}
                     {canDo('fields.delete') && (
-                        <button onClick={() => onDelete(row.id)} className="p-1.5 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer" title={t('common.delete')}><FaTrash className="text-xs" /></button>
+                        <button onClick={() => onDelete(row)} className="p-1.5 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer" title={t('common.delete')}><FaTrash className="text-xs" /></button>
                     )}
                 </div>
             )

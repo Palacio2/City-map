@@ -31,6 +31,8 @@ export default function MfaVerifyForm({
 
       <input
         type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
         aria-label={t('admin_panel.login.six_digit')}
         value={mfaCode}
         onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ''))}
@@ -40,6 +42,8 @@ export default function MfaVerifyForm({
         autoFocus
         className="w-full p-2.5 bg-[#fbf9f5] border-2 border-[#e2d9cd] rounded-xl focus:border-[#c25e26] focus:bg-white text-center tracking-[8px] text-xl font-bold outline-hidden transition-all"
       />
+
+      <p className="m-0 text-[11px] text-center text-[#61574f] leading-tight">{t('admin_login.lost_device')}</p>
 
       <div className="flex gap-2">
         <button

@@ -17,9 +17,9 @@ function database(users, districts) {
   const scopes = [];
   const from = table => {
     let range = [0, 999];
-    const q = { select: () => q, not: () => q, order: () => q, in: (...args) => { scopes.push(args); return q; },
+    const q = { select: () => q, not: () => q, order: () => q, in: (...args) => { scopes.push([table, ...args]); return q; },
       range: (...args) => { range = args; return q; },
-      then: resolve => { assert.equal(table, 'districts'); resolve({ data: districts.slice(range[0], range[1] + 1), error: null }); } };
+      then: resolve => { resolve({ data: ({ districts, cities: [{ id: 'own', country_id: 'pl' }, { id: 'empty', country_id: 'pl' }], countries: [{ id: 'pl' }, { id: 'ua' }] })[table].slice(range[0], range[1] + 1), error: null }); } };
     return q;
   };
   const listUsers = async ({ page = 1, perPage = 50 } = {}) => ({ data: { users: users.slice((page - 1) * perPage, page * perPage) }, error: null });
@@ -39,7 +39,10 @@ test('dashboard counts every registration and district, not only the first page'
     assert.equal(chartData.reduce((sum, day) => sum + day.value, 0), 620);
     assert.equal(stats.totalDistricts, 1201);
     assert.equal(stats.publishedDistricts, 1201);
+    // Places without districts are counted too.
+    assert.equal(stats.totalCities, 2);
+    assert.equal(stats.totalCountries, isSuperAdmin ? 2 : 1);
     assert.equal(db.scopes.length > 0, !isSuperAdmin);
-    assert.ok(db.scopes.every(([column, cities]) => column === 'city_id' && cities.includes('own')));
+    assert.ok(db.scopes.every(([table, column, cities]) => column === (table === 'cities' ? 'id' : 'city_id') && cities.includes('own')));
   }
 });

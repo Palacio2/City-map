@@ -24,7 +24,7 @@ export default function FieldFormModal({ logic }: { logic: ReturnType<typeof use
             <form id="fieldForm" onSubmit={logic.handleSubmit} className="flex flex-col gap-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <FormGroup label={t('admin_fields.modal.field_code')} className="mb-0">
-                        <Input required type="text" name="field_code" value={logic.formData.field_code} onChange={logic.handleInputChange} disabled={logic.isEditing} className="font-mono text-xs h-9 font-bold" />
+                        <Input required type="text" name="field_code" pattern="[a-z][a-z0-9_]*" title={t('admin_fields.modal.code_hint')} value={logic.formData.field_code} onChange={logic.handleInputChange} disabled={logic.isEditing} className="font-mono text-xs h-9 font-bold" />
                     </FormGroup>
                     <FormGroup label={t('admin_fields.modal.admin_label')} className="mb-0">
                         <Input required type="text" name="admin_label" value={logic.formData.admin_label} onChange={logic.handleInputChange} className="h-9 text-xs font-semibold" />
@@ -42,8 +42,13 @@ export default function FieldFormModal({ logic }: { logic: ReturnType<typeof use
                             onChange={(val) => logic.handleSelectChange('ui_group', val)}
                             size="sm"
                         />
+                        {logic.groupError && <p role="alert" className="m-0 mt-1 text-rose-600 text-[11px] font-bold">{logic.groupError}</p>}
                     </FormGroup>
                 </div>
+
+                <FormGroup label={t('admin_fields.modal.sort_order')} className="mb-0">
+                    <Input type="number" name="sort_order" value={logic.formData.sort_order ?? 0} onChange={logic.handleInputChange} className="h-9 text-xs" />
+                </FormGroup>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <FormGroup label={t('admin_fields.modal.data_type')} className="mb-0">

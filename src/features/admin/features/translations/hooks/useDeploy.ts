@@ -11,9 +11,12 @@ export function useDeploy(t: TranslateFn) {
         setIsDeploying(true);
         try {
             await adminTranslationsApi.deploy();
-            showAlert(t('common.success', 'Успіх'), t('admin_dashboard.deploy.success', 'Зміни успішно відправлені на публікацію! Сайт оновиться через декілька хвилин.'), 'success');
+            showAlert(t('common.success'), t('admin_dashboard.deploy.success'), 'success');
         } catch (err) {
-            showAlert(t('common.error', 'Помилка'), err instanceof Error ? err.message : t('admin_dashboard.deploy.error', 'Помилка при спробі публікації.'), 'error');
+            // A request that got no answer from the application: the parser server, which starts the release, is off.
+            const isServerOff = err instanceof TypeError || err instanceof SyntaxError
+                || (err instanceof Error && /^HTTP Error (404|405|5\d\d)$/.test(err.message));
+            showAlert(t('common.error'), t(isServerOff ? 'admin_dashboard.deploy.unavailable' : 'admin_dashboard.deploy.error'), 'error');
         } finally {
             setIsDeploying(false);
         }

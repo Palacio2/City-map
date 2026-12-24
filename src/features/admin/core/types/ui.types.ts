@@ -50,6 +50,8 @@ interface ConfirmOptions {
     confirmText?: string;
     cancelText?: string;
     confirmVariant?: ConfirmVariant;
+    /** The person has to type this text before the action is available. */
+    requiredText?: string;
 }
 
 export interface ConfirmState {
@@ -61,6 +63,7 @@ export interface ConfirmState {
     confirmText: string;
     cancelText: string;
     confirmVariant: ConfirmVariant;
+    requiredText?: string;
     isLoading: boolean;
 }
 
