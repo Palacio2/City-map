@@ -19,6 +19,7 @@ export const RunParserSchema = z.object({
     useOSM: z.boolean().optional().default(false),
     useWAQI: z.boolean().optional().default(false),
     useGUS: z.boolean().optional().default(false),
+    useRCN: z.boolean().optional().default(false),
     useOtodom: z.boolean().optional().default(false),
     enabledSources: z.array(z.string()).optional(),
     propertyUrls: z.record(z.string(), PropertyUrlSchema).optional(),

@@ -39,6 +39,7 @@ export const runUniversalParser = async (config, logger) => {
         const districtSources = {
             osm: sourceResults.osm?.[d.id] || {},
             gus: sourceResults.gus || {},
+            rcn: sourceResults.rcn?.[d.id] || {},
             api: sourceResults.api?.[d.id] || {},
             scraper: sourceResults.scraper?.[d.id] || {},
             otodom: sourceResults.scraper?.[d.id] || {}

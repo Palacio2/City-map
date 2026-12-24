@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.112.2';
 import type { Database } from '../../../shared/database.types.ts';
 import { subscriptionState } from './subscriptionState.ts';
 import { RequestError } from './request.ts';
-import { PAYMENTS_ENABLED } from '../../../shared/siteConfig.ts';
+import { HIDDEN_FIELDS, PAYMENTS_ENABLED } from '../../../shared/siteConfig.ts';
 import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
 import { visibleFields, type FieldRule, type UserAccess } from './fieldAccess.ts';
 export { corsHeaders } from './http.ts';
@@ -46,7 +46,8 @@ export async function getFieldsConfig(): Promise<FieldRule[]> {
     .select('field_code, is_premium, is_realtor_only, is_active, ui_group, data_type, ui_component').limit(1001);
   if (error || !data?.length || data.length > 1000) throw new Error('Field access configuration unavailable');
   const seen = new Set<string>();
-  return data.map(field => {
+  // A field without a rule is never served, so switched-off data disappears from every endpoint.
+  return data.filter(field => !HIDDEN_FIELDS.includes(field.field_code)).map(field => {
     if (typeof field.field_code !== 'string' || !/^[a-z][a-z0-9_]*$/.test(field.field_code)
       || seen.has(field.field_code) || typeof field.is_premium !== 'boolean'
       || typeof field.is_realtor_only !== 'boolean' || typeof field.is_active !== 'boolean') {

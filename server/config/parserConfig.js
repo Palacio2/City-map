@@ -4,15 +4,9 @@ export const PARSER_CONFIG = {
         DATA_DIR: "./data"
     },
     TIMEOUTS: {
-        WAQI_API: 5000,
-        PROTOCOL: 240000
+        WAQI_API: 5000
     },
     SCRAPER_MAX_PAGES: 2,
-    BROWSER: {
-        WINDOW_WIDTH: 1920,
-        WINDOW_HEIGHT: 1080,
-        RAM_LIMIT_MB: 512 // Обмеження для V8 (щоб не падав сервер)
-    },
     STATS: {
         COORD_PRECISION: 5 // Кількість знаків після коми для координат
     },
@@ -21,7 +15,11 @@ export const PARSER_CONFIG = {
     },
     API: {
         WAQI_URL: (lat, lon, token) => `https://api.waqi.info/feed/geo:${lat};${lon}/?token=${token}`,
-        BDL_UNITS_URL: (name) => `https://bdl.stat.gov.pl/api/v1/units?name=${encodeURIComponent(name)}&format=json`,
+        // /units ignores `name` and lists the whole country; only /units/search filters.
+        BDL_UNITS_URL: (name, level) => `https://bdl.stat.gov.pl/api/v1/units/search?name=${encodeURIComponent(name)}&level=${level}&page-size=100&format=json`,
+        RCN_FLATS_URL: (filter, count, startIndex) => `https://mapy.geoportal.gov.pl/wss/service/rcn?${new URLSearchParams({
+            service: 'WFS', version: '2.0.0', request: 'GetFeature', typeNames: 'ms:lokale', count, startIndex, filter
+        })}`,
         BDL_DATA_URL: (unitId, varId) => `https://bdl.stat.gov.pl/api/v1/data/by-unit/${unitId}?var-id=${varId}&format=json`
     },
     QUERIES: {

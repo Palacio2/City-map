@@ -28,6 +28,33 @@ export function buildingFootprint(refs, nodeCoords) {
     }
 }
 
+/** Joins the ways of an outline end to end; pieces that never close are dropped. */
+export function assembleRings(ways) {
+    const pieces = ways.filter(refs => refs.length > 1).map(refs => [...refs]);
+    const rings = [];
+    while (pieces.length > 0) {
+        const ring = pieces.pop();
+        while (ring[0] !== ring.at(-1)) {
+            const end = ring.at(-1);
+            const next = pieces.findIndex(refs => refs[0] === end || refs.at(-1) === end);
+            if (next === -1) break;
+            const [refs] = pieces.splice(next, 1);
+            ring.push(...(refs[0] === end ? refs : refs.reverse()).slice(1));
+        }
+        if (ring[0] === ring.at(-1)) rings.push(ring);
+    }
+    return rings;
+}
+
+/** Footprint of a building with courtyards: every outer ring minus the inner ones. */
+export function relationFootprint(outerWays, innerWays, nodeCoords) {
+    const measure = ways => assembleRings(ways).map(ring => buildingFootprint(ring, nodeCoords)).filter(Boolean);
+    const outer = measure(outerWays);
+    if (outer.length === 0) return null;
+    const sum = parts => parts.reduce((total, part) => total + part.area, 0);
+    return { coord: outer[0].coord, area: Math.max(0, sum(outer) - sum(measure(innerWays))) };
+}
+
 /**
  * Imported boundaries may contain unclosed rings (Overpass exports do), which
  * make every point-in-polygon check throw. Returns null for non-area geometry.

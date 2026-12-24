@@ -1,0 +1,59 @@
+import proj4 from 'proj4';
+import { parserHttp } from '../../services/parserHttp.js';
+import { PARSER_CONFIG } from '../../config/parserConfig.js';
+import { findCity } from './gusService.js';
+
+// State register of property prices (RCN): real sale contracts, free since February 2026.
+const PL_1992 = '+proj=tmerc +lat_0=0 +lon_0=19 +k=0.9993 +x_0=500000 +y_0=-5300000 +ellps=GRS80 +units=m +no_defs';
+const PAGE_SIZE = 1000;
+const MAX_PAGES = 60;
+const MIN_AREA_SQM = 10;
+const SQM_PRICE = { min: 2000, max: 60000 };
+
+const equals = (field, value) => `<fes:PropertyIsEqualTo><fes:ValueReference>${field}</fes:ValueReference><fes:Literal>${value}</fes:Literal></fes:PropertyIsEqualTo>`;
+const since = (field, value) => `<fes:PropertyIsGreaterThanOrEqualTo><fes:ValueReference>${field}</fes:ValueReference><fes:Literal>${value}</fes:Literal></fes:PropertyIsGreaterThanOrEqualTo>`;
+
+/** BDL unit 0112121 61011 → TERYT powiat 1261: the voivodeship and powiat digits of the unit id. */
+const powiatTeryt = (unitId) => unitId.slice(2, 4) + unitId.slice(7, 9);
+
+function readFlat(xml) {
+    const text = (tag) => xml.match(new RegExp(`<ms:${tag}(?: [^>]*)?>([^<]*)`))?.[1].trim() ?? '';
+    const number = (tag) => Number(text(tag)) || 0;
+    const [northing, easting] = (xml.match(/<gml:pos>([^<]*)/)?.[1] ?? '').trim().split(/\s+/).map(Number);
+    return {
+        id: text('gid'), transaction: text('TRAN_LOKALNY_ID_IIP'), kind: text('TRAN_RODZAJ_TRANS'),
+        use: text('LOK_FUNKCJA'), share: text('NIER_UDZIAL'), area: number('LOK_POW_UZYT'),
+        price: number('LOK_CENA_BRUTTO'), transactionPrice: number('TRAN_CENA_BRUTTO'), northing, easting
+    };
+}
+
+/** Market sales of whole flats as { coord: [lon, lat], sqmPrice }. */
+function flatSales(records) {
+    const rowsPerTransaction = new Map();
+    for (const { transaction } of records) rowsPerTransaction.set(transaction, (rowsPerTransaction.get(transaction) ?? 0) + 1);
+
+    return records.flatMap(flat => {
+        if (flat.kind !== 'wolnyRynek' || flat.use !== 'mieszkalna' || flat.share !== '1/1') return [];
+        if (flat.area < MIN_AREA_SQM || !Number.isFinite(flat.northing) || !Number.isFinite(flat.easting)) return [];
+        // The total of a contract is the price of the flat only when nothing else was sold with it.
+        const price = flat.price || (rowsPerTransaction.get(flat.transaction) === 1 ? flat.transactionPrice : 0);
+        const sqmPrice = price / flat.area;
+        if (sqmPrice < SQM_PRICE.min || sqmPrice > SQM_PRICE.max) return [];
+        return [{ coord: proj4(PL_1992, 'WGS84', [flat.easting, flat.northing]), sqmPrice }];
+    });
+}
+
+export async function fetchFlatSales(cityName, sinceDate) {
+    const teryt = powiatTeryt((await findCity(cityName)).id);
+    const filter = `<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:And>${equals('TERYT', teryt)}${since('DOK_DATA', sinceDate)}</fes:And></fes:Filter>`;
+    // Pages may overlap when the register changes between requests.
+    const records = new Map();
+    for (let page = 0; page < MAX_PAGES; page++) {
+        const { data } = await parserHttp.get(PARSER_CONFIG.API.RCN_FLATS_URL(filter, PAGE_SIZE, page * PAGE_SIZE), { timeout: 60000, responseType: 'text' });
+        if (typeof data !== 'string' || !data.includes('FeatureCollection')) throw new Error('неочікувана відповідь реєстру RCN');
+        const rows = data.split('<ms:lokale ').slice(1).map(readFlat);
+        for (const row of rows) records.set(row.id, row);
+        if (rows.length < PAGE_SIZE) return flatSales([...records.values()]);
+    }
+    throw new Error('реєстр RCN повернув забагато записів');
+}

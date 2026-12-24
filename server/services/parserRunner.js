@@ -10,6 +10,7 @@ const SOURCE_FLAGS = {
     useOSM: ['osm', 'osm_pbf'],
     useWAQI: ['api'],
     useGUS: ['gus'],
+    useRCN: ['rcn'],
     useOtodom: ['scraper', 'otodom'],
 };
 

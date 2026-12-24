@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildOsmMetrics, matchedMetricCodes } from './osm/osmMetrics.js';
-import { buildingFootprint, normalizeBoundary, wayCenter } from './osm/geometry.js';
+import { assembleRings, buildingFootprint, normalizeBoundary, relationFootprint, wayCenter } from './osm/geometry.js';
 import { createDistrictIndex } from './osm/districtIndex.js';
 import { addPoi, createDistrictTotals } from './osm/districtTotals.js';
 
@@ -38,6 +38,25 @@ test('ways use only the nodes present in the extract', () => {
     assert.equal(wayCenter([98, 99], nodes), null);
     assert.equal(buildingFootprint([1, 2, 99], nodes), null);
     assert.ok(buildingFootprint([1, 2, 3], nodes).area > 0);
+});
+
+test('outlines split into several ways are joined, and courtyards are not floor area', () => {
+    assert.deepEqual(assembleRings([[1, 2], [3, 2], [3, 4, 1]]).map(ring => ring.length), [5]);
+    assert.deepEqual(assembleRings([[1, 2], [2, 3]]), []);
+    const at = (x, y) => [21 + x / 1000, 52 + y / 1000];
+    const nodes = new Map([[1, at(0, 0)], [2, at(4, 0)], [3, at(4, 4)], [4, at(0, 4)], [5, at(1, 1)], [6, at(3, 1)], [7, at(3, 3)], [8, at(1, 3)]]);
+    const outer = [[1, 2, 3], [1, 4, 3]];
+    const whole = relationFootprint(outer, [], nodes).area;
+    const withYard = relationFootprint(outer, [[5, 6, 7, 8, 5]], nodes).area;
+    assert.ok(Math.abs(withYard / whole - 0.75) < 0.001);
+    assert.equal(relationFootprint([[1, 2]], [], nodes), null);
+});
+
+test('excluded tags win over matching ones', () => {
+    const metrics = buildOsmMetrics([{ field_code: 'universities_count', parser_config: { osm: {
+        filters: [{ key: 'amenity', value: 'university' }], exclude: [{ key: 'building', value: 'dormitory' }] } } }]);
+    assert.deepEqual(matchedMetricCodes(metrics, { tags: { amenity: 'university' } }), ['universities_count']);
+    assert.deepEqual(matchedMetricCodes(metrics, { tags: { amenity: 'university', building: 'dormitory' } }), []);
 });
 
 test('tag rules support lists, wildcards and AND, and POIs are stored as lat, lon', () => {

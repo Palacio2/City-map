@@ -1,8 +1,8 @@
 import { createParserScratch } from './parserScratch.js';
 import { LOGS } from '../config/logTemplates.js';
 import { buildOsmMetrics } from './osm/osmMetrics.js';
-import { collectWays, collectNodes } from './osm/pbfPasses.js';
-import { wayCenter, buildingFootprint } from './osm/geometry.js';
+import { collectRelations, collectWays, collectNodes } from './osm/pbfPasses.js';
+import { wayCenter, buildingFootprint, relationFootprint } from './osm/geometry.js';
 import { createDistrictIndex } from './osm/districtIndex.js';
 import { createDistrictTotals, addPoi, logDistrictTotals } from './osm/districtTotals.js';
 
@@ -20,7 +20,8 @@ export async function processLocalOsmData(filePath, districtsData, fieldsConfig,
     const scratch = createParserScratch();
     try {
         let startedAt = Date.now();
-        const { amenityWays, buildingWays, neededNodeIds } = await collectWays(filePath, metrics, scratch);
+        const { relations, memberWayIds } = await collectRelations(filePath, metrics, scratch);
+        const { amenityWays, buildingWays, memberWays, neededNodeIds } = await collectWays(filePath, metrics, memberWayIds, scratch);
         logger(LOGS.OSM_PASS_1(amenityWays.length, Date.now() - startedAt), 'INFO');
 
         startedAt = Date.now();
@@ -38,6 +39,19 @@ export async function processLocalOsmData(filePath, districtsData, fieldsConfig,
         }
         for (const { refs } of buildingWays) {
             const building = buildingFootprint(refs, nodeCoords);
+            const district = building && index.find(building.coord);
+            if (district) results[district.id].residential_area_sqm += building.area;
+        }
+        for (const { outer, inner, matchedMetrics, isBuilding } of relations) {
+            const resolve = ids => ids.map(id => memberWays.get(id)).filter(Boolean);
+            const outerWays = resolve(outer);
+            // The outline is often tagged as well and is already counted as a way.
+            const uncounted = matchedMetrics.filter(metric => !outerWays.some(way => way.matchedMetrics.includes(metric)));
+            const coord = uncounted.length > 0 && wayCenter(outerWays.flatMap(way => way.refs), nodeCoords);
+            if (coord) countPoi({ coord, matchedMetrics: uncounted });
+
+            if (!isBuilding || outerWays.some(way => way.isBuilding)) continue;
+            const building = relationFootprint(outerWays.map(way => way.refs), resolve(inner).map(way => way.refs), nodeCoords);
             const district = building && index.find(building.coord);
             if (district) results[district.id].residential_area_sqm += building.area;
         }

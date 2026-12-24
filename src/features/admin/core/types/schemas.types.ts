@@ -6,7 +6,7 @@ export interface FieldConfigItem {
   icon: string;
   data_type: 'integer' | 'numeric' | 'boolean' | 'text';
   ui_group: string;
-  source_type: 'osm' | 'scraper' | 'api' | 'gus' | 'manual';
+  source_type: 'osm' | 'scraper' | 'api' | 'gus' | 'rcn' | 'manual';
   ui_component: 'input_number' | 'input_text' | 'select' | 'textarea';
   parser_config: Record<string, unknown> | null;
   is_visible_table: boolean;
