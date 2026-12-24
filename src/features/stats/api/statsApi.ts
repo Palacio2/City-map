@@ -1,11 +1,10 @@
 import type { Database } from '@shared/database.types';
-import type { PopularDistrictStat, TrackedDistrict, WeeklyActivityData } from '../types';
+import type { TrackedDistrict, WeeklyActivityData } from '../types';
 import { supabase } from '@/shared/api/supabaseClient';
 
 export interface DashboardData {
   stats: Database['public']['Tables']['user_stats']['Row'] | null;
   weeklyActivity: WeeklyActivityData[];
-  popularDistricts: PopularDistrictStat[];
   trackedDistricts: TrackedDistrict[];
 }
 
@@ -15,21 +14,19 @@ export const fetchDashboardData = async (): Promise<DashboardData> => {
   
   const userId = session.user.id;
 
-  const [weeklyActivityRes, popularDistrictsRes, trackedDistrictsRes, userStatsRes] = await Promise.all([
+  const [weeklyActivityRes, trackedDistrictsRes, userStatsRes] = await Promise.all([
     supabase.rpc('get_weekly_activity_stats', { uid: userId }),
-    supabase.rpc('get_popular_districts_stats'),
     supabase.from('user_tracked_districts').select('*').eq('user_id', userId),
     supabase.from('user_stats').select('*').eq('user_id', userId).maybeSingle()
   ]);
 
-  for (const result of [weeklyActivityRes, popularDistrictsRes, trackedDistrictsRes, userStatsRes]) {
+  for (const result of [weeklyActivityRes, trackedDistrictsRes, userStatsRes]) {
     if (result.error) throw result.error;
   }
 
   return {
     stats: userStatsRes.data,
     weeklyActivity: weeklyActivityRes.data || [],
-    popularDistricts: popularDistrictsRes.data || [],
     trackedDistricts: trackedDistrictsRes.data || []
   };
 };

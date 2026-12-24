@@ -78,27 +78,27 @@ test('subscription status: an overdue paid plan is checked with Stripe, and an o
   const old = '2026-01-01T00:00:00Z', future = '2099-01-01T00:00:00Z';
   const row = { id: 'a', plan_name: 'premium', starts_at: old, ends_at: old, status: 'active', payment_id: 'SUB_sub_1', cancel_at: null };
   let rows = [row];
-  globalThis.statusFixture = { db: queryLog(() => ({ data: rows, error: null })).db, synced: [], fail: false };
+  const fixture = globalThis.statusFixture = { db: queryLog(() => ({ data: rows, error: null })).db, synced: [], fail: false };
   const call = await loadHandler('get-subscription-status', {
     security: 'export const requireUser=async()=>({user:{id:"u"},db:globalThis.statusFixture.db});export const getDistrictDataClient=()=>({});',
     stripe: 'export const stripeClient=()=>({});',
     subscriptionSync: `export const syncDependencies=()=>({});export const syncNow=async(_,id)=>{
       const f=globalThis.statusFixture;if(f.fail)throw new Error('down');f.synced.push(id);f.onSync();};`,
   });
-  statusFixture.onSync = () => { rows = [{ ...row, ends_at: future }]; };
+  fixture.onSync = () => { rows = [{ ...row, ends_at: future }]; };
   const renewed = (await call('', {})).body;
-  assert.deepEqual(statusFixture.synced, ['sub_1']);
+  assert.deepEqual(fixture.synced, ['sub_1']);
   assert.equal(renewed.expiresAt, future);
 
   rows = [row];
-  statusFixture.fail = true;
+  fixture.fail = true;
   const outage = await call('', {});
   assert.equal(outage.status, 200);
   assert.notEqual(outage.body.expiresAt, future);
 
-  statusFixture.fail = false;
-  statusFixture.synced = [];
+  fixture.fail = false;
+  fixture.synced = [];
   rows = [{ ...row, ends_at: future }];
   await call('', {});
-  assert.deepEqual(statusFixture.synced, [], 'a current plan costs no Stripe request');
+  assert.deepEqual(fixture.synced, [], 'a current plan costs no Stripe request');
 });

@@ -8,7 +8,7 @@ import type { FilterChangeHandler, FiltersPanelProps } from '../types';
 const FREE_ALLOWED_CATEGORIES = new Set<string>(FREE_LIMITS.categories);
 
 export const useFiltersPanel = ({ onFiltersChange, selectedFilters, allowedCategories = null }: FiltersPanelProps) => {
-  const { isFree, isRealtor } = useSubscription();
+  const { isFree, isRealtor, isLoading: isPlanLoading } = useSubscription();
   const { config, isLoading } = useFiltersConfig();
   const [isLimitReached, setIsLimitReached] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -40,7 +40,7 @@ export const useFiltersPanel = ({ onFiltersChange, selectedFilters, allowedCateg
   return {
     isFree,
     isRealtor,
-    isLoading,
+    isLoading: isLoading || isPlanLoading,
     activeCount,
     isLimitReached: isLimitReached && isFree,
     visibleCategories,

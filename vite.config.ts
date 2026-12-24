@@ -40,8 +40,8 @@ export default defineConfig(() => {
             'ui-vendor': ['react-icons'],
             'map-vendor': ['leaflet', 'react-leaflet', 'react-leaflet-cluster', '@turf/turf'],
             'supabase-vendor': ['@supabase/supabase-js'],
-            'form-vendor': ['react-hook-form', '@hookform/resolvers', 'zod'],
-            'sentry-vendor': ['@sentry/react']
+            'zod-vendor': ['zod'],
+            'form-vendor': ['react-hook-form', '@hookform/resolvers']
           }
         }
       }

@@ -1,13 +1,12 @@
 import type { TransformedDistrict } from '@/shared/types/district.types';
 
-export type FavoriteTarget = Partial<TransformedDistrict> & { id: string | number };
-
 export interface FavoritesContextType {
-  favorites: TransformedDistrict[];
+  /** The saved districts in the order they were added; their data is loaded by the favourites page only. */
+  favoriteIds: string[];
   isLoading: boolean;
   hasError: boolean;
   reload: () => void;
-  toggleFavorite: (district: FavoriteTarget) => Promise<void>;
+  toggleFavorite: (id: string | number) => Promise<void>;
   isFavorite: (id: string | number) => boolean;
 }
 
@@ -17,4 +16,3 @@ export interface FavoriteDistrictCardProps {
   readonly onCategoryClick: (d: TransformedDistrict, categoryKey: string) => void;
   readonly onRemove: (id: string | number) => void;
 }
-

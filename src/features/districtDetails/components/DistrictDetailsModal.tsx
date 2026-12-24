@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import SeoMeta from '@/shared/seo/SeoMeta';
@@ -12,6 +12,17 @@ import { StatsGrid } from './StatsGrid';
 
 const DistrictGeoMapModal = lazy(() => import('./DistrictGeoMapModal'));
 const DistrictPdfTemplate = lazy(() => import('./DistrictPdfTemplate'));
+
+/** Inside Suspense it appears together with the loaded content, and reports that once. */
+function WhenShown({ onShown }: { readonly onShown: () => void }) {
+  const isReported = useRef(false);
+  useEffect(() => {
+    if (isReported.current) return;
+    isReported.current = true;
+    onShown();
+  }, [onShown]);
+  return null;
+}
 
 export default function DistrictDetailsModal({
   district,
@@ -33,8 +44,10 @@ export default function DistrictDetailsModal({
     isCommentsOpen,
     setIsCommentsOpen,
     isDownloading,
-    downloadPdf,
+    startPdf,
+    isPdfMounted,
     pdfPhoto,
+    handlePdfReady,
   } = useDistrictDetailsModal({ district, isOpen, onClose });
 
   if (!shouldRender || !currentDistrict) return null;
@@ -74,7 +87,7 @@ export default function DistrictDetailsModal({
             onClose={onClose}
             isRealtor={isRealtor}
             isFree={isFree}
-            onDownloadPdf={downloadPdf}
+            onDownloadPdf={startPdf}
             isDownloading={isDownloading}
             onOpenMap={() => setIsMapOpen(true)}
             onOpenComments={() => setIsCommentsOpen(true)}
@@ -124,11 +137,12 @@ export default function DistrictDetailsModal({
         )}
       </Suspense>
 
-      {!isFree && (
+      {!isFree && isPdfMounted && (
         <Suspense fallback={null}>
           <div id={PDF_CONTAINER_ID} className="fixed -left-[10000px] top-0 -z-10 w-[794px]">
             <DistrictPdfTemplate district={district} photoOverride={pdfPhoto} />
           </div>
+          <WhenShown onShown={handlePdfReady} />
         </Suspense>
       )}
     </>

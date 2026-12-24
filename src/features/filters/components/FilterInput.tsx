@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { FaChevronDown } from 'react-icons/fa';
 import { isUpperLimitFilter } from '@shared/planRules';
 import type { FilterInputProps } from '../types';
+import { DelayedNumberInput } from './DelayedNumberInput';
 
 export default function FilterInput({ filter, value, labelId, onChange }: FilterInputProps) {
   const { t } = useTranslation('db');
@@ -79,15 +80,13 @@ export default function FilterInput({ filter, value, labelId, onChange }: Filter
         <span id={`${labelId}-direction`} className="text-xs text-textSecondary">
           {t(isUpperLimitFilter(filter.dbKey ?? filter.name) ? 'filter.direction.to' : 'filter.direction.from')}
         </span>
-        <input
+        <DelayedNumberInput
           name={filter.name}
-          min={0}
-          type="number"
           value={String(value ?? '')}
           disabled={filter.disabled}
           aria-labelledby={`${labelId} ${labelId}-direction`}
           placeholder="0"
-          onChange={(e) => onChange(e.target.value)}
+          onCommit={onChange}
           className="w-full min-w-0 bg-transparent text-right text-[0.95rem] font-bold text-accent placeholder:text-textSecondary placeholder:opacity-50 p-0 border-none ring-0"
         />
         </div>

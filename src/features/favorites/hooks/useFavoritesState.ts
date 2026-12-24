@@ -1,61 +1,53 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/context/useAuth';
-import { useSubscription } from '@/features/subscription/context/useSubscription';
-import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
-import { transformDistrictsForDisplay } from '@/shared/utils/dataTransformers';
-import { type TransformedDistrict } from '@/shared/types/district.types';
 import { favoritesApi } from '../api/favoritesApi';
-import type { FavoritesContextType, FavoriteTarget } from '../types';
+import type { FavoritesContextType } from '../types';
 
 const FAVORITES_KEY = ['favorites'];
 const TOGGLE_KEY = ['toggleFavorite'];
-const NO_FAVORITES: TransformedDistrict[] = [];
+const NO_FAVORITES: string[] = [];
 
 interface ToggleVariables {
-  district: FavoriteTarget;
+  id: string;
   action: 'add' | 'remove';
 }
 
-const without = (list: TransformedDistrict[], id: string | number) => list.filter(f => f.id !== id);
+const without = (list: string[], id: string) => list.filter(item => item !== id);
 
 export function useFavoritesState(): FavoritesContextType {
-  const { config, error: configError } = useFiltersConfig();
-  const { isFree, isRealtor } = useSubscription();
   const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
-  const queryKey = useMemo(() => [...FAVORITES_KEY, isFree, isRealtor], [isFree, isRealtor]);
 
   const { data, error, refetch } = useQuery({
-    queryKey,
-    queryFn: async () => transformDistrictsForDisplay(await favoritesApi.getFavorites(), config, { isFree, isRealtor }),
-    enabled: isAuthenticated && !!config,
+    queryKey: FAVORITES_KEY,
+    queryFn: favoritesApi.getFavoriteIds,
+    enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000,
   });
-  const favorites = data ?? NO_FAVORITES;
-  const hasError = isAuthenticated && !data && !!(error || (!config && configError));
+  const favoriteIds = data ?? NO_FAVORITES;
+  const hasError = isAuthenticated && !data && !!error;
 
   const { mutateAsync } = useMutation({
     mutationKey: TOGGLE_KEY,
     // Quick repeated clicks must reach the server in the order they were made.
     scope: { id: 'favorites' },
-    mutationFn: ({ district, action }: ToggleVariables) =>
-      action === 'remove' ? favoritesApi.removeFavorite(district.id) : favoritesApi.addFavorite(district.id),
-    onMutate: async ({ district, action }) => {
+    mutationFn: ({ id, action }: ToggleVariables) =>
+      action === 'remove' ? favoritesApi.removeFavorite(id) : favoritesApi.addFavorite(id),
+    onMutate: async ({ id, action }) => {
       await queryClient.cancelQueries({ queryKey: FAVORITES_KEY });
-      const list = queryClient.getQueryData<TransformedDistrict[]>(queryKey) ?? [];
-      const index = list.findIndex(f => f.id === district.id);
-      const next = without(list, district.id);
-      if (action === 'add') next.push({ ...district, addedAt: new Date().toISOString() } as unknown as TransformedDistrict);
-      queryClient.setQueryData(queryKey, next);
-      return { queryKey, index, removed: list[index] };
+      const list = queryClient.getQueryData<string[]>(FAVORITES_KEY) ?? [];
+      const next = without(list, id);
+      if (action === 'add') next.push(id);
+      queryClient.setQueryData(FAVORITES_KEY, next);
+      return { index: list.indexOf(id) };
     },
-    onError: (_err, { district, action }, context) => {
+    onError: (_err, { id, action }, context) => {
       if (!context) return;
       // Undo only this district: other toggles may have succeeded meanwhile.
-      queryClient.setQueryData<TransformedDistrict[]>(context.queryKey, (list = []) => {
-        const next = without(list, district.id);
-        if (action === 'remove' && context.removed) next.splice(context.index, 0, context.removed);
+      queryClient.setQueryData<string[]>(FAVORITES_KEY, (list = []) => {
+        const next = without(list, id);
+        if (action === 'remove' && context.index >= 0) next.splice(context.index, 0, id);
         return next;
       });
     },
@@ -67,27 +59,19 @@ export function useFavoritesState(): FavoritesContextType {
     },
   });
 
-  const toggleFavorite = useCallback(async (district: FavoriteTarget) => {
+  const toggleFavorite = useCallback(async (districtId: string | number) => {
+    const id = String(districtId);
     // Decide now, from the current list: a later render would see the optimistic one.
-    const current = queryClient.getQueryData<TransformedDistrict[]>(queryKey) ?? [];
-    await mutateAsync({ district, action: current.some(f => f.id === district.id) ? 'remove' : 'add' });
-  }, [queryClient, queryKey, mutateAsync]);
+    const current = queryClient.getQueryData<string[]>(FAVORITES_KEY) ?? [];
+    await mutateAsync({ id, action: current.includes(id) ? 'remove' : 'add' });
+  }, [queryClient, mutateAsync]);
 
-  const isFavorite = useCallback(
-    (id: string | number) => favorites.some(f => f.id === id || f.district_id === id),
-    [favorites],
-  );
-
-  const reload = useCallback(() => {
-    if (config) void refetch();
-    else void queryClient.invalidateQueries({ queryKey: ['filtersConfig'] });
-  }, [config, refetch, queryClient]);
-
-  // The list also waits for the filters configuration, not only for its own request.
+  const isFavorite = useCallback((id: string | number) => favoriteIds.includes(String(id)), [favoriteIds]);
+  const reload = useCallback(() => { void refetch(); }, [refetch]);
   const isLoading = isAuthenticated && !data && !hasError;
 
   return useMemo(
-    () => ({ favorites, isLoading, hasError, reload, toggleFavorite, isFavorite }),
-    [favorites, isLoading, hasError, reload, toggleFavorite, isFavorite],
+    () => ({ favoriteIds, isLoading, hasError, reload, toggleFavorite, isFavorite }),
+    [favoriteIds, isLoading, hasError, reload, toggleFavorite, isFavorite],
   );
 }

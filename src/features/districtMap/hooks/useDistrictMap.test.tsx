@@ -131,3 +131,27 @@ it('drops filters of a shared link that this person cannot use', async () => {
   await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
   expect(fixture.search.mock.calls[0][2]).toEqual({});
 });
+
+it('waits for the plan, so a paying user loads the city once', async () => {
+  Object.assign(fixture.access, { isLoading: true });
+  const { result, rerender } = setup();
+  expect(result.current.isLoading).toBe(true);
+  fixture.access = { isFree: false, isRealtor: true };
+  rerender();
+  await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
+  expect(fixture.search).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the former list while a filter is applied, but never that of another city', async () => {
+  fixture.access = { isFree: false, isRealtor: false };
+  const { result } = setup();
+  await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
+  fixture.search.mockReturnValue(new Promise(() => {}));
+  act(() => result.current.handleFiltersChange({ education: { schools_count: true } }));
+  await waitFor(() => expect(fixture.search).toHaveBeenCalledTimes(2));
+  expect(result.current.isLoading).toBe(false);
+  expect(result.current.districtsToDisplay).toHaveLength(2);
+  await act(async () => { await result.current.navigate('/map/UA/Lviv'); });
+  await waitFor(() => expect(result.current.isLoading).toBe(true));
+  expect(result.current.districtsToDisplay).toHaveLength(0);
+});

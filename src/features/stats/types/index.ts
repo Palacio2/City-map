@@ -1,5 +1,4 @@
 import type { ReactNode, ElementType } from 'react';
-import type { Database } from '@shared/database.types';
 
 export interface CollapsibleSectionProps {
   id: string;
@@ -47,7 +46,6 @@ export interface WeeklyActivityData {
   searches: number;
   comparisons?: number;
 }
-export type PopularDistrictStat = Database['public']['Functions']['get_popular_districts_stats']['Returns'][number];
 
 export interface StatsCardsProps {
   stats: DashboardStats | null;

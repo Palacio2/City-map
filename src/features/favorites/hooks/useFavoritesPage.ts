@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useFavorites } from '../context/useFavorites';
+import { useFavoriteDistricts } from './useFavoriteDistricts';
 import type { TransformedDistrict } from '@/shared/types/district.types';
 
 const getColumnsCount = (width: number): number => {
@@ -9,7 +10,8 @@ const getColumnsCount = (width: number): number => {
 };
 
 export const useFavoritesPage = () => {
-  const { favorites, isLoading, hasError, reload, toggleFavorite } = useFavorites();
+  const { toggleFavorite } = useFavorites();
+  const { favorites, isLoading, hasError, reload } = useFavoriteDistricts();
   const [selectedDistrict, setSelectedDistrict] = useState<TransformedDistrict | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [columns, setColumns] = useState(() => getColumnsCount(window.innerWidth));
@@ -32,7 +34,7 @@ export const useFavoritesPage = () => {
 
   const handleRemove = useCallback((id: string | number) => {
     // The list itself restores the district when the request fails.
-    toggleFavorite({ id }).catch((err) => { console.error('Failed to remove favorite:', err); });
+    toggleFavorite(id).catch((err) => { console.error('Failed to remove favorite:', err); });
   }, [toggleFavorite]);
 
   const closeModal = useCallback(() => {

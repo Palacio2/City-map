@@ -11,7 +11,7 @@ const options = [
 ];
 const Field = () => {
   const [value, setValue] = useState('');
-  return <LocationCombobox id="city" label="City" options={options} value={value} onChange={setValue} />;
+  return <LocationCombobox id="city" label="City" placeholder="" options={options} value={value} onChange={setValue} />;
 };
 const press = (...keys: string[]) => keys.forEach(key => fireEvent.keyDown(screen.getByRole('combobox'), { key }));
 const active = () => document.getElementById(screen.getByRole('combobox').getAttribute('aria-activedescendant') ?? '');

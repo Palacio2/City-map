@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FaChevronDown } from 'react-icons/fa';
 import type { CollapsibleSectionProps } from '../types';
 
 const CollapsibleSection = React.memo(({ id, title, icon: Icon, children, isOpen, onToggle }: CollapsibleSectionProps) => {
+  // A section never opened loads nothing; one that was opened stays for the closing animation.
+  const [wasOpened, setWasOpened] = useState(isOpen);
+  if (isOpen && !wasOpened) setWasOpened(true);
+
   return (
     <div className={`w-full bg-surface rounded-2xl shadow-xs border overflow-hidden transition-all duration-300 dark:bg-white/5 ${isOpen ? 'shadow-md border-accent dark:border-accent dark:shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]' : 'border-borderClient dark:border-white/10'}`}>
       <button 
@@ -23,7 +27,7 @@ const CollapsibleSection = React.memo(({ id, title, icon: Icon, children, isOpen
       >
         <div className="overflow-hidden">
           <div className={`p-4 md:p-8 transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] ${isOpen ? 'translate-y-0' : '-translate-y-2'}`}>
-            {children}
+            {wasOpened && children}
           </div>
         </div>
       </div>

@@ -12,7 +12,7 @@ type RawDistrictSearch = Awaited<ReturnType<typeof fetchDistrictSearch>>;
 export const useDistrictsQuery = (country: string | undefined, city: string | undefined, filters: Filters) => {
   const queryClient = useQueryClient();
   const { config, error: configError } = useFiltersConfig();
-  const { isFree, isRealtor } = useSubscription();
+  const { isFree, isRealtor, isLoading: isPlanLoading } = useSubscription();
   const searchFilters = toSearchFilters(filters, config);
 
   // The cache holds the raw response, so a changed field config re-applies permissions without a refetch.
@@ -24,7 +24,11 @@ export const useDistrictsQuery = (country: string | undefined, city: string | un
     queryKey: ['districts', country, city, isFree, isRealtor, searchFilters],
     queryFn: ({ signal }) => fetchDistrictSearch(country!, city!, searchFilters, signal),
     select,
-    enabled: !!country && !!city && !!config,
+    // An unknown plan is not a free one: a paying user would load the city twice.
+    enabled: !!country && !!city && !!config && !isPlanLoading,
+    // While a filter is applied the former list of the same city stays on the screen.
+    placeholderData: (previous, query) => query && [country, city, isFree, isRealtor].every((part, index) => query.queryKey[index + 1] === part)
+      ? previous : undefined,
     staleTime: 15 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
     retry: 1,

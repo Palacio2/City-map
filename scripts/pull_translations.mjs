@@ -36,9 +36,6 @@ async function pull() {
   fs.writeFileSync('./public/locales/en.json', JSON.stringify(bundles.en, null, 2));
   fs.writeFileSync('./public/locales/pl.json', JSON.stringify(bundles.pl, null, 2));
   
-  // Also keep translations.json if anything else depends on it
-  fs.writeFileSync('./public/locales/translations.json', JSON.stringify(bundles, null, 2));
-  
   console.log('✅ Переклади збережено в public/locales (uk.json, en.json, pl.json)');
 }
 

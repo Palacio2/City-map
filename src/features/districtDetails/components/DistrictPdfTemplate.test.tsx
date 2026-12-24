@@ -16,7 +16,7 @@ beforeEach(() => { vi.useFakeTimers({ now: new Date(2026, 9, 3, 12) }); });
 afterEach(() => { vi.useRealTimers(); });
 
 it('falls back to the photo URL when the photo could not be converted', () => {
-  const { container } = render(<DistrictPdfTemplate district={district} photoOverride="error" />);
+  const { container } = render(<DistrictPdfTemplate district={district} photoOverride={null} />);
   expect(container.innerHTML).toContain('https://photos.invalid/1.jpg');
 });
 

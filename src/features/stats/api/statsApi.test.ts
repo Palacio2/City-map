@@ -31,13 +31,13 @@ function dashboardFixture(failed?: string) {
   }})}));
   return failure;
 }
-it.each(['get_weekly_activity_stats','get_popular_districts_stats','user_tracked_districts','user_stats'])('rejects a failed %s query instead of returning an empty dashboard',async key=>{
+it.each(['get_weekly_activity_stats','user_tracked_districts','user_stats'])('rejects a failed %s query instead of returning an empty dashboard',async key=>{
   const failure=dashboardFixture(key);
   await expect(fetchDashboardData()).rejects.toBe(failure);
 });
 it('allows genuinely empty statistics and scopes queries to the authenticated user',async()=>{
   dashboardFixture();
-  await expect(fetchDashboardData()).resolves.toEqual({stats:null,weeklyActivity:[],popularDistricts:[],trackedDistricts:[]});
+  await expect(fetchDashboardData()).resolves.toEqual({stats:null,weeklyActivity:[],trackedDistricts:[]});
   expect(mock.rpc).toHaveBeenCalledWith('get_weekly_activity_stats',{uid:'fixture'});
 });
 it('does not query dashboard data without a session',async()=>{

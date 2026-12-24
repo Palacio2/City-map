@@ -30,7 +30,7 @@ export const HeaderSection = ({
   const handleHeartClick = async () => {
     if (!id) return;
     try {
-      await toggleFavorite({ ...district, id });
+      await toggleFavorite(id);
     } catch (err) {
       // The provider has already rolled the optimistic change back.
       console.error('Failed to toggle favorite', err);

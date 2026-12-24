@@ -20,7 +20,7 @@ function createWrapper() {
   return ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 const dashboard = (saved: number) => ({
-  stats: { saved_districts_count: saved }, weeklyActivity: [], popularDistricts: [], trackedDistricts: [],
+  stats: { saved_districts_count: saved }, weeklyActivity: [], trackedDistricts: [],
 }) as unknown as DashboardData;
 
 it('refreshes the counters when the statistics page is opened again', async () => {

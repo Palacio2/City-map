@@ -37,6 +37,6 @@ export interface StatCardProps {
 
 export interface DistrictPdfTemplateProps {
   readonly district?: TransformedDistrict | null;
-  /** Data URL of the photo, or 'error' when useImageToBase64 could not read it. */
-  readonly photoOverride?: string | ArrayBuffer | null;
+  /** Data URL of the photo; without it the address of the photo is used. */
+  readonly photoOverride?: string | null;
 }

@@ -1,11 +1,14 @@
-import { z } from 'zod';
+const isUrl = (value: string) => { try { return /^https?:$/.test(new URL(value).protocol); } catch { return false; } };
 
-const envSchema = z.object({
-  VITE_SUPABASE_URL: z.string().url(),
-  VITE_SUPABASE_PUBLISHABLE_KEY: z.string().min(1).refine(value => !value.startsWith('sb_secret_'), 'A server secret cannot be used in the browser'),
-});
+/** Checked by hand: a schema library here would be downloaded before the first screen. */
+function required(name: string, value: string | undefined, isValid: (value: string) => boolean = Boolean): string {
+  if (!value || !isValid(value)) throw new Error(`Invalid or missing ${name}`);
+  return value;
+}
 
-export const env = envSchema.parse({
-  VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
-  VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY,
-});
+export const env = {
+  VITE_SUPABASE_URL: required('VITE_SUPABASE_URL', import.meta.env.VITE_SUPABASE_URL, isUrl),
+  VITE_SUPABASE_PUBLISHABLE_KEY: required('VITE_SUPABASE_PUBLISHABLE_KEY',
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY),
+};
+if (env.VITE_SUPABASE_PUBLISHABLE_KEY.startsWith('sb_secret_')) throw new Error('A server secret cannot be used in the browser');

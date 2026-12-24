@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import * as Sentry from '@sentry/react';
+import { reportError } from '@/shared/utils/errorReporting';
 import { FaExclamationTriangle } from 'react-icons/fa';
 import i18n from '@/shared/i18n/i18n';
 import { ROUTES } from '@shared/routes';
@@ -28,9 +28,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught error:', error, errorInfo);
-    if (import.meta.env.MODE === 'production') {
-      Sentry.captureException(error, { extra: { errorInfo } });
-    }
+    reportError(error, { errorInfo });
   }
 
   public render() {

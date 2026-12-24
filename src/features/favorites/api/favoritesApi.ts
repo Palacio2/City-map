@@ -1,21 +1,18 @@
 import { supabase } from '@/shared/api/supabaseClient';
-import { fetchDistrictsByIds } from '@/shared/api/districtsApi';
-import type { DistrictData } from '@/shared/types/district.types';
 
 export const favoritesApi = {
-  getFavorites: async (): Promise<DistrictData[]> => {
+  getFavoriteIds: async (): Promise<string[]> => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) throw new Error('Unauthorized');
     
     const { data, error } = await supabase
       .from('favorite_districts')
       .select('district_id')
-      .eq('user_id', session.user.id);
-      
-    if (error) throw new Error(error.message);
-    if (!data || data.length === 0) return [];
+      .eq('user_id', session.user.id)
+      .order('created_at');
 
-    return fetchDistrictsByIds(data.map(item => item.district_id));
+    if (error) throw new Error(error.message);
+    return data.map(item => item.district_id);
   },
   addFavorite: async (districtId: string | number): Promise<void> => {
     const { data: { session } } = await supabase.auth.getSession();

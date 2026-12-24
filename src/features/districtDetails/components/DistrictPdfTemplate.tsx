@@ -16,7 +16,7 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
   const { name, photo_url } = district;
   const currency = getCurrencyInfo(district.country);
   const formatters = { t, formatNumber, formatPrice, currency };
-  const photo = photoOverride && photoOverride !== 'error' ? photoOverride : photo_url;
+  const photo = photoOverride ?? photo_url;
   const { firstPage, extraPages } = paginateCategories(district);
 
   const population = findDistrictNumber(district, 'population');
