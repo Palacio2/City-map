@@ -24,7 +24,7 @@ interface DistrictMosaicProps {
 export const DistrictMosaic = ({ className = '', seed = '', isScanned = false }: DistrictMosaicProps) => {
   const start = hash(seed);
   // A different part of the city for every name.
-  const viewBox = seed ? `${start % 620} ${(start >> 5) % 420} 560 350` : '0 0 1200 800';
+  const viewBox = seed ? `${start % 620} ${(start >>> 5) % 420} 560 350` : '0 0 1200 800';
 
   return (
     <svg aria-hidden="true" viewBox={viewBox} preserveAspectRatio="xMidYMid slice" className={className}>
