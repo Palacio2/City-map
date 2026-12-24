@@ -1,6 +1,7 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { supabase } from '@/shared/api/supabaseClient';
 import { ownName } from '@/shared/utils/accountProfile';
+import type { Language } from '@shared/languages';
 import type { LoginFormValues, RegisterFormValues } from '../validation';
 
 export const loginUser = async (credentials: LoginFormValues) => {
@@ -12,12 +13,13 @@ export const loginUser = async (credentials: LoginFormValues) => {
   return data;
 };
 
-export const registerUser = async (data: RegisterFormValues) => {
+/** `language` is saved with the account: Supabase picks the language of its letters by it. */
+export const registerUser = async (data: RegisterFormValues, language: Language) => {
   const { data: authData, error } = await supabase.auth.signUp({
     email: data.email,
     password: data.password,
     options: {
-      data: ownName(data.name),
+      data: { ...ownName(data.name), locale: language },
       emailRedirectTo: `${globalThis.location.origin}/auth/callback`
     }
   });
@@ -70,6 +72,11 @@ export const subscribeToAuthChanges = (
 ): (() => void) => {
   const { data: { subscription } } = supabase.auth.onAuthStateChange(onChange);
   return () => subscription.unsubscribe();
+};
+
+export const saveAccountLanguage = async (language: Language): Promise<void> => {
+  const { error } = await supabase.auth.updateUser({ data: { locale: language } });
+  if (error) throw error;
 };
 
 export const signOutUser = async (): Promise<void> => {

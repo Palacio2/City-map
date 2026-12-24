@@ -1,0 +1,9 @@
+{
+  "confirmation": "{{ if eq .Data.locale \"uk\" }}Підтвердьте пошту для KVARTAL{{ else if eq .Data.locale \"pl\" }}Potwierdź adres e-mail w KVARTAL{{ else }}Confirm your email for KVARTAL{{ end }}",
+  "recovery": "{{ if eq .Data.locale \"uk\" }}Новий пароль для KVARTAL{{ else if eq .Data.locale \"pl\" }}Nowe hasło do KVARTAL{{ else }}New password for KVARTAL{{ end }}",
+  "email_change": "{{ if eq .Data.locale \"uk\" }}Підтвердьте зміну пошти в KVARTAL{{ else if eq .Data.locale \"pl\" }}Potwierdź zmianę adresu e-mail w KVARTAL{{ else }}Confirm your new email for KVARTAL{{ end }}",
+  "password_changed_notification": "{{ if eq .Data.locale \"uk\" }}Пароль у KVARTAL змінено{{ else if eq .Data.locale \"pl\" }}Hasło w KVARTAL zostało zmienione{{ else }}Your KVARTAL password was changed{{ end }}",
+  "email_changed_notification": "{{ if eq .Data.locale \"uk\" }}Пошту в KVARTAL змінено{{ else if eq .Data.locale \"pl\" }}Adres e-mail w KVARTAL został zmieniony{{ else }}Your KVARTAL email was changed{{ end }}",
+  "mfa_factor_enrolled_notification": "{{ if eq .Data.locale \"uk\" }}Вхід із кодом у KVARTAL увімкнено{{ else if eq .Data.locale \"pl\" }}Logowanie z kodem w KVARTAL włączone{{ else }}Sign-in codes are on for KVARTAL{{ end }}",
+  "mfa_factor_unenrolled_notification": "{{ if eq .Data.locale \"uk\" }}Вхід із кодом у KVARTAL вимкнено{{ else if eq .Data.locale \"pl\" }}Logowanie z kodem w KVARTAL wyłączone{{ else }}Sign-in codes are off for KVARTAL{{ end }}"
+}
