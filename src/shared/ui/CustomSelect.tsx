@@ -21,7 +21,8 @@ interface CustomSelectProps {
     placeholder?: string;
     disabled?: boolean;
     className?: string;
-    size?: 'sm' | 'md';
+    /** lg matches the text fields of the client forms. */
+    size?: 'sm' | 'md' | 'lg';
     /** The element that names the control; a form group gives it by itself. */
     labelId?: string;
 }
@@ -89,8 +90,9 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         buttons[Math.min(Math.max(next, 0), buttons.length - 1)]?.focus();
     };
 
-    const sizeClasses = size === 'sm' ? 'px-3 py-1.5 text-xs rounded-xl' : 'px-3.5 py-2 text-xs sm:text-sm rounded-xl';
-    const activeColorClass = selectedOption?.colorClass || 'bg-surface border-borderClient text-textMain';
+    const isLarge = size === 'lg';
+    const sizeClasses = { sm: 'border-2 shadow-xs px-3 py-1.5 text-xs', md: 'border-2 shadow-xs px-3.5 py-2 text-xs sm:text-sm', lg: 'border px-4 py-3 text-base' }[size];
+    const activeColorClass = selectedOption?.colorClass || `${isLarge ? 'bg-body' : 'bg-surface'} border-borderClient text-textMain`;
 
     return (
         <div className={`relative w-full ${className}`} ref={ref} onKeyDown={disabled ? undefined : handleKeyDown}>
@@ -103,7 +105,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 aria-expanded={isOpen}
                 aria-labelledby={nameId && `${nameId} ${id}-value`}
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full flex items-center justify-between gap-2 border-2 shadow-xs font-medium transition-all hover:border-textSecondary focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface disabled:opacity-50 disabled:cursor-not-allowed ${activeColorClass} ${sizeClasses}`}
+                className={`w-full flex items-center justify-between gap-2 rounded-xl font-medium transition-all hover:border-textSecondary focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface disabled:opacity-50 disabled:cursor-not-allowed ${activeColorClass} ${sizeClasses}`}
             >
                 <span className="truncate flex items-center gap-2">
                     {selectedOption?.icon && <span className="shrink-0 text-textMuted">{selectedOption.icon}</span>}
@@ -126,7 +128,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                                     onChange(option.value);
                                     close();
                                 }}
-                                className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 text-left text-xs sm:text-sm transition-colors ${
+                                className={`w-full flex items-center justify-between gap-2 text-left transition-colors ${isLarge ? 'px-4 py-2.5 text-base' : 'px-3.5 py-2 text-xs sm:text-sm'} ${
                                     isSelected
                                         ? (option.colorClass ? `${option.colorClass} font-semibold` : 'bg-primary-subtle text-primary font-semibold')
                                         : 'text-textMain hover:bg-hover'

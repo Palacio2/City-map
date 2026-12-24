@@ -296,6 +296,29 @@ button {
   filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
 }
 
+/* Карта району: спокійний фон у кольорах сайту, район виділено межею, решта міста приглушена. */
+.map-tiles-muted {
+  filter: grayscale(1) sepia(0.22) hue-rotate(95deg) saturate(0.7) brightness(1.06) contrast(0.86);
+}
+.district-map .leaflet-container {
+  background: var(--bg-body);
+}
+.district-map .map-tiles-dark {
+  filter: invert(1) grayscale(1) sepia(0.3) hue-rotate(170deg) brightness(0.8) contrast(0.85);
+}
+.district-border {
+  stroke: var(--primary);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  fill: var(--primary);
+  fill-opacity: 0.06;
+}
+.district-outside {
+  stroke: none;
+  fill: var(--bg-body);
+  fill-opacity: 0.55;
+}
+
 .modern-tooltip {
   background: var(--bg-surface) !important;
   border: 1px solid var(--border) !important;

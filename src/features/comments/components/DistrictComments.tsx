@@ -33,7 +33,8 @@ export const DistrictComments = ({ districtId }: { readonly districtId: string }
   if (loadFailed) return <LoadError onRetry={refetch} />;
 
   return (
-    <div className="flex flex-col gap-6 mt-2 max-w-3xl mx-auto w-full pb-8">
+    <div className="grid gap-6 md:grid-cols-[320px_minmax(0,1fr)] items-start w-full pb-4">
+      <div>
       {user ? (
         <CommentForm
           authorName={accountName(user.user_metadata) || user.email}
@@ -46,18 +47,19 @@ export const DistrictComments = ({ districtId }: { readonly districtId: string }
           onSubmit={handleSubmit}
         />
       ) : (
-        <div className="bg-body border border-borderClient rounded-2xl p-6 text-sm flex flex-col items-center justify-center gap-3 shadow-xs">
-          <div className="w-12 h-12 rounded-full bg-warning/10 text-warning flex items-center justify-center">
+        <div className="bg-surface border border-borderClient rounded-2xl p-6 text-sm flex flex-col items-center justify-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-accent/10 text-accent flex items-center justify-center">
             <FaUserCircle className="text-2xl" />
           </div>
           <span className="font-medium text-center text-textMain">{t('comments.auth_required')}</span>
         </div>
       )}
+      </div>
 
-      <div className="flex flex-col gap-4 mt-2">
+      <div className="flex flex-col gap-3 min-w-0">
         {comments.length > 0 ? (
           <>
-            <h3 className="text-lg font-heading font-semibold text-textMain mb-1">
+            <h3 className="text-lg font-heading font-semibold text-textMain m-0">
               {t('comments.list_title', 'Відгуки мешканців')} <span className="text-textSecondary font-normal text-sm ml-1">({comments.length}{hasMore ? '+' : ''})</span>
             </h3>
             {comments.map(comment => <CommentItem key={comment.id} comment={comment} />)}

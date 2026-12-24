@@ -1,7 +1,7 @@
 import type { TransformedCategory, TransformedDistrict } from '@/shared/types/district.types';
 
-const FIRST_PAGE_CATEGORIES = 4;
-const NEXT_PAGE_CATEGORIES = 8;
+export const PDF_COLUMNS = 2;
+export const PDF_GAP_PX = 24;
 
 const isCategory = (value: unknown): value is TransformedCategory =>
   typeof value === 'object' && value !== null && 'fields' in value && Boolean(value.fields);
@@ -9,14 +9,26 @@ const isCategory = (value: unknown): value is TransformedCategory =>
 const getCategories = (district: TransformedDistrict): TransformedCategory[] =>
   Object.values(district.filterData ?? {}).filter(isCategory);
 
-/** The first page also holds the photo and the summary, so it fits fewer categories. */
-export const paginateCategories = (district: TransformedDistrict) => {
-  const categories = getCategories(district).filter(category => category.key !== 'general');
-  const extraPages: TransformedCategory[][] = [];
-  for (let i = FIRST_PAGE_CATEGORIES; i < categories.length; i += NEXT_PAGE_CATEGORIES) {
-    extraPages.push(categories.slice(i, i + NEXT_PAGE_CATEGORIES));
-  }
-  return { firstPage: categories.slice(0, FIRST_PAGE_CATEGORIES), extraPages };
+export const getReportCategories = (district: TransformedDistrict) => getCategories(district).filter(category => category.key !== 'general');
+
+/** Free height for the cards: the first page also holds the photo and the summary. */
+export interface PdfSpace { readonly first: number; readonly next: number }
+
+/** Moves whole rows of cards to the next page when they do not fit. The first page may stay without cards, the others may not. */
+export const paginateCategories = <T>(cards: T[], rowHeights: number[], space: PdfSpace): T[][] => {
+  const pages: T[][] = [[]];
+  let used = 0;
+  rowHeights.forEach((height, row) => {
+    const isFirst = pages.length === 1;
+    const isEmpty = pages[pages.length - 1].length === 0;
+    const needed = height + (isEmpty ? 0 : PDF_GAP_PX);
+    if (used + needed > (isFirst ? space.first : space.next) && (isFirst || !isEmpty)) {
+      pages.push([]);
+      used = height;
+    } else used += needed;
+    pages[pages.length - 1].push(...cards.slice(row * PDF_COLUMNS, (row + 1) * PDF_COLUMNS));
+  });
+  return pages;
 };
 
 const firstNumber = (values: unknown[]): number | null => {

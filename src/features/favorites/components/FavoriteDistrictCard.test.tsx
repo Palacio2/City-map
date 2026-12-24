@@ -24,4 +24,5 @@ it('leaves a category without data out of the average, like the card on the map'
   expect(screen.getAllByText('8.0')).toHaveLength(2);
   expect(screen.queryByText('4.0')).toBeNull();
   expect(screen.queryByText('0.0')).toBeNull();
+  expect(screen.getByText('—')).toBeInTheDocument();
 });

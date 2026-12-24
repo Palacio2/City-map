@@ -52,3 +52,10 @@ it('lets a free user over the limit remove filters but not add them', () => {
   expect(onChange).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('status')).toHaveTextContent('filter.panel.limit_reached');
 });
+
+it('keeps the first of two quick changes while the address is still being updated', () => {
+  render(<FiltersPanel selectedFilters={{}} onFiltersChange={onChange} />);
+  fireEvent.click(screen.getByRole('switch', { name: 'common.fields.a' }));
+  fireEvent.click(screen.getByRole('switch', { name: 'common.fields.b' }));
+  expect(onChange).toHaveBeenLastCalledWith({ transport: { a: true, b: true } });
+});

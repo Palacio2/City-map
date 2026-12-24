@@ -13,7 +13,7 @@ const district = {
 } as unknown as TransformedDistrict;
 
 beforeEach(() => { vi.useFakeTimers({ now: new Date(2026, 9, 3, 12) }); });
-afterEach(() => { vi.useRealTimers(); });
+afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 it('falls back to the photo URL when the photo could not be converted', () => {
   const { container } = render(<DistrictPdfTemplate district={district} photoOverride={null} />);
@@ -25,7 +25,9 @@ it('prints the report date in the application language', () => {
   expect(screen.getByText(/district\.pdf\.report_date/)).toHaveTextContent(': 3.10.2026');
 });
 
-it('continues on a second page after four categories', () => {
+it('moves the cards that would cover the footer to the next page', () => {
+  vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) { return this.hasAttribute('data-pdf-footer') ? 1000 : 400; });
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(250);
   const { container } = render(<DistrictPdfTemplate district={district} />);
   const pages = container.querySelectorAll('.pdf-page');
   expect(pages).toHaveLength(2);

@@ -7,6 +7,7 @@ import { AI_LIMITS } from '@shared/aiContract';
 import { useAiChat } from '../hooks/useAiChat';
 import { useDialog } from '@/shared/hooks/useDialog';
 import { useExitTransition } from '@/shared/hooks/useExitTransition';
+import { LogoMark } from '@/shared/ui/LogoMark';
 import ChatMessages from './ChatMessages';
 import type { AiSidebarProps } from '../types';
 
@@ -50,10 +51,11 @@ export default function AiSidebar({ isOpen, preferences, onClose, onOpenSettings
       />
       <aside ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="ai-chat-title" className={`relative w-full max-w-[400px] h-full bg-surface border-l border-borderClient flex flex-col shadow-2xl ${isClosing ? 'animate-slideRightOut' : 'animate-slideLeft'}`}>
         <header className="flex items-center justify-between p-4 border-b border-borderClient bg-body/50">
-          <h2 id="ai-chat-title" className="font-heading font-bold text-lg text-textMain flex items-center gap-2">
-            <span className="text-accent">AI</span> {t('ia.assistant.sidebar.title')}
+          <h2 id="ai-chat-title" className="font-heading font-bold text-lg leading-none text-textMain flex items-center gap-3 m-0 min-w-0">
+            <LogoMark className="w-9 h-9 shrink-0" />
+            {t('ia.assistant.sidebar.title')}
           </h2>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={onOpenSettings}

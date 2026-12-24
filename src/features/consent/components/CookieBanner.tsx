@@ -5,7 +5,7 @@ import { ROUTES } from '@shared/routes';
 import { useCookieBanner } from '../hooks/useCookieBanner';
 
 /** Both answers look the same, so that neither is easier to give. */
-const CHOICE_CLASS = 'flex-1 md:flex-none bg-textMain text-surface font-heading font-bold text-sm md:text-xs px-6 py-3.5 md:py-3 rounded-xl md:rounded-full hover:bg-accent hover:text-onAccent transition-colors shadow-xs cursor-pointer';
+const CHOICE_CLASS = 'flex-1 h-11 px-5 rounded-xl border border-borderClient bg-body text-textMain font-semibold text-sm hover:border-accent hover:text-accent transition-colors cursor-pointer';
 
 export default function CookieBanner() {
   const { t } = useTranslation('db');
@@ -14,33 +14,33 @@ export default function CookieBanner() {
   if (!isVisible) return null;
 
   return (
-    <div className="fixed z-[9999] bottom-0 left-0 w-full md:bottom-8 md:left-1/2 md:-translate-x-1/2 md:w-[min(900px,calc(100%-40px))] animate-slideUp">
-      <div className="ui-glass-panel flex flex-col md:flex-row gap-5 md:gap-6 items-stretch md:items-center justify-between p-6 md:px-8 border-x-0 border-b-0 border-t md:border border-borderClient md:border-accent/30 shadow-[0_-10px_40px_rgba(0,0,0,0.1)] md:shadow-2xl rounded-t-2xl rounded-b-none md:rounded-full bg-surface">
-        <div className="flex items-start md:items-center gap-4 flex-1">
-          <div className="w-11 h-11 bg-accent/15 rounded-full flex items-center justify-center border border-accent/20 shrink-0 mt-1 md:mt-0">
-            <FaCookieBite className="text-accent text-xl" />
+    <div className="fixed z-[9999] bottom-0 left-0 w-full sm:bottom-6 sm:left-6 sm:w-[420px] animate-slideUp">
+      <div className="relative flex flex-col gap-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5 bg-surface border-t sm:border border-borderClient rounded-t-2xl sm:rounded-2xl shadow-[0_-10px_40px_rgba(0,0,0,0.12)] sm:shadow-modal">
+        <div className="flex items-start gap-3.5">
+          <div className="w-10 h-10 bg-accent/10 text-accent rounded-xl flex items-center justify-center shrink-0">
+            <FaCookieBite className="text-lg" />
           </div>
-          <div className="text-[0.95rem] text-textMain leading-relaxed font-medium">
+          <p className={`m-0 text-sm text-textMain leading-relaxed ${canClose ? 'pr-7' : ''}`}>
             {t('cookie.text')}{' '}
-            <Link to={ROUTES.privacy} className="text-accent underline decoration-accent/40 hover:text-accent-hover transition-colors whitespace-nowrap">
+            <Link to={ROUTES.privacy} className="text-accent underline decoration-accent/40 hover:text-accent-hover transition-colors">
               {t('cookie.link')}
             </Link>
-          </div>
+          </p>
         </div>
-        <div className="flex items-center justify-between md:justify-end gap-4 w-full md:w-auto mt-2 md:mt-0">
+        <div className="flex gap-3">
           <button type="button" className={CHOICE_CLASS} onClick={rejectCookies}>{t('cookie.reject')}</button>
           <button type="button" className={CHOICE_CLASS} onClick={acceptCookies}>{t('cookie.accept')}</button>
-          {canClose && (
-            <button
-              type="button"
-              className="p-2 text-textSecondary hover:text-textMain transition-colors flex items-center justify-center bg-transparent border-none cursor-pointer"
-              onClick={closeBanner}
-              aria-label={t('cookie.close')}
-            >
-              <FaTimes className="text-xl" />
-            </button>
-          )}
         </div>
+        {canClose && (
+          <button
+            type="button"
+            className="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center text-textSecondary hover:text-textMain hover:bg-hover transition-colors cursor-pointer"
+            onClick={closeBanner}
+            aria-label={t('cookie.close')}
+          >
+            <FaTimes />
+          </button>
+        )}
       </div>
     </div>
   );

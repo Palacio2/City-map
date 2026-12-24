@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MapContainer, GeoJSON } from 'react-leaflet';
 import { BaseTileLayer } from '@/shared/ui/BaseTileLayer';
@@ -6,16 +7,20 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { FiX, FiFilter } from 'react-icons/fi';
+import { useTheme } from '@/shared/theme/useTheme';
 import { useDialog } from '@/shared/hooks/useDialog';
 import Loader from '@/shared/ui/Loader';
 import { useGeoMapData } from '../hooks/useGeoMapData';
 import type { DistrictGeoMapModalProps } from '../types/geo';
+import { getOutside } from '../utils/outsideArea';
 import { GeoMapSidebar } from './GeoMapSidebar';
 import { LoadError } from '@/shared/ui/LoadError';
 import { MapMarkers } from './MapMarkers';
 import { MapUpdater } from './MapUpdater';
 
-const GEOJSON_STYLE = { color: '#c5a47e', weight: 3, fillColor: '#c5a47e', fillOpacity: 0.15, dashArray: '6, 6' };
+// The colours are in index.css, so that they follow the theme.
+const BORDER_STYLE = { className: 'district-border' };
+const OUTSIDE_STYLE = { className: 'district-outside' };
 
 export default function DistrictGeoMapModal({ isOpen, onClose, districtId, districtName }: DistrictGeoMapModalProps) {
   const { t } = useTranslation('db');
@@ -33,6 +38,9 @@ export default function DistrictGeoMapModal({ isOpen, onClose, districtId, distr
     toggleAll,
     config
   } = useGeoMapData(districtId, isOpen);
+
+  const { theme } = useTheme();
+  const outside = useMemo(() => getOutside(geoData?.geojson), [geoData?.geojson]);
 
   const dialogRef = useDialog<HTMLDialogElement>(isOpen, onClose);
 
@@ -66,7 +74,7 @@ export default function DistrictGeoMapModal({ isOpen, onClose, districtId, distr
           toggleFilter={toggleFilter}
           config={config}
         />
-        <div className="flex-1 relative h-full">
+        <div className="district-map flex-1 relative h-full">
           {availableTypes.length > 0 && (
             <button
               type="button"
@@ -77,9 +85,10 @@ export default function DistrictGeoMapModal({ isOpen, onClose, districtId, distr
             </button>
           )}
           <MapContainer center={[52, 19]} zoom={6} className="w-full h-full z-0" zoomControl={true} maxZoom={18}>
-            <BaseTileLayer variant="voyager" />
+            <BaseTileLayer variant={theme === 'dark' ? 'dark_all' : 'light_all'} />
             <MapUpdater geoData={geoData} />
-            {Boolean(geoData?.geojson) && <GeoJSON data={geoData!.geojson as GeoJsonObject} style={GEOJSON_STYLE} />}
+            {outside && <GeoJSON data={outside} style={OUTSIDE_STYLE} interactive={false} />}
+            {Boolean(geoData?.geojson) && <GeoJSON data={geoData!.geojson as GeoJsonObject} style={BORDER_STYLE} interactive={false} />}
             <MapMarkers pois={filteredPois} config={config} />
           </MapContainer>
         </div>

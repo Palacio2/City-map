@@ -1,4 +1,4 @@
-export type MapTileStyle = 'voyager' | 'voyager_nolabels' | 'dark_all' | 'dark_nolabels';
+export type MapTileStyle = 'light_all' | 'voyager' | 'voyager_nolabels' | 'dark_all' | 'dark_nolabels';
 
 export interface MapTileSource {
   readonly url: string;
@@ -19,6 +19,6 @@ export const getMapTileSource = (style: MapTileStyle, cartoKey?: string): MapTil
   return {
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: OSM_ATTRIBUTION,
-    className: style.startsWith('dark') ? 'map-tiles-dark' : undefined,
+    className: style.startsWith('dark') ? 'map-tiles-dark' : style === 'light_all' ? 'map-tiles-muted' : undefined,
   };
 };

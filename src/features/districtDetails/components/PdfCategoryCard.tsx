@@ -20,8 +20,8 @@ export const PdfCategoryCard = ({ category, formatters }: PdfCategoryCardProps) 
   const { t } = useTranslation('db');
 
   return (
-    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '20px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)', breakInside: 'avoid' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', paddingBottom: '12px', borderBottom: '1px solid #f1f5f9' }}>
+    <div style={{ backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '16px', padding: '16px 20px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)', breakInside: 'avoid' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '10px', borderBottom: '1px solid #f1f5f9' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{ width: '36px', height: '36px', backgroundColor: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px', color: '#c5a47e' }}>
             <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>{category.icon}</span>
@@ -34,7 +34,7 @@ export const PdfCategoryCard = ({ category, formatters }: PdfCategoryCardProps) 
           <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', lineHeight: 1 }}>{category.rating ? category.rating.toFixed(1) : '-'}</span>
         </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {Object.values(category.fields).map((field) => {
           if (field.value === null || field.value === undefined) return null;
           return (

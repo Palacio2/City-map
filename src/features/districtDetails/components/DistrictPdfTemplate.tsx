@@ -1,15 +1,19 @@
 import { useTranslation } from 'react-i18next';
 import { useFormat } from '@/shared/hooks/useFormat';
 import type { DistrictPdfTemplateProps } from '../types';
-import { findDistrictNumber, paginateCategories } from '../utils/pdfReport';
+import { usePdfPages } from '../hooks/usePdfPages';
+import { findDistrictNumber, PDF_COLUMNS, PDF_GAP_PX } from '../utils/pdfReport';
 import { PdfCategoryCard } from './PdfCategoryCard';
 import { PdfPage } from './PdfPage';
 
 const FONT = '"Inter", system-ui, sans-serif';
+const CARDS_STYLE = { display: 'grid', gridTemplateColumns: `repeat(${PDF_COLUMNS}, 1fr)`, gap: `${PDF_GAP_PX}px` };
 
 export default function DistrictPdfTemplate({ district, photoOverride }: DistrictPdfTemplateProps) {
   const { t } = useTranslation('db');
   const { formatNumber, formatPrice, formatDate, getCurrencyInfo } = useFormat();
+
+  const { reportRef, pages: [firstPage, ...extraPages] } = usePdfPages(district);
 
   if (!district) return null;
 
@@ -17,7 +21,6 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
   const currency = getCurrencyInfo(district.country);
   const formatters = { t, formatNumber, formatPrice, currency };
   const photo = photoOverride ?? photo_url;
-  const { firstPage, extraPages } = paginateCategories(district);
 
   const population = findDistrictNumber(district, 'population');
   const salary = findDistrictNumber(district, 'averageSalary', 'average_salary');
@@ -32,9 +35,9 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
   ];
 
   return (
-    <div style={{ backgroundColor: '#ffffff', color: '#1a202c', fontFamily: FONT, width: '794px' }}>
+    <div ref={reportRef} style={{ backgroundColor: '#ffffff', color: '#1a202c', fontFamily: FONT, width: '794px' }}>
       <PdfPage pageNumber={1}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '3px solid #c5a47e', paddingBottom: '20px', marginBottom: '30px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '3px solid #c5a47e', paddingBottom: '16px', marginBottom: '24px' }}>
           <div>
             <h1 style={{ fontSize: '32px', fontWeight: 800, margin: 0, textTransform: 'uppercase', letterSpacing: '-0.5px', fontFamily: FONT }}>{name}</h1>
             <p style={{ fontSize: '13px', color: '#718096', margin: '8px 0 0 0', fontWeight: 500, fontFamily: FONT }}>
@@ -46,7 +49,7 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '30px', height: '240px', marginBottom: '40px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', gap: '24px', height: '210px', marginBottom: '24px', flexShrink: 0 }}>
           <div style={{ flex: 1.5, borderRadius: '16px', overflow: 'hidden', backgroundColor: '#f1f5f9', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}>
             {photo ? (
               <div
@@ -64,8 +67,8 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
             )}
           </div>
 
-          <div style={{ flex: 1, backgroundColor: '#ffffff', padding: '24px', borderRadius: '16px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
-            <h3 style={{ fontSize: '14px', textTransform: 'uppercase', color: '#c5a47e', fontWeight: 800, margin: '0 0 16px 0', paddingBottom: '10px', borderBottom: '1px solid #f1f5f9', fontFamily: FONT }}>
+          <div style={{ flex: 1, backgroundColor: '#ffffff', padding: '20px 24px', borderRadius: '16px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)' }}>
+            <h3 style={{ fontSize: '14px', textTransform: 'uppercase', color: '#c5a47e', fontWeight: 800, margin: '0 0 10px 0', paddingBottom: '10px', borderBottom: '1px solid #f1f5f9', fontFamily: FONT }}>
               {t('district.pdf.general_info', { defaultValue: 'INFORMACJE OGÓLNE' })}
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, justifyContent: 'space-around' }}>
@@ -79,20 +82,20 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+        <div data-pdf-cards style={CARDS_STYLE}>
           {firstPage.map(category => <PdfCategoryCard key={category.key} category={category} formatters={formatters} />)}
         </div>
       </PdfPage>
 
       {extraPages.map((categories, index) => (
         <PdfPage key={index} pageNumber={index + 2}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '3px solid #c5a47e', paddingBottom: '20px', marginBottom: '40px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '3px solid #c5a47e', paddingBottom: '16px', marginBottom: '24px' }}>
              <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, textTransform: 'uppercase', color: '#1a202c', fontFamily: FONT }}>
                {name} - {t('district.pdf.details_continued', { defaultValue: 'SZCZEGÓŁY (Ciąg dalszy)' })}
              </h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>
+          <div data-pdf-cards style={CARDS_STYLE}>
             {categories.map(category => <PdfCategoryCard key={category.key} category={category} formatters={formatters} />)}
           </div>
         </PdfPage>

@@ -35,13 +35,12 @@ const FilterSection = memo(({
           <span className={`shrink min-w-0 text-left truncate text-[1rem] font-semibold transition-colors ${isOpen ? 'text-textMain' : 'text-textMain/70 group-hover:text-textMain'}`}>
             {t(`groups.${categoryConfig.key}`, { defaultValue: categoryConfig.labelKey || categoryConfig.key })}
           </span>
-
-          {activeCount > 0 && (
-            <span className="shrink-0 bg-accent text-onAccent text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-xs">
-              {activeCount}
-            </span>
-          )}
         </div>
+        {activeCount > 0 && (
+          <span className="shrink-0 mr-2 min-w-6 h-6 px-1.5 rounded-full bg-accent text-onAccent text-xs leading-none tabular-nums font-bold flex items-center justify-center">
+            {activeCount}
+          </span>
+        )}
         <div className={`shrink-0 flex items-center justify-center w-7 h-7 rounded-full transition-colors ${isOpen ? 'bg-borderClient' : 'bg-transparent'}`}>
           <FaChevronDown className={`text-textSecondary text-[11px] transition-transform duration-300 ${isOpen ? 'rotate-180 text-textMain' : ''}`} />
         </div>

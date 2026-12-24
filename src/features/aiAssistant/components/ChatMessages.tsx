@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaExclamationCircle } from 'react-icons/fa';
 import ReactMarkdown from 'react-markdown';
+import { LogoMark } from '@/shared/ui/LogoMark';
 import type { AiChatError, AiMessage } from '../types';
 
 const ERROR_TEXTS: Record<AiChatError, string> = {
@@ -25,10 +26,8 @@ export default function ChatMessages({ messages, isTyping, error, endRef }: Chat
   return (
     <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 custom-scrollbar">
       {messages.length === 0 && (
-        <div className="flex flex-col items-center justify-center h-full text-center text-textSecondary gap-4 opacity-70">
-          <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center text-accent text-2xl">
-            AI
-          </div>
+        <div className="flex flex-col items-center justify-center h-full text-center text-textSecondary gap-4">
+          <LogoMark className="w-16 h-16" />
           <p className="max-w-[250px]">{t('ia.assistant.sidebar.welcome_title')}</p>
         </div>
       )}

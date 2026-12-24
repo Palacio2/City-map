@@ -9,22 +9,22 @@ export const CommentItem = ({ comment }: { readonly comment: DistrictComment }) 
   const { formatDate } = useFormat();
 
   return (
-    <div className="py-4 border-b border-borderClient last:border-0 flex flex-col gap-2">
-      <div className="flex justify-between items-start">
-        <div className="flex items-center gap-3">
-          <CommentAvatar url={comment.avatar_url} className="bg-body border-borderClient text-textMuted" />
-          <div className="flex flex-col">
-            <span className="font-semibold text-textMain text-sm">{comment.full_name || t('comments.default_user')}</span>
-            <span className="text-[11px] text-textSecondary">{formatDate(comment.created_at, { year: 'numeric', month: 'long', day: 'numeric' }, '—')}</span>
+    <article className="p-4 sm:p-5 bg-surface border border-borderClient rounded-2xl flex flex-col gap-3">
+      <div className="flex justify-between items-center gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <CommentAvatar url={comment.avatar_url} name={comment.full_name || t('comments.default_user')} />
+          <div className="flex flex-col min-w-0">
+            <span className="font-semibold text-textMain text-sm truncate">{comment.full_name || t('comments.default_user')}</span>
+            <span className="text-xs text-textSecondary">{formatDate(comment.created_at, { year: 'numeric', month: 'long', day: 'numeric' }, '—')}</span>
           </div>
         </div>
-        <div className="flex gap-0.5">
+        <div className="flex gap-0.5 shrink-0" role="img" aria-label={`${comment.rating || 5} / 5`}>
           {[1, 2, 3, 4, 5].map((star) => (
-            <FaStar key={star} className={`text-[12px] ${star <= (comment.rating || 5) ? 'text-yellow-400' : 'text-slate-200 dark:text-slate-700'}`} />
+            <FaStar key={star} className={`text-sm ${star <= (comment.rating || 5) ? 'text-amber-400' : 'text-slate-200 dark:text-slate-700'}`} />
           ))}
         </div>
       </div>
-      <p className="text-sm text-textMain leading-relaxed m-0 mt-1 whitespace-pre-wrap sm:pl-12">{comment.content}</p>
-    </div>
+      <p className="text-sm text-textMain leading-relaxed m-0 whitespace-pre-wrap break-words">{comment.content}</p>
+    </article>
   );
 };

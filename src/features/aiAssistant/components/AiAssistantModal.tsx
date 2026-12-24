@@ -6,6 +6,7 @@ import { FaTimes, FaRobot } from 'react-icons/fa';
 import { AI_LIMITS } from '@shared/aiContract';
 import { useDialog } from '@/shared/hooks/useDialog';
 import { useExitTransition } from '@/shared/hooks/useExitTransition';
+import { CustomSelect } from '@/shared/ui/CustomSelect';
 import type { AiAssistantModalProps, AiPreferences } from '../types';
 
 export default function AiAssistantModal({ isOpen, preferences, onClose, onSave }: AiAssistantModalProps) {
@@ -65,18 +66,18 @@ export default function AiAssistantModal({ isOpen, preferences, onClose, onSave 
           </div>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="ai-purpose" className="text-sm font-bold text-textMain">{t('ia.assistant.modal.purpose_label')}</label>
-            <select
-              id="ai-purpose"
+            <span id="ai-purpose-label" className="mb-2 text-sm font-bold text-textMain">{t('ia.assistant.modal.purpose_label')}</span>
+            <CustomSelect
+              size="lg"
+              labelId="ai-purpose-label"
               value={prefs.purpose}
-              onChange={e => setPrefs(prev => ({ ...prev, purpose: e.target.value }))}
-              className="w-full px-4 py-3 rounded-xl border border-borderClient bg-body text-textMain focus:outline-hidden focus:border-accent cursor-pointer"
-              required
-            >
-              <option value="living">{t('ia.assistant.modal.purpose_living')}</option>
-              <option value="investment">{t('ia.assistant.modal.purpose_investment')}</option>
-              <option value="commercial">{t('ia.assistant.modal.purpose_commercial')}</option>
-            </select>
+              onChange={purpose => setPrefs(prev => ({ ...prev, purpose: String(purpose) }))}
+              options={[
+                { value: 'living', label: t('ia.assistant.modal.purpose_living') },
+                { value: 'investment', label: t('ia.assistant.modal.purpose_investment') },
+                { value: 'commercial', label: t('ia.assistant.modal.purpose_commercial') },
+              ]}
+            />
           </div>
 
           <div className="flex flex-col gap-2">

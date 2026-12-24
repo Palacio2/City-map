@@ -6,6 +6,7 @@ it('uses OpenStreetMap when no CARTO key is configured', () => {
   expect(light.url).toBe('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
   expect(light.attribution).toContain('openstreetmap.org/copyright');
   expect(light.className).toBeUndefined();
+  expect(getMapTileSource('light_all').className).toBe('map-tiles-muted');
   expect(getMapTileSource('dark_all').className).toBe('map-tiles-dark');
 });
 

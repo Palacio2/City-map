@@ -6,7 +6,7 @@ import { extractBaseVal } from '@/shared/utils/districtExtractors';
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
 import { DistrictPhoto } from '@/shared/ui/DistrictPhoto';
 import type { FavoriteDistrictCardProps } from '../types';
-import { getAverageRating, getCardStats, getRatingTextClass } from '@/shared/utils/districtRatings';
+import { getAllCategoryStats, getAverageRating, getCardStats, getRatingTextClass } from '@/shared/utils/districtRatings';
 
 export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryClick, onRemove }: FavoriteDistrictCardProps) => {
   const { t } = useTranslation('db');
@@ -19,9 +19,8 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
 
   const price = extractBaseVal(district, 'average_sale_price_sqm');
 
-  const scores = useMemo(() => getCardStats(district.filterData), [district.filterData]);
-  const avgScore = getAverageRating(scores);
-  const topStats = [...scores].sort((a, b) => b.rating - a.rating).slice(0, 4);
+  const avgScore = useMemo(() => getAverageRating(getCardStats(district.filterData)), [district.filterData]);
+  const stats = useMemo(() => getAllCategoryStats(district.filterData), [district.filterData]);
 
   const getTranslatedLabel = (key: string) => {
     return t([
@@ -49,7 +48,7 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
     >
       {/* Media Block */}
       <div className="relative aspect-[16/10] w-full bg-surface overflow-hidden shrink-0">
-        <DistrictPhoto name={district.name} url={district.photo_url} className="group-hover:scale-105" />
+        <DistrictPhoto name={district.name} url={district.photo_url} />
 
         {/* Trash Icon */}
         <button
@@ -88,13 +87,13 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
           </span>
         </div>
 
-        {/* Categories Grid or Top stats */}
-        <div className="grid gap-1.5 sm:gap-2 grid-cols-1 sm:grid-cols-2 mt-auto">
-          {topStats.length === 0 ? (
+        {/* Every category opens its own figures */}
+        <div className="grid gap-1.5 sm:gap-2 grid-cols-1 sm:grid-cols-2">
+          {stats.length === 0 ? (
             <div className="sm:col-span-2 text-xs text-textSecondary text-center italic py-2">
               {t('district.status.no_data', { defaultValue: '—' })}
             </div>
-          ) : topStats.map((stat) => (
+          ) : stats.map((stat) => (
             <button
               key={stat.key}
               type="button"
@@ -105,12 +104,12 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
               }}
               title={getTranslatedLabel(stat.key)}
             >
-              <span className="text-textSecondary flex items-center gap-1.5 truncate group-hover/item:text-textMain transition-colors">
-                <span className="text-accent text-[10px]"><CategoryIcon categoryKey={stat.key} fallbackIcon={stat.icon} /></span>
-                <span className="truncate">{getTranslatedLabel(stat.key)}</span>
+              <span className="text-textSecondary flex items-center gap-1 min-w-0 text-left leading-tight group-hover/item:text-textMain transition-colors">
+                <span className="text-accent text-[10px] shrink-0"><CategoryIcon categoryKey={stat.key} fallbackIcon={stat.icon} /></span>
+                <span className="min-w-0 break-words">{getTranslatedLabel(stat.key)}</span>
               </span>
-              <span className={`font-bold shrink-0 ml-1.5 ${getRatingTextClass(stat.rating)}`}>
-                {stat.rating.toFixed(1)}
+              <span className={`font-bold shrink-0 ml-1 ${stat.rating ? getRatingTextClass(stat.rating) : 'text-textMuted'}`}>
+                {stat.rating ? stat.rating.toFixed(1) : '—'}
               </span>
             </button>
           ))}

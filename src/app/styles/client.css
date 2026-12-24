@@ -167,6 +167,16 @@
     border-bottom-color: var(--accent-color);
   }
 
+  /* Числове поле без стрілок браузера */
+  .no-spinner {
+    appearance: textfield;
+  }
+  .no-spinner::-webkit-inner-spin-button,
+  .no-spinner::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
   /* 5. Поля вводу (для контактів) */
   .ui-input {
     @apply w-full px-5 py-4 transition-all rounded-xl;

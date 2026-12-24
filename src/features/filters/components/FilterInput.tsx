@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { FaChevronDown } from 'react-icons/fa';
-import { isUpperLimitFilter } from '@shared/planRules';
+import { isFilterActive, isUpperLimitFilter } from '@shared/planRules';
 import type { FilterInputProps } from '../types';
 import { DelayedNumberInput } from './DelayedNumberInput';
 
@@ -76,19 +76,20 @@ export default function FilterInput({ filter, value, labelId, onChange }: Filter
     case 'price':
     case 'rating_10':
       return (
-        <div className="flex items-baseline justify-end gap-1.5 w-full">
-        <span id={`${labelId}-direction`} className="text-xs text-textSecondary">
-          {t(isUpperLimitFilter(filter.dbKey ?? filter.name) ? 'filter.direction.to' : 'filter.direction.from')}
-        </span>
-        <DelayedNumberInput
-          name={filter.name}
-          value={String(value ?? '')}
-          disabled={filter.disabled}
-          aria-labelledby={`${labelId} ${labelId}-direction`}
-          placeholder="0"
-          onCommit={onChange}
-          className="w-full min-w-0 bg-transparent text-right text-[0.95rem] font-bold text-accent placeholder:text-textSecondary placeholder:opacity-50 p-0 border-none ring-0"
-        />
+        <div className={`flex items-center gap-2 w-[7.5rem] h-10 lg:h-9 px-3 rounded-lg border bg-surface transition-colors focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 ${isFilterActive(value) ? 'border-accent' : 'border-borderClient'} ${filter.disabled ? 'opacity-50' : ''}`}>
+          <span id={`${labelId}-direction`} className="shrink-0 text-xs leading-none text-textSecondary">
+            {t(isUpperLimitFilter(filter.dbKey ?? filter.name) ? 'filter.direction.to' : 'filter.direction.from')}
+          </span>
+          <DelayedNumberInput
+            name={filter.name}
+            value={String(value ?? '')}
+            disabled={filter.disabled}
+            aria-labelledby={`${labelId} ${labelId}-direction`}
+            placeholder="—"
+            inputMode="decimal"
+            onCommit={onChange}
+            className="no-spinner w-full min-w-0 h-full bg-transparent text-right text-sm leading-none tabular-nums font-bold text-accent placeholder:text-textMuted placeholder:font-normal p-0 border-none ring-0"
+          />
         </div>
       );
 

@@ -10,6 +10,14 @@ export const getCardStats = (filterData?: TransformedFilterData | null): CardSta
       : []
   );
 
+/** Every category of the district, the best first; one without a rating comes last with 0. */
+export const getAllCategoryStats = (filterData?: TransformedFilterData | null): CardStat[] =>
+  Object.entries(filterData ?? {}).flatMap(([key, category]) =>
+    key !== 'general' && category && 'rating' in category
+      ? [{ key: category.key, icon: category.icon, rating: category.rating }]
+      : []
+  ).sort((a, b) => b.rating - a.rating);
+
 export const getAverageRating = (stats: CardStat[]): string | null =>
   stats.length ? (stats.reduce((sum, stat) => sum + stat.rating, 0) / stats.length).toFixed(1) : null;
 

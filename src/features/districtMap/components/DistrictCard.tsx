@@ -38,7 +38,7 @@ export const DistrictCard = memo(({ district, onClick, isPriority = false, order
     >
       {/* Медіа блок */}
       <div className="relative aspect-[16/10] w-full overflow-hidden shrink-0">
-        <DistrictPhoto name={district.name} url={district.photo_url} isPriority={isPriority} className="group-hover:scale-105" />
+        <DistrictPhoto name={district.name} url={district.photo_url} isPriority={isPriority} />
 
         {/* Бейдж рейтингу на фото */}
         {avgScore && (
