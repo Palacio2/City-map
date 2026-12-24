@@ -2,7 +2,7 @@ import L from 'leaflet';
 import 'leaflet.markercluster';
 
 export const createClusterIcon = (cluster: L.MarkerCluster): L.DivIcon => L.divIcon({
-  html: `<div class="bg-accent text-white rounded-full w-10 h-10 flex items-center justify-center font-bold font-sans border-2 border-white shadow-[0_4px_6px_rgba(0,0,0,0.3)]">
+  html: `<div class="bg-accent text-onAccent rounded-full w-10 h-10 flex items-center justify-center font-bold font-sans border-2 border-white shadow-[0_4px_6px_rgba(0,0,0,0.3)]">
             ${cluster.getChildCount()}
           </div>`,
   className: 'custom-marker-cluster bg-transparent border-none',

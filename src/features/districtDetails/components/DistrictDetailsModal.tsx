@@ -21,6 +21,7 @@ export default function DistrictDetailsModal({
 }: DistrictDetailsModalProps) {
   const { t } = useTranslation('db');
   const {
+    dialogRef,
     currentDistrict,
     cityName,
     isFree,
@@ -57,7 +58,9 @@ export default function DistrictDetailsModal({
           tabIndex={-1}
         />
         <dialog
+          ref={dialogRef}
           open
+          aria-modal="true"
           className={`bg-surface rounded-t-3xl rounded-b-none sm:rounded-3xl w-full max-w-[1000px] h-[90dvh] sm:h-auto sm:max-h-[85dvh] md:max-h-[90dvh] flex flex-col relative overflow-hidden border border-borderClient shadow-[0_-10px_40px_rgba(0,0,0,0.3)] sm:shadow-[0_10px_40px_rgba(0,0,0,0.4)] md:shadow-modal m-0 p-0 z-10 ${
             isAnimatingOut
               ? 'animate-slideDownMobile sm:animate-slideDownModal'

@@ -1,3 +1,4 @@
+import { useDialog } from '@/shared/hooks/useDialog';
 import { useTranslation } from 'react-i18next';
 import { FaShieldAlt, FaTimes } from 'react-icons/fa';
 import type { AdminTab } from '@shared/permissions';
@@ -14,6 +15,7 @@ export default function AdminSidebar({
     setIsMobileOpen 
 }: AdminSidebarProps) {
     const { t } = useTranslation('db');
+    const menuRef = useDialog<HTMLElement>(isMobileOpen, () => setIsMobileOpen?.(false));
     const handleSelectTab = (tabId: AdminTab) => {
         setActiveTab(tabId);
         if (setIsMobileOpen) {
@@ -32,12 +34,13 @@ export default function AdminSidebar({
                 />
             )}
 
-            <aside 
+            <aside
+                ref={menuRef}
                 className={`
                     w-72 h-full bg-surface border-r border-border flex flex-col justify-between select-none 
-                    transition-transform duration-300 ease-in-out shrink-0 overflow-hidden z-50
+                    transition-[transform,visibility] duration-300 ease-in-out shrink-0 overflow-hidden z-50
                     fixed md:static md:relative inset-y-0 left-0
-                    ${isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0 shadow-none'}
+                    ${isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full invisible md:translate-x-0 md:visible shadow-none'}
                 `}
             >
                 <SidebarBackground />

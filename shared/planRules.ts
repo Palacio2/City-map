@@ -25,6 +25,9 @@ export const CRIME_RISKS: readonly CrimeRisk[] = ['low', 'medium', 'high'];
 /** The crime level is 0-10; the filter and every label on the site use these limits. */
 export const getCrimeRisk = (level: number): CrimeRisk => level < 4 ? 'low' : level < 7 ? 'medium' : 'high';
 
+/** For prices and distances a filter means "not more than", for other numbers "not less than". */
+export const isUpperLimitFilter = (field: string): boolean => ['price', 'cost', 'distance'].some(word => field.includes(word));
+
 /** Which filter values count towards FREE_LIMITS.filters. */
 export const isFilterActive = (value: unknown): boolean =>
   value !== undefined && value !== null && value !== '' && value !== false && value !== 'any';

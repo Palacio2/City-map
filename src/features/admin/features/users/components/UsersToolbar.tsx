@@ -40,13 +40,13 @@ export default function UsersToolbar({ counts, filterTab, searchTerm, loading, o
                             onClick={() => onFilterChange(tab.id)}
                             className={`px-4 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer flex items-center justify-center gap-1.5 border ${
                                 isActive
-                                    ? 'bg-primary border-primary text-white shadow-md shadow-primary/20'
+                                    ? 'bg-primary border-primary text-onAccent shadow-md shadow-primary/20'
                                     : 'bg-transparent border-transparent text-textMuted hover:text-textMain hover:bg-surface hover:border-border'
                             }`}
                         >
                             <span>{tab.label}</span>
                             <span className={`font-mono text-[11px] px-1.5 rounded-full ${
-                                isActive ? 'bg-white/20 text-white' : 'bg-black/5 dark:bg-white/10 text-textMuted'
+                                isActive ? 'bg-white/20 text-onAccent' : 'bg-black/5 dark:bg-white/10 text-textMuted'
                             }`}>
                                 {tab.count}
                             </span>

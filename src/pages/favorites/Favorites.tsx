@@ -46,7 +46,7 @@ export default function FavoritesPage() {
             {t('favorites.page_title')}
           </h1>
           <p className="text-textSecondary mt-2 m-0 text-base">
-            {t('favorites.status.empty_desc')}
+            {t('favorites.page_subtitle')}
           </p>
         </div>
         {favorites.length > 0 && (

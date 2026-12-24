@@ -14,7 +14,7 @@ export const useProfilePage = () => {
   const navigate = useNavigate();
   const { signOut } = useAuth();
   const { subscription } = useSubscription();
-  const { profile, isLoading } = useProfile();
+  const { profile, isLoading, isFetching, refetch } = useProfile();
   const [activeModal, setActiveModal] = useState<ProfileModal | null>(null);
   const [openedModals, setOpenedModals] = useState<readonly ProfileModal[]>([]);
   const [signOutError, setSignOutError] = useState<string | null>(null);
@@ -38,6 +38,8 @@ export const useProfilePage = () => {
   return {
     profile,
     isLoading,
+    isRetrying: isFetching,
+    retry: () => { void refetch(); },
     subscription,
     activeModal,
     // A lazy modal loads on first use and then stays mounted for its closing animation.

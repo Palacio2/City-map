@@ -50,4 +50,5 @@ it('lets a free user over the limit remove filters but not add them', () => {
   expect(screen.getByRole('switch', { name: 'common.fields.a' })).not.toBeChecked();
   fireEvent.click(screen.getByRole('switch', { name: 'common.fields.a' }));
   expect(onChange).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('status')).toHaveTextContent('filter.panel.limit_reached');
 });

@@ -9,7 +9,7 @@ export function ContactInfo() {
   return (
     <div className="flex flex-col gap-8">
       <a href={`mailto:${email}`} className="flex items-start gap-5 group w-fit">
-        <div className="w-14 h-14 rounded-2xl bg-surface border border-borderClient shadow-xs text-textMain flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-white group-hover:border-transparent group-hover:-translate-y-1 transition-all duration-300">
+        <div className="w-14 h-14 rounded-2xl bg-surface border border-borderClient shadow-xs text-textMain flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-onAccent group-hover:border-transparent group-hover:-translate-y-1 transition-all duration-300">
           <FaEnvelope className="text-xl" />
         </div>
         <div className="flex flex-col pt-1">
@@ -19,7 +19,7 @@ export function ContactInfo() {
       </a>
 
       <a href={`tel:${phone.replace(/\s/g, '')}`} className="flex items-start gap-5 group w-fit">
-        <div className="w-14 h-14 rounded-2xl bg-surface border border-borderClient shadow-xs text-textMain flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-white group-hover:border-transparent group-hover:-translate-y-1 transition-all duration-300">
+        <div className="w-14 h-14 rounded-2xl bg-surface border border-borderClient shadow-xs text-textMain flex items-center justify-center shrink-0 group-hover:bg-accent group-hover:text-onAccent group-hover:border-transparent group-hover:-translate-y-1 transition-all duration-300">
           <FaPhone className="text-xl" />
         </div>
         <div className="flex flex-col pt-1">

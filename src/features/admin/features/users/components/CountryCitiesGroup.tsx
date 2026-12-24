@@ -24,7 +24,7 @@ export default function CountryCitiesGroup({ countryName, cities, adminCities, o
                 >
                     <div className={`w-4 h-4 rounded-md border flex items-center justify-center text-[9px] transition-colors ${
                         allSelected 
-                            ? 'bg-primary border-primary text-white' 
+                            ? 'bg-primary border-primary text-onAccent' 
                             : selectedCount > 0 
                                 ? 'bg-primary-subtle border-primary text-primary font-bold' 
                                 : 'bg-main border-[#d6ccbf] dark:border-[#4a3f37] text-transparent'
@@ -58,7 +58,7 @@ export default function CountryCitiesGroup({ countryName, cities, adminCities, o
                             }`}
                         >
                             <div className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center text-[8px] shrink-0 transition-colors ${
-                                isActive ? 'bg-primary border-primary text-white' : 'bg-surface border-[#d6ccbf] dark:border-[#4a3f37] text-transparent'
+                                isActive ? 'bg-primary border-primary text-onAccent' : 'bg-surface border-[#d6ccbf] dark:border-[#4a3f37] text-transparent'
                             }`}>
                                 <FaCheck />
                             </div>

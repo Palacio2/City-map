@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { trackDistrictVisit } from '@/shared/api/activityApi';
 import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
+import { useDialog } from '@/shared/hooks/useDialog';
 import { useImageToBase64 } from '@/shared/hooks/useImageToBase64';
 import { usePdfExport } from '@/shared/hooks/usePdfExport';
 import type { TransformedDistrict } from '@/shared/types/district.types';
@@ -61,19 +62,10 @@ export const useDistrictDetailsModal = ({
 
   useBodyScrollLock(shouldRender);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      // Close only the topmost layer.
-      if (isMapOpen) setIsMapOpen(false);
-      else onClose();
-    };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, [isOpen, isMapOpen, onClose]);
+  const dialogRef = useDialog<HTMLDialogElement>(isOpen && shouldRender, onClose);
 
   return {
+    dialogRef,
     currentDistrict,
     cityName,
     isFree,

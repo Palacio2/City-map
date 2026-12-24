@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { HiOutlineLightBulb, HiX } from 'react-icons/hi';
+import { useDialog } from '@/shared/hooks/useDialog';
 import { useFeedbackWidget } from '../hooks/useFeedbackWidget';
 import { FeedbackForm } from './FeedbackForm';
 import { FeedbackHint } from './FeedbackHint';
@@ -9,6 +10,8 @@ export default function FeedbackWidget() {
   const { t } = useTranslation('db');
   const widget = useFeedbackWidget();
   const { isAvailable, isOpen, isClosing, showHint, sent, widgetRef, setShowHint, toggleModal } = widget;
+
+  const dialogRef = useDialog<HTMLDivElement>(isAvailable && isOpen && !isClosing, toggleModal, { modal: false });
 
   if (!isAvailable) return null;
 
@@ -32,7 +35,7 @@ export default function FeedbackWidget() {
             className={`fixed inset-0 bg-black/40 backdrop-blur-xs pointer-events-auto sm:hidden transition-opacity duration-300 ${isClosing ? 'animate-fade-out-custom sm:opacity-0' : 'animate-fadeIn sm:opacity-100'}`}
             onClick={toggleModal}
           />
-          <div className={`
+          <div ref={dialogRef} role="dialog" aria-labelledby="feedback-title" className={`
             pointer-events-auto 
             fixed sm:relative
             bottom-0 sm:bottom-auto
@@ -61,7 +64,7 @@ export default function FeedbackWidget() {
             >
               <HiX className="text-[15px]" />
             </button>
-            <h3 className="font-heading font-bold text-xl text-textMain pr-8">{t('feedback.modal.title')}</h3>
+            <h3 id="feedback-title" className="font-heading font-bold text-xl text-textMain pr-8">{t('feedback.modal.title')}</h3>
             <p className="text-[14px] text-textSecondary mt-2 leading-relaxed">{t('feedback.modal.subtitle')}</p>
           </div>
 

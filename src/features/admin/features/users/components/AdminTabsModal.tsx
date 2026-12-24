@@ -80,7 +80,7 @@ export default function AdminTabsModal({
                                                             {t(`admin_panel.tabs.${tab.id}`)}
                                                         </span>
                                                         <div className={`w-4 h-4 rounded-md border flex items-center justify-center text-[8px] shrink-0 transition-colors ${
-                                                            isSelected ? 'bg-primary border-primary text-white' : 'bg-main border-[#d6ccbf] dark:border-[#4a3f37] text-transparent'
+                                                            isSelected ? 'bg-primary border-primary text-onAccent' : 'bg-main border-[#d6ccbf] dark:border-[#4a3f37] text-transparent'
                                                         }`}>
                                                             <FaCheck />
                                                         </div>
@@ -107,7 +107,7 @@ export default function AdminTabsModal({
                                                                 className="flex items-center gap-2 text-left group cursor-pointer"
                                                             >
                                                                 <div className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center text-[7px] shrink-0 transition-colors ${
-                                                                    isActionSelected ? 'bg-primary border-primary text-white' : 'bg-surface border-[#d6ccbf] dark:border-[#4a3f37] text-transparent group-hover:border-primary/50'
+                                                                    isActionSelected ? 'bg-primary border-primary text-onAccent' : 'bg-surface border-[#d6ccbf] dark:border-[#4a3f37] text-transparent group-hover:border-primary/50'
                                                                 }`}>
                                                                     <FaCheck />
                                                                 </div>

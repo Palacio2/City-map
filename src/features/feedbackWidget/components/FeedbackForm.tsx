@@ -66,7 +66,7 @@ export function FeedbackForm({ widget }: FeedbackFormProps) {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full mt-3 py-4 text-white font-bold font-heading text-[14px] uppercase tracking-widest rounded-2xl transition-all shadow-md flex items-center justify-center gap-2 group bg-accent hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 disabled:bg-textSecondary disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:transform-none"
+        className="w-full mt-3 py-4 text-onAccent font-bold font-heading text-[14px] uppercase tracking-widest rounded-2xl transition-all shadow-md flex items-center justify-center gap-2 group bg-accent hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 disabled:bg-textSecondary disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:transform-none"
       >
         {isPending ? (
           <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

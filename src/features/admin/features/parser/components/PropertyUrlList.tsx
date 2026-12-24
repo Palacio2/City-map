@@ -38,7 +38,7 @@ export default function PropertyUrlList({ districts, urls, onChange }: PropertyU
                                     rel="noopener noreferrer"
                                     className={`p-2 rounded-xl border flex items-center justify-center transition-colors ${
                                         isValidUrl
-                                            ? 'bg-primary-subtle text-primary border-primary/20 hover:bg-primary hover:text-white'
+                                            ? 'bg-primary-subtle text-primary border-primary/20 hover:bg-primary hover:text-onAccent'
                                             : 'bg-surface text-textMuted border-[#d6ccbf] dark:border-[#4a3f37] opacity-50 cursor-not-allowed'
                                     }`}
                                     onClick={(e) => !isValidUrl && e.preventDefault()}

@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaTimes, FaFilePdf, FaCloudUploadAlt } from 'react-icons/fa';
+import { useDialog } from '@/shared/hooks/useDialog';
 import Loader from '@/shared/ui/Loader';
 import { useExportSettings } from '../../hooks/useExportSettings';
 import type { ExportSettingsModalProps } from '../../types/comparison';
@@ -10,16 +11,18 @@ export default function ExportSettingsModal({ isOpen, onClose, onConfirm }: Expo
   const fieldId = useId();
   const { formData, isLoading, setField, removeLogo, handleLogoUpload, handleSubmit } = useExportSettings({ isOpen, onConfirm });
 
+  const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
+
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black/75 flex items-center justify-center z-[9999] backdrop-blur-xs p-4 animate-fadeIn" onClick={onClose}>
-      <div className="bg-body rounded-2xl w-full max-w-[600px] flex flex-col relative shadow-modal border border-borderClient animate-popIn max-h-[90vh]" onClick={e => e.stopPropagation()}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={`${fieldId}-title`} className="bg-body rounded-2xl w-full max-w-[600px] flex flex-col relative shadow-modal border border-borderClient animate-popIn max-h-[90vh]" onClick={e => e.stopPropagation()}>
         
         <div className="flex justify-between items-center p-6 border-b border-borderClient bg-surface shrink-0 rounded-t-2xl">
           <div className="flex items-center gap-3 text-textMain font-heading font-bold text-xl">
             <FaFilePdf className="text-accent text-2xl" />
-            {t('stats.export.title')}
+            <span id={`${fieldId}-title`}>{t('stats.export.title')}</span>
           </div>
           <button type="button" className="bg-transparent border-none w-8 h-8 rounded-full flex items-center justify-center cursor-pointer text-textSecondary transition-colors hover:bg-danger/10 hover:text-danger" aria-label={t('common.close')} onClick={onClose}>
             <FaTimes />
@@ -82,7 +85,7 @@ export default function ExportSettingsModal({ isOpen, onClose, onConfirm }: Expo
               <button type="button" className="order-2 sm:order-none p-3.5 rounded-lg bg-transparent text-textMain border border-borderClient font-semibold font-heading cursor-pointer transition-all text-[0.9rem] hover:bg-black/5 hover:border-textSecondary" onClick={onClose}>
                 {t('stats.actions.cancel')}
               </button>
-              <button type="submit" className="order-1 sm:order-none p-3.5 rounded-lg bg-gradient-to-br from-accent to-accent-hover text-white border-none font-semibold font-heading cursor-pointer transition-all flex items-center justify-center gap-2 text-[0.9rem] shadow-[0_4px_12px_rgba(197,164,126,0.25)] hover:not-disabled:-translate-y-0.5 active:translate-y-0">
+              <button type="submit" className="order-1 sm:order-none p-3.5 rounded-lg bg-gradient-to-br from-accent to-accent-hover text-onAccent border-none font-semibold font-heading cursor-pointer transition-all flex items-center justify-center gap-2 text-[0.9rem] shadow-[0_4px_12px_rgba(197,164,126,0.25)] hover:not-disabled:-translate-y-0.5 active:translate-y-0">
                 <FaFilePdf /> {t('stats.actions.generate_pdf')}
               </button>
             </div>

@@ -31,20 +31,22 @@
   --text-inverse-secondary: #94a3b8;
 
   /* Акцентний колір (Emerald) */
-  --primary: #059669;            /* emerald-600 */
-  --primary-hover: #047857;      /* emerald-700 */
+  --primary: #046c4e;
+  --primary-hover: #065f46;
   --primary-subtle: #ecfdf5;     /* emerald-50 */
-  --primary-color: #059669;
-  --accent-color: #059669;
-  --accent-hover: #047857;
+  --primary-color: #046c4e;
+  --accent-color: #046c4e;
+  --accent-hover: #065f46;
+
+  --on-accent: #ffffff;          /* Текст на кнопках кольору акценту й статусів */
 
   /* Статуси */
-  --success: #059669;
-  --success-color: #059669;
-  --warning: #d97706;
-  --warning-color: #d97706;
-  --danger: #dc2626;
-  --danger-color: #dc2626;
+  --success: #046c4e;
+  --success-color: #046c4e;
+  --warning: #92400e;
+  --warning-color: #92400e;
+  --danger: #b91c1c;
+  --danger-color: #b91c1c;
 
   /* Скло та ефекти */
   --glass-bg: rgba(255, 255, 255, 0.85);
@@ -106,8 +108,8 @@
 
   /* Текст */
   --text-main: #f0f6fc;          /* Чистий світлий текст */
-  --text-muted: #8b949e;
-  --text-secondary: #8b949e;
+  --text-muted: #a8b3c0;
+  --text-secondary: #a8b3c0;
 
   /* Акцентний колір (Emerald Neon) */
   --primary: #10b981;            /* emerald-500 */
@@ -116,6 +118,8 @@
   --primary-color: #10b981;
   --accent-color: #10b981;
   --accent-hover: #34d399;
+
+  --on-accent: #06231a;
 
   /* Статуси */
   --success: #10b981;
@@ -282,7 +286,7 @@ button {
   background-color: rgba(5, 150, 105, 0.35) !important;
 }
 .marker-cluster-small div {
-  background-color: #059669 !important;
+  background-color: #046c4e !important;
   color: #ffffff !important;
   font-weight: 700 !important;
 }
@@ -291,7 +295,7 @@ button {
   background-color: rgba(16, 185, 129, 0.35) !important;
 }
 .marker-cluster-medium div {
-  background-color: #10b981 !important;
+  background-color: #065f46 !important;
   color: #ffffff !important;
   font-weight: 700 !important;
 }

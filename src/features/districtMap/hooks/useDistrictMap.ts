@@ -1,5 +1,5 @@
-import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
 import { useDistrictsQuery } from './useDistrictsQuery';
@@ -7,36 +7,24 @@ import { FREE_LIMITS } from '@shared/planRules';
 import { STORAGE_KEYS } from '@/shared/config/constants';
 import type { Filters } from '@/features/filters/types';
 import type { TransformedDistrict } from '@/shared/types/district.types';
+import { allowedFilters, readFilters, readPage, writeFilters } from '../utils/mapAddress';
 
 const NO_DISTRICTS: TransformedDistrict[] = [];
+/** Marks a history entry added by opening a district here, so that closing it can step back. */
+const OPENED_HERE = { districtOpenedHere: true };
 
+/** The address holds the open district, the filters and the page: "Back", a reload and a shared link keep them. */
 export const useDistrictMap = () => {
   const { country, city } = useParams<{ country: string; city: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { isFree } = useSubscription();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { isFree, isRealtor } = useSubscription();
   const { config } = useFiltersConfig();
-
-  const [selectedFilters, setSelectedFilters] = useState<Filters>({});
-  const [selectedDistrict, setSelectedDistrict] = useState<TransformedDistrict | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const modalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isClosing = useRef(false);
 
-  const cancelModalReset = useCallback(() => {
-    if (modalTimerRef.current) clearTimeout(modalTimerRef.current);
-    modalTimerRef.current = null;
-  }, []);
-
-  useEffect(() => cancelModalReset, [cancelModalReset]);
-
-  // The page stays mounted when only the route params change, so a district of the
-  // previous city must not remain open. Runs before the ?district= effect below.
-  useEffect(() => {
-    cancelModalReset();
-    setIsModalOpen(false);
-    setSelectedDistrict(null);
-    setSelectedCategory(null);
-  }, [country, city, cancelModalReset]);
+  useEffect(() => { isClosing.current = false; }, [location]);
 
   useEffect(() => {
     if (country && city) {
@@ -48,30 +36,56 @@ export const useDistrictMap = () => {
     }
   }, [country, city]);
 
+  const selectedFilters = useMemo(
+    () => allowedFilters(readFilters(searchParams), config, { isFree, isRealtor }),
+    [searchParams, config, isFree, isRealtor],
+  );
   const { data: search, isLoading, error, refetch } = useDistrictsQuery(country, city, selectedFilters);
   const allDistricts = search?.districts ?? NO_DISTRICTS;
 
-  const handleDistrictClick = useCallback((district: TransformedDistrict, categoryKey: string | null = null) => {
-    // Reopening during the close animation must not be wiped by the pending reset.
-    cancelModalReset();
-    setSelectedDistrict(district);
-    setSelectedCategory(categoryKey);
-    setIsModalOpen(true);
-  }, [cancelModalReset]);
+  const districtParam = searchParams.get('district');
+  const selectedDistrict = useMemo(() => districtParam
+    ? allDistricts.find(district => district.id === districtParam) ?? allDistricts.find(district => district.name === districtParam) ?? null
+    : null, [allDistricts, districtParam]);
 
-  useEffect(() => {
-    const districtFromUrl = searchParams.get('district');
-    if (districtFromUrl && allDistricts.length > 0) {
-      const found = allDistricts.find(d => d.name === districtFromUrl);
-      if (found) {
-        handleDistrictClick(found);
-        // Clear param so it doesn't reopen if modal is manually closed
-        const newParams = new URLSearchParams(searchParams);
-        newParams.delete('district');
-        setSearchParams(newParams, { replace: true });
-      }
+  const handleDistrictClick = useCallback((district: TransformedDistrict, categoryKey: string | null = null) => {
+    const isNameUnique = allDistricts.filter(item => item.name === district.name).length === 1;
+    setSelectedCategory(categoryKey);
+    setSearchParams(params => {
+      const next = new URLSearchParams(params);
+      next.set('district', isNameUnique && district.name ? district.name : String(district.id));
+      return next;
+    }, { state: OPENED_HERE });
+  }, [allDistricts, setSearchParams]);
+
+  const openedHere = (location.state as Partial<typeof OPENED_HERE> | null)?.districtOpenedHere === true;
+  const handleCloseModal = useCallback(() => {
+    // Stepping back is not immediate: a second click must not leave the map.
+    if (isClosing.current) return;
+    isClosing.current = true;
+    if (openedHere) {
+      navigate(-1);
+      return;
     }
-  }, [searchParams, allDistricts, setSearchParams, handleDistrictClick]);
+    setSearchParams(params => {
+      const next = new URLSearchParams(params);
+      next.delete('district');
+      return next;
+    }, { replace: true });
+  }, [openedHere, navigate, setSearchParams]);
+
+  // A number is typed digit by digit, so filters do not add history entries.
+  const handleFiltersChange = useCallback((filters: Filters) => {
+    setSearchParams(params => writeFilters(params, filters), { replace: true });
+  }, [setSearchParams]);
+
+  const handlePageChange = useCallback((page: number) => {
+    setSearchParams(params => {
+      const next = new URLSearchParams(params);
+      if (page > 1) next.set('page', String(page)); else next.delete('page');
+      return next;
+    });
+  }, [setSearchParams]);
 
   const allowedCategories = useMemo(() => {
     if (!isFree || !config) return null;
@@ -85,18 +99,6 @@ export const useDistrictMap = () => {
     [allDistricts, isFree]
   );
 
-  // Remounting the list resets its pagination.
-  const listKey = `dist-list-${country}-${city}-${districtsToDisplay.length}-${JSON.stringify(selectedFilters)}`;
-
-  const handleCloseModal = useCallback(() => {
-    cancelModalReset();
-    setIsModalOpen(false);
-    modalTimerRef.current = setTimeout(() => {
-      setSelectedDistrict(null);
-      setSelectedCategory(null);
-    }, 300);
-  }, [cancelModalReset]);
-
   return {
     country,
     city,
@@ -108,11 +110,12 @@ export const useDistrictMap = () => {
     originalTotal: search?.originalTotal ?? 0,
     selectedFilters,
     allowedCategories,
-    listKey,
-    isModalOpen,
+    page: readPage(searchParams),
+    isModalOpen: selectedDistrict !== null,
     selectedDistrict,
     selectedCategory,
-    handleFiltersChange: setSelectedFilters,
+    handleFiltersChange,
+    handlePageChange,
     handleDistrictClick,
     handleCloseModal
   };

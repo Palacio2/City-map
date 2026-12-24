@@ -34,6 +34,7 @@ const MiniStatsChart: React.FC<MiniStatsChartProps> = ({ data, title, currentFil
                 <div className="relative">
                     <button
                         type="button"
+                        aria-expanded={isOpen}
                         onClick={() => setIsOpen(!isOpen)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-primary/70 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
                     >
@@ -45,6 +46,7 @@ const MiniStatsChart: React.FC<MiniStatsChartProps> = ({ data, title, currentFil
                             {filterOptions.map(opt => (
                                 <button
                                     key={opt.value}
+                                    type="button"
                                     onClick={() => {
                                         onFilterChange?.(opt.value);
                                         setIsOpen(false);
@@ -78,13 +80,13 @@ const MiniStatsChart: React.FC<MiniStatsChartProps> = ({ data, title, currentFil
                                         className={`w-full max-w-[44px] rounded-t-lg transition-all duration-500 ease-out cursor-pointer ${opacityClass}`}
                                         style={{ height: `${heightPct}%` }}
                                     >
-                                        <span className="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] sm:text-xs font-semibold py-0.5 px-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md z-20 whitespace-nowrap">
+                                        <span aria-hidden="true" className="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] sm:text-xs font-semibold py-0.5 px-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md z-20 whitespace-nowrap">
                                             {item.value}
                                         </span>
                                     </div>
                                 </div>
                                 <span className="text-[10px] sm:text-xs font-semibold text-primary/60 mt-2 truncate text-center w-full">
-                                    {item.label}
+                                    {item.label}<span className="sr-only">: {item.value}</span>
                                 </span>
                             </div>
                         );

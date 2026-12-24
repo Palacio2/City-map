@@ -18,7 +18,7 @@ export default function FeedbackTab() {
     const getFilterClass = (filterName: string) =>
         `px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
             filter === filterName
-                ? 'bg-primary text-white shadow-xs'
+                ? 'bg-primary text-onAccent shadow-xs'
                 : 'text-textMuted hover:text-textMain hover:bg-surface'
         }`;
 

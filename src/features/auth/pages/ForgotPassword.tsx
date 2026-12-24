@@ -55,9 +55,9 @@ export default function ForgotPassword() {
             placeholder={t('auth.fields.email_placeholder')} 
             disabled={isLoading} 
             error={form.formState.errors.email?.message} 
-            {...form.register('email')} 
+            autoComplete="email" {...form.register('email')} 
           />
-          {globalError && <span className="text-danger text-[0.85rem] mt-[-10px] font-medium">{globalError}</span>}
+          {globalError && <span role="alert" className="text-danger text-[0.85rem] mt-[-10px] font-medium">{globalError}</span>}
           
           <button 
             type="submit" 

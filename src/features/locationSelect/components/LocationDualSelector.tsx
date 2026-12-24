@@ -84,7 +84,7 @@ export const LocationDualSelector = ({
               flex items-center justify-center gap-2 group cursor-pointer shadow-md
               ${
                 canSubmit
-                  ? 'bg-primary text-white hover:brightness-110 active:scale-[0.99] shadow-[0_10px_25px_rgba(5,150,105,0.25)] dark:shadow-[0_10px_25px_rgba(16,185,129,0.2)]'
+                  ? 'bg-primary text-onAccent hover:brightness-110 active:scale-[0.99] shadow-[0_10px_25px_rgba(5,150,105,0.25)] dark:shadow-[0_10px_25px_rgba(16,185,129,0.2)]'
                   : 'bg-black/10 dark:bg-white/10 text-textSecondary cursor-not-allowed opacity-60'
               }
             `}

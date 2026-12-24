@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useMemo, useRef, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { countActiveFilters } from '@/features/filters/utils/filterLogic';
@@ -14,12 +14,18 @@ export const DistrictsMap = ({
   onDistrictClick,
   selectedFilters = {},
   totalCount,
-  originalTotal
+  originalTotal,
+  page,
+  onPageChange,
+  onClearFilters
 }: DistrictsMapProps) => {
   const { t } = useTranslation('db');
   const { country, city } = useParams<{ country: string; city: string }>();
   const { isFree } = useSubscription();
-  const [currentPage, setCurrentPage] = useState(1);
+  const totalPages = Math.ceil(districts.length / ITEMS_PER_PAGE);
+  // The page comes from the address and may be out of range.
+  const currentPage = Math.min(page, Math.max(totalPages, 1));
+  const shownPage = useRef(currentPage);
   const mapContainerRef = useRef<HTMLDivElement>(null);
 
   const paginatedDistricts = useMemo(() => {
@@ -27,14 +33,15 @@ export const DistrictsMap = ({
     return districts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [districts, currentPage]);
 
-  const totalPages = Math.ceil(districts.length / ITEMS_PER_PAGE);
   const hasActiveFilters = countActiveFilters(selectedFilters) > 0;
   const shownCount = districts.length;
   const filteredTotal = totalCount || shownCount;
   const dbTotal = originalTotal || filteredTotal;
 
   useEffect(() => {
-    if (currentPage > 1 && mapContainerRef.current) {
+    if (shownPage.current === currentPage) return;
+    shownPage.current = currentPage;
+    if (mapContainerRef.current) {
       const yOffset = -80;
       const y = mapContainerRef.current.getBoundingClientRect().top + window.scrollY + yOffset;
       window.scrollTo({ top: y, behavior: 'smooth' });
@@ -76,14 +83,17 @@ export const DistrictsMap = ({
               {hasActiveFilters ? t('district.status.not_found_title') : t('district.status.no_data_title')}
             </h3>
             <p className="m-0 text-xs text-textSecondary max-w-[280px]">
-              {hasActiveFilters ? t('district.status.not_found_text') : t('district.status.no_data_text')}
+              {hasActiveFilters ? t('district.status.not_found_text') : t('district.status.city_empty_text')}
             </p>
+            {hasActiveFilters && (
+              <button type="button" className="ui-button-primary" onClick={onClearFilters}>{t('filter.panel.clear')}</button>
+            )}
           </div>
         </div>
       ) : (
         <div className="flex-1 flex flex-col min-h-0 relative">
           <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="flex-1 overflow-y-auto overflow-x-hidden p-0.5 sm:p-1 custom-scrollbar">
+            <div key={currentPage} className="flex-1 overflow-y-auto overflow-x-hidden p-0.5 sm:p-1 custom-scrollbar">
               {/* 2 колонки на мобільних, 2 на планшетах, 3 на десктопі, 4 на широких моніторах */}
               <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 pb-4 px-1 sm:px-0">
                 {paginatedDistricts.map((district, index) => (
@@ -99,7 +109,7 @@ export const DistrictsMap = ({
 
             {/* Пагінація */}
             {totalPages > 1 && (
-              <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+              <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={onPageChange} />
             )}
           </div>
         </div>

@@ -26,7 +26,7 @@ export const PlanSelector = memo(({ selectedPlan, onSelectPlan }: PlanSelectorPr
           >
             {isActive && <div className="absolute inset-0 bg-gradient-to-br from-accent/10 to-transparent pointer-events-none" />}
             <div className="flex flex-col items-center gap-3 sm:gap-4 w-full relative z-10">
-              <div className={`w-10 h-10 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shadow-xs transition-all duration-300 ${isActive ? 'bg-accent text-white' : 'bg-surface border border-borderClient text-textSecondary group-hover:text-accent group-hover:border-accent/30'}`}>
+              <div className={`w-10 h-10 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center shadow-xs transition-all duration-300 ${isActive ? 'bg-accent text-onAccent' : 'bg-surface border border-borderClient text-textSecondary group-hover:text-accent group-hover:border-accent/30'}`}>
                 <PlanIcon className="text-xl sm:text-2xl" />
               </div>
               <span className={`font-heading font-bold text-[0.85rem] sm:text-[1.1rem] text-center tracking-wide transition-colors ${isActive ? 'text-accent' : 'text-textMain'}`}>

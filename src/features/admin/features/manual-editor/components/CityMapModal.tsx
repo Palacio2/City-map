@@ -30,7 +30,7 @@ export default function CityMapModal({ isOpen, onClose, city }: CityMapModalProp
                                 key={layer}
                                 onClick={() => setActiveLayer(layer)}
                                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                                    activeLayer === layer ? 'bg-primary text-white shadow-xs' : 'text-textMuted hover:text-textMain'
+                                    activeLayer === layer ? 'bg-primary text-onAccent shadow-xs' : 'text-textMuted hover:text-textMain'
                                 }`}
                             >
                                 {layer === 'polygons' && t('admin_map.tab.layer_polygons')}

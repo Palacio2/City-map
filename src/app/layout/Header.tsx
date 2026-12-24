@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { FaBars, FaTimes } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@shared/routes';
+import { useDialog } from '@/shared/hooks/useDialog';
 import { useAiAssistant } from '@/features/aiAssistant/hooks/useAiAssistant';
 import Loader from '@/shared/ui/Loader';
 import GlobalBanner from './GlobalBanner';
@@ -18,6 +19,7 @@ const Header = () => {
     theme, toggleTheme, isAuthenticated, user, isLoading, isPremium, canUseAi,
     isMenuOpen, openMenu, closeMenu, handleAuthClick
   } = useHeader();
+  const menuRef = useDialog<HTMLDivElement>(isMenuOpen, closeMenu);
   const assistant = useAiAssistant();
   const actions = {
     theme, toggleTheme, isAuthenticated, isPremium, canUseAi, handleAiClick: assistant.open, handleAuthClick
@@ -47,9 +49,10 @@ const Header = () => {
             <div className="flex items-center gap-2 lg:hidden z-[1030]">
               <button
                 type="button"
-                className="text-2xl text-textMain p-2 hover:text-accent transition-colors bg-transparent border-none cursor-pointer outline-hidden"
+                className="text-2xl text-textMain p-2 hover:text-accent transition-colors bg-transparent border-none cursor-pointer"
                 onClick={openMenu}
                 aria-label={t('header.toggle_menu')}
+                aria-expanded={isMenuOpen}
               >
                 <FaBars />
               </button>
@@ -64,12 +67,12 @@ const Header = () => {
               tabIndex={-1}
             />
 
-            {/* MAIN SIDEBAR/NAV CONTAINER */}
-            <div className={`
+            {/* MAIN SIDEBAR/NAV CONTAINER: a closed menu is invisible, or Tab would walk through it */}
+            <div ref={menuRef} role={isMenuOpen ? 'dialog' : undefined} aria-modal={isMenuOpen || undefined} aria-label={isMenuOpen ? t('header.toggle_menu') : undefined} className={`
               fixed lg:static top-0 right-0 h-[100dvh] lg:h-auto w-[320px] sm:w-[380px] lg:w-auto bg-surface lg:bg-transparent
               border-l border-borderClient lg:border-none shadow-2xl lg:shadow-none z-[1100] lg:z-auto
-              flex flex-col lg:flex-row flex-1 transition-transform duration-300 ease-out overflow-hidden lg:overflow-visible
-              ${isMenuOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}
+              flex flex-col lg:flex-row flex-1 transition-[transform,visibility] duration-300 ease-out overflow-hidden lg:overflow-visible
+              ${isMenuOpen ? 'translate-x-0' : 'translate-x-full invisible lg:translate-x-0 lg:visible'}
             `}>
 
               {/* MOBILE SIDEBAR HEADER */}
@@ -79,7 +82,7 @@ const Header = () => {
                 </span>
                 <button
                   type="button"
-                  className="flex items-center justify-center w-10 h-10 rounded-full bg-body border border-borderClient text-textSecondary hover:text-textMain hover:bg-borderClient transition-colors cursor-pointer outline-hidden"
+                  className="flex items-center justify-center w-10 h-10 rounded-full bg-body border border-borderClient text-textSecondary hover:text-textMain hover:bg-borderClient transition-colors cursor-pointer"
                   onClick={closeMenu}
                   aria-label={t('header.close_menu')}
                 >

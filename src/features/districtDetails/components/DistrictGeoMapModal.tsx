@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { FiX, FiFilter } from 'react-icons/fi';
+import { useDialog } from '@/shared/hooks/useDialog';
 import Loader from '@/shared/ui/Loader';
 import { useGeoMapData } from '../hooks/useGeoMapData';
 import type { DistrictGeoMapModalProps } from '../types/geo';
@@ -32,6 +33,8 @@ export default function DistrictGeoMapModal({ isOpen, onClose, districtId, distr
     toggleAll,
     config
   } = useGeoMapData(districtId, isOpen);
+
+  const dialogRef = useDialog<HTMLDialogElement>(isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -94,7 +97,9 @@ export default function DistrictGeoMapModal({ isOpen, onClose, districtId, distr
         tabIndex={-1}
       />
       <dialog
+        ref={dialogRef}
         open
+        aria-modal="true"
         className="relative z-10 bg-surface w-full max-w-[1400px] h-[100dvh] md:h-[90vh] md:rounded-xl flex flex-col overflow-hidden shadow-modal animate-slideUp border-none p-0 m-0"
         onClick={e => e.stopPropagation()}
         aria-labelledby="geo-modal-title"

@@ -5,7 +5,7 @@ import { ROUTES } from '@shared/routes';
 import { useCookieBanner } from '../hooks/useCookieBanner';
 
 /** Both answers look the same, so that neither is easier to give. */
-const CHOICE_CLASS = 'flex-1 md:flex-none bg-textMain text-surface font-heading font-bold text-sm md:text-xs px-6 py-3.5 md:py-3 rounded-xl md:rounded-full hover:bg-accent hover:text-white transition-colors shadow-xs cursor-pointer';
+const CHOICE_CLASS = 'flex-1 md:flex-none bg-textMain text-surface font-heading font-bold text-sm md:text-xs px-6 py-3.5 md:py-3 rounded-xl md:rounded-full hover:bg-accent hover:text-onAccent transition-colors shadow-xs cursor-pointer';
 
 export default function CookieBanner() {
   const { t } = useTranslation('db');

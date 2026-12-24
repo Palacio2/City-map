@@ -34,7 +34,7 @@ export default function StatsPage() {
           <div className="bg-danger/5 border border-danger p-8 rounded-xl text-center max-w-[500px] mx-auto text-textMain animate-fadeIn mt-8">
             <h3 className="text-xl font-bold mb-2">{t('stats.status.error_load')}</h3>
             <p className="text-textSecondary mb-6">{error}</p>
-            <button onClick={() => reload()} className="px-6 py-3 bg-accent text-white border-none rounded-lg cursor-pointer font-semibold font-heading uppercase tracking-widest transition-all hover:bg-accent-hover hover:-translate-y-0.5 hover:shadow-md">
+            <button onClick={() => reload()} className="px-6 py-3 bg-accent text-onAccent border-none rounded-lg cursor-pointer font-semibold font-heading uppercase tracking-widest transition-all hover:bg-accent-hover hover:-translate-y-0.5 hover:shadow-md">
               {t('stats.actions.retry')} 
             </button>
           </div>

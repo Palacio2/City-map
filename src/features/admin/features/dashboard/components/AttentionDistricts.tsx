@@ -37,21 +37,21 @@ export function AttentionDistricts({ stats }: { stats: DashboardStats }) {
                     <button
                         type="button"
                         onClick={() => setFilterType('all')}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${filterType === 'all' ? 'bg-primary text-white shadow-2xs' : 'text-textMuted hover:text-textMain'}`}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${filterType === 'all' ? 'bg-primary text-onAccent shadow-2xs' : 'text-textMuted hover:text-textMain'}`}
                     >
                         {t('common.all')}
                     </button>
                     <button
                         type="button"
                         onClick={() => setFilterType('issues')}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${filterType === 'issues' ? 'bg-primary text-white shadow-2xs' : 'text-textMuted hover:text-textMain'}`}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${filterType === 'issues' ? 'bg-primary text-onAccent shadow-2xs' : 'text-textMuted hover:text-textMain'}`}
                     >
                         {t('admin_dashboard.tab.issues_filter')}
                     </button>
                     <button
                         type="button"
                         onClick={() => setFilterType('outdated')}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${filterType === 'outdated' ? 'bg-primary text-white shadow-2xs' : 'text-textMuted hover:text-textMain'}`}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${filterType === 'outdated' ? 'bg-primary text-onAccent shadow-2xs' : 'text-textMuted hover:text-textMain'}`}
                     >
                         {t('admin_dashboard.tab.outdated_filter')}
                     </button>

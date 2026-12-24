@@ -18,6 +18,8 @@ export default function SidebarList({ title, parentName, onAdd, searchPlaceholde
                 </div>
                 {onAdd && (
                     <button
+                        type="button"
+                        aria-label={t('common.add')}
                         onClick={onAdd}
                         className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-colors cursor-pointer"
                         title={t('common.add')}
@@ -33,22 +35,28 @@ export default function SidebarList({ title, parentName, onAdd, searchPlaceholde
                     return (
                         <div
                             key={item.id}
-                            onClick={() => onSelect(item)}
-                            className={`group flex justify-between items-center px-3 py-2 rounded-xl cursor-pointer text-xs font-semibold transition-all border ${
+                            className={`group flex justify-between items-center rounded-xl text-xs font-semibold transition-all border ${
                                 isSelected
                                     ? 'bg-primary-subtle border-primary/30 text-primary shadow-2xs'
                                     : 'border-transparent hover:bg-hover text-textMain'
                             }`}
                         >
-                            <span className="flex-1 truncate flex items-center gap-2" style={{ opacity: item.is_available === false ? 0.6 : 1 }}>
+                            <button
+                                type="button"
+                                onClick={() => onSelect(item)}
+                                aria-current={isSelected || undefined}
+                                className="flex-1 min-w-0 px-3 py-2 text-left rounded-xl cursor-pointer flex items-center gap-2"
+                                style={{ opacity: item.is_available === false ? 0.6 : 1 }}
+                            >
                                 <span className="truncate">{item.name}</span>
-                                {showEyeIcon && !item.is_available && <FaEyeSlash className="text-textMuted text-[10px] shrink-0" />}
-                            </span>
-                            <div className={`flex items-center gap-1.5 transition-opacity shrink-0 ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                                {showEyeIcon && !item.is_available && <FaEyeSlash className="text-textMuted text-[10px] shrink-0" aria-label={t('admin_dashboard.tab.status_hidden')} />}
+                            </button>
+                            <div className={`flex items-center gap-1.5 pr-3 transition-opacity shrink-0 ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}`}>
                                 {onMapClick && (
                                     <button
+                                        type="button"
                                         className="p-1 rounded-lg text-textMuted hover:text-primary hover:bg-surface transition-colors"
-                                        onClick={(e) => { e.stopPropagation(); onMapClick(item); }}
+                                        onClick={() => onMapClick(item)}
                                         aria-label={`${t('admin_map.tab.overview')}: ${item.name}`}
                                     >
                                         <FaMapMarkedAlt className="text-xs" />
@@ -56,8 +64,9 @@ export default function SidebarList({ title, parentName, onAdd, searchPlaceholde
                                 )}
                                 {onDelete && (
                                     <button
+                                        type="button"
                                         className="p-1 rounded-lg text-textMuted hover:text-rose-600 hover:bg-surface transition-colors"
-                                        onClick={(e) => { e.stopPropagation(); onDelete(item); }}
+                                        onClick={() => onDelete(item)}
                                         aria-label={`${t('admin_map.editor.delete')}: ${item.name}`}
                                     >
                                         <FaTrash className="text-[10px]" />

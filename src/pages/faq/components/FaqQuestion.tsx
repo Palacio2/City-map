@@ -21,7 +21,7 @@ export function FaqQuestion({ item, isOpen, onToggle }: FaqQuestionProps) {
         <span className={`font-heading font-bold text-[0.95rem] sm:text-[1.35rem] leading-snug transition-colors duration-300 ${isOpen ? 'text-accent' : 'text-textMain group-hover:text-accent'}`}>
           {item.q}
         </span>
-        <span className={`shrink-0 flex items-center justify-center w-7 h-7 sm:w-12 sm:h-12 rounded-full sm:border-2 transition-all duration-300 ${isOpen ? 'bg-accent sm:border-accent text-white rotate-180' : 'bg-body sm:bg-transparent sm:border-borderClient text-textSecondary group-hover:sm:border-accent group-hover:text-accent'}`}>
+        <span className={`shrink-0 flex items-center justify-center w-7 h-7 sm:w-12 sm:h-12 rounded-full sm:border-2 transition-all duration-300 ${isOpen ? 'bg-accent sm:border-accent text-onAccent rotate-180' : 'bg-body sm:bg-transparent sm:border-borderClient text-textSecondary group-hover:sm:border-accent group-hover:text-accent'}`}>
           <FaChevronDown className="text-[10px] sm:text-base" />
         </span>
       </button>

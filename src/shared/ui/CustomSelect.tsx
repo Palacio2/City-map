@@ -1,6 +1,7 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useContext, useEffect, useId, useRef, useState } from 'react';
 import { FaChevronDown, FaCheck } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { FieldLabelContext } from './fieldLabel';
 
 export interface SelectOption {
     value: string | number;
@@ -10,6 +11,9 @@ export interface SelectOption {
     colorClass?: string;
 }
 
+type ListRef = React.RefObject<HTMLDivElement | null>;
+const optionButtons = (list: ListRef) => [...(list.current?.querySelectorAll('button') ?? [])];
+
 interface CustomSelectProps {
     options: SelectOption[];
     value: string | number;
@@ -18,6 +22,8 @@ interface CustomSelectProps {
     disabled?: boolean;
     className?: string;
     size?: 'sm' | 'md';
+    /** The element that names the control; a form group gives it by itself. */
+    labelId?: string;
 }
 
 export const CustomSelect: React.FC<CustomSelectProps> = ({
@@ -27,11 +33,15 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
     placeholder,
     disabled = false,
     className = '',
-    size = 'md'
+    size = 'md',
+    labelId
 }) => {
     const { t } = useTranslation('db');
     const [isOpen, setIsOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
+    const id = useId();
+    const groupLabelId = useContext(FieldLabelContext);
+    const nameId = labelId ?? groupLabelId;
     const selectedOption = options.find(opt => opt.value === value);
 
     useEffect(() => {
@@ -44,14 +54,54 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
+    const toggleRef = useRef<HTMLButtonElement>(null);
+    const listRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const buttons = optionButtons(listRef);
+        (buttons.find(button => button.getAttribute('aria-selected') === 'true') ?? buttons[0])?.focus();
+    }, [isOpen]);
+
+    const close = () => {
+        setIsOpen(false);
+        toggleRef.current?.focus();
+    };
+
+    const handleKeyDown = (event: React.KeyboardEvent) => {
+        if (!isOpen) {
+            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+            event.preventDefault();
+            setIsOpen(true);
+            return;
+        }
+        if (event.key === 'Escape') {
+            event.stopPropagation(); // The window around stays open.
+            close();
+            return;
+        }
+        if (event.key === 'Tab') return setIsOpen(false);
+        const buttons = optionButtons(listRef);
+        const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
+        const next = { ArrowDown: current + 1, ArrowUp: current - 1, Home: 0, End: buttons.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        buttons[Math.min(Math.max(next, 0), buttons.length - 1)]?.focus();
+    };
+
     const sizeClasses = size === 'sm' ? 'px-3 py-1.5 text-xs rounded-xl' : 'px-3.5 py-2 text-xs sm:text-sm rounded-xl';
     const activeColorClass = selectedOption?.colorClass || 'bg-surface border-[#b8aa99] dark:border-[#63544a] text-textMain';
 
     return (
-        <div className={`relative w-full ${className}`} ref={ref}>
+        <div className={`relative w-full ${className}`} ref={ref} onKeyDown={disabled ? undefined : handleKeyDown}>
             <button
+                ref={toggleRef}
+                id={`${id}-value`}
                 type="button"
                 disabled={disabled}
+                aria-haspopup="listbox"
+                aria-expanded={isOpen}
+                aria-labelledby={nameId && `${nameId} ${id}-value`}
                 onClick={() => setIsOpen(!isOpen)}
                 className={`w-full flex items-center justify-between gap-2 border-2 shadow-xs font-medium transition-all hover:border-[#b8aa99] dark:hover:border-[#63544a] focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface disabled:opacity-50 disabled:cursor-not-allowed ${activeColorClass} ${sizeClasses}`}
             >
@@ -62,16 +112,19 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 <FaChevronDown className={`text-[10px] text-textMuted shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-primary' : ''}`} />
             </button>
             {isOpen && (
-                <div className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-surface border border-[#d6ccbf] dark:border-[#4a3f37] rounded-2xl shadow-xl shadow-black/10 overflow-hidden py-1.5 max-h-60 overflow-y-auto scrollbar-thin backdrop-blur-md animate-fadeIn">
+                <div ref={listRef} role="listbox" aria-labelledby={nameId ?? `${id}-value`} className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-surface border border-[#d6ccbf] dark:border-[#4a3f37] rounded-2xl shadow-xl shadow-black/10 overflow-hidden py-1.5 max-h-60 overflow-y-auto scrollbar-thin backdrop-blur-md animate-fadeIn">
                     {options.map((option) => {
                         const isSelected = option.value === value;
                         return (
                             <button
                                 key={String(option.value)}
                                 type="button"
+                                role="option"
+                                aria-selected={isSelected}
+                                tabIndex={-1}
                                 onClick={() => {
                                     onChange(option.value);
-                                    setIsOpen(false);
+                                    close();
                                 }}
                                 className={`w-full flex items-center justify-between gap-2 px-3.5 py-2 text-left text-xs sm:text-sm transition-colors ${
                                     isSelected

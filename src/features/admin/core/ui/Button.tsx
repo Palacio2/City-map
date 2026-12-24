@@ -23,11 +23,11 @@ export const Button: React.FC<ButtonProps> = ({
     };
 
     const variants = {
-        primary: 'bg-primary text-white border-transparent hover:bg-primary-hover shadow-xs hover:shadow-md hover:shadow-primary/20',
+        primary: 'bg-primary text-onAccent border-transparent hover:bg-primary-hover shadow-xs hover:shadow-md hover:shadow-primary/20',
         cancel: 'bg-surface text-textMain border-border/80 hover:bg-hover hover:border-border shadow-2xs',
         danger: 'bg-rose-600 text-white border-transparent hover:bg-rose-700 shadow-xs hover:shadow-md hover:shadow-rose-600/20',
-        success: 'bg-emerald-600 text-white border-transparent hover:bg-emerald-700 shadow-xs hover:shadow-md hover:shadow-emerald-600/20',
-        warning: 'bg-amber-500 text-white border-transparent hover:bg-amber-600 shadow-xs hover:shadow-md hover:shadow-amber-500/20',
+        success: 'bg-emerald-700 text-white border-transparent hover:bg-emerald-800 shadow-xs hover:shadow-md hover:shadow-emerald-600/20',
+        warning: 'bg-amber-700 text-white border-transparent hover:bg-amber-800 shadow-xs hover:shadow-md hover:shadow-amber-500/20',
     };
 
     return (

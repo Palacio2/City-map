@@ -16,7 +16,7 @@ export default function CalculatorResults({ results, symbol }: CalculatorResults
         {t('stats.calculator.results')}
       </h3>
 
-      <div className="bg-gradient-to-br from-accent to-accent-hover rounded-xl p-5 text-white flex flex-col items-center justify-center gap-1 shadow-md">
+      <div className="bg-gradient-to-br from-accent to-accent-hover rounded-xl p-5 text-onAccent flex flex-col items-center justify-center gap-1 shadow-md">
         <span className="text-xs uppercase tracking-widest opacity-90 font-semibold text-center">
           {t('stats.calculator.monthly_mortgage')}
         </span>

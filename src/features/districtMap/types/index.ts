@@ -15,4 +15,7 @@ export interface DistrictsMapProps {
   readonly totalCount?: number;
   readonly originalTotal?: number;
   readonly selectedFilters?: Filters;
+  readonly page: number;
+  readonly onPageChange: (page: number) => void;
+  readonly onClearFilters: () => void;
 }

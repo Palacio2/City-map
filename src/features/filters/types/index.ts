@@ -9,6 +9,8 @@ export type FilterChangeHandler = (categoryKey: string, data: Record<string, Fil
 
 interface FilterFieldDef {
   name: string;
+  /** The name the server compares by. */
+  dbKey?: string;
   type: string;
   disabled?: boolean;
   locked?: boolean;

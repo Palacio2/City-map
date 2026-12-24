@@ -1,10 +1,10 @@
 import { useGlobalBanner } from './hooks/useGlobalBanner';
 
 const BANNER_COLORS: Record<string, string> = {
-  info: 'bg-blue-500',
-  success: 'bg-emerald-500',
-  warning: 'bg-amber-500',
-  error: 'bg-red-500'
+  info: 'bg-blue-700',
+  success: 'bg-emerald-700',
+  warning: 'bg-amber-700',
+  error: 'bg-red-700'
 };
 
 export default function GlobalBanner() {

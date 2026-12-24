@@ -34,7 +34,7 @@ export default function ChatMessages({ messages, isTyping, error, endRef }: Chat
       )}
       {messages.map(msg => (
         <div key={msg.id} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-          <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-[0.95rem] ${msg.role === 'user' ? 'bg-accent text-white rounded-br-none' : 'bg-hover text-textMain border border-borderClient rounded-bl-none'}`}>
+          <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-[0.95rem] ${msg.role === 'user' ? 'bg-accent text-onAccent rounded-br-none' : 'bg-hover text-textMain border border-borderClient rounded-bl-none'}`}>
             <div className="prose prose-sm dark:prose-invert">
               <ReactMarkdown>
                 {msg.content}

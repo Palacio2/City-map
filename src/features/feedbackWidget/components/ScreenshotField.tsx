@@ -31,7 +31,7 @@ export function ScreenshotField({ preview, isCapturing, isPending, onCapture, on
             type="button"
             onClick={onRemove}
             disabled={isPending}
-            className="absolute top-2 right-2 bg-surface/90 backdrop-blur-md text-danger border border-borderClient w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-all hover:bg-danger hover:text-white active:scale-95 disabled:opacity-50"
+            className="absolute top-2 right-2 bg-surface/90 backdrop-blur-md text-danger border border-borderClient w-8 h-8 rounded-full flex items-center justify-center shadow-lg transition-all hover:bg-danger hover:text-onAccent active:scale-95 disabled:opacity-50"
             title={t('feedback.actions.remove')}
           >
             <HiTrash size={16} />

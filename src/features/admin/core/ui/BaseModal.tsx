@@ -2,7 +2,7 @@ import React, { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaTimes } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
-import { useModalStack } from '../hooks/useModalStack';
+import { useDialog } from '@/shared/hooks/useDialog';
 
 interface BaseModalProps {
     isOpen: boolean;
@@ -48,7 +48,7 @@ const BaseModal: React.FC<BaseModalProps> = ({
         }
     }, [isOpen]);
 
-    useModalStack(isOpen, onClose, disableEscClose);
+    const dialogRef = useDialog<HTMLDivElement>(isOpen && isRendered, onClose, { closeOnEscape: !disableEscClose });
 
     if (!isRendered) return null;
 
@@ -62,6 +62,7 @@ const BaseModal: React.FC<BaseModalProps> = ({
                 aria-hidden="true"
             />
             <div
+                ref={dialogRef}
                 className={`relative bg-surface rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col w-full border border-border/80 overflow-hidden z-10 my-auto transition-all duration-150 ease-out transform ${
                     isVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-[0.98] translate-y-2'
                 }`}

@@ -38,14 +38,22 @@ export default function HeaderActions({
         </button>
       )}
 
-      <div className="relative shrink-0" ref={langRef}>
-        <button type="button" className={`${ICON_BUTTON_CLASS} ${showLanguageDropdown ? 'border-accent text-accent' : ''}`} onClick={() => setShowLanguageDropdown(!showLanguageDropdown)} title={t('header.language_title')}>
+      <div
+        className="relative shrink-0"
+        ref={langRef}
+        onKeyDown={event => {
+          if (event.key !== 'Escape' || !showLanguageDropdown) return;
+          event.stopPropagation(); // The mobile menu around stays open.
+          setShowLanguageDropdown(false);
+        }}
+      >
+        <button type="button" className={`${ICON_BUTTON_CLASS} ${showLanguageDropdown ? 'border-accent text-accent' : ''}`} onClick={() => setShowLanguageDropdown(!showLanguageDropdown)} aria-expanded={showLanguageDropdown} title={t('header.language_title')}>
           <FaGlobe className="text-lg" />
         </button>
         {showLanguageDropdown && (
           <div className={`absolute bg-surface border border-borderClient rounded-xl p-2 flex flex-col animate-fadeIn ${style.menu}`}>
             {SUPPORTED_LANGUAGES.map(lang => (
-              <button key={lang} type="button" onClick={() => changeLanguage(lang)} className={`px-4 font-medium bg-transparent border-none text-textMain rounded-lg hover:bg-accent/10 hover:text-accent transition-colors cursor-pointer ${style.menuItem}`}>
+              <button key={lang} type="button" lang={lang} onClick={() => changeLanguage(lang)} className={`px-4 font-medium bg-transparent border-none text-textMain rounded-lg hover:bg-accent/10 hover:text-accent transition-colors cursor-pointer ${style.menuItem}`}>
                 {t(`header.lang_${lang}`)}
               </button>
             ))}

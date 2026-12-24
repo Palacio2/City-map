@@ -25,7 +25,7 @@ export default function AiLogsTab() {
     const getFilterClass = (filterName: 'all' | 'system' | 'chat') => 
         `px-2.5 py-1 rounded-sm text-xs font-medium transition-colors ${
             activeFilter === filterName 
-                ? 'bg-primary text-white shadow-subtle' 
+                ? 'bg-primary text-onAccent shadow-subtle' 
                 : 'text-textMuted hover:text-textMain'
         }`;
 

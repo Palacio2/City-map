@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { FaChevronDown } from 'react-icons/fa';
+import { isUpperLimitFilter } from '@shared/planRules';
 import type { FilterInputProps } from '../types';
 
 export default function FilterInput({ filter, value, labelId, onChange }: FilterInputProps) {
@@ -18,7 +19,7 @@ export default function FilterInput({ filter, value, labelId, onChange }: Filter
           onClick={() => onChange(isChecked ? undefined : true)}
           className={`
               relative inline-flex items-center h-[20px] w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent
-              transition-colors duration-200 ease-in-out focus:outline-hidden
+              transition-colors duration-200 ease-in-out
               ${filter.disabled ? 'opacity-50 cursor-not-allowed grayscale' : ''}
               ${isChecked ? 'bg-accent' : 'bg-gray-300 dark:bg-gray-600'}
             `}
@@ -58,7 +59,7 @@ export default function FilterInput({ filter, value, labelId, onChange }: Filter
             disabled={filter.disabled}
             aria-labelledby={labelId}
             onChange={(e) => onChange(e.target.value)}
-            className="w-full bg-transparent text-right text-[0.9rem] font-bold text-accent focus:outline-hidden appearance-none cursor-pointer pr-4"
+            className="w-full bg-transparent text-right text-[0.9rem] font-bold text-accent appearance-none cursor-pointer pr-4"
             dir="rtl"
           >
             {options.map(opt => (
@@ -74,16 +75,22 @@ export default function FilterInput({ filter, value, labelId, onChange }: Filter
     case 'price':
     case 'rating_10':
       return (
+        <div className="flex items-baseline justify-end gap-1.5 w-full">
+        <span id={`${labelId}-direction`} className="text-xs text-textSecondary">
+          {t(isUpperLimitFilter(filter.dbKey ?? filter.name) ? 'filter.direction.to' : 'filter.direction.from')}
+        </span>
         <input
           name={filter.name}
+          min={0}
           type="number"
           value={String(value ?? '')}
           disabled={filter.disabled}
-          aria-labelledby={labelId}
+          aria-labelledby={`${labelId} ${labelId}-direction`}
           placeholder="0"
           onChange={(e) => onChange(e.target.value)}
-          className="w-full bg-transparent text-right text-[0.95rem] font-bold text-accent placeholder:text-textSecondary placeholder:opacity-50 focus:outline-hidden p-0 border-none ring-0"
+          className="w-full min-w-0 bg-transparent text-right text-[0.95rem] font-bold text-accent placeholder:text-textSecondary placeholder:opacity-50 p-0 border-none ring-0"
         />
+        </div>
       );
 
     default:

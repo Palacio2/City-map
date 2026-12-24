@@ -67,7 +67,7 @@ export const CommentForm = ({
         <button
           type="submit"
           disabled={!content.trim() || isSubmitting}
-          className="bg-accent text-white px-6 py-2.5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md hover:-translate-y-0.5 disabled:hover:translate-y-0 disabled:hover:shadow-none"
+          className="bg-accent text-onAccent px-6 py-2.5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md hover:-translate-y-0.5 disabled:hover:translate-y-0 disabled:hover:shadow-none"
         >
           <FaPaperPlane className="text-xs" />
           {isSubmitting ? t('common.saving') : t('comments.submit', 'Залишити відгук')}

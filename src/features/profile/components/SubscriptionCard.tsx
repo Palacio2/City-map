@@ -46,7 +46,7 @@ export const SubscriptionCard = ({ subscription, onManage, onCancel, onResume, o
               )}
               {onPay && UNPAID_STATUSES.includes(item.status) && (
                 <button type="button" onClick={() => onPay(item.id)} disabled={isCancelling}
-                  className="p-3 rounded-xl bg-accent text-white font-bold disabled:opacity-50">
+                  className="p-3 rounded-xl bg-accent text-onAccent font-bold disabled:opacity-50">
                   {t('billing.pay_invoice')}
                 </button>
               )}
@@ -58,7 +58,7 @@ export const SubscriptionCard = ({ subscription, onManage, onCancel, onResume, o
               )}
               {onCancel && !item.cancel_at && (
                 <button type="button" onClick={() => onCancel(item.id)} disabled={isCancelling}
-                  className="p-3 rounded-xl bg-danger text-white font-bold disabled:opacity-50">
+                  className="p-3 rounded-xl bg-danger text-onAccent font-bold disabled:opacity-50">
                   {t('billing.cancel_sub')}
                 </button>
               )}
@@ -68,7 +68,7 @@ export const SubscriptionCard = ({ subscription, onManage, onCancel, onResume, o
       )}
       {error && <p role="alert" className="text-danger">{error}</p>}
       <button type="button" onClick={onManage} disabled={isCancelling}
-        className="p-4 rounded-xl bg-accent text-white font-bold disabled:opacity-50">
+        className="p-4 rounded-xl bg-accent text-onAccent font-bold disabled:opacity-50">
         {t(paid.length && !onCancel ? 'billing.manage_billing' : 'billing.update_plan')}
       </button>
     </section>

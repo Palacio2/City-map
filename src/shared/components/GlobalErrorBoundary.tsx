@@ -47,7 +47,7 @@ export class GlobalErrorBoundary extends Component<Props, State> {
           <div className="flex gap-4">
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-3 bg-primary text-white font-bold rounded-xl shadow-md hover:-translate-y-0.5 transition-all"
+              className="px-6 py-3 bg-primary text-onAccent font-bold rounded-xl shadow-md hover:-translate-y-0.5 transition-all"
             >
               {text('reload', 'Reload the page')}
             </button>

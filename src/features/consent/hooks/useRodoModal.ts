@@ -1,10 +1,7 @@
 import { useState, useCallback } from 'react';
-import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 
 export const useRodoModal = (onAccept: () => Promise<void> | void) => {
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
-
-  useBodyScrollLock(true);
 
   const handleAccept = useCallback(async () => {
     setIsProcessing(true);

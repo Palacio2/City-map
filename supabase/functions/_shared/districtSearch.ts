@@ -1,4 +1,4 @@
-import { CRIME_RISKS, FREE_LIMITS, getCrimeRisk, isFilterActive } from '../../../shared/planRules.ts';
+import { CRIME_RISKS, FREE_LIMITS, getCrimeRisk, isFilterActive, isUpperLimitFilter } from '../../../shared/planRules.ts';
 import { canReadField, type FieldRule, type UserAccess } from './fieldAccess.ts';
 import { RequestError } from './request.ts';
 export function prepareDistrictFilters(input: unknown, fields: FieldRule[], access: UserAccess) {
@@ -13,7 +13,7 @@ export function prepareDistrictFilters(input: unknown, fields: FieldRule[], acce
     const numeric = field.ui_component === 'input_number' && !key.endsWith('_count') && key !== 'crime_level';
     if (numeric && value !== true && (String(value).trim() === '' || !Number.isFinite(Number(value)))) throw new RequestError('Invalid numeric filter');
     if (key === 'crime_level' && !CRIME_RISKS.some(risk => risk === value)) throw new RequestError('Invalid crime filter');
-    return { key,value,numeric,max: key.includes('price') || key.includes('cost') || key.includes('distance') };
+    return { key,value,numeric,max: isUpperLimitFilter(key) };
   });
 }
 export function matchesDistrictFilters(data: Record<string,unknown> | null, filters: ReturnType<typeof prepareDistrictFilters>) {

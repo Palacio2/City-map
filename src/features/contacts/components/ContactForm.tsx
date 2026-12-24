@@ -106,7 +106,7 @@ export function ContactForm({ contactForm }: ContactFormProps) {
       <button
         type="submit"
         className={`
-          w-full py-4 mt-2 text-white font-bold font-heading text-[15px] uppercase tracking-widest rounded-2xl transition-all flex items-center justify-center gap-3 group
+          w-full py-4 mt-2 text-onAccent font-bold font-heading text-[15px] uppercase tracking-widest rounded-2xl transition-all flex items-center justify-center gap-3 group
           ${!canSubmit
             ? 'bg-textSecondary cursor-not-allowed opacity-70'
             : 'bg-accent shadow-[0_10px_20px_-10px_var(--accent-color)] hover:shadow-[0_15px_30px_-10px_var(--accent-color)] hover:-translate-y-1 active:translate-y-0 cursor-pointer'}

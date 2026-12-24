@@ -37,7 +37,7 @@ export default function Login() {
             placeholder={t('auth.fields.email_placeholder')} 
             disabled={isLoading} 
             error={form.formState.errors.email?.message} 
-            {...form.register('email')} 
+            autoComplete="email" {...form.register('email')} 
           />
           <AuthInput 
             label={t('auth.fields.password')} 
@@ -47,7 +47,7 @@ export default function Login() {
             placeholder={t('auth.fields.password_placeholder')} 
             disabled={isLoading} 
             error={form.formState.errors.password?.message} 
-            {...form.register('password')} 
+            autoComplete="current-password" {...form.register('password')} 
           />
           
           <div className="flex justify-between items-center text-[0.9rem] -mt-1">
@@ -65,7 +65,7 @@ export default function Login() {
           </div>
           
           {globalError && (
-            <div className="text-danger text-center font-medium text-[0.9rem]">
+            <div role="alert" className="text-danger text-center font-medium text-[0.9rem]">
               {globalError}
             </div>
           )}

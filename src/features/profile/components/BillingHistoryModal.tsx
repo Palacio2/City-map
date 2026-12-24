@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaArrowLeft } from 'react-icons/fa';
 import { ROUTES } from '@shared/routes';
+import { useDialog } from '@/shared/hooks/useDialog';
 import Loader from '@/shared/ui/Loader';
 import { useBillingHistory } from '../hooks/useBillingHistory';
 import { useSheetTransition } from '../hooks/useSheetTransition';
@@ -23,6 +24,7 @@ export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
     currentPage,
     isLoading,
     isError,
+    retry,
     showCancelModal,
     cancellationError,
     isCancelling,
@@ -40,6 +42,9 @@ export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
     toggleModal(false);
     close();
   };
+
+  const titleId = useId();
+  const dialogRef = useDialog<HTMLDivElement>(isOpen && !isClosing, handleClose);
 
   useEffect(() => {
     if (!isOpen) toggleModal(false);
@@ -60,7 +65,7 @@ export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
         />
 
         {/* Bottom Sheet Card */}
-        <div className={`w-full sm:max-w-[1000px] mt-auto sm:mt-0 bg-surface rounded-t-3xl sm:rounded-[2rem] px-4 py-5 sm:p-8 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.3)] sm:shadow-card border-t sm:border border-border relative flex flex-col h-auto max-h-[92dvh] overflow-hidden z-10 ${isClosing ? 'animate-slide-down-sheet' : 'animate-slide-up-sheet'}`}>
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} className={`w-full sm:max-w-[1000px] mt-auto sm:mt-0 bg-surface rounded-t-3xl sm:rounded-[2rem] px-4 py-5 sm:p-8 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.3)] sm:shadow-card border-t sm:border border-border relative flex flex-col h-auto max-h-[92dvh] overflow-hidden z-10 ${isClosing ? 'animate-slide-down-sheet' : 'animate-slide-up-sheet'}`}>
           {/* Subtle gradient in the form header */}
           <div className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
           
@@ -75,7 +80,7 @@ export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
               <FaArrowLeft />
             </button>
             <div className="flex flex-col">
-              <div className="text-xl sm:text-2xl font-bold font-sans text-textMain m-0 tracking-tight truncate">
+              <div id={titleId} className="text-xl sm:text-2xl font-bold font-sans text-textMain m-0 tracking-tight truncate">
                 {t('billing.page_title')}
               </div>
               <p className="text-textSecondary text-sm sm:text-sm mt-0.5 sm:mt-1 hidden sm:block">
@@ -97,8 +102,9 @@ export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
             {isLoading ? (
               <div className="py-20 flex justify-center"><Loader /></div>
             ) : isError ? (
-              <div className="mb-6 p-4 rounded-xl bg-danger/10 text-danger border border-danger/20 font-medium text-center">
-                {t('billing.errors.load')}
+              <div role="alert" className="mb-6 p-4 rounded-xl bg-danger/10 text-danger border border-danger/20 font-medium text-center">
+                {t('billing.errors.load')}{' '}
+                <button type="button" onClick={retry} className="underline cursor-pointer">{t('stats.actions.retry')}</button>
               </div>
             ) : (
               <div className="mt-6">

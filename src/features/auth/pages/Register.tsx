@@ -41,7 +41,7 @@ export default function Register() {
             placeholder={t('auth.fields.name_placeholder')} 
             disabled={isLoading} 
             error={form.formState.errors.name?.message} 
-            {...form.register('name')} 
+            autoComplete="name" {...form.register('name')} 
           />
           <AuthInput 
             label={t('auth.fields.email')} 
@@ -51,7 +51,7 @@ export default function Register() {
             placeholder={t('auth.fields.email_placeholder')} 
             disabled={isLoading} 
             error={form.formState.errors.email?.message} 
-            {...form.register('email')} 
+            autoComplete="email" {...form.register('email')} 
           />
           <div>
             <AuthInput 
@@ -62,7 +62,7 @@ export default function Register() {
               placeholder={t('auth.fields.password_min')} 
               disabled={isLoading} 
               error={form.formState.errors.password?.message} 
-              {...form.register('password')} 
+              autoComplete="new-password" {...form.register('password')} 
             />
             {pass && (
               <div className="flex gap-1 mt-2">
@@ -83,11 +83,11 @@ export default function Register() {
             placeholder={t('auth.fields.confirm_placeholder')} 
             disabled={isLoading} 
             error={form.formState.errors.confirmPassword?.message} 
-            {...form.register('confirmPassword')} 
+            autoComplete="new-password" {...form.register('confirmPassword')} 
           />
           
           {globalError && (
-            <div className="text-danger text-center font-medium text-[0.9rem]">
+            <div role="alert" className="text-danger text-center font-medium text-[0.9rem]">
               {globalError}
             </div>
           )}

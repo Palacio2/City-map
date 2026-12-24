@@ -21,7 +21,7 @@ const FilterSection = memo(({
   return (
     <div className={`transition-all duration-300 border-b-2 border-borderClient last:border-0 ${isOpen ? 'py-1.5' : 'py-0.5'}`}>
       <button
-        className="w-full py-2.5 px-4 flex items-center justify-between cursor-pointer outline-hidden focus:outline-hidden border-none bg-transparent group"
+        className="w-full py-2.5 px-4 flex items-center justify-between cursor-pointer border-none bg-transparent group"
         onClick={() => setIsOpen(!isOpen)}
         type="button"
         aria-expanded={isOpen}
@@ -36,7 +36,7 @@ const FilterSection = memo(({
           </span>
 
           {activeCount > 0 && (
-            <span className="shrink-0 bg-accent text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-xs">
+            <span className="shrink-0 bg-accent text-onAccent text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-xs">
               {activeCount}
             </span>
           )}
@@ -48,7 +48,7 @@ const FilterSection = memo(({
 
       {/* Content wrapper with grid animation */}
       <div
-        className="grid transition-all duration-300 ease-in-out"
+        className={`grid ${isOpen ? '' : 'invisible'} transition-all duration-300 ease-in-out`}
         style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
       >
         <div className="overflow-hidden">

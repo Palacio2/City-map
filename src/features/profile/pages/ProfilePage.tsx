@@ -18,6 +18,8 @@ export default function ProfilePage() {
   const {
     profile,
     isLoading,
+    isRetrying,
+    retry,
     subscription,
     activeModal,
     hasOpened,
@@ -35,6 +37,9 @@ export default function ProfilePage() {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
         <h2 className="text-danger font-heading text-2xl mb-4">{t('profile.errors.unknown_error')}</h2>
+        <button type="button" onClick={retry} disabled={isRetrying} className="ui-button-primary mb-4 disabled:opacity-50">
+          {t('stats.actions.retry')}
+        </button>
         <button
           type="button"
           onClick={handleSignOut}

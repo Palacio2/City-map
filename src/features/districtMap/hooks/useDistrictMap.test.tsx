@@ -1,8 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { beforeEach, expect, it, vi } from 'vitest';
 import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 import { useDistrictMap } from './useDistrictMap';
 
@@ -17,20 +17,21 @@ const makeConfig = (isPremiumField: boolean): DynamicDistrictConfig => ({
 });
 const fixture = vi.hoisted(() => ({
   search: vi.fn(),
+  access: { isFree: true, isRealtor: false },
   config: { config: null as unknown, error: null as Error | null },
 }));
-vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isFree: true, isRealtor: false }) }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => fixture.access }));
 vi.mock('@/shared/hooks/useFiltersConfig', () => ({ useFiltersConfig: () => fixture.config }));
 vi.mock('@/shared/api/districtsApi', () => ({ fetchDistrictSearch: fixture.search }));
 
 beforeEach(() => {
+  fixture.access = { isFree: true, isRealtor: false };
   fixture.config = { config: makeConfig(false), error: null };
   fixture.search.mockReset().mockImplementation(async (_country: string, city: string) => ({
     districts: [1, 2].map(n => ({ id: `${city}-${n}`, name: `${city} ${n}`, filterData: { schools_count: 2, price: 9 } })),
     total: 2, originalTotal: 2,
   }));
 });
-afterEach(() => { vi.useRealTimers(); });
 
 function setup(path = '/map/UA/Kyiv') {
   const client = new QueryClient();
@@ -41,7 +42,7 @@ function setup(path = '/map/UA/Kyiv') {
       </MemoryRouter>
     </QueryClientProvider>
   );
-  return renderHook(() => ({ ...useDistrictMap(), navigate: useNavigate() }), { wrapper });
+  return renderHook(() => ({ ...useDistrictMap(), navigate: useNavigate(), search: useLocation().search }), { wrapper });
 }
 
 it('closes the district of the previous city when the city changes', async () => {
@@ -64,11 +65,9 @@ it('keeps a district that was opened during the close animation', async () => {
   const { result } = setup();
   await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
   const [first, second] = result.current.districtsToDisplay;
-  vi.useFakeTimers();
   act(() => result.current.handleDistrictClick(first));
   act(() => result.current.handleCloseModal());
   act(() => result.current.handleDistrictClick(second));
-  act(() => { vi.advanceTimersByTime(1000); });
   expect(result.current.selectedDistrict?.id).toBe('Kyiv-2');
 });
 
@@ -96,9 +95,39 @@ it('re-applies changed field permissions to cached districts without a refetch',
 });
 
 it('sends only active filters', async () => {
+  fixture.access = { isFree: false, isRealtor: false };
   const { result } = setup();
   await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
   act(() => result.current.handleFiltersChange({ education: { price: '0', schools_count: undefined } }));
   await waitFor(() => expect(fixture.search).toHaveBeenCalledTimes(2));
   expect(fixture.search.mock.calls[1][2]).toEqual({ price: '0' });
+});
+
+it('closes the district with "Back" and never leaves the map on a double click', async () => {
+  const { result } = setup();
+  await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
+  act(() => result.current.handleDistrictClick(result.current.districtsToDisplay[0]));
+  expect(result.current.search).toBe('?district=Kyiv+1');
+  await act(async () => { await result.current.navigate(-1); });
+  expect(result.current.isModalOpen).toBe(false);
+  act(() => result.current.handleDistrictClick(result.current.districtsToDisplay[0]));
+  act(() => { result.current.handleCloseModal(); result.current.handleCloseModal(); });
+  expect(result.current).toMatchObject({ isModalOpen: false, city: 'Kyiv', search: '' });
+});
+
+it('keeps filters and the page in the address, and a new filter starts from the first page', async () => {
+  fixture.access = { isFree: false, isRealtor: false };
+  const { result } = setup('/map/UA/Kyiv?education.schools_count=true&page=3');
+  await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
+  expect(fixture.search.mock.calls[0][2]).toEqual({ schools_count: true });
+  expect(result.current.page).toBe(3);
+  act(() => result.current.handleFiltersChange({ education: { schools_count: true, price: '900' } }));
+  expect(result.current.search).toBe('?education.schools_count=true&education.price=900');
+  expect(result.current.page).toBe(1);
+});
+
+it('drops filters of a shared link that this person cannot use', async () => {
+  const { result } = setup('/map/UA/Kyiv?education.price=5&unknown.field=1');
+  await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
+  expect(fixture.search.mock.calls[0][2]).toEqual({});
 });

@@ -10,6 +10,7 @@ const FREE_ALLOWED_CATEGORIES = new Set<string>(FREE_LIMITS.categories);
 export const useFiltersPanel = ({ onFiltersChange, selectedFilters, allowedCategories = null }: FiltersPanelProps) => {
   const { isFree, isRealtor } = useSubscription();
   const { config, isLoading } = useFiltersConfig();
+  const [isLimitReached, setIsLimitReached] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const activeCount = countActiveFilters(selectedFilters);
@@ -24,18 +25,24 @@ export const useFiltersPanel = ({ onFiltersChange, selectedFilters, allowedCateg
       [section]: { ...selectedFilters[section], ...newSectionData }
     };
     const newCount = countActiveFilters(updated);
-    // Over the free limit an extra filter is silently ignored, but removing one always works.
-    if (isFree && newCount > FREE_LIMITS.filters && newCount >= activeCount) return;
+    // Over the free limit an extra filter is refused with an explanation; removing one always works.
+    const isRefused = isFree && newCount > FREE_LIMITS.filters && newCount >= activeCount;
+    setIsLimitReached(isRefused);
+    if (isRefused) return;
     onFiltersChange(updated);
   }, [selectedFilters, activeCount, onFiltersChange, isFree]);
 
-  const clearFilters = useCallback(() => onFiltersChange({}), [onFiltersChange]);
+  const clearFilters = useCallback(() => {
+    setIsLimitReached(false);
+    onFiltersChange({});
+  }, [onFiltersChange]);
 
   return {
     isFree,
     isRealtor,
     isLoading,
     activeCount,
+    isLimitReached: isLimitReached && isFree,
     visibleCategories,
     isMobileOpen,
     setIsMobileOpen,

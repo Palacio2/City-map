@@ -3,7 +3,7 @@ import { getProfile } from '../api/profileApi';
 import type { UserProfile } from '../types';
 
 export const useProfile = () => {
-  const { data: profile, isLoading, isError } = useQuery<UserProfile>({
+  const { data: profile, isLoading, isError, isFetching, refetch } = useQuery<UserProfile>({
     queryKey: ['userProfile'],
     queryFn: getProfile,
     staleTime: 5 * 60 * 1000,
@@ -12,6 +12,8 @@ export const useProfile = () => {
   return {
     profile,
     isLoading,
-    isError
+    isError,
+    isFetching,
+    refetch
   };
 };

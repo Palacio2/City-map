@@ -87,7 +87,7 @@ export const GeoMapSidebar = ({
               onClick={() => toggleFilter(type)}
               aria-pressed={isActive}
             >
-              <div className={`w-5 h-5 rounded-md border-2 mr-3 flex items-center justify-center transition-colors ${isActive ? 'bg-accent border-accent text-white' : 'bg-transparent border-borderClient'}`}>
+              <div className={`w-5 h-5 rounded-md border-2 mr-3 flex items-center justify-center transition-colors ${isActive ? 'bg-accent border-accent text-onAccent' : 'bg-transparent border-borderClient'}`}>
                 {isActive && <FiCheck size={14} />}
               </div>
               <span className="text-xl mr-3 leading-none" aria-hidden="true">{getPoiEmoji(type, config)}</span>

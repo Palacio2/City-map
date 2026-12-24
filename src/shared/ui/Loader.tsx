@@ -25,7 +25,7 @@ export default function Loader({
   const inset = size === 'small' ? 'inset-0.5' : size === 'large' ? 'inset-1.5' : 'inset-1';
 
   return (
-    <div className={`${containerBase} ${className}`}>
+    <div role="status" className={`${containerBase} ${className}`}>
       <div className={`relative ${dimensions}`}>
         <div
           className={`absolute inset-0 rounded-full border-transparent border-t-accent border-r-accent/30 ${borderWidth} shadow-[0_0_15px_rgba(197,164,126,0.2)] animate-[spin_1s_cubic-bezier(0.68,-0.55,0.265,1.55)_infinite]`}
@@ -35,7 +35,7 @@ export default function Loader({
         />
       </div>
       {text && (
-        <span className="text-base font-heading font-bold uppercase tracking-widest bg-clip-text text-transparent bg-[image:var(--primary-gradient)] animate-pulse">
+        <span className="text-base font-heading font-bold uppercase tracking-widest text-textMain animate-pulse">
           {text}
         </span>
       )}

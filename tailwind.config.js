@@ -23,6 +23,7 @@ export default {
         textMuted: 'var(--text-muted)',
         textSecondary: 'var(--text-secondary)',
         textInverse: 'var(--text-inverse)',
+        onAccent: 'var(--on-accent)',
         danger: {
           DEFAULT: 'var(--danger)',
           subtle: 'rgba(239, 68, 68, 0.08)',

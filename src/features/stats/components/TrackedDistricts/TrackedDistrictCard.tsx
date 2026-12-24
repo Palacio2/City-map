@@ -51,7 +51,7 @@ export default function TrackedDistrictCard({ item, onOpen, onDelete }: TrackedD
             <FaClock className="text-textSecondary shrink-0" />
             <span className="truncate">{t('stats.labels.updated')} {formatDate(item.updated_at || item.created_at, { day: 'numeric', month: 'short', year: 'numeric' }, t('stats.labels.date_unknown'))}</span>
           </div>
-          <div className="text-accent flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-accent/10 transition-all text-[0.6rem] sm:text-xs group-hover:bg-accent group-hover:text-white group-hover:translate-x-1 shrink-0">
+          <div className="text-accent flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-accent/10 transition-all text-[0.6rem] sm:text-xs group-hover:bg-accent group-hover:text-onAccent group-hover:translate-x-1 shrink-0">
             <FaArrowRight />
           </div>
       </div>

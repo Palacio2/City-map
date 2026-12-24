@@ -50,7 +50,7 @@ export default function DistrictPicker({
                     {selectedDistricts.map((d) => (
                         <div key={d.id || `${d.country}-${d.city}-${d.name}`} className="flex items-center gap-2 bg-accent/10 text-accent py-1.5 px-3 rounded-md text-[0.85rem] font-semibold border border-accent/30">
                             <span>{d.name} <small className="text-textSecondary font-normal">({d.city})</small></span>
-                            <button type="button" className="bg-transparent border-none text-accent cursor-pointer p-1 flex items-center rounded-sm transition-colors hover:bg-danger hover:text-white" aria-label={`${t('stats.actions.remove')}: ${d.name}`} onClick={() => onRemove(d)}>
+                            <button type="button" className="bg-transparent border-none text-accent cursor-pointer p-1 flex items-center rounded-sm transition-colors hover:bg-danger hover:text-onAccent" aria-label={`${t('stats.actions.remove')}: ${d.name}`} onClick={() => onRemove(d)}>
                                 <FaTimes />
                             </button>
                         </div>

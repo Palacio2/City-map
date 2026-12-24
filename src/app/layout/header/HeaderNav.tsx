@@ -31,6 +31,7 @@ const HeaderNav = ({ isAuthenticated, user, onLinkClick }: HeaderNavProps) => {
           key={link.path}
           to={link.path}
           onClick={onLinkClick}
+          aria-current={isActive(link.path) ? 'page' : undefined}
           className={`
             flex items-center justify-between w-full lg:w-auto p-4 lg:py-2 lg:px-2 rounded-[1.25rem] lg:rounded-none transition-all group border lg:border-none
             ${isActive(link.path) 

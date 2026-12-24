@@ -1,5 +1,6 @@
 import { forwardRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { cleanPersonName } from '@/shared/utils/personName';
 import { blockNonAscii, keepAscii } from '../utils';
@@ -7,6 +8,8 @@ import type { AuthInputProps } from '../types';
 
 export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
   ({ label, icon: Icon, error, type, blockType, onChange, onKeyDown, ...props }, ref) => {
+    const { t } = useTranslation('db');
+    const errorId = `${props.name}-error`;
     const [showPassword, setShowPassword] = useState(false);
     const isPassword = type === 'password';
 
@@ -28,6 +31,8 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
             ref={ref}
             type={isPassword && showPassword ? 'text' : type}
             id={props.name}
+            aria-invalid={!!error}
+            aria-describedby={error ? errorId : undefined}
             onChange={handleChange}
             onKeyDown={(e) => {
               if (blockType === 'auth') blockNonAscii(e);
@@ -41,13 +46,13 @@ export const AuthInput = forwardRef<HTMLInputElement, AuthInputProps>(
               type="button" 
               className="absolute right-0 top-0 h-full w-10 text-textSecondary hover:text-textMain flex items-center justify-center" 
               onClick={() => setShowPassword(!showPassword)} 
-              tabIndex={-1}
+              aria-label={t(showPassword ? 'auth.actions.hide_password' : 'auth.actions.show_password')}
             >
               {showPassword ? <FaEyeSlash /> : <FaEye />}
             </button>
           )}
         </div>
-        {error && <span className="text-danger text-[0.85rem] mt-1.5">{error}</span>}
+        {error && <span id={errorId} role="alert" className="text-danger text-[0.85rem] mt-1.5">{error}</span>}
       </div>
     );
   }

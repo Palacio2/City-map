@@ -38,7 +38,7 @@ export default function HeaderMobile({ user, handleAuthClick, onClose, ...action
           <button
             type="button"
             onClick={handleAuthClick}
-            className="flex items-center justify-center w-full p-4 text-danger font-bold text-[0.95rem] uppercase tracking-wider hover:bg-danger/5 transition-colors cursor-pointer border-none bg-transparent outline-hidden"
+            className="flex items-center justify-center w-full p-4 text-danger font-bold text-[0.95rem] uppercase tracking-wider hover:bg-danger/5 transition-colors cursor-pointer border-none bg-transparent"
           >
             {t('header.logout')}
           </button>
@@ -46,7 +46,7 @@ export default function HeaderMobile({ user, handleAuthClick, onClose, ...action
       ) : (
         <button
           type="button"
-          className="w-full p-4 bg-textMain text-surface rounded-[1.25rem] font-bold text-[0.95rem] uppercase tracking-wider shadow-md active:scale-[0.98] transition-transform cursor-pointer border-none outline-hidden"
+          className="w-full p-4 bg-textMain text-surface rounded-[1.25rem] font-bold text-[0.95rem] uppercase tracking-wider shadow-md active:scale-[0.98] transition-transform cursor-pointer border-none"
           onClick={handleAuthClick}
         >
           {t('header.login')}

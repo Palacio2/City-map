@@ -11,7 +11,10 @@ vi.mock('@/shared/api/activityApi', () => ({ trackDistrictVisit: vi.fn().mockRes
 vi.mock('@/shared/hooks/usePdfExport', () => ({ usePdfExport: () => ({ isDownloading: false, downloadPdf: vi.fn() }) }));
 vi.mock('@/shared/hooks/useImageToBase64', () => ({ useImageToBase64: () => null }));
 vi.mock('@/shared/seo/SeoMeta', () => ({ default: ({ title }: { title: string }) => <div data-testid="seo">{title}</div> }));
-vi.mock('./DistrictGeoMapModal', () => ({ default: () => <div>geo map</div> }));
+vi.mock('./DistrictGeoMapModal', async () => {
+  const { useDialog } = await import('@/shared/hooks/useDialog');
+  return { default: function GeoMap({ onClose }: { onClose: () => void }) { return <div ref={useDialog<HTMLDivElement>(true, onClose)}>geo map</div>; } };
+});
 vi.mock('./DistrictPdfTemplate', () => ({ default: () => null }));
 vi.mock('@/features/comments/components/DistrictComments', () => ({ DistrictComments: () => <div>comments of the district</div> }));
 

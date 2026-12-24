@@ -17,7 +17,7 @@ export const useBillingHistory = (enabled = true) => {
   const [selectedSubscriptionId, setSelectedSubscriptionId] = useState<string | null>(null);
   const [cancellationError, setCancellationError] = useState<string | null>(null);
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['billingHistory', currentPage],
     queryFn: ({ signal }) => fetchUserBillingHistory(currentPage, ITEMS_PER_PAGE, signal),
     staleTime: 5 * 60 * 1000,
@@ -80,6 +80,7 @@ export const useBillingHistory = (enabled = true) => {
     totalPages: Math.ceil(totalCount / ITEMS_PER_PAGE),
     isLoading,
     isError,
+    retry: () => { void refetch(); },
     currentPage,
     setPage: setCurrentPage,
     showCancelModal,

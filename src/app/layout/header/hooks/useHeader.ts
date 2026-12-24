@@ -5,7 +5,6 @@ import { ROUTES } from '@shared/routes';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
-import { useBodyScrollLock } from '@/shared/hooks/useBodyScrollLock';
 import { useTheme } from '@/shared/theme/useTheme';
 
 export const useHeader = () => {
@@ -17,8 +16,6 @@ export const useHeader = () => {
   const { isAuthenticated, user, isLoading, signOut } = useAuth();
   const { hasConsent } = useUserConsent();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  useBodyScrollLock(isMenuOpen);
 
   useEffect(() => {
     setIsMenuOpen(false);

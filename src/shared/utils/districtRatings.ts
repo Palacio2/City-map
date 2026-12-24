@@ -14,7 +14,7 @@ export const getAverageRating = (stats: CardStat[]): string | null =>
   stats.length ? (stats.reduce((sum, stat) => sum + stat.rating, 0) / stats.length).toFixed(1) : null;
 
 export const getRatingTextClass = (rating: number): string => {
-  if (rating >= 8) return 'text-teal-700';
-  if (rating >= 5.5) return 'text-amber-700';
-  return 'text-rose-700';
+  if (rating >= 8) return 'text-teal-700 dark:text-teal-300';
+  if (rating >= 5.5) return 'text-amber-700 dark:text-amber-300';
+  return 'text-rose-700 dark:text-rose-300';
 };

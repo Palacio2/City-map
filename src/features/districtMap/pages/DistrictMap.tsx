@@ -20,11 +20,12 @@ export default function DistrictMap() {
     originalTotal,
     selectedFilters,
     allowedCategories,
-    listKey,
+    page,
     isModalOpen,
     selectedDistrict,
     selectedCategory,
     handleFiltersChange,
+    handlePageChange,
     handleDistrictClick,
     handleCloseModal
   } = useDistrictMap();
@@ -51,12 +52,14 @@ export default function DistrictMap() {
           <LoadError onRetry={refetch} />
         ) : (
           <DistrictsMap
-            key={listKey}
             districts={districtsToDisplay}
             totalCount={totalCount}
             originalTotal={originalTotal}
             onDistrictClick={handleDistrictClick}
             selectedFilters={selectedFilters}
+            page={page}
+            onPageChange={handlePageChange}
+            onClearFilters={() => handleFiltersChange({})}
           />
         )}
       </div>
