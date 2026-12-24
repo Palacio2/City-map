@@ -21,12 +21,14 @@ export function buildOsmMetrics(fieldsConfig) {
     return fieldsConfig.map(rule => {
         const osmConfig = parseConfig(rule.parser_config)?.osm || {};
         const filters = readFilters(rule, osmConfig);
+        const excluded = osmConfig.exclude || [];
         const matchMode = osmConfig.operator === 'AND' ? 'every' : 'some';
         return {
             db: rule.field_code,
             label: rule.admin_label,
             hasOsmTags: filters.length > 0,
-            matches: (item) => Boolean(item.tags) && filters[matchMode](filter => matchesFilter(item.tags, filter)),
+            matches: (item) => Boolean(item.tags) && filters[matchMode](filter => matchesFilter(item.tags, filter))
+                && !excluded.some(filter => matchesFilter(item.tags, filter)),
         };
     }).filter(metric => metric.hasOsmTags);
 }

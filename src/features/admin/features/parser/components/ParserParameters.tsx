@@ -19,6 +19,7 @@ export default function ParserParameters() {
         waqi: t('admin_parser.sources.waqi'),
         api: t('admin_parser.sources.api'),
         gus: t('admin_parser.sources.gus'),
+        rcn: "RCN (geoportal.gov.pl)",
         otodom: "Otodom.pl",
         scraper: t('admin_parser.sources.scraper')
     };

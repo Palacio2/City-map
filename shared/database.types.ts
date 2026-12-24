@@ -571,6 +571,7 @@ export type Database = {
           population: number | null
           population_density: number | null
           post_offices_count: number | null
+          registered_population: number | null
           residential_area_sqm: number | null
           safety_rating: number | null
           schools_count: number | null
@@ -652,6 +653,7 @@ export type Database = {
           population?: number | null
           population_density?: number | null
           post_offices_count?: number | null
+          registered_population?: number | null
           residential_area_sqm?: number | null
           safety_rating?: number | null
           schools_count?: number | null
@@ -733,6 +735,7 @@ export type Database = {
           population?: number | null
           population_density?: number | null
           post_offices_count?: number | null
+          registered_population?: number | null
           residential_area_sqm?: number | null
           safety_rating?: number | null
           schools_count?: number | null

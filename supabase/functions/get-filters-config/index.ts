@@ -1,3 +1,4 @@
+import { HIDDEN_FIELDS } from '../../../shared/siteConfig.ts';
 import { corsHeaders, json } from '../_shared/http.ts';
 import { getPublicClient } from '../_shared/security.ts';
 
@@ -32,7 +33,7 @@ Deno.serve(async (req) => {
     }> = {};
 
     groups.forEach(group => {
-      const groupFields = fields.filter(f => f.ui_group === group.id);
+      const groupFields = fields.filter(f => f.ui_group === group.id && !HIDDEN_FIELDS.includes(f.field_code));
       if (groupFields.length === 0) return;
 
       let ratingDbKey = `${group.id}_rating`;

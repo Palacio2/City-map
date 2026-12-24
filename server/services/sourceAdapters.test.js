@@ -8,16 +8,14 @@ const io = globalThis.sourceFixture = {};
 const fakes = {
     'parserHttp.js': 'export const parserHttp={get:(...a)=>globalThis.sourceFixture.get(...a),post:(...a)=>globalThis.sourceFixture.post(...a)};',
     'logger.js': 'export const logger={info(){},error(){}};',
-    'supabase.js': 'export const supabase={from:()=>{const q={select:()=>q,eq:()=>q,single:async()=>({data:{item_selector:"li"}})};return q;}};',
-    'browser.js': 'export const launchBrowser=async()=>globalThis.sourceFixture.browser;',
-    'listingPage.js': 'export const randomDelay=async()=>{},autoScroll=async()=>{},acceptCookies=async()=>{},extractListings=async page=>globalThis.sourceFixture.listings(page.url);',
-    'scraperPagePolicy.js': 'export const protectScraperPage=async()=>async()=>{};',
-    'async-retry': 'export default async(run,{retries})=>{for(let i=1;;i++){try{return await run(null,i);}catch(e){if(i>retries)throw e;}}};',
+    'supabase.js': 'export const supabase={from:()=>{const q={select:()=>q,eq:()=>q,single:async()=>({data:{min_price:700,max_price:15000}})};return q;}};',
+    'async-retry': 'export default async(run,{retries})=>{for(let i=1;;i++){try{return await run(null,i);}catch(e){if(e.bail||i>retries)throw e;}}};',
     'dotenv/config': '',
 };
-async function load(path) {
+async function load(path, rentEnabled = true) {
     const result = await build({ entryPoints: [fileURLToPath(new URL(path, import.meta.url))], bundle: true, write: false, format: 'esm', platform: 'node',
         plugins: [{ name: 'isolate-io', setup(b) {
+            b.onLoad({ filter: /siteConfig\.ts$/ }, () => ({ contents: `export const RENT_PRICES_ENABLED=${rentEnabled};` }));
             b.onResolve({ filter: /.*/ }, args => {
                 const name = Object.keys(fakes).find(key => args.path === key || args.path.endsWith('/' + key));
                 return name && { path: name, namespace: 'fake' };
@@ -27,6 +25,7 @@ async function load(path) {
     return import('data:text/javascript;base64,' + Buffer.from(result.outputFiles[0].text).toString('base64'));
 }
 const { waqiAdapter } = await load('./sources/waqiAdapter.js');
+const { rcnAdapter } = await load('./sources/rcnAdapter.js');
 const { scraperAdapter } = await load('./sources/scraperAdapter.js');
 const { findDistrictsOnOverpass } = await load('./sources/overpassDistricts.js');
 
@@ -51,31 +50,67 @@ test('unknown air quality stays unknown instead of becoming a perfect zero', asy
     assert.equal(await run(() => assert.fail('no request without a token')), null);
 });
 
-const sale = 'https://www.otodom.pl/pl/wyniki/sprzedaz/x';
-function browserFixture(failNavigation) {
-    const visits = [];
-    io.browser = { close: async () => {}, createBrowserContext: async () => ({ close: async () => {}, newPage: async () => ({
-        setUserAgent: async () => {}, setViewport: async () => {}, waitForSelector: async () => {}, close: async () => {},
-        async goto(url) { this.url = url; visits.push(url); if (failNavigation(url)) throw new Error('Navigation timeout'); },
-    }) }) };
-    return visits;
-}
-const scrape = () => scraperAdapter.fetchData({ districts: [{ id: 'd', name: 'D' }], districtsData: [], propertyUrls: { d: sale } }, [], logger);
+const location = 'malopolskie/krakow/krakow/krakow/debniki';
+const rentUrl = `https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/${location}?limit=36`;
+const listing = (id, value, extra = {}) => ({ id, transaction: 'RENT', estate: 'FLAT', totalPrice: { value, currency: 'PLN' },
+    location: { reverseGeocoding: { locations: [{ id: location }] } }, ...extra });
+const page = items => ({ data: `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { data: { searchAds: { items, pagination: { totalPages: 1 } } } } } })}</script>` });
+const scrape = (adapter = scraperAdapter) => adapter.fetchData({ districts: [{ id: 'd', name: 'D' }], propertyUrls: { d: rentUrl } }, [], logger);
 
-test('failed scraping is retried and never reported as zero prices', async () => {
-    const visits = browserFixture(() => true);
-    assert.deepEqual(await scrape(), {});
-    assert.equal(visits.length, 6); // sale and rent, three attempts
-    assert.ok(logs.some(([message]) => message.includes('вичерпані')));
+test('rent counts only flats of the district within the price limits', async () => {
+    let requested;
+    io.get = async url => { requested = url; return page([listing(1, 2000), listing(2, 2200), listing(3, 2400), listing(4, 20), listing(3, 2400),
+        listing(5, 9000, { location: { reverseGeocoding: { locations: [{ id: 'other' }] } } }), listing(6, 9000, { estate: 'INVESTMENT' }), listing(7, 9000, { totalPrice: null })]); };
+    assert.deepEqual(await scrape(), { d: { rent: { avgPrice: 2200 } } });
+    assert.match(requested, /wynajem.*debniki\?limit=72&page=1$/);
+    io.get = async () => page([listing(1, 2000)]);
+    assert.deepEqual(await scrape(), { d: { rent: { avgPrice: null } } });
 });
 
-test('one failed half keeps the other, and an empty listing has no price', async () => {
-    browserFixture(url => url.includes('/wynajem/'));
-    io.listings = url => url.includes('page=1') ? { prices: [100, 300], sqm: [10, 20] } : { prices: [], sqm: [] };
-    assert.deepEqual(await scrape(), { d: { sale: { avgPrice: 200, avgSqm: 15 }, rent: { avgPrice: null, avgSqm: null } } });
-    browserFixture(() => false);
-    io.listings = () => ({ prices: [], sqm: [] });
-    assert.deepEqual((await scrape()).d.sale, { avgPrice: null, avgSqm: null });
+test('failed rent requests are retried and never reported as a price', async () => {
+    let attempts = 0;
+    io.get = async () => { attempts++; return { data: '<html>changed</html>' }; };
+    assert.deepEqual(await scrape(), {});
+    assert.equal(attempts, 3);
+    assert.ok(logs.some(([message, status]) => status === 'ERROR' && message.includes('формат')));
+});
+
+test('a district unknown to Otodom is asked for once', async () => {
+    let attempts = 0;
+    io.get = async () => { attempts++; throw Object.assign(new Error('404'), { response: { status: 404 } }); };
+    assert.deepEqual(await scrape(), {});
+    assert.equal(attempts, 1);
+    assert.ok(logs.some(([message, status]) => status === 'ERROR' && message.includes('виправте посилання')));
+});
+
+test('the rent switch stops every request to Otodom', async () => {
+    const { scraperAdapter: disabled } = await load('./sources/scraperAdapter.js', false);
+    io.get = () => assert.fail('no request while rent is off');
+    assert.deepEqual(await scrape(disabled), {});
+});
+
+const flat = (id, price, area, extra = {}) => {
+    const tags = { gid: id, TRAN_LOKALNY_ID_IIP: 't' + id, TRAN_RODZAJ_TRANS: 'wolnyRynek', LOK_FUNKCJA: 'mieszkalna', NIER_UDZIAL: '1/1',
+        LOK_POW_UZYT: area, LOK_CENA_BRUTTO: '', TRAN_CENA_BRUTTO: price, ...extra };
+    return `<ms:lokale gml:id="${id}"><gml:pos>245317.147953 570256.323123</gml:pos>${Object.entries(tags).map(([key, value]) => `<ms:${key}>${value}</ms:${key}>`).join('')}</ms:lokale>`;
+};
+test('RCN prices come from market sales of whole flats inside the district', async () => {
+    const requests = [];
+    const sales = [1, 2, 3, 4, 5].map(id => flat(id, id * 100000 + 700000, 50));
+    let rows = [...sales, flat(6, 9000000, 50, { TRAN_RODZAJ_TRANS: 'sprzedazZBonifikata' }), flat(7, 9000000, 50, { NIER_UDZIAL: '1/2' }),
+        flat(8, 2000000, 50, { TRAN_LOKALNY_ID_IIP: 'pair' }), flat(9, 2000000, 50, { TRAN_LOKALNY_ID_IIP: 'pair', LOK_FUNKCJA: 'garaz' })];
+    io.get = async url => {
+        requests.push(url);
+        if (url.includes('units/search')) return { data: { results: [{ id: '011212161011', name: 'Kraków', kind: '1', level: 6, parentId: 'p' }] } };
+        return { data: '<wfs:FeatureCollection>' + rows.join('') };
+    };
+    const config = box => ({ cityName: 'Kraków', districtsData: [{ district_id: 'd', name: 'D', geojson: { type: 'Polygon', coordinates: [box] } }] });
+    const krakow = [[19.9, 50], [20.1, 50], [20.1, 50.1], [19.9, 50.1], [19.9, 50]];
+    assert.deepEqual(await rcnAdapter.fetchData(config(krakow), [], logger), { d: { average_sale_price_sqm: 20000 } });
+    assert.match(decodeURIComponent(requests[1]), />1261</);
+    assert.deepEqual(await rcnAdapter.fetchData(config(krakow.map(([lon, lat]) => [lon + 1, lat])), [], logger), {});
+    rows = sales.slice(0, 4);
+    assert.deepEqual(await rcnAdapter.fetchData(config(krakow), [], logger), {});
 });
 
 test('Overpass runtime errors and non-JSON answers fall through to the next mirror', async () => {

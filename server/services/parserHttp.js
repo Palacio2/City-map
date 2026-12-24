@@ -3,6 +3,7 @@ import axios from 'axios';
 import { resolvePublicIPv4 } from './outboundPolicy.js';
 
 const hosts = new Set([
+    'mapy.geoportal.gov.pl', 'www.otodom.pl',
     'api.waqi.info', 'bdl.stat.gov.pl', 'overpass-api.de',
     'lz4.overpass-api.de', 'z.overpass-api.de', 'overpass.kumi.systems',
 ]);
