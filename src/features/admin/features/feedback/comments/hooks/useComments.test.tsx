@@ -6,7 +6,7 @@ import { useComments } from './useComments';
 
 const mocks = vi.hoisted(() => ({ fetchAllComments: vi.fn(), getUsers: vi.fn(), getDistricts: vi.fn(), admin: { role: 'super_admin', cities: [] as string[] } }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('@/features/stats/api/commentsApi', () => ({ fetchAllComments: mocks.fetchAllComments, hideComment: vi.fn(), deleteComment: vi.fn() }));
+vi.mock('../api/adminCommentsApi', () => ({ adminCommentsApi: { getComments: mocks.fetchAllComments, hideComment: vi.fn(), deleteComment: vi.fn() } }));
 vi.mock('@/features/admin/core/api/adminGeoApi', () => ({ adminGeoApi: { getCitiesList: async () => ({ cities: [] }), getDistricts: mocks.getDistricts } }));
 vi.mock('@/features/admin/features/users/api/adminUsersAPI', () => ({ adminUsersAPI: { getUsers: mocks.getUsers } }));
 vi.mock('@/features/admin/core/context/useAdmin', () => ({ useAdmin: () => ({ currentAdmin: mocks.admin }) }));

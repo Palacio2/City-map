@@ -15,7 +15,7 @@ const EarlyAccess = lazy(() => import('@/features/earlyAccess/pages/EarlyAccess'
 const Login = lazy(() => import('@/features/auth/pages/Login'));
 const Register = lazy(() => import('@/features/auth/pages/Register'));
 const ForgotPassword = lazy(() => import('@/features/auth/pages/ForgotPassword'));
-const ResetPassword = lazy(() => import('@/features/auth/pages/ResetPassword'));
+const ResetPassword = lazy(() => import('@/pages/resetPassword/ResetPassword'));
 const TermsOfService = lazy(() => import('@/pages/terms/TermsOfService'));
 const PrivacyPolicy = lazy(() => import('@/pages/terms/PrivacyPolicy'));
 const About = lazy(() => import('@/pages/about/About'));
@@ -23,7 +23,7 @@ const Payment = lazy(() => import('@/features/payment/pages/Payment'));
 const RegisterSuccess = lazy(() => import('@/features/auth/pages/RegisterSuccess'));
 const AuthCallback = lazy(() => import('@/features/auth/pages/AuthCallback'));
 const PaymentSuccess = lazy(() => import('@/features/payment/pages/PaymentSuccess'));
-const FavoritesPage = lazy(() => import('@/features/favorites/pages/FavoritesPage'));
+const FavoritesPage = lazy(() => import('@/pages/favorites/Favorites'));
 const FaqPage = lazy(() => import('@/pages/faq/FaqPage'));
 const NotFoundPage = lazy(() => import('@/pages/notFound/NotFoundPage'));
 const StatsPage = lazy(() => import('@/features/stats/pages/StatsPage'));

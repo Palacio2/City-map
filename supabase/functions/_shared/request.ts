@@ -1,5 +1,7 @@
 export class RequestError extends Error {
-  constructor(message: string, readonly status = 400) { super(message); }
+  // Plain fields: Node runs the tests of this file without compiling parameter properties.
+  readonly status: number;
+  constructor(message: string, status = 400) { super(message); this.status = status; }
 }
 
 export async function readJsonObject(req: Request, maxBytes = 32_768, allowEmpty = false): Promise<Record<string, unknown>> {

@@ -1,5 +1,6 @@
 import {beforeEach,it,expect,vi} from 'vitest';
-import {fetchDashboardData,updateUserTime,trackDistrictVisit,registerComparisonEvent} from './statsApi';
+import {fetchDashboardData,updateUserTime} from './statsApi';
+import {trackDistrictVisit,registerComparisonEvent} from '@/shared/api/activityApi';
 import type { TransformedDistrict } from '@/shared/types/district.types';
 const mock=vi.hoisted(()=>({getSession:vi.fn(),rpc:vi.fn(),from:vi.fn()}));
 vi.mock('@/shared/api/supabaseClient',()=>({supabase:{auth:{getSession:mock.getSession},rpc:mock.rpc,from:mock.from}}));

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import LocationSelect from '@/features/locationSelect/components/LocationSelect';
 import FiltersPanel from '@/features/filters/components/FiltersPanel';
 import SeoMeta from '@/shared/seo/SeoMeta';
-import DistrictDetailsModal from '../components/DistrictDetailsModal';
+import DistrictDetailsModal from '@/features/districtDetails/components/DistrictDetailsModal';
 import { DistrictsMap } from '../components/DistrictsMap';
 import { ErrorDisplay } from '../components/ErrorDisplay';
 import { useDistrictMap } from '../hooks/useDistrictMap';

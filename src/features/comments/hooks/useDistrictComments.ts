@@ -4,8 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { getSignedAvatarUrl } from '@/features/profile/api/storageApi';
-import { addComment, fetchComments } from '@/features/stats/api/commentsApi';
-import type { DistrictComment } from '@/features/stats/types/comments';
+import { addComment, fetchComments } from '../api/commentsApi';
+import type { DistrictComment } from '../types';
 
 const DEFAULT_RATING = 5;
 // Signed avatar links in the response live for five minutes.

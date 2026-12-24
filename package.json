@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "concurrently \"vite\" \"cd server && npm run dev\"",
     "build": "npm run typecheck && vite build",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/check-architecture.mjs",
     "preview": "vite preview",
     "test": "vitest",
     "pull-translations": "node scripts/pull_translations.mjs",

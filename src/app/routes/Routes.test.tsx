@@ -25,7 +25,7 @@ vi.mock('@/features/auth/pages/Login', () => ({ default: function Login() {
   return <div>Login from {location.state?.from?.pathname}</div>;
 } }));
 vi.mock('@/features/profile/pages/ProfilePage', () => ({ default: () => <div>Profile content</div> }));
-vi.mock('@/features/favorites/pages/FavoritesPage', () => ({ default: () => <div>Favorites content</div> }));
+vi.mock('@/pages/favorites/Favorites', () => ({ default: () => <div>Favorites content</div> }));
 vi.mock('@/features/stats/pages/DistrictComparisonPage', () => ({ default: () => <div>Comparison content</div> }));
 vi.mock('@/features/subscription/pages/Subscription', () => ({ default: () => <div>Subscription content</div> }));
 vi.mock('@/features/admin/shell/AdminPanel', () => ({ default: () => <div>Admin login panel</div> }));

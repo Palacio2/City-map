@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import ResetPassword from './ResetPassword';
 const state = vi.hoisted(() => ({ isAuthenticated: false, isLoading: false }));
-vi.mock('../context/useAuth', () => ({ useAuth: () => state }));
+vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => state }));
 vi.mock('@/features/profile/components/PasswordChangeModal', () => ({ PasswordChangeModal: () => <div>Password editor</div> }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 it('offers a fresh recovery link for an expired or absent session', () => {

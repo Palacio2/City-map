@@ -1,3 +1,5 @@
+import { RequestError } from '../_shared/request.ts';
+
 export interface Attempt {
   user_id: string;
   customer_id: string | null;
@@ -19,14 +21,10 @@ export interface Session {
   metadata: Record<string, string> | null;
   allow_promotion_codes?: boolean | null;
 }
-export class CheckoutError extends Error {
-  code: string;
-  status: number;
-  constructor(code: string, status = 409) {
-    super(code);
-    this.code = code;
-    this.status = status;
-  }
+/** A refusal the page explains; `code` is its translation key. */
+export class CheckoutError extends RequestError {
+  readonly code: string;
+  constructor(code: string, status = 409) { super(code, status); this.code = code; }
 }
 export interface CheckoutDependencies {
   claim(userId: string, plan: string, price: string, promotion: string | null): Promise<Attempt | { busy: true }>;

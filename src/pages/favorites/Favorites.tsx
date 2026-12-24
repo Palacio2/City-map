@@ -5,10 +5,10 @@ import { ROUTES } from '@shared/routes';
 import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import type { VirtualItem } from '@tanstack/react-virtual';
 import Loader from '@/shared/ui/Loader';
-import { useFavoritesPage } from '../hooks/useFavoritesPage';
-import { FavoriteDistrictCard } from '../components/FavoriteDistrictCard';
+import { useFavoritesPage } from '@/features/favorites/hooks/useFavoritesPage';
+import { FavoriteDistrictCard } from '@/features/favorites/components/FavoriteDistrictCard';
 
-const DistrictDetailsModal = React.lazy(() => import('@/features/districtMap/components/DistrictDetailsModal'));
+const DistrictDetailsModal = React.lazy(() => import('@/features/districtDetails/components/DistrictDetailsModal'));
 
 export default function FavoritesPage() {
   const { t } = useTranslation('db');

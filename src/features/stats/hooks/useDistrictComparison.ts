@@ -8,7 +8,7 @@ import { useStorageState } from '@/shared/hooks/useStorageState';
 import { transformDistrictsForDisplay } from '@/shared/utils/dataTransformers';
 import { type TransformedDistrict } from '@/shared/types/district.types';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
-import { registerComparisonEvent } from '../api/statsApi';
+import { registerComparisonEvent } from '@/shared/api/activityApi';
 import type { ExportCustomData } from '../types/comparison';
 import type { DistrictSelection } from '../types/locationSelector';
 

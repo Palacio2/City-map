@@ -5,7 +5,7 @@ import SeoMeta from '@/shared/seo/SeoMeta';
 import { MODAL_ANIMATIONS_CSS } from '../config/modalStyles';
 import { PDF_CONTAINER_ID, useDistrictDetailsModal } from '../hooks/useDistrictDetailsModal';
 import type { DistrictDetailsModalProps } from '../types';
-import { DistrictComments } from './DistrictComments';
+import { DistrictComments } from '@/features/comments/components/DistrictComments';
 import { HeaderSection } from './HeaderSection';
 import { ModalFooter } from './ModalFooter';
 import { StatsGrid } from './StatsGrid';

@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchAllComments, hideComment, deleteComment } from '@/features/stats/api/commentsApi';
 import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
 import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useAdmin } from '@/features/admin/core/context/useAdmin';
@@ -10,7 +9,8 @@ import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import { useActionLogger } from '@/features/admin/core/hooks/useActionLogger';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
 import { adminUsersAPI } from '@/features/admin/features/users/api/adminUsersAPI';
-import type { AdminComment, CommentAuthors } from '../types';
+import { adminCommentsApi } from '../api/adminCommentsApi';
+import type { CommentAuthors } from '../types';
 import { filterComments } from '../utils/filterComments';
 
 const NO_AUTHORS: CommentAuthors = {};
@@ -57,7 +57,7 @@ export const useComments = () => {
         queryKey: adminQueryKeys.comments,
         queryFn: async () => {
             const [comments, users] = await Promise.all([
-                fetchAllComments() as Promise<AdminComment[]>,
+                adminCommentsApi.getComments(),
                 // Author emails are optional: a moderator may have no access to the users list.
                 canSeeUsers ? adminUsersAPI.getUsers().catch(error => {
                     console.error('Failed to load comment authors', error);
@@ -75,12 +75,12 @@ export const useComments = () => {
 
     const toggleMutation = useAdminMutation({
         mutationFn: ({ id, hidden }: { id: string, hidden: boolean }) =>
-            withLogging('toggle_comment_visibility', () => hideComment(id, hidden), { id, hidden }),
+            withLogging('toggle_comment_visibility', () => adminCommentsApi.hideComment(id, hidden), { id, hidden }),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: adminQueryKeys.comments })
     });
 
     const deleteMutation = useAdminMutation({
-        mutationFn: (id: string) => withLogging('delete_comment', () => deleteComment(id), { id }),
+        mutationFn: (id: string) => withLogging('delete_comment', () => adminCommentsApi.deleteComment(id), { id }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: adminQueryKeys.comments });
             showAlert(t('common.success'), t('admin_comments.tab.delete_success'), 'success');
