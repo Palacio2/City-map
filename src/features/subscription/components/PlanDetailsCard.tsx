@@ -34,7 +34,7 @@ export const PlanDetailsCard = memo(({
       </div>
       
       <div className="mb-8 relative z-10">
-        <h3 className="ui-heading-2 !text-lg text-center uppercase tracking-widest text-textSecondary opacity-80 !mb-6">
+        <h3 className="ui-heading-2 !text-lg text-center text-textSecondary opacity-80 !mb-6">
           {t('subscription.labels.included')}
         </h3>
         <div className="flex flex-col gap-4 sm:gap-5">
@@ -51,7 +51,7 @@ export const PlanDetailsCard = memo(({
       
       {currentPlanConfig.disabledFeatures.length > 0 && (
         <div className="pt-8 border-t border-dashed border-borderClient mb-10 relative z-10 opacity-70">
-          <h3 className="ui-heading-2 !text-lg text-center uppercase tracking-widest text-textSecondary !mb-6">
+          <h3 className="ui-heading-2 !text-lg text-center text-textSecondary !mb-6">
             {t('subscription.labels.disabled')}
           </h3>
           <div className="flex flex-col gap-4 sm:gap-5">

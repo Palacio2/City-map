@@ -19,7 +19,7 @@ export default function DistrictComparisonPage() {
   } = useDistrictComparison();
 
   return (
-    <div className="flex flex-col w-full max-w-[1440px] mx-auto px-4 md:px-6 xl:px-8 py-6 md:py-8 box-border min-h-[calc(100vh-var(--header-height))] animate-fadeIn">
+    <div className="flex flex-col w-full max-w-[1440px] mx-auto md:px-6 xl:px-8 py-2 md:py-8 box-border min-h-[calc(100vh-var(--header-height))] animate-fadeIn">
       <div className="mb-6 flex items-center justify-between">
         <button 
           onClick={() => navigate(-1)} 

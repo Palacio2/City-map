@@ -26,7 +26,7 @@ export function FaqQuestion({ item, isOpen, onToggle }: FaqQuestionProps) {
         </span>
       </button>
       <div
-        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+        className={`grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 invisible'}`}
       >
         <div className="overflow-hidden">
           <div className="pb-4 px-4 sm:pb-8 sm:px-8 text-[0.9rem] sm:text-lg leading-relaxed text-textSecondary border-t border-borderClient/50 mt-1 sm:mt-2 mx-4 sm:mx-8 pt-4 sm:pt-6">

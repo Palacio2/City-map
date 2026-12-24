@@ -17,7 +17,7 @@ export function ContactSuccess({ onSendAnother }: { readonly onSendAnother: () =
       </p>
       <button
         onClick={onSendAnother}
-        className="mt-6 px-8 py-4 bg-body border border-borderClient text-textMain rounded-2xl font-bold uppercase tracking-widest text-sm hover:bg-borderClient transition-colors active:scale-95"
+        className="mt-6 px-8 py-4 bg-body border border-borderClient text-textMain rounded-2xl font-bold text-sm hover:bg-borderClient transition-colors active:scale-95"
       >
         {t('contacts.buttons.send_another') || 'Надіслати ще'}
       </button>

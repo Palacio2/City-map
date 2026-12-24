@@ -8,7 +8,7 @@ export default function NotFoundPage() {
   const { t } = useTranslation('db');
 
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-[100dvh] text-center px-4 overflow-hidden bg-body">
+    <div className="relative flex flex-col items-center justify-center flex-1 min-h-[calc(100dvh-var(--header-height)-5rem)] text-center px-4 overflow-hidden bg-body">
       <SeoMeta title={t('notFound.seo.title')} description={t('notFound.desc')} />
       
       {/* Background Effects */}
@@ -46,7 +46,7 @@ export default function NotFoundPage() {
         
         <Link 
           to={ROUTES.home} 
-          className="group inline-flex items-center gap-3 px-8 py-4 bg-textMain text-surface rounded-2xl font-sans font-bold uppercase tracking-widest transition-all duration-300 hover:bg-primary hover:-translate-y-1 shadow-lg hover:shadow-primary/25"
+          className="group inline-flex items-center gap-3 px-8 py-4 bg-accent text-onAccent rounded-2xl font-sans font-bold transition-all duration-300 hover:bg-primary hover:-translate-y-1 shadow-lg hover:shadow-primary/25"
         >
           <FaArrowLeft className="transition-transform group-hover:-translate-x-1" />
           {t('notFound.button')}

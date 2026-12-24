@@ -6,20 +6,24 @@ import {
   FaBus,
   FaLeaf,
   FaCoins,
-  FaHeart
+  FaCity,
+  FaFutbol,
+  FaTheaterMasks
 } from 'react-icons/fa';
 import type { IconType } from 'react-icons';
 
 // The first matching entry wins: 'econ' has to come before 'eco'.
 const ICON_RULES: ReadonlyArray<readonly [Icon: IconType, keywords: readonly string[]]> = [
-  [FaShieldAlt, ['safe', 'crime', 'безпек']],
+  [FaShieldAlt, ['safe', 'secur', 'crime', 'безпек']],
   [FaGraduationCap, ['edu', 'school', 'освіт']],
   [FaPlusSquare, ['health', 'med', 'медиц']],
   [FaShoppingCart, ['shop', 'market', 'com', 'магаз', 'торг']],
   [FaBus, ['trans', 'bus', 'транспорт']],
   [FaCoins, ['econ', 'price', 'цін', 'економ']],
   [FaLeaf, ['eco', 'nature', 'green', 'екол']],
-  [FaHeart, ['life', 'general']],
+  [FaTheaterMasks, ['cult', 'leisure']],
+  [FaFutbol, ['sport']],
+  [FaCity, ['life', 'general']],
 ];
 
 interface CategoryIconProps {

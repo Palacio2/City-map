@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { FaTrashAlt } from 'react-icons/fa';
 import { useFormat } from '@/shared/hooks/useFormat';
 import { extractBaseVal } from '@/shared/utils/districtExtractors';
+import { CategoryIcon } from '@/shared/ui/CategoryIcon';
+import { DistrictMosaic } from '@/shared/ui/DistrictMosaic';
 import type { FavoriteDistrictCardProps } from '../types';
 import { getAverageRating, getCardStats, getRatingTextClass } from '@/shared/utils/districtRatings';
 
@@ -52,11 +54,11 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
           <img
             src={district.photo_url}
             alt={district.name}
-            className="block w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110 origin-center"
+            className="block w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 origin-center"
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-2xl sm:text-3xl bg-hover text-textSecondary select-none">🏙️</div>
+          <DistrictMosaic seed={district.name} className="block w-full h-full bg-[#141b26] text-white/10" />
         )}
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/20 pointer-events-none" />
@@ -77,7 +79,7 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
         {/* Rating Badge */}
         {avgScore && (
           <div className="absolute top-2 right-2 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg backdrop-blur-md bg-black/60 border border-white/20 text-white font-bold text-[10px] sm:text-xs flex items-center gap-1 shadow-md z-10">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-xs shadow-cyan-400" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             <span className="tracking-tight">{avgScore}</span>
           </div>
         )}
@@ -91,8 +93,8 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
 
       <div className="p-3 sm:p-4 bg-surface flex flex-col flex-1 gap-3">
         {/* Price display */}
-        <div className="flex justify-between items-center pb-2 border-b border-borderClient/50">
-          <span className="text-[10px] uppercase tracking-wider text-textMuted font-bold">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center pb-2 border-b border-borderClient/50">
+          <span className="text-xs text-textMuted font-bold">
             {t('favorites.labels.price')}
           </span>
           <span className="text-[1.05rem] font-extrabold text-accent font-heading">
@@ -101,16 +103,16 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
         </div>
 
         {/* Categories Grid or Top stats */}
-        <div className="grid gap-2 grid-cols-2 mt-auto">
+        <div className="grid gap-1.5 sm:gap-2 grid-cols-1 sm:grid-cols-2 mt-auto">
           {topStats.length === 0 ? (
-            <div className="col-span-2 text-xs text-textSecondary text-center italic py-2">
+            <div className="sm:col-span-2 text-xs text-textSecondary text-center italic py-2">
               {t('district.status.no_data', { defaultValue: '—' })}
             </div>
           ) : topStats.map((stat) => (
             <button
               key={stat.key}
               type="button"
-              className="flex items-center justify-between text-[11px] sm:text-xs bg-hover dark:bg-white/5 px-2 py-1.5 rounded-lg group/item border border-transparent hover:border-accent/30 transition-colors"
+              className="flex items-center justify-between min-w-0 text-xs bg-hover dark:bg-white/5 px-2 py-1.5 rounded-lg group/item border border-transparent hover:border-accent/30 transition-colors"
               onClick={(e) => {
                 e.stopPropagation();
                 onCategoryClick(district, stat.key);
@@ -118,8 +120,8 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
               title={getTranslatedLabel(stat.key)}
             >
               <span className="text-textSecondary flex items-center gap-1.5 truncate group-hover/item:text-textMain transition-colors">
-                <span className="text-accent text-[10px]">{stat.icon || '📌'}</span>
-                <span className="truncate max-w-[50px] sm:max-w-[60px]">{getTranslatedLabel(stat.key)}</span>
+                <span className="text-accent text-[10px]"><CategoryIcon categoryKey={stat.key} fallbackIcon={stat.icon} /></span>
+                <span className="truncate">{getTranslatedLabel(stat.key)}</span>
               </span>
               <span className={`font-bold shrink-0 ml-1.5 ${getRatingTextClass(stat.rating)}`}>
                 {stat.rating.toFixed(1)}

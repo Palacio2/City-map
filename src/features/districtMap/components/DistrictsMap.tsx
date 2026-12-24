@@ -102,6 +102,7 @@ export const DistrictsMap = ({
                     district={district}
                     onClick={onDistrictClick}
                     isPriority={index < 4}
+                    order={index}
                   />
                 ))}
               </div>

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getCrimeRisk } from '@shared/planRules';
 import { BooleanStatus } from '@/shared/ui/BooleanStatus';
+import { CategoryIcon } from '@/shared/ui/CategoryIcon';
 import { useFormat } from '@/shared/hooks/useFormat';
 import type { TransformedCategory, TransformedFieldData } from '@/shared/types/district.types';
 import type { RatingVariant, StatsGridProps } from '../types';
@@ -39,10 +40,10 @@ export const StatsGrid = ({ filterData, selectedCategory, country }: StatsGridPr
     <>
       <div className="grid grid-cols-1 md:grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4 md:gap-6 w-full box-border">
         {categoriesToRender.map((category, index) => (
-          <div key={category.key} className="opacity-0 animate-fade-in-soft" style={{ animationDelay: `${index * 60}ms` }}>
+          <div key={category.key} className="animate-slideUp" style={{ animationDelay: `${100 + index * 50}ms` }}>
             <StatCard
               title={t(`groups.${category.key}`, { defaultValue: category.key })}
-              icon={category.icon}
+              icon={<CategoryIcon categoryKey={category.key} fallbackIcon={category.icon} />}
               ratingValue={category.rating ? category.rating.toFixed(1) : t('district.status.na')}
               ratingVariant={getRatingVariant(category.rating)}
             >
@@ -63,10 +64,6 @@ export const StatsGrid = ({ filterData, selectedCategory, country }: StatsGridPr
           </div>
         ))}
       </div>
-      <style>{`
-        @keyframes fadeInUpSoft { 0% { opacity: 0; transform: translateY(12px) scale(0.98); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
-        .animate-fade-in-soft { animation: fadeInUpSoft 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-      `}</style>
     </>
   );
 };

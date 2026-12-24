@@ -35,7 +35,7 @@ export default function LastActivity({ lastActive, favoriteDistrict }: LastActiv
   return (
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-8 w-full p-2">
       <div className="flex flex-col gap-1 md:gap-1.5 min-w-0">
-        <span className="text-[0.7rem] md:text-xs uppercase tracking-widest text-textSecondary font-semibold">
+        <span className="text-xs md:text-xs text-textSecondary font-semibold">
           {t('stats.last_activity.last_visit')}
         </span>
         <span className="font-heading text-lg md:text-xl font-bold text-textMain truncate">

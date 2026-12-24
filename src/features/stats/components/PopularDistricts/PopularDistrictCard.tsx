@@ -27,7 +27,7 @@ export default function PopularDistrictCard({ district, location, onOpen }: Popu
       
       <div className="flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:justify-between items-start sm:items-center bg-body dark:bg-transparent p-2.5 sm:p-3 rounded-lg border border-borderClient dark:border-white/10 gap-1.5 sm:gap-0">
-              <div className="text-[0.65rem] sm:text-[0.75rem] uppercase tracking-widest text-textSecondary font-semibold flex gap-1.5 items-center"><FaHome className="text-textMain shrink-0" /> <span className="truncate">{t('common.fields.propertyPricePerSqm')}</span></div>
+              <div className="text-xs sm:text-[0.75rem] text-textSecondary font-semibold flex gap-1.5 items-center"><FaHome className="text-textMain shrink-0" /> <span className="truncate">{t('common.fields.propertyPricePerSqm')}</span></div>
               <div className="text-sm sm:text-base font-bold font-heading text-textMain whitespace-nowrap">
                   {formatPrice(district.filterData.general.propertyPrice, getCurrencyInfo(location?.country))}
               </div>

@@ -90,7 +90,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
     };
 
     const sizeClasses = size === 'sm' ? 'px-3 py-1.5 text-xs rounded-xl' : 'px-3.5 py-2 text-xs sm:text-sm rounded-xl';
-    const activeColorClass = selectedOption?.colorClass || 'bg-surface border-[#b8aa99] dark:border-[#63544a] text-textMain';
+    const activeColorClass = selectedOption?.colorClass || 'bg-surface border-borderClient text-textMain';
 
     return (
         <div className={`relative w-full ${className}`} ref={ref} onKeyDown={disabled ? undefined : handleKeyDown}>
@@ -103,7 +103,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 aria-expanded={isOpen}
                 aria-labelledby={nameId && `${nameId} ${id}-value`}
                 onClick={() => setIsOpen(!isOpen)}
-                className={`w-full flex items-center justify-between gap-2 border-2 shadow-xs font-medium transition-all hover:border-[#b8aa99] dark:hover:border-[#63544a] focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface disabled:opacity-50 disabled:cursor-not-allowed ${activeColorClass} ${sizeClasses}`}
+                className={`w-full flex items-center justify-between gap-2 border-2 shadow-xs font-medium transition-all hover:border-textSecondary focus:border-primary focus:ring-2 focus:ring-primary/20 focus:bg-surface disabled:opacity-50 disabled:cursor-not-allowed ${activeColorClass} ${sizeClasses}`}
             >
                 <span className="truncate flex items-center gap-2">
                     {selectedOption?.icon && <span className="shrink-0 text-textMuted">{selectedOption.icon}</span>}
@@ -112,7 +112,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 <FaChevronDown className={`text-[10px] text-textMuted shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-primary' : ''}`} />
             </button>
             {isOpen && (
-                <div ref={listRef} role="listbox" aria-labelledby={nameId ?? `${id}-value`} className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-surface border border-[#d6ccbf] dark:border-[#4a3f37] rounded-2xl shadow-xl shadow-black/10 overflow-hidden py-1.5 max-h-60 overflow-y-auto scrollbar-thin backdrop-blur-md animate-fadeIn">
+                <div ref={listRef} role="listbox" aria-labelledby={nameId ?? `${id}-value`} className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-surface border border-borderClient rounded-2xl shadow-xl shadow-black/10 overflow-hidden py-1.5 max-h-60 overflow-y-auto scrollbar-thin backdrop-blur-md animate-menuIn">
                     {options.map((option) => {
                         const isSelected = option.value === value;
                         return (

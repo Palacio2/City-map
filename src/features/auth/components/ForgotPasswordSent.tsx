@@ -11,7 +11,7 @@ export const ForgotPasswordSent = ({ email, onBack, onResend }: ForgotPasswordSe
   const { t } = useTranslation('db');
 
   return (
-    <div className="flex justify-center items-center min-h-[100dvh] bg-body p-4 sm:p-5">
+    <div className="flex justify-center items-center min-h-[calc(100dvh-var(--header-height)-5rem)] sm:p-5">
       <div className="bg-surface rounded-3xl p-8 px-6 sm:p-12 w-full max-w-[480px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-borderClient transition-all duration-300 flex flex-col items-center animate-slideUp">
         <div className="text-center py-4 flex flex-col items-center w-full">
           <FaCheckCircle className="w-20 h-20 text-[var(--success-color,#10b981)] mb-8" />
@@ -28,7 +28,7 @@ export const ForgotPasswordSent = ({ email, onBack, onResend }: ForgotPasswordSe
             <button 
               type="button"
               onClick={onBack} 
-              className="w-full py-4 bg-textMain text-surface rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-accent hover:shadow-lg hover:-translate-y-0.5 transition-all text-[14px] uppercase tracking-widest font-heading"
+              className="w-full py-4 bg-accent text-onAccent rounded-2xl font-bold flex items-center justify-center gap-3 hover:bg-accent-hover hover:shadow-lg hover:-translate-y-0.5 transition-all text-[14px] font-heading"
             >
               <FaArrowLeft /> {t('auth.forgot_password.back')}
             </button>

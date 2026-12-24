@@ -6,6 +6,8 @@ type DistrictClickHandler = (district: TransformedDistrict, categoryKey?: string
 export interface DistrictCardProps {
   readonly district: TransformedDistrict;
   readonly isPriority?: boolean;
+  /** Place in the list: cards appear one after another. */
+  readonly order?: number;
   readonly onClick: DistrictClickHandler;
 }
 

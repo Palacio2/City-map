@@ -41,7 +41,7 @@ export function ContactForm({ contactForm }: ContactFormProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
         {fields.map((field) => (
           <div key={field.name} className="flex flex-col gap-3 group">
-            <label htmlFor={field.id} className="text-[13px] font-bold text-textMain uppercase tracking-widest ml-1 opacity-90">
+            <label htmlFor={field.id} className="text-[13px] font-bold text-textMain ml-1 opacity-90">
               {field.label}
             </label>
             <input
@@ -61,7 +61,7 @@ export function ContactForm({ contactForm }: ContactFormProps) {
       </div>
 
       <div className="flex flex-col gap-3 group">
-        <label htmlFor="contact-message" className="text-[13px] font-bold text-textMain uppercase tracking-widest ml-1 opacity-90">
+        <label htmlFor="contact-message" className="text-[13px] font-bold text-textMain ml-1 opacity-90">
           {t('contacts.form.message.label')}
         </label>
         <textarea
@@ -106,7 +106,7 @@ export function ContactForm({ contactForm }: ContactFormProps) {
       <button
         type="submit"
         className={`
-          w-full py-4 mt-2 text-onAccent font-bold font-heading text-[15px] uppercase tracking-widest rounded-2xl transition-all flex items-center justify-center gap-3 group
+          w-full py-4 mt-2 text-onAccent font-bold font-heading text-base rounded-2xl transition-all flex items-center justify-center gap-3 group
           ${!canSubmit
             ? 'bg-textSecondary cursor-not-allowed opacity-70'
             : 'bg-accent shadow-[0_10px_20px_-10px_var(--accent-color)] hover:shadow-[0_15px_30px_-10px_var(--accent-color)] hover:-translate-y-1 active:translate-y-0 cursor-pointer'}

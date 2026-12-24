@@ -12,12 +12,12 @@ export default function CalculatorResults({ results, symbol }: CalculatorResults
 
   return (
     <div className="flex-1 flex flex-col gap-5 bg-body dark:bg-transparent rounded-xl p-0 sm:p-2">
-      <h3 className="font-heading text-lg text-textMain m-0 mb-2 font-bold uppercase tracking-wide text-center">
+      <h3 className="font-heading text-lg text-textMain m-0 mb-2 font-bold text-center">
         {t('stats.calculator.results')}
       </h3>
 
       <div className="bg-gradient-to-br from-accent to-accent-hover rounded-xl p-5 text-onAccent flex flex-col items-center justify-center gap-1 shadow-md">
-        <span className="text-xs uppercase tracking-widest opacity-90 font-semibold text-center">
+        <span className="text-xs opacity-90 font-semibold text-center">
           {t('stats.calculator.monthly_mortgage')}
         </span>
         <span className="font-heading text-3xl font-bold tracking-tight">
@@ -31,7 +31,7 @@ export default function CalculatorResults({ results, symbol }: CalculatorResults
             <FaMoneyBillWave />
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[0.65rem] sm:text-[0.7rem] uppercase tracking-widest text-textSecondary font-semibold">
+            <span className="text-xs sm:text-[0.7rem] text-textSecondary font-semibold">
               {t('stats.calculator.monthly_cashflow')}
             </span>
             <span className={`text-[0.9rem] sm:text-base font-bold font-heading ${!results ? 'text-textMain' : results.cashFlow >= 0 ? 'text-success' : 'text-danger'}`}>
@@ -45,7 +45,7 @@ export default function CalculatorResults({ results, symbol }: CalculatorResults
             <FaPercentage />
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[0.65rem] sm:text-[0.7rem] uppercase tracking-widest text-textSecondary font-semibold">
+            <span className="text-xs sm:text-[0.7rem] text-textSecondary font-semibold">
               {t('stats.calculator.cap_rate')}
             </span>
             <span className="text-[0.9rem] sm:text-base font-bold text-textMain font-heading">
@@ -59,7 +59,7 @@ export default function CalculatorResults({ results, symbol }: CalculatorResults
             <FaChartLine />
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[0.65rem] sm:text-[0.7rem] uppercase tracking-widest text-textSecondary font-semibold">
+            <span className="text-xs sm:text-[0.7rem] text-textSecondary font-semibold">
               {t('stats.calculator.cash_on_cash')}
             </span>
             <span className="text-[0.9rem] sm:text-base font-bold text-textMain font-heading">

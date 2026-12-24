@@ -41,7 +41,7 @@ export default function TrackedDistricts({ districts }: { districts?: TrackedDis
               </button>
             </div>
           )}
-          <button className="flex items-center gap-2 bg-surface text-accent border border-borderClient px-4 py-2 rounded-lg font-semibold text-sm cursor-pointer transition-all font-heading uppercase tracking-widest hover:not-disabled:bg-hover hover:not-disabled:border-accent dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10" onClick={() => setIsModalOpen(true)} disabled={isAdding}>
+          <button className="flex items-center gap-2 bg-surface text-accent border border-borderClient px-4 py-2 rounded-lg font-semibold text-sm cursor-pointer transition-all font-heading hover:not-disabled:bg-hover hover:not-disabled:border-accent dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10" onClick={() => setIsModalOpen(true)} disabled={isAdding}>
             <FaPlus /> {isAdding ? '...' : t('stats.actions.add')}
           </button>
         </div>

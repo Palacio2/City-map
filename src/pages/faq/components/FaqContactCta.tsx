@@ -14,7 +14,7 @@ export function FaqContactCta() {
       </h3>
       <Link
         to={ROUTES.contacts}
-        className="relative z-10 w-full sm:w-auto inline-flex items-center justify-center gap-2 sm:gap-3 py-3.5 sm:py-4 px-6 sm:px-10 bg-textMain text-surface rounded-xl sm:rounded-2xl font-bold uppercase tracking-widest font-heading transition-all shadow-md hover:bg-accent hover:-translate-y-0.5 hover:shadow-lg text-[11px] sm:text-base whitespace-nowrap"
+        className="relative z-10 w-full sm:w-auto inline-flex items-center justify-center gap-2 sm:gap-3 py-3.5 sm:py-4 px-6 sm:px-10 bg-accent text-onAccent rounded-xl sm:rounded-2xl font-bold font-heading transition-all shadow-md hover:bg-accent-hover hover:-translate-y-0.5 hover:shadow-lg text-xs sm:text-base whitespace-nowrap"
       >
         <FaEnvelope className="text-sm sm:text-xl" />
         <span>{t('faq.contact_support')}</span>

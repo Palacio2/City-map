@@ -21,7 +21,7 @@ export default function Register() {
   if (!isAutoLoginAttempted) return null;
 
   return (
-    <div className="flex justify-center items-center min-h-[100dvh] bg-body p-4 sm:p-5">
+    <div className="flex justify-center items-center min-h-[calc(100dvh-var(--header-height)-5rem)] sm:p-5">
       <div className="bg-surface rounded-3xl p-8 px-6 sm:p-12 w-full max-w-[480px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-borderClient animate-slideUp">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-textMain mb-2 font-heading">
@@ -95,7 +95,7 @@ export default function Register() {
           <button 
             type="submit" 
             disabled={isLoading} 
-            className="w-full mt-3 py-4 text-surface font-bold font-heading text-[14px] uppercase tracking-widest rounded-2xl transition-all shadow-md flex items-center justify-center gap-2 group bg-textMain hover:bg-accent hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 disabled:bg-textSecondary disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:transform-none"
+            className="w-full mt-3 py-4 text-onAccent font-bold font-heading text-[14px] rounded-2xl transition-all shadow-md flex items-center justify-center gap-2 group bg-accent hover:bg-accent-hover hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 disabled:bg-textSecondary disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:transform-none"
           >
             {isLoading 
               ? <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin block" /> 

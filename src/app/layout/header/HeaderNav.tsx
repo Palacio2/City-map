@@ -43,7 +43,7 @@ const HeaderNav = ({ isAuthenticated, user, onLinkClick }: HeaderNavProps) => {
             <span className={`lg:hidden text-[1.1rem] ${isActive(link.path) ? 'text-primary' : 'text-textSecondary group-hover:text-primary transition-colors'}`}>
               {link.icon}
             </span>
-            <span className="font-heading font-bold uppercase tracking-wider text-[0.95rem] lg:text-sm">{link.label}</span>
+            <span className="font-heading font-bold text-[0.95rem] lg:text-sm">{link.label}</span>
             {/* Animated line exactly like in footer */}
             <span className={`hidden lg:block absolute bottom-0 left-0 h-[2px] rounded-full bg-primary transition-all duration-300 ${isActive(link.path) ? 'w-full' : 'w-0 group-hover:w-full'}`} />
           </div>

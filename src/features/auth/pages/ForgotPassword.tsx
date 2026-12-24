@@ -24,7 +24,7 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="flex justify-center items-center min-h-[100dvh] bg-body p-4 sm:p-5">
+    <div className="flex justify-center items-center min-h-[calc(100dvh-var(--header-height)-5rem)] sm:p-5">
       <div className="bg-surface rounded-3xl p-8 px-6 sm:p-12 w-full max-w-[480px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-borderClient transition-all duration-300 flex flex-col animate-slideUp">
         <div className="grid grid-cols-[40px_1fr_40px] items-center mb-10 gap-2">
           <button 
@@ -61,7 +61,7 @@ export default function ForgotPassword() {
           
           <button 
             type="submit" 
-            className="w-full mt-2 py-4 bg-textMain text-surface rounded-2xl font-bold flex items-center justify-center uppercase tracking-widest font-heading transition-all shadow-md hover:not-disabled:bg-accent hover:not-disabled:shadow-lg hover:not-disabled:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed text-[14px]" 
+            className="w-full mt-2 py-4 bg-accent text-onAccent rounded-2xl font-bold flex items-center justify-center font-heading transition-all shadow-md hover:not-disabled:bg-accent-hover hover:not-disabled:shadow-lg hover:not-disabled:-translate-y-0.5 disabled:opacity-70 disabled:cursor-not-allowed text-[14px]" 
             disabled={isLoading}
           >
             {isLoading 

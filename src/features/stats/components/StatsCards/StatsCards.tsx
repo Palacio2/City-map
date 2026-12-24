@@ -64,7 +64,7 @@ export default function StatsCards({ stats, onSearchesClick, onSavedClick, onCom
           </div>
           <div className="flex flex-col gap-0.5 md:gap-1 mt-1 sm:mt-0">
             <span className="font-heading text-xl sm:text-2xl md:text-3xl font-bold text-textMain leading-none md:leading-tight">{item.value}</span>
-            <span className="text-[0.65rem] sm:text-xs md:text-[0.85rem] text-textSecondary font-semibold uppercase tracking-wider md:tracking-widest">{item.label}</span>
+            <span className="text-xs sm:text-xs md:text-[0.85rem] text-textSecondary font-semibold">{item.label}</span>
           </div>
         </div>
       ))}

@@ -2,6 +2,7 @@ import { memo, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PAYMENTS_ENABLED } from '@shared/siteConfig';
 import { FaChevronDown } from 'react-icons/fa';
+import { CategoryIcon } from '@/shared/ui/CategoryIcon';
 import { isFilterActive } from '@shared/planRules';
 import type { FilterSectionProps } from '../types';
 import FilterInput from './FilterInput';
@@ -19,7 +20,7 @@ const FilterSection = memo(({
   const activeCount = filters.filter((f) => isFilterActive(values[f.name])).length;
 
   return (
-    <div className={`transition-all duration-300 border-b-2 border-borderClient last:border-0 ${isOpen ? 'py-1.5' : 'py-0.5'}`}>
+    <div className={`transition-all duration-300 border-b border-borderClient last:border-0 ${isOpen ? 'py-1.5' : 'py-0.5'}`}>
       <button
         className="w-full py-2.5 px-4 flex items-center justify-between cursor-pointer border-none bg-transparent group"
         onClick={() => setIsOpen(!isOpen)}
@@ -27,11 +28,11 @@ const FilterSection = memo(({
         aria-expanded={isOpen}
       >
         <div className="flex items-center gap-3.5 flex-1 min-w-0 pr-2">
-          <div className="shrink-0 flex items-center justify-center w-9 h-9 bg-surface rounded-full shadow-xs border border-borderClient transition-transform duration-300 group-hover:scale-105">
-            <span className="text-[1.25rem] leading-none">{categoryConfig.icon || '📌'}</span>
+          <div className="shrink-0 flex items-center justify-center w-9 h-9 bg-accent/10 text-accent rounded-xl transition-transform duration-300 group-hover:scale-105">
+            <CategoryIcon categoryKey={categoryConfig.key} fallbackIcon={categoryConfig.icon || '📌'} />
           </div>
 
-          <span className={`shrink min-w-0 text-left truncate text-[1rem] font-bold tracking-wide font-heading transition-colors ${isOpen ? 'text-textMain' : 'text-textMain/70 group-hover:text-textMain'}`}>
+          <span className={`shrink min-w-0 text-left truncate text-[1rem] font-semibold transition-colors ${isOpen ? 'text-textMain' : 'text-textMain/70 group-hover:text-textMain'}`}>
             {t(`groups.${categoryConfig.key}`, { defaultValue: categoryConfig.labelKey || categoryConfig.key })}
           </span>
 

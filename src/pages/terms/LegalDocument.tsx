@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@shared/routes';
@@ -20,10 +20,6 @@ export function LegalDocument({ name }: LegalDocumentProps) {
   const { t, i18n } = useTranslation('db');
   const keys = DOCUMENTS[name];
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
   const sections = useMemo<TermsSection[]>(() => {
     const rawSections = t(keys.sections, { returnObjects: true, email: CONTACTS.email, seller: SELLER.name });
     const parsed = safeParse<TermsSection[]>(rawSections, []);
@@ -38,7 +34,7 @@ export function LegalDocument({ name }: LegalDocumentProps) {
   });
 
   return (
-    <div className="min-h-screen pt-32 pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden flex flex-col items-center">
+    <div className="pt-4 sm:pt-14 pb-8 sm:pb-16 sm:px-6 lg:px-8 relative overflow-hidden flex flex-col items-center">
       <SeoMeta
         title={t(keys.seoTitle)}
         description={t(keys.seoDescription)}
@@ -46,19 +42,19 @@ export function LegalDocument({ name }: LegalDocumentProps) {
 
       <div className="absolute top-[5%] left-1/2 -translate-x-1/2 w-[80vw] max-w-[600px] h-[50vw] max-h-[400px] bg-accent/15 blur-[120px] sm:blur-[150px] rounded-full pointer-events-none -z-10" />
 
-      <div className="text-center max-w-3xl mb-14 animate-slide-up-fade">
+      <div className="text-center max-w-3xl mb-8 sm:mb-12 animate-slide-up-fade">
         <h1 className="ui-heading-1 mb-6">
           {t(keys.title)}
         </h1>
         <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full border border-borderClient bg-surface/60 backdrop-blur-md shadow-xs">
-          <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-          <span className="text-sm font-bold tracking-widest uppercase text-textSecondary">
+          <span className="w-2 h-2 rounded-full bg-accent" />
+          <span className="text-sm font-bold text-textSecondary">
             {t('terms.last_updated', { date: formattedDate })}
           </span>
         </div>
       </div>
 
-      <div className="ui-glass-panel w-full max-w-4xl p-8 sm:p-12 md:p-16 relative animate-slide-up-fade" style={{ animationDelay: '0.1s' }}>
+      <div className="ui-glass-panel w-full max-w-4xl p-5 sm:p-12 md:p-16 relative animate-slide-up-fade" style={{ animationDelay: '0.1s' }}>
         <div className="ui-watermark absolute top-6 right-10 z-0">§</div>
         
         <div className="relative border-l-2 border-borderClient ml-2 sm:ml-4 space-y-14 pb-4 z-10">
@@ -72,7 +68,7 @@ export function LegalDocument({ name }: LegalDocumentProps) {
               
               <div className="space-y-5 mt-4">
                 {section.content.map((paragraph, pIndex) => (
-                  <p key={pIndex} className="ui-text-body text-justify">
+                  <p key={pIndex} className="ui-text-body">
                     {paragraph}
                   </p>
                 ))}

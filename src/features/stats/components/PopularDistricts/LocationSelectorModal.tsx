@@ -39,7 +39,7 @@ export default function LocationSelectorModal(props: LocationSelectorModalProps)
         {error ? <div className="p-6 text-center text-danger font-medium">{error}</div> : (
           <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 flex flex-col gap-5 custom-scrollbar">
             <div className="flex flex-col gap-2">
-              <span id={`${id}-country`} className="text-[0.85rem] font-bold uppercase tracking-widest text-textSecondary flex items-center gap-2">
+              <span id={`${id}-country`} className="text-[0.85rem] font-bold text-textSecondary flex items-center gap-2">
                 <FaGlobe className="text-accent"/> {t('stats.labels.country')}
               </span>
               <div className="relative w-full">
@@ -55,7 +55,7 @@ export default function LocationSelectorModal(props: LocationSelectorModalProps)
             </div>
             
             <div className="flex flex-col gap-2">
-              <span id={`${id}-city`} className="text-[0.85rem] font-bold uppercase tracking-widest text-textSecondary flex items-center gap-2">
+              <span id={`${id}-city`} className="text-[0.85rem] font-bold text-textSecondary flex items-center gap-2">
                 <FaCity className="text-accent"/> {t('stats.labels.city')}
               </span>
               <div className="relative w-full">
@@ -84,7 +84,7 @@ export default function LocationSelectorModal(props: LocationSelectorModalProps)
 
             {optionsError && <div role="alert" className="text-center text-danger font-medium">{optionsError}</div>}
 
-            <button type="submit" className="mt-auto w-full bg-textMain text-surface border-none py-3.5 rounded-lg font-heading font-semibold uppercase tracking-widest text-[0.95rem] cursor-pointer transition-all hover:not-disabled:bg-accent disabled:opacity-50 disabled:cursor-not-allowed" disabled={!isFormValid || loading.cities || loading.districts}>
+            <button type="submit" className="mt-auto w-full bg-accent text-onAccent border-none py-3.5 rounded-lg font-heading font-semibold text-[0.95rem] cursor-pointer transition-all hover:not-disabled:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed" disabled={!isFormValid || loading.cities || loading.districts}>
               {includeDistrict 
                 ? `${t('stats.actions.add_selected')} (+${selectedDistricts.length})` 
                 : t('stats.actions.show_popular')}

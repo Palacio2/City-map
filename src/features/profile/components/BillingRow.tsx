@@ -34,7 +34,7 @@ export const BillingRow = ({ item }: { readonly item: BillingItem }) => {
       <div className="flex flex-col gap-2 sm:hidden">
         <div className="flex justify-between items-center pb-2 border-b border-black/5 dark:border-white/5">
           <span className="text-[0.85rem] font-bold text-textMain">{planName}</span>
-          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[0.6rem] font-bold uppercase tracking-widest ${TONE_CLASSES[tone]}`}>
+          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[0.6rem] font-bold ${TONE_CLASSES[tone]}`}>
             <StatusIcon size={10} />
             {statusText}
           </span>
@@ -42,11 +42,11 @@ export const BillingRow = ({ item }: { readonly item: BillingItem }) => {
         
         <div className="flex justify-between items-center pt-1">
           <div className="flex flex-col">
-            <span className="text-[0.6rem] text-textSecondary font-bold uppercase tracking-widest mb-0.5">{t('billing.table.date')}</span>
+            <span className="text-[0.6rem] text-textSecondary font-bold mb-0.5">{t('billing.table.date')}</span>
             <span className="text-[0.8rem] font-medium text-textMain">{dateStr}</span>
           </div>
           <div className="flex flex-col items-end">
-            <span className="text-[0.6rem] text-textSecondary font-bold uppercase tracking-widest mb-0.5">{t('billing.table.amount')}</span>
+            <span className="text-[0.6rem] text-textSecondary font-bold mb-0.5">{t('billing.table.amount')}</span>
             <span className="text-[0.9rem] font-bold text-textMain">{amountStr}</span>
           </div>
         </div>
@@ -65,7 +65,7 @@ export const BillingRow = ({ item }: { readonly item: BillingItem }) => {
           {amountStr}
         </div>
         <div className="font-sans flex justify-end">
-          <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[0.65rem] font-bold uppercase tracking-widest ${TONE_CLASSES[tone]}`}>
+          <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-bold ${TONE_CLASSES[tone]}`}>
             {statusText}
           </span>
         </div>

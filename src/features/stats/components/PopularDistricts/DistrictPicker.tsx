@@ -22,7 +22,7 @@ export default function DistrictPicker({
   return (
     <>
         <div className="flex flex-col gap-2">
-          <label className="text-[0.85rem] font-bold uppercase tracking-widest text-textSecondary flex items-center gap-2">
+          <label className="text-[0.85rem] font-bold text-textSecondary flex items-center gap-2">
             <FaMap className="text-accent"/> {t('stats.labels.districts')}
           </label>
           
@@ -45,7 +45,7 @@ export default function DistrictPicker({
 
         {selectedDistricts.length > 0 && (
             <div className="border-t border-dashed border-borderClient pt-4 mt-2">
-                <h4 className="text-[0.8rem] uppercase text-textSecondary m-0 mb-3 font-bold">{t('stats.labels.selected_count')} ({selectedDistricts.length})</h4>
+                <h4 className="text-[0.8rem] text-textSecondary m-0 mb-3 font-bold">{t('stats.labels.selected_count')} ({selectedDistricts.length})</h4>
                 <div className="flex flex-wrap gap-2 max-h-[120px] overflow-y-auto custom-scrollbar">
                     {selectedDistricts.map((d) => (
                         <div key={d.id || `${d.country}-${d.city}-${d.name}`} className="flex items-center gap-2 bg-accent/10 text-accent py-1.5 px-3 rounded-md text-[0.85rem] font-semibold border border-accent/30">

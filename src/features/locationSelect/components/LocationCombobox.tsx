@@ -47,12 +47,12 @@ export const LocationCombobox = ({
         <div className="flex items-center justify-between">
           <label
             htmlFor={id}
-            className="text-xs font-bold uppercase tracking-wider text-textSecondary select-none"
+            className="text-xs font-bold text-textSecondary select-none"
           >
             {label}
           </label>
           {badge && (
-            <span className="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary">
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary">
               {badge}
             </span>
           )}
@@ -100,7 +100,7 @@ export const LocationCombobox = ({
           className={`
             w-full py-3.5 pr-20 bg-body text-textMain
             border border-borderClient rounded-xl outline-hidden font-medium
-            text-sm sm:text-base transition-all duration-200
+            text-base transition-all duration-200
             ${icon ? 'pl-11' : 'pl-4'}
             ${disabled ? 'opacity-50 cursor-not-allowed bg-black/5 dark:bg-white/5' : 'hover:border-textSecondary focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/20 shadow-xs'}
           `}

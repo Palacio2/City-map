@@ -9,6 +9,8 @@ const FIELD_UNITS: Record<string, 'sqm' | 'm' | 'km' | 'percent'> = {
   average_park_size_sqm: 'sqm',
   average_sale_price_sqm: 'sqm',
   utilities_cost_per_sqm: 'sqm',
+  district_area_sqm: 'sqm',
+  residential_area_sqm: 'sqm',
   transportAvgDistance: 'm',
   transport_average_distance_m: 'm',
   bikeLanes: 'km',

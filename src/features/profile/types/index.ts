@@ -92,6 +92,5 @@ export interface BillingHistorySectionProps {
 
 export type QuickActionProps = {
   readonly icon: IconType;
-  readonly iconClass: string;
   readonly label: string;
 } & ({ readonly to: string } | { readonly onClick: () => void });

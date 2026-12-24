@@ -23,7 +23,7 @@ export const LocationOptionsList = ({ id, options, value, highlightedIndex, hasE
   }, [highlightedIndex]);
 
   return (
-    <div className="absolute top-[calc(100%+6px)] left-0 w-full z-[300] bg-surface border border-borderClient rounded-2xl shadow-xl backdrop-blur-xl overflow-hidden animate-fadeIn">
+    <div className="absolute top-[calc(100%+6px)] left-0 w-full z-[300] bg-surface border border-borderClient rounded-2xl shadow-xl backdrop-blur-xl overflow-hidden animate-menuIn">
       <ul id={id} role="listbox" ref={listRef} className="max-h-60 overflow-y-auto p-1.5 scrollbar-thin">
         {options.length > 0 ? (
           options.map((opt, index) => {

@@ -171,6 +171,8 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.2;
   letter-spacing: -0.02em;
   margin-bottom: var(--ui-spacing-md);
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 p {
@@ -324,67 +326,17 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
 }
-/* =========================================================
-   MODAL ANIMATIONS
-   ========================================================= */
-@keyframes slide-up-sheet {
-  0% { transform: translateY(100%); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
-}
-@keyframes slide-down-sheet {
-  0% { transform: translateY(0); opacity: 1; }
-  100% { transform: translateY(100%); opacity: 0; }
-}
-@keyframes fade-out-custom {
-  0% { opacity: 1; }
-  100% { opacity: 0; }
-}
-.animate-slide-up-sheet {
-  animation: slide-up-sheet 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-.animate-slide-down-sheet {
-  animation: slide-down-sheet 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-.animate-fade-out-custom {
-  animation: fade-out-custom 0.4s ease-in-out forwards;
-}
-
-@keyframes widget-desktop-enter {
-  0% { transform: scale(0.9) translateY(20px); opacity: 0; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
-}
-@keyframes widget-desktop-exit {
-  0% { transform: scale(1) translateY(0); opacity: 1; }
-  100% { transform: scale(0.9) translateY(20px); opacity: 0; }
-}
-.animate-widget-desktop-enter {
-  animation: widget-desktop-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-.animate-widget-desktop-exit {
-  animation: widget-desktop-exit 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 @keyframes radar-sweep {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
-}
-@keyframes pulse-dot {
-  0%, 100% { opacity: 0.2; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.2); }
-}
-@keyframes radar-blip {
-  0% { opacity: 0; transform: scale(0); }
-  10% { opacity: 1; transform: scale(1.5); box-shadow: 0 0 10px var(--primary); }
-  30% { opacity: 0.6; transform: scale(1); }
-  70% { opacity: 0; transform: scale(0.8); }
-  100% { opacity: 0; transform: scale(0); }
 }
 .radar-scanner {
   position: fixed;
@@ -392,8 +344,8 @@ button {
   left: -50%;
   width: 200%;
   height: 200%;
-  background: conic-gradient(from 0deg, transparent 75%, rgba(16, 185, 129, 0.05) 85%, rgba(16, 185, 129, 0.25) 100%);
-  animation: radar-sweep 12s linear infinite;
+  background: conic-gradient(from 0deg, transparent 75%, rgba(16, 185, 129, 0.03) 85%, rgba(16, 185, 129, 0.16) 99%, transparent 100%);
+  animation: radar-sweep 12s linear infinite; /* DistrictMosaic рахує спалахи за цим часом */
   transform-origin: center;
   pointer-events: none;
   mask-image: radial-gradient(circle at center, black 0%, transparent 40%);
@@ -434,13 +386,35 @@ button {
   animation: ambient-pulse 12s ease-in-out infinite reverse;
 }
 
-@keyframes slideUpFade {
-  from { opacity: 0; transform: translateY(150px); }
-  to { opacity: 1; transform: translateY(0); }
+/* =========================================================
+   МОЗАЇКА РАЙОНІВ (shared/ui/DistrictMosaic)
+   ========================================================= */
+.mosaic-cell { fill: currentColor; }
+.mosaic-lit { fill: var(--mosaic-lit, var(--primary)); }
+
+/* Клітинка спалахує, коли до неї доходить промінь, і поволі гасне. */
+@keyframes mosaic-scan {
+  0% { opacity: 0.55; }
+  40%, 98% { opacity: 0; }
+  100% { opacity: 0.55; }
 }
-.animate-slide-up-fade {
-  animation: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
+.mosaic-scan {
+  opacity: 0;
+  animation: mosaic-scan 12s linear infinite;
+}
+
+/* =========================================================
+   ПОЯВА ПІД ЧАС ПРОКРУТКИ
+   Без підтримки в браузері блок просто видно одразу.
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: slideUp linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
 }
 
 }

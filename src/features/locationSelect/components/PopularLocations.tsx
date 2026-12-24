@@ -24,17 +24,17 @@ export const PopularLocations = ({
     : t('country.popular_subtitle');
 
   return (
-    <div className="w-full max-w-4xl mx-auto mt-12 sm:mt-16 animate-fadeIn">
+    <div className="w-full max-w-4xl mx-auto mt-10 sm:mt-12 animate-slideUp [animation-delay:160ms]">
       <div className="flex items-center justify-between mb-4 sm:mb-6 px-1">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 shrink-0 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-lg">
+          <div className="w-10 h-10 shrink-0 rounded-xl bg-accent/10 text-accent flex items-center justify-center text-lg">
             <FaFire />
           </div>
           <div className="flex flex-col justify-center">
-            <h2 className="text-xl sm:text-2xl font-bold text-textMain font-heading leading-tight">
+            <h2 className="text-xl sm:text-2xl font-bold text-textMain font-heading leading-tight m-0">
               {title}
             </h2>
-            <p className="text-sm text-textSecondary mt-0.5">
+            <p className="text-sm text-textSecondary mt-0.5 mb-0">
               {subtitle}
             </p>
           </div>

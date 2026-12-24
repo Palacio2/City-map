@@ -27,7 +27,7 @@ export default function TrackedDistrictCard({ item, onOpen, onDelete }: TrackedD
       
       <div className="flex flex-col gap-3 sm:gap-3 mb-2 sm:mb-4 bg-body dark:bg-transparent p-2.5 sm:p-0 rounded-lg border border-borderClient sm:border-transparent dark:border-white/10 sm:dark:border-transparent">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-2 text-[0.65rem] sm:text-sm text-textSecondary font-medium uppercase tracking-wide truncate">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-textSecondary font-medium truncate">
             <FaKey className="text-accent text-[0.65rem] sm:text-sm shrink-0" /> 
             <span className="truncate">{t('common.fields.average_rent_price')}</span>
           </div>
@@ -36,7 +36,7 @@ export default function TrackedDistrictCard({ item, onOpen, onDelete }: TrackedD
           </span>
         </div>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 sm:gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-2 text-[0.65rem] sm:text-sm text-textSecondary font-medium uppercase tracking-wide truncate">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-textSecondary font-medium truncate">
             <FaHome className="text-success text-[0.65rem] sm:text-sm shrink-0" /> 
             <span className="truncate">{t('common.fields.propertyPricePerSqm')}</span>
           </div>

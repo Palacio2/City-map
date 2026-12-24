@@ -31,7 +31,7 @@ export default function ComparisonTable({ districts, config }: ComparisonTablePr
             if (row.type === 'header') {
               return (
                 <tr key={rowKey} className="bg-body dark:bg-black/20 border-b border-borderClient dark:border-white/10">
-                  <td colSpan={districts.length + 1} className="p-3 md:p-4 text-left font-heading font-bold text-textMain text-[0.95rem] md:text-[1.05rem] uppercase tracking-wider sticky left-0 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.02)]">
+                  <td colSpan={districts.length + 1} className="p-3 md:p-4 text-left font-heading font-bold text-textMain text-[0.95rem] md:text-[1.05rem] sticky left-0 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.02)]">
                     {row.title}
                   </td>
                 </tr>

@@ -29,7 +29,7 @@ export default function InvestmentCalculator() {
       
       <div className="flex-1 flex flex-col gap-5">
         <div className="flex justify-between items-center pb-4 border-b border-borderClient dark:border-white/10">
-          <h3 className="font-heading text-lg text-textMain m-0 font-bold uppercase tracking-wide">
+          <h3 className="font-heading text-lg text-textMain m-0 font-bold">
             {t('stats.calculator.parameters')}
           </h3>
           <div className="flex items-center gap-3">
@@ -55,7 +55,7 @@ export default function InvestmentCalculator() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {inputFields.map(field => ({ ...field, error: errorOf(field.name) })).map((field) => (
             <div key={field.name} className="flex flex-col gap-1.5">
-              <label htmlFor={`${inputId}-${field.name}`} className="text-[0.65rem] sm:text-xs uppercase tracking-widest text-textSecondary font-semibold flex justify-between">
+              <label htmlFor={`${inputId}-${field.name}`} className="text-xs sm:text-xs text-textSecondary font-semibold flex justify-between">
                 <span>{field.label}</span>
                 <span className="text-accent/70">{field.suffix}</span>
               </label>

@@ -15,7 +15,7 @@ export const RecentLocations = ({
   return (
     <div className="w-full max-w-xl mx-auto mb-6 animate-fadeIn px-5 sm:px-0">
       <div className="flex items-center justify-between mb-2.5 px-1">
-        <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-textSecondary">
+        <div className="flex items-center gap-1.5 text-xs font-bold text-textSecondary">
           <FaHistory className="text-[11px] text-primary" />
           <span>{t('country.recent_title')}</span>
         </div>
@@ -28,7 +28,7 @@ export const RecentLocations = ({
         </button>
       </div>
 
-      <div className="flex overflow-x-auto sm:flex-wrap gap-2 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 scrollable-x">
+      <div className="flex overflow-x-auto sm:flex-wrap gap-2 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 [scrollbar-width:none]">
         {locations.map((loc) => (
           <div
             key={loc.id}
@@ -59,15 +59,6 @@ export const RecentLocations = ({
           </div>
         ))}
       </div>
-      <style>{`
-        .scrollable-x::-webkit-scrollbar {
-          display: none;
-        }
-        .scrollable-x {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
     </div>
   );
 };

@@ -4,6 +4,7 @@ import FiltersPanel from '@/features/filters/components/FiltersPanel';
 import SeoMeta from '@/shared/seo/SeoMeta';
 import DistrictDetailsModal from '@/features/districtDetails/components/DistrictDetailsModal';
 import { DistrictsMap } from '../components/DistrictsMap';
+import { DistrictsSkeleton } from '../components/DistrictsSkeleton';
 import { LoadError } from '@/shared/ui/LoadError';
 import { useDistrictMap } from '../hooks/useDistrictMap';
 
@@ -40,14 +41,10 @@ export default function DistrictMap() {
           onFiltersChange={handleFiltersChange}
           selectedFilters={selectedFilters}
           allowedCategories={allowedCategories}
+          resultCount={isLoading || error ? undefined : districtsToDisplay.length}
         />
         {isLoading ? (
-          <div className="flex-1 flex flex-col items-center justify-center min-h-[300px] md:min-h-[50dvh] bg-surface rounded-xl border border-borderClient shadow-glass animate-fadeIn">
-            <div className="w-12 h-12 rounded-full border-[3px] border-accent/15 border-t-accent animate-spin mb-6" />
-            <p className="text-textSecondary font-heading tracking-widest text-[0.95rem] m-0 font-medium uppercase">
-              {t('district.status.loading')}
-            </p>
-          </div>
+          <DistrictsSkeleton />
         ) : error ? (
           <LoadError onRetry={refetch} />
         ) : (

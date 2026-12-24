@@ -5,6 +5,48 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* Every animation of the site. Only names listed here become classes and work with sm: and other variants.
+   An entrance must not keep its transform afterwards: that would trap position: fixed children. */
+@theme {
+  --animate-fadeIn: fadeIn 0.35s ease-out backwards;
+  --animate-fadeInOverlay: fadeIn 0.3s ease-out backwards;
+  --animate-fadeOutOverlay: fadeOut 0.4s ease-in-out forwards;
+  --animate-fade-out-custom: fadeOut 0.4s ease-in-out forwards;
+  --animate-slideUp: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-slide-up-fade: slideUpFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-slideDown: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-menuIn: menuIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-popIn: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-scaleIn: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  --animate-slideLeft: slideLeft 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-slideRightOut: slideRightOut 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-slide-up-sheet: slideUpSheet 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-slide-down-sheet: slideDownSheet 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-slideUpMobile: slideUpSheet 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-slideDownMobile: slideDownSheet 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-slideUpModal: windowIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-slideDownModal: windowOut 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-widget-desktop-enter: windowIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  --animate-widget-desktop-exit: windowOut 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-slowZoom: slowZoom 45s infinite alternate ease-in-out;
+
+  @keyframes fadeIn { from { opacity: 0; } }
+  @keyframes fadeOut { to { opacity: 0; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes slideUpFade { from { opacity: 0; transform: translateY(56px); } }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.94); } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(0.6); } }
+  @keyframes slideLeft { from { transform: translateX(100%); } }
+  @keyframes slideRightOut { to { transform: translateX(100%); } }
+  @keyframes slideUpSheet { from { transform: translateY(100%); } }
+  @keyframes slideDownSheet { to { transform: translateY(100%); } }
+  @keyframes windowIn { from { opacity: 0; transform: translateY(20px) scale(0.96); } }
+  @keyframes windowOut { to { opacity: 0; transform: translateY(16px) scale(0.98); } }
+  @keyframes slowZoom { to { transform: scale(1.15); } }
+}
+
 /* Preserve the previous border and placeholder defaults. */
 @layer base {
   *, ::before, ::after, ::backdrop, ::file-selector-button {
@@ -77,19 +119,37 @@
 
   /* 3. Кнопки */
   .ui-button-primary {
-    @apply inline-flex items-center justify-center gap-2 px-8 py-4 
-           font-semibold tracking-wide rounded-xl transition-all duration-300;
-    background-color: var(--text-main);
-    color: var(--bg-surface);
+    @apply inline-flex items-center justify-center text-center gap-2 px-8 py-4 
+           font-semibold rounded-xl transition-all duration-300;
+    background-color: var(--accent-color);
+    color: var(--on-accent);
   }
   
   .ui-button-primary:hover:not(:disabled) {
-    background-color: var(--accent-color);
-    color: #ffffff;
+    background-color: var(--accent-hover);
+    color: var(--on-accent);
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(197, 164, 126, 0.3);
+    box-shadow: 0 10px 20px -10px var(--accent-color);
   }
 
+  .ui-button-primary:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .ui-button-outline {
+    @apply inline-flex items-center justify-center text-center gap-2 px-8 py-4
+           font-semibold rounded-xl transition-all duration-300 cursor-pointer;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+  }
+
+  .ui-button-outline:hover:not(:disabled) {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+
+  .ui-button-outline:disabled,
   .ui-button-primary:disabled {
     opacity: 0.7;
     cursor: not-allowed;
@@ -119,6 +179,6 @@
     outline: none;
     border-color: var(--accent-color);
     background-color: var(--bg-surface);
-    box-shadow: 0 0 0 4px rgba(197, 164, 126, 0.15);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
   }
 }

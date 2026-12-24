@@ -2,7 +2,6 @@ import { Suspense, lazy, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import SeoMeta from '@/shared/seo/SeoMeta';
-import { MODAL_ANIMATIONS_CSS } from '../config/modalStyles';
 import { PDF_CONTAINER_ID, useDistrictDetailsModal } from '../hooks/useDistrictDetailsModal';
 import type { DistrictDetailsModalProps } from '../types';
 import { DistrictComments } from '@/features/comments/components/DistrictComments';
@@ -61,7 +60,6 @@ export default function DistrictDetailsModal({
   const modalContent = (
     <>
       <SeoMeta title={districtTitle} description={districtDesc} />
-      <style>{MODAL_ANIMATIONS_CSS}</style>
       <div className={`fixed inset-0 bg-black/60 dark:bg-black/85 backdrop-blur-[var(--glass-blur)] z-[2000] flex items-end sm:items-center justify-center p-0 sm:p-6 md:p-8 ${isAnimatingOut ? 'animate-fadeOutOverlay' : 'animate-fadeInOverlay'}`}>
         <button
           type="button"

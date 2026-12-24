@@ -52,7 +52,7 @@ export default function HeaderActions({
           <FaGlobe className="text-lg" />
         </button>
         {showLanguageDropdown && (
-          <div className={`absolute bg-surface border border-borderClient rounded-xl p-2 flex flex-col animate-fadeIn ${style.menu}`}>
+          <div className={`absolute bg-surface border border-borderClient rounded-xl p-2 flex flex-col animate-menuIn ${style.menu}`}>
             {LANGUAGES.map(lang => (
               <button key={lang} type="button" lang={lang} onClick={() => changeLanguage(lang)} className={`px-4 font-medium bg-transparent border-none text-textMain rounded-lg hover:bg-accent/10 hover:text-accent transition-colors cursor-pointer ${style.menuItem}`}>
                 {t(`header.lang_${lang}`)}

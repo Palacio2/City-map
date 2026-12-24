@@ -11,7 +11,7 @@ interface CtaSectionProps {
 export function CtaSection({ cta }: CtaSectionProps) {
   const { t } = useTranslation('db');
   return (
-    <section className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-surface border border-borderClient p-8 sm:p-12 md:p-16 text-center shadow-card hover:shadow-hover transition-all mt-16 sm:mt-24 group">
+    <section className="reveal relative overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-surface border border-borderClient p-8 sm:p-12 md:p-16 text-center shadow-card hover:shadow-hover transition-all mt-16 sm:mt-24 group">
       <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent opacity-50 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
       <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
         <h2 className="ui-heading-1 !text-3xl sm:!text-4xl md:!text-5xl !mb-4">

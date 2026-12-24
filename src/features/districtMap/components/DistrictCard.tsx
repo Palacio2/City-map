@@ -2,9 +2,10 @@ import { useState, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DistrictCardProps } from '../types';
 import { getAverageRating, getCardStats, getRatingTextClass } from '@/shared/utils/districtRatings';
-import { CategoryIcon } from './CategoryIcon';
+import { CategoryIcon } from '@/shared/ui/CategoryIcon';
+import { DistrictMosaic } from '@/shared/ui/DistrictMosaic';
 
-export const DistrictCard = memo(({ district, onClick, isPriority = false }: DistrictCardProps) => {
+export const DistrictCard = memo(({ district, onClick, isPriority = false, order = 0 }: DistrictCardProps) => {
   const { t } = useTranslation('db');
   const [imgError, setImgError] = useState(false);
 
@@ -24,7 +25,8 @@ export const DistrictCard = memo(({ district, onClick, isPriority = false }: Dis
 
   return (
     <article
-      className="group relative flex flex-col justify-between bg-surface dark:bg-[#141b26] border border-borderClient dark:border-white/10 rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer shadow-xs hover:shadow-hover hover:border-primary dark:hover:border-primary transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-primary"
+      style={{ animationDelay: `${order * 40}ms` }}
+      className="group animate-slideUp relative flex flex-col justify-between bg-surface dark:bg-[#141b26] border border-borderClient dark:border-white/10 rounded-xl sm:rounded-2xl overflow-hidden cursor-pointer shadow-xs hover:shadow-hover hover:-translate-y-0.5 hover:border-primary dark:hover:border-primary transition-all duration-300 focus:outline-hidden focus:ring-2 focus:ring-primary"
       onClick={() => onClick(district)}
       tabIndex={0}
       role="button"
@@ -42,7 +44,7 @@ export const DistrictCard = memo(({ district, onClick, isPriority = false }: Dis
           <img
             src={district.photo_url}
             alt={district.name}
-            className="block w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110 origin-center"
+            className="block w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 origin-center"
             loading={isPriority ? 'eager' : 'lazy'}
             // @ts-expect-error React 18.2 requires lowercase fetchpriority for DOM node
             fetchpriority={isPriority ? 'high' : 'auto'}
@@ -51,9 +53,7 @@ export const DistrictCard = memo(({ district, onClick, isPriority = false }: Dis
             onError={() => setImgError(true)}
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-2xl sm:text-3xl bg-hover text-textSecondary select-none">
-            🏙️
-          </div>
+          <DistrictMosaic seed={district.name} className="block w-full h-full text-white/10" />
         )}
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/20" />
@@ -61,7 +61,7 @@ export const DistrictCard = memo(({ district, onClick, isPriority = false }: Dis
         {/* Бейдж рейтингу на фото */}
         {avgScore && (
           <div className="absolute top-2 right-2 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg backdrop-blur-md bg-black/60 border border-white/20 text-white font-bold text-[10px] sm:text-xs flex items-center gap-1 shadow-md">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#22d3ee]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             <span className="tracking-tight">{avgScore}</span>
           </div>
         )}
@@ -84,7 +84,7 @@ export const DistrictCard = memo(({ district, onClick, isPriority = false }: Dis
             </div>
           ) : (
             <>
-              <span className="text-[10px] uppercase tracking-wider text-textMuted font-bold mb-1">
+              <span className="text-xs text-textMuted font-bold mb-1">
                 {t('district.card.top_features', 'Топ переваги')}
               </span>
               {topStats.map((stat) => (

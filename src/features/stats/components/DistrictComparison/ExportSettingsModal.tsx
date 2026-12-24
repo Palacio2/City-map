@@ -34,7 +34,7 @@ export default function ExportSettingsModal({ isOpen, onClose, onConfirm }: Expo
         ) : (
           <form onSubmit={handleSubmit} className="p-6 overflow-y-auto custom-scrollbar flex flex-col gap-5">
             <div className="bg-surface border border-borderClient rounded-xl p-5 flex flex-col gap-4">
-              <h4 className="text-[0.8rem] font-bold uppercase tracking-widest text-textSecondary m-0 border-b border-borderClient pb-2">{t('stats.export.branding')}</h4>
+              <h4 className="text-[0.8rem] font-bold text-textSecondary m-0 border-b border-borderClient pb-2">{t('stats.export.branding')}</h4>
               
               <div className="flex flex-col sm:flex-row gap-5 items-start">
                 <div className="flex flex-col gap-2 w-full sm:w-[120px] shrink-0">
@@ -45,7 +45,7 @@ export default function ExportSettingsModal({ isOpen, onClose, onConfirm }: Expo
                     ) : (
                       <div className="text-textSecondary flex flex-col items-center gap-2">
                         <FaCloudUploadAlt className="text-2xl opacity-50 group-hover:text-accent group-hover:opacity-100 transition-colors" />
-                        <span className="text-xs uppercase tracking-wider font-semibold">{t('stats.actions.upload')}</span>
+                        <span className="text-xs font-semibold">{t('stats.actions.upload')}</span>
                       </div>
                     )}
                     <input type="file" aria-label={t('stats.export.logo')} accept="image/*" onChange={handleLogoUpload} className="absolute inset-0 opacity-0 cursor-pointer" />

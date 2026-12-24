@@ -15,15 +15,15 @@ export default function EarlyAccess() {
   const { isAuthenticated } = useAuth();
 
   return (
-    <div className="min-h-screen bg-body text-textMain py-16 sm:py-24 px-4 sm:px-6 flex flex-col items-center gap-10">
+    <div className="text-textMain py-4 sm:py-12 sm:px-6 flex flex-col items-center gap-10">
       <SeoMeta title={t('early_access.seo_title')} description={t('early_access.subtitle')} />
 
-      <div className="text-center max-w-3xl">
+      <div className="text-center max-w-3xl animate-slide-up-fade">
         <h1 className="ui-heading-1 mb-4">{t('early_access.title')}</h1>
         <p className="ui-text-muted">{t('early_access.subtitle')}</p>
       </div>
 
-      <section className="ui-glass-panel w-full max-w-2xl p-6 sm:p-10">
+      <section className="ui-glass-panel w-full max-w-2xl p-6 sm:p-10 animate-slide-up-fade [animation-delay:100ms]">
         <h2 className="ui-heading-2 flex items-center justify-center gap-3"><FaGift className="text-accent" /> {t('early_access.included')}</h2>
         <ul className="grid sm:grid-cols-2 gap-4 list-none p-0 m-0">
           {OPEN_FEATURES.map(feature => (
@@ -39,7 +39,7 @@ export default function EarlyAccess() {
       </section>
 
       {EMAIL_SIGNUP_ENABLED && (
-        <section className="ui-glass-panel w-full max-w-2xl p-6 sm:p-10"><EarlyAccessForm /></section>
+        <section className="ui-glass-panel w-full max-w-2xl p-6 sm:p-10 animate-slide-up-fade [animation-delay:200ms]"><EarlyAccessForm /></section>
       )}
     </div>
   );

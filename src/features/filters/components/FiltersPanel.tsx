@@ -28,7 +28,7 @@ const FiltersPanel = memo((props: FiltersPanelProps) => {
   return (
     <>
       {/* Mobile Filter Toggle Button */}
-      <div className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[1040]">
+      <div className="lg:hidden fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[1040]">
         <button
           type="button"
           aria-expanded={isMobileOpen}
@@ -38,7 +38,7 @@ const FiltersPanel = memo((props: FiltersPanelProps) => {
           <FaFilter />
           <span>{t('filter.panel.title')}</span>
           {activeCount > 0 && (
-            <span className="bg-accent text-onAccent text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+            <span className="bg-onAccent text-accent text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
               {activeCount}
             </span>
           )}
@@ -46,20 +46,18 @@ const FiltersPanel = memo((props: FiltersPanelProps) => {
       </div>
 
       {/* Mobile Overlay */}
-      {isMobileOpen && (
-        <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-[1050] lg:hidden animate-fadeIn"
-          onClick={() => setIsMobileOpen(false)}
-        />
-      )}
+      <div
+        className={`fixed inset-0 bg-black/60 backdrop-blur-xs z-[1050] lg:hidden transition-[opacity,visibility] duration-300 ${isMobileOpen ? 'opacity-100' : 'opacity-0 invisible'}`}
+        onClick={() => setIsMobileOpen(false)}
+      />
 
       {/* Main Panel */}
       <aside ref={panelRef} role={isMobileOpen ? 'dialog' : undefined} aria-modal={isMobileOpen || undefined} aria-label={t('filter.panel.title')} className={`
         ui-glass-panel flex flex-col overflow-hidden
-        transition-[transform,visibility] duration-300 ease-in-out
+        transition-[transform,visibility] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]
 
         /* Mobile: Bottom Sheet */
-        fixed bottom-0 left-0 right-0 z-[1060] rounded-t-3xl rounded-b-none border-b-0 h-[85vh]
+        fixed bottom-0 left-0 right-0 z-[1060] rounded-t-3xl rounded-b-none border-b-0 h-[85dvh]
         ${isMobileOpen ? 'translate-y-0' : 'translate-y-full invisible'}
 
         /* Desktop: Sticky Sidebar */
@@ -69,11 +67,11 @@ const FiltersPanel = memo((props: FiltersPanelProps) => {
         <div className="w-full p-5 flex justify-between items-center bg-surface border-b border-borderClient/30 shrink-0 z-10 sticky top-0 shadow-xs">
           <div className="flex items-center gap-3">
             <FaFilter className="text-accent" />
-            <h2 className="m-0 text-lg uppercase tracking-widest font-bold font-heading">{t('filter.panel.title')}</h2>
+            <h2 className="m-0 text-lg font-bold font-heading">{t('filter.panel.title')}</h2>
           </div>
           <button
             type="button"
-            className="lg:hidden bg-body rounded-full w-8 h-8 flex items-center justify-center border border-borderClient text-textSecondary"
+            className="lg:hidden bg-body rounded-full w-10 h-10 flex items-center justify-center border border-borderClient text-textSecondary"
             onClick={() => setIsMobileOpen(false)}
             aria-label={t('district.actions.close')}
           >
@@ -106,19 +104,25 @@ const FiltersPanel = memo((props: FiltersPanelProps) => {
           {isLimitReached && t('filter.panel.limit_reached', { count: FREE_LIMITS.filters })}
         </div>
 
-        <div className="shrink-0 p-4 border-t border-borderClient bg-surface flex gap-3 z-10 shadow-[0_-4px_15px_-5px_rgba(0,0,0,0.05)]">
+        <div className="shrink-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-borderClient bg-surface flex gap-3 z-10 shadow-[0_-4px_15px_-5px_rgba(0,0,0,0.05)]">
           <button
             type="button"
-            className="flex items-center justify-center w-full h-[52px] shrink-0 gap-2 text-onAccent bg-danger hover:brightness-110 rounded-xl transition-all shadow-md cursor-pointer"
+            className="flex-1 flex items-center justify-center h-12 gap-2 bg-transparent border border-borderClient text-textSecondary hover:not-disabled:border-danger hover:not-disabled:text-danger rounded-xl transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default"
             onClick={clearFilters}
+            disabled={activeCount === 0}
             title={t('filter.panel.clear')}
             aria-label={t('filter.panel.clear')}
           >
-            <FaTrash className="text-lg" />
-            <span className="inline-block whitespace-nowrap text-[0.85rem] font-bold uppercase tracking-widest font-body">
+            <FaTrash className="text-sm" />
+            <span className="inline-block whitespace-nowrap text-sm font-semibold">
               {t('filter.panel.clear')}
             </span>
           </button>
+          {props.resultCount !== undefined && (
+            <button type="button" className="ui-button-primary lg:hidden flex-1 h-12 !px-4 !py-0 text-sm" onClick={() => setIsMobileOpen(false)}>
+              {t('filter.panel.show_results', { count: props.resultCount })}
+            </button>
+          )}
         </div>
       </aside>
     </>

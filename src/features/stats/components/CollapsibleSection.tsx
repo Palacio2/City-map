@@ -14,7 +14,7 @@ const CollapsibleSection = React.memo(({ id, title, icon: Icon, children, isOpen
         onClick={() => onToggle(id)}
         aria-expanded={isOpen}
       >
-        <div className={`flex items-center gap-3 md:gap-4 text-base md:text-[1.1rem] font-semibold font-heading uppercase tracking-wide transition-colors ${isOpen ? 'text-accent' : 'text-textMain'}`}>
+        <div className={`flex items-center gap-3 md:gap-4 text-base md:text-[1.1rem] font-semibold transition-colors ${isOpen ? 'text-accent' : 'text-textMain'}`}>
           {Icon && <Icon className={`text-xl transition-transform duration-300 ${isOpen ? 'text-accent scale-110' : 'text-accent'}`} />}
           <span>{title}</span>
         </div>

@@ -56,7 +56,7 @@ export default function ProfilePage() {
   const showBilling = PAYMENTS_ENABLED || Boolean(subscription.paidSubscriptions?.length);
 
   return (
-    <div className="bg-body py-6 sm:py-8 px-4 md:px-8 animate-fadeIn pb-24 relative min-h-[100dvh] overflow-hidden">
+    <div className="bg-body sm:py-6 sm:px-4 md:px-8 pb-16 relative min-h-[100dvh] overflow-hidden">
       <SeoMeta title={t('profile.title')} description={t('profile.title')} />
       
       <ProfileBackground />
@@ -66,7 +66,7 @@ export default function ProfilePage() {
           <ProfileHeader profile={profile} />
         </div>
         
-        <div className="animate-slide-up-fade">
+        <div className="animate-slide-up-fade [animation-delay:100ms]">
           <QuickActions 
             onEditClick={() => openModal('edit')} 
             onChangePasswordClick={() => openModal('password')}
@@ -75,7 +75,7 @@ export default function ProfilePage() {
         </div>
         
         {showBilling && (
-          <div className="animate-slide-up-fade mt-2">
+          <div className="animate-slide-up-fade [animation-delay:200ms] mt-2">
             <SubscriptionCard
               subscription={subscription}
               onManage={manageSubscription}

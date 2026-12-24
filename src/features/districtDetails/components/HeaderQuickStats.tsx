@@ -33,7 +33,7 @@ export const HeaderQuickStats = ({ general, country }: HeaderQuickStatsProps) =>
               {icon}
             </div>
             <div className="flex flex-col overflow-hidden">
-              <span className="text-[0.65rem] md:text-[0.7rem] uppercase text-white/70 tracking-widest whitespace-nowrap overflow-hidden text-ellipsis mb-0.5">
+              <span className="text-xs md:text-[0.7rem] text-white/70 whitespace-nowrap overflow-hidden text-ellipsis mb-0.5">
                 {t(label)}
               </span>
               <span className="font-body text-[0.85rem] md:text-[0.95rem] font-semibold text-white whitespace-nowrap">

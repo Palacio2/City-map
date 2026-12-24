@@ -6,6 +6,7 @@ import { FaTimes, FaPaperPlane, FaCog, FaTrashAlt } from 'react-icons/fa';
 import { AI_LIMITS } from '@shared/aiContract';
 import { useAiChat } from '../hooks/useAiChat';
 import { useDialog } from '@/shared/hooks/useDialog';
+import { useExitTransition } from '@/shared/hooks/useExitTransition';
 import ChatMessages from './ChatMessages';
 import type { AiSidebarProps } from '../types';
 
@@ -14,6 +15,7 @@ export default function AiSidebar({ isOpen, preferences, onClose, onOpenSettings
   const { messages, isTyping, error, sendMessage, clearChat, messagesEndRef } = useAiChat(preferences);
   const [input, setInput] = useState('');
 
+  const { isVisible, isClosing } = useExitTransition(isOpen);
   const dialogRef = useDialog<HTMLElement>(isOpen, onClose);
 
   useEffect(() => {
@@ -35,10 +37,10 @@ export default function AiSidebar({ isOpen, preferences, onClose, onOpenSettings
     onOpenSettings();
   };
 
-  if (!isOpen) return null;
+  if (!isVisible) return null;
 
   const sidebarContent = (
-    <div className="fixed inset-0 z-[3000] flex justify-end bg-black/40 backdrop-blur-xs animate-fadeIn">
+    <div className={`fixed inset-0 z-[3000] flex justify-end bg-black/40 backdrop-blur-xs ${isClosing ? 'animate-fadeOutOverlay' : 'animate-fadeInOverlay'}`}>
       <button
         type="button"
         className="absolute inset-0 w-full h-full bg-transparent border-none cursor-default"
@@ -46,7 +48,7 @@ export default function AiSidebar({ isOpen, preferences, onClose, onOpenSettings
         aria-label={t('ia.assistant.sidebar.tooltip_close')}
         tabIndex={-1}
       />
-      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="ai-chat-title" className="relative w-full max-w-[400px] h-full bg-surface border-l border-borderClient flex flex-col shadow-2xl animate-slideLeft">
+      <aside ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="ai-chat-title" className={`relative w-full max-w-[400px] h-full bg-surface border-l border-borderClient flex flex-col shadow-2xl ${isClosing ? 'animate-slideRightOut' : 'animate-slideLeft'}`}>
         <header className="flex items-center justify-between p-4 border-b border-borderClient bg-body/50">
           <h2 id="ai-chat-title" className="font-heading font-bold text-lg text-textMain flex items-center gap-2">
             <span className="text-accent">AI</span> {t('ia.assistant.sidebar.title')}

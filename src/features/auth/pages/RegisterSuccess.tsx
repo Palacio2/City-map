@@ -13,11 +13,7 @@ export default function RegisterSuccess() {
 
   return (
     <>
-      <style>{`
-        @keyframes scaleIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-        .animate-scaleIn { animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-      `}</style>
-      <div className="flex justify-center items-center min-h-[100dvh] bg-body p-4 sm:p-5">
+      <div className="flex justify-center items-center min-h-[calc(100dvh-var(--header-height)-5rem)] sm:p-5">
         <div className="bg-surface rounded-3xl p-8 px-6 sm:p-12 w-full max-w-[500px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-borderClient text-center animate-slideUp flex flex-col">
           <div className="flex flex-col items-center gap-5">
             <FaCheckCircle className="w-[80px] h-[80px] text-[var(--success-color,#10b981)] animate-scaleIn mb-2" />
@@ -40,7 +36,7 @@ export default function RegisterSuccess() {
             <div className="flex flex-col items-center gap-4 mt-6 w-full">
               <Link 
                 to={ROUTES.login} 
-                className="inline-flex items-center justify-center py-4 px-8 bg-textMain text-surface rounded-2xl font-bold text-[14px] transition-all cursor-pointer w-full font-heading uppercase tracking-widest no-underline shadow-md hover:bg-accent hover:text-onAccent hover:-translate-y-0.5 hover:shadow-lg"
+                className="inline-flex items-center justify-center py-4 px-8 bg-accent text-onAccent rounded-2xl font-bold text-[14px] transition-all cursor-pointer w-full font-heading no-underline shadow-md hover:bg-accent-hover hover:text-onAccent hover:-translate-y-0.5 hover:shadow-lg"
               >
                 {t('auth.register_success.goto_login')}
               </Link>
@@ -49,7 +45,7 @@ export default function RegisterSuccess() {
                   type="button"
                   onClick={resend} 
                   disabled={isPending} 
-                  className="inline-flex items-center justify-center gap-2 py-4 px-6 bg-transparent text-textSecondary border-2 border-borderClient rounded-2xl font-bold text-[14px] cursor-pointer transition-all no-underline w-full hover:not-disabled:border-textMain hover:not-disabled:text-textMain hover:not-disabled:bg-body disabled:opacity-60 disabled:cursor-not-allowed uppercase font-heading tracking-wider"
+                  className="inline-flex items-center justify-center gap-2 py-4 px-6 bg-transparent text-textSecondary border-2 border-borderClient rounded-2xl font-bold text-[14px] cursor-pointer transition-all no-underline w-full hover:not-disabled:border-textMain hover:not-disabled:text-textMain hover:not-disabled:bg-body disabled:opacity-60 disabled:cursor-not-allowed font-heading"
                 >
                   {isPending 
                     ? <><span className="w-5 h-5 border-2 border-transparent border-t-current rounded-full animate-spin" /> {t('auth.forgot_password.sending')}</> 

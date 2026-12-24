@@ -29,7 +29,8 @@ export default function MainLayout() {
   useTimeTracker();
   
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // A new page starts at its top; gliding there would show the old position first.
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
 
   const onAccept = async () => {

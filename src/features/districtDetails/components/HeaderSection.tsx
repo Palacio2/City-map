@@ -6,10 +6,11 @@ import { useFormat } from '@/shared/hooks/useFormat';
 import type { HeaderSectionProps } from '../types';
 import { CloseButton } from './CloseButton';
 import { CommentButton } from './CommentButton';
+import { DistrictMosaic } from '@/shared/ui/DistrictMosaic';
 import { FavoriteButton } from './FavoriteButton';
 import { HeaderQuickStats } from './HeaderQuickStats';
 
-const ACTION_BUTTON_CLASSES = 'bg-black/30 backdrop-blur-[var(--glass-blur)] border border-white/20 w-8 h-8 md:w-[44px] md:h-[44px] rounded-full flex items-center justify-center text-white cursor-pointer transition-all duration-300 ease-out shrink-0 p-0 shadow-xs hover:bg-black/50 hover:border-accent hover:text-accent hover:-translate-y-0.5 hover:shadow-md [&>svg]:w-4 [&>svg]:h-4 md:[&>svg]:w-5 md:[&>svg]:h-5 [&>svg]:drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]';
+const ACTION_BUTTON_CLASSES = 'bg-black/30 backdrop-blur-[var(--glass-blur)] border border-white/20 w-10 h-10 md:w-[44px] md:h-[44px] rounded-full flex items-center justify-center text-white cursor-pointer transition-all duration-300 ease-out shrink-0 p-0 shadow-xs hover:bg-black/50 hover:border-accent hover:text-accent hover:-translate-y-0.5 hover:shadow-md [&>svg]:w-4 [&>svg]:h-4 md:[&>svg]:w-5 md:[&>svg]:h-5 [&>svg]:drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]';
 
 export const HeaderSection = ({
   district,
@@ -39,7 +40,8 @@ export const HeaderSection = ({
 
   return (
     <>
-      <div className="relative h-[180px] sm:h-[260px] md:h-[420px] bg-black shrink-0 overflow-hidden flex flex-col rounded-t-3xl md:rounded-t-[var(--ui-radius-lg)]">
+      <div className={`relative ${photo_url ? 'h-[200px] sm:h-[260px] md:h-[min(380px,42dvh)]' : 'h-[160px] md:h-[240px]'} bg-[#0d1420] shrink-0 overflow-hidden flex flex-col rounded-t-3xl md:rounded-t-[var(--ui-radius-lg)]`}>
+         {!photo_url && <DistrictMosaic seed={name} className="absolute inset-0 w-full h-full text-white/[0.07]" />}
          {photo_url && (
            <div className="absolute inset-0 z-0">
               <img src={photo_url} alt={name || ''} className="w-full h-full object-cover animate-slowZoom" />
@@ -101,10 +103,6 @@ export const HeaderSection = ({
           </div>
         </div>
       </div>
-      <style>{`
-        @keyframes slowZoom { from { transform: scale(1); } to { transform: scale(1.15); } }
-        .animate-slowZoom { animation: slowZoom 45s infinite alternate ease-in-out; }
-      `}</style>
     </>
   );
 };

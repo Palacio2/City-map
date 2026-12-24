@@ -6,13 +6,13 @@ import type { LocationCardProps } from '../types';
 const getIcon = (type?: string): ReactNode => {
   switch (type) {
     case 'capital':
-      return <FaLandmark className="text-base text-amber-500" />;
+      return <FaLandmark className="text-base text-primary" />;
     case 'tech':
-      return <FaLaptopCode className="text-base text-blue-500" />;
+      return <FaLaptopCode className="text-base text-primary" />;
     case 'culture':
-      return <FaPalette className="text-base text-purple-500" />;
+      return <FaPalette className="text-base text-primary" />;
     case 'sea':
-      return <FaWater className="text-base text-cyan-500" />;
+      return <FaWater className="text-base text-primary" />;
     case 'hub':
     default:
       return <FaCity className="text-base text-primary" />;

@@ -13,7 +13,7 @@ export function ContactInfo() {
           <FaEnvelope className="text-xl" />
         </div>
         <div className="flex flex-col pt-1">
-          <span className="text-xs font-bold uppercase tracking-widest text-textSecondary mb-1">Email</span>
+          <span className="text-xs font-bold text-textSecondary mb-1">Email</span>
           <span className="text-lg sm:text-xl font-bold text-textMain group-hover:text-accent transition-colors">{email}</span>
         </div>
       </a>
@@ -23,7 +23,7 @@ export function ContactInfo() {
           <FaPhone className="text-xl" />
         </div>
         <div className="flex flex-col pt-1">
-          <span className="text-xs font-bold uppercase tracking-widest text-textSecondary mb-1">{t('profile.labels.phone')}</span>
+          <span className="text-xs font-bold text-textSecondary mb-1">{t('profile.labels.phone')}</span>
           <span className="text-lg sm:text-xl font-bold text-textMain group-hover:text-accent transition-colors">{phone}</span>
         </div>
       </a>

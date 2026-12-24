@@ -45,7 +45,7 @@ export default function RodoModal({ onAccept, onDecline }: RodoModalProps) {
         <div className="flex flex-col sm:flex-row gap-3 md:gap-4 w-full mt-auto">
           <button
             type="button"
-            className="flex-1 py-3.5 md:py-4 px-6 bg-transparent border-2 border-borderClient text-textSecondary rounded-xl md:rounded-2xl font-bold uppercase tracking-widest text-xs transition-all hover:border-textMain hover:text-textMain flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-1 py-3.5 md:py-4 px-6 bg-transparent border-2 border-borderClient text-textSecondary rounded-xl md:rounded-2xl font-bold text-xs transition-all hover:border-textMain hover:text-textMain flex items-center justify-center gap-2 cursor-pointer"
             onClick={onDecline}
             disabled={isProcessing}
           >
@@ -53,7 +53,7 @@ export default function RodoModal({ onAccept, onDecline }: RodoModalProps) {
           </button>
           <button
             type="button"
-            className="flex-1 py-3.5 md:py-4 px-6 bg-accent text-onAccent border-none rounded-xl md:rounded-2xl font-bold uppercase tracking-widest text-xs transition-all hover:bg-accent-hover hover:-translate-y-1 shadow-md hover:shadow-lg flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none cursor-pointer"
+            className="flex-1 py-3.5 md:py-4 px-6 bg-accent text-onAccent border-none rounded-xl md:rounded-2xl font-bold text-xs transition-all hover:bg-accent-hover hover:-translate-y-1 shadow-md hover:shadow-lg flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:transform-none cursor-pointer"
             onClick={handleAccept}
             disabled={isProcessing}
           >

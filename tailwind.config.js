@@ -37,6 +37,10 @@ export default {
           subtle: 'rgba(245, 158, 11, 0.08)',
         },
       },
+      fontFamily: {
+        sans: 'var(--font-body)',
+        body: 'var(--font-body)',
+      },
       borderRadius: {
         xl: '12px',
         '2xl': '16px',
@@ -44,6 +48,9 @@ export default {
       boxShadow: {
         subtle: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
         card: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1)',
+        glass: 'var(--ui-shadow-glass)',
+        hover: 'var(--ui-shadow-hover)',
+        modal: 'var(--ui-shadow-modal)',
         dropdown: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)',
       },
     },

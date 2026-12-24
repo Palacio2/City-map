@@ -1,6 +1,4 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaQuestionCircle } from 'react-icons/fa';
 import SeoMeta from '@/shared/seo/SeoMeta';
 import { FaqCategoryNav } from './components/FaqCategoryNav';
 import { FaqContactCta } from './components/FaqContactCta';
@@ -11,12 +9,8 @@ export default function FaqPage() {
   const { t } = useTranslation('db');
   const { categories, activeCategory, openIndex, questions, selectCategory, toggleQuestion } = useFaq();
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
   return (
-    <div className="min-h-screen pt-20 sm:pt-32 pb-12 sm:pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-body">
+    <div className="pt-2 sm:pt-12 pb-6 sm:pb-16 sm:px-6 lg:px-8 relative overflow-hidden bg-body">
       <SeoMeta
         title={t('faq.seo.title')}
         description={t('faq.seo.desc')}
@@ -26,12 +20,8 @@ export default function FaqPage() {
       <div className="absolute bottom-[10%] right-[-5%] w-[600px] h-[600px] bg-textMain/5 blur-[150px] rounded-full pointer-events-none -z-10 hidden sm:block" />
 
       <div className="max-w-7xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-16 animate-slide-up-fade">
-          <div className="inline-flex items-center justify-center w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-surface border border-borderClient shadow-xs text-accent mb-4 sm:mb-8 relative group">
-            <div className="absolute inset-0 bg-accent rounded-full blur-xl opacity-20 group-hover:opacity-40 transition-opacity duration-500 hidden sm:block" />
-            <FaQuestionCircle className="text-xl sm:text-4xl relative z-10" />
-          </div>
-          <h1 className="font-heading font-bold text-[1.5rem] sm:text-[2.5rem] leading-tight mb-2 sm:mb-6 text-transparent bg-clip-text bg-gradient-to-br from-textMain to-textSecondary">
+        <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-12 animate-slide-up-fade">
+          <h1 className="font-heading font-bold text-3xl sm:text-5xl leading-tight mb-2 sm:mb-4 text-textMain">
             {t('faq.title')}
           </h1>
           <p className="text-textSecondary text-[0.9rem] sm:text-xl leading-relaxed px-4">

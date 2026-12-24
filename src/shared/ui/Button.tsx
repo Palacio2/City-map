@@ -17,7 +17,7 @@ export const Button: React.FC<ButtonProps> = ({
   type = 'button',
   disabled = false
 }) => {
-  const baseClasses = "font-heading font-bold uppercase tracking-widest cursor-pointer transition-all w-full border-none rounded-lg disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseClasses = "font-heading font-bold cursor-pointer transition-all w-full border-none rounded-lg disabled:opacity-50 disabled:cursor-not-allowed";
   
   const variants = {
     primary: "bg-surface text-accent py-3 px-6 text-[0.8rem] shadow-md hover:-translate-y-0.5 hover:bg-body hover:shadow-lg",

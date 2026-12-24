@@ -11,16 +11,16 @@ export const QuickActions = ({ onEditClick, onChangePasswordClick, onBillingClic
 
   return (
     <div className="flex flex-col gap-3">
-      <QuickAction icon={FaUserEdit} iconClass="bg-blue-500/10 text-blue-500" label={t('profile.actions.edit')} onClick={onEditClick} />
-      <QuickAction icon={FaLock} iconClass="bg-orange-500/10 text-orange-500" label={t('profile.actions.change_password')} onClick={onChangePasswordClick} />
+      <QuickAction icon={FaUserEdit} label={t('profile.actions.edit')} onClick={onEditClick} />
+      <QuickAction icon={FaLock} label={t('profile.actions.change_password')} onClick={onChangePasswordClick} />
       {onBillingClick && (
-        <QuickAction icon={FaCreditCard} iconClass="bg-emerald-500/10 text-emerald-500" label={t('profile.quick_actions.billing_title')} onClick={onBillingClick} />
+        <QuickAction icon={FaCreditCard} label={t('profile.quick_actions.billing_title')} onClick={onBillingClick} />
       )}
       {isPremium && (
-        <QuickAction icon={FaChartBar} iconClass="bg-purple-500/10 text-purple-500" label={t('profile.quick_actions.stats_title')} to={ROUTES.stats} />
+        <QuickAction icon={FaChartBar} label={t('profile.quick_actions.stats_title')} to={ROUTES.stats} />
       )}
       {isRealtor && (
-        <QuickAction icon={FaBalanceScale} iconClass="bg-indigo-500/10 text-indigo-500" label={t('stats.comparison.title')} to={ROUTES.comparison} />
+        <QuickAction icon={FaBalanceScale} label={t('stats.comparison.title')} to={ROUTES.comparison} />
       )}
     </div>
   );

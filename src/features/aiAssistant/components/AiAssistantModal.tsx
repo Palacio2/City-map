@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FaTimes, FaRobot } from 'react-icons/fa';
 import { AI_LIMITS } from '@shared/aiContract';
 import { useDialog } from '@/shared/hooks/useDialog';
+import { useExitTransition } from '@/shared/hooks/useExitTransition';
 import type { AiAssistantModalProps, AiPreferences } from '../types';
 
 export default function AiAssistantModal({ isOpen, preferences, onClose, onSave }: AiAssistantModalProps) {
@@ -16,9 +17,10 @@ export default function AiAssistantModal({ isOpen, preferences, onClose, onSave 
     purpose: 'living'
   });
 
+  const { isVisible, isClosing } = useExitTransition(isOpen);
   const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
 
-  if (!isOpen) return null;
+  if (!isVisible) return null;
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -26,8 +28,8 @@ export default function AiAssistantModal({ isOpen, preferences, onClose, onSave 
   };
 
   const modalContent = (
-    <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="ai-settings-title" className="bg-surface w-full max-w-[500px] rounded-3xl shadow-modal flex flex-col overflow-hidden border border-borderClient animate-slideUpModal">
+    <div className={`fixed inset-0 z-[3000] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 ${isClosing ? 'animate-fadeOutOverlay' : 'animate-fadeInOverlay'}`}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="ai-settings-title" className={`bg-surface w-full max-w-[500px] rounded-3xl shadow-modal flex flex-col overflow-hidden border border-borderClient ${isClosing ? 'animate-slideDownModal' : 'animate-slideUpModal'}`}>
         <header className="p-6 border-b border-borderClient flex justify-between items-center bg-body/50">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent text-xl">
@@ -92,7 +94,7 @@ export default function AiAssistantModal({ isOpen, preferences, onClose, onSave 
 
           <button
             type="submit"
-            className="w-full mt-4 py-4 rounded-xl bg-accent text-onAccent font-bold uppercase tracking-widest text-sm hover:bg-accent-hover transition-colors shadow-md active:scale-95 cursor-pointer"
+            className="w-full mt-4 py-4 rounded-xl bg-accent text-onAccent font-bold text-sm hover:bg-accent-hover transition-colors shadow-md active:scale-95 cursor-pointer"
           >
             {t('ia.assistant.modal.finish')}
           </button>

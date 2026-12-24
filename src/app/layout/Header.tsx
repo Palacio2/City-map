@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@shared/routes';
 import { useDialog } from '@/shared/hooks/useDialog';
 import { useAiAssistant } from '@/features/aiAssistant/hooks/useAiAssistant';
-import Loader from '@/shared/ui/Loader';
 import GlobalBanner from './GlobalBanner';
 import HeaderAiAssistant from './header/HeaderAiAssistant';
 import HeaderDesktop from './header/HeaderDesktop';
@@ -27,9 +26,7 @@ const Header = () => {
 
   if (isLoading) {
     return (
-      <div className="fixed top-0 left-0 w-full h-[var(--header-height)] flex items-center justify-center bg-surface z-[1000]">
-        <Loader size="small" />
-      </div>
+      <div className="sticky top-0 w-full h-[var(--header-height)] bg-surface border-b border-borderClient z-[1000]" />
     );
   }
 

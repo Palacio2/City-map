@@ -18,7 +18,7 @@ export const BillingHistorySection = ({ history, totalCount, currentPage, totalP
       </div>
       
       <div className="bg-surface rounded-2xl border border-black/5 dark:border-white/5 overflow-hidden shadow-card sm:min-h-[340px] flex flex-col">
-        <div className="hidden sm:grid grid-cols-[1fr_1fr_1fr_1fr] px-5 py-3 bg-black/[0.02] dark:bg-white/[0.02] border-b border-black/5 dark:border-white/5 font-sans font-bold text-[0.65rem] uppercase tracking-widest text-textSecondary shrink-0">
+        <div className="hidden sm:grid grid-cols-[1fr_1fr_1fr_1fr] px-5 py-3 bg-black/[0.02] dark:bg-white/[0.02] border-b border-black/5 dark:border-white/5 font-sans font-bold text-xs text-textSecondary shrink-0">
           <span>{t('billing.table.date')}</span>
           <span>{t('billing.table.plan')}</span>
           <span>{t('billing.table.amount')}</span>
@@ -34,7 +34,7 @@ export const BillingHistorySection = ({ history, totalCount, currentPage, totalP
         <div className="flex justify-center items-center gap-3 mt-4 shrink-0">
           <button
             type="button"
-            className="bg-surface border border-borderClient text-textMain px-3 py-1.5 rounded-md font-sans text-[0.7rem] font-bold uppercase transition-all cursor-pointer hover:not-disabled:border-primary hover:not-disabled:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-surface border border-borderClient text-textMain px-3 py-1.5 rounded-md font-sans text-xs font-bold transition-all cursor-pointer hover:not-disabled:border-primary hover:not-disabled:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={currentPage === 1}
             onClick={() => onPageChange(currentPage - 1)}
           >
@@ -45,7 +45,7 @@ export const BillingHistorySection = ({ history, totalCount, currentPage, totalP
           </span>
           <button
             type="button"
-            className="bg-surface border border-borderClient text-textMain px-3 py-1.5 rounded-md font-sans text-[0.7rem] font-bold uppercase transition-all cursor-pointer hover:not-disabled:border-primary hover:not-disabled:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            className="bg-surface border border-borderClient text-textMain px-3 py-1.5 rounded-md font-sans text-xs font-bold transition-all cursor-pointer hover:not-disabled:border-primary hover:not-disabled:text-primary disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={currentPage === totalPages}
             onClick={() => onPageChange(currentPage + 1)}
           >

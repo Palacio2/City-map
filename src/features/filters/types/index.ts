@@ -42,4 +42,6 @@ export interface FiltersPanelProps {
   readonly onFiltersChange: (filters: Filters) => void;
   readonly selectedFilters: Filters;
   readonly allowedCategories?: string[] | null;
+  /** How many districts match; undefined while it is unknown. */
+  readonly resultCount?: number;
 }

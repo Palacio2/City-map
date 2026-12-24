@@ -16,7 +16,7 @@ export default function PopularDistricts() {
   return (
     <div className="mb-4">
       <div className="flex justify-end mb-6">
-        <button className="bg-surface text-textMain border border-borderClient px-4 py-2 rounded-lg font-semibold text-sm cursor-pointer transition-all font-heading uppercase tracking-widest hover:bg-hover hover:border-accent dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10" onClick={() => setIsModalOpen(true)}>
+        <button className="bg-surface text-textMain border border-borderClient px-4 py-2 rounded-lg font-semibold text-sm cursor-pointer transition-all font-heading hover:bg-hover hover:border-accent dark:bg-white/5 dark:border-white/10 dark:hover:bg-white/10" onClick={() => setIsModalOpen(true)}>
           {selectedLocation ? `${selectedLocation.city}, ${selectedLocation.country}` : t('stats.actions.select_city')}
         </button>
       </div>
