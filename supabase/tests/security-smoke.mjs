@@ -67,7 +67,9 @@ test('public filter configuration still loads through its Edge Function', async 
 });
 
 test('anonymous callers cannot read admin feedback', async () => {
-  const response = await get('/functions/v1/admin-feedback-manage');
+  const response = await fetch(`${url}/functions/v1/admin-feedback-manage`, {
+    method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'get_messages' }), signal: AbortSignal.timeout(15000),
+  });
   assert.ok([400, 401, 403].includes(response.status));
   const body = await response.json();
   assert.ok(body.error);

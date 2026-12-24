@@ -1,7 +1,8 @@
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaArrowLeft, FaFilePdf, FaTimes } from 'react-icons/fa';
 import { MAX_COMPARED_DISTRICTS } from '@shared/planRules';
+import { ROUTES } from '@shared/routes';
+import { useGoBack } from '@/shared/hooks/useGoBack';
 import Loader from '@/shared/ui/Loader';
 import ComparisonTable from '../components/DistrictComparison/ComparisonTable';
 import ExportSettingsModal from '../components/DistrictComparison/ExportSettingsModal';
@@ -11,7 +12,7 @@ import { PDF_CONTAINER_ID, useDistrictComparison } from '../hooks/useDistrictCom
 
 export default function DistrictComparisonPage() {
   const { t } = useTranslation('db');
-  const navigate = useNavigate();
+  const goBack = useGoBack(ROUTES.stats);
   const {
     config, selectedDistricts, displayDistricts, exportData, isDownloading, hasError, isLoadingData, refetch,
     isModalOpen, setIsModalOpen, isExportModalOpen, setIsExportModalOpen,
@@ -22,7 +23,7 @@ export default function DistrictComparisonPage() {
     <div className="flex flex-col w-full max-w-[1440px] mx-auto px-4 md:px-6 xl:px-8 py-6 md:py-8 box-border min-h-[calc(100vh-var(--header-height))] animate-fadeIn">
       <div className="mb-6 flex items-center justify-between">
         <button 
-          onClick={() => navigate(-1)} 
+          onClick={goBack} 
           className="flex items-center gap-2 text-textSecondary hover:text-accent transition-colors font-semibold text-[0.95rem] bg-transparent border-none cursor-pointer p-0 m-0"
         >
           <FaArrowLeft /> {t('stats.actions.back')}
