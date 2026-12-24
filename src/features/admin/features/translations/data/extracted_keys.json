@@ -815,6 +815,7 @@
   "filter.panel.banner_title",
   "filter.panel.clear",
   "filter.panel.limit_reached",
+  "filter.panel.show_results",
   "filter.panel.title",
   "filter.panel.view_tariffs",
   "filters.locked_account",
