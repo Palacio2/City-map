@@ -1,6 +1,6 @@
 import { serveJson } from '../_shared/http.ts';
 import { getDistrictDataClient, getFieldsConfig, getUserAccess, requireUser } from '../_shared/security.ts';
-import { districtToolFilters, districtToolData, rankDistricts } from './districtTool.ts';
+import { analyzeDistrictsTool, districtToolFilters, districtToolData, findCity, rankDistricts } from './districtTool.ts';
 import { AI_LIMITS, parseAiRequest } from '../../../shared/aiContract.ts';
 import type { Language } from '../../../shared/languages.ts';
 import { readJsonObject, RequestError } from '../_shared/request.ts';
@@ -35,25 +35,10 @@ serveJson(async req => {
   if (quotaError) throw new Error('AI quota unavailable');
   if (quota !== true) throw new RequestError('AI request limit reached', 429);
 
-  const tool = {
-    name: "analyze_districts",
-    description: "Пошук та аналіз районів у базі даних Kvartal за розширеними критеріями.",
-    parameters: {
-      type: 'OBJECT',
-      properties: {
-        city: { type: 'STRING', description: "Назва міста (обов'язково)" },
-        max_rent: { type: 'NUMBER', description: "Максимальна ціна оренди" },
-        max_sale_sqm: { type: 'NUMBER', description: "Максимальна ціна за м2 при купівлі" },
-        min_safety: { type: 'NUMBER', description: "Мінімальний рейтинг безпеки (0-10)" },
-        min_transport: { type: 'NUMBER', description: "Мінімальний рейтинг транспорту (0-10)" },
-        min_social: { type: 'NUMBER', description: "Мінімальний соціальний рейтинг (0-10). Не означає екологію" },
-        needs_metro: { type: 'BOOLEAN', description: "Чи потрібне метро" },
-        needs_parks: { type: 'BOOLEAN', description: "Чи потрібні парки" },
-        limit: { type: 'NUMBER', description: "Кількість результатів (за замовчуванням 5)" }
-      },
-      required: ["city"]
-    }
-  };
+  const { data: cityRows, error: citiesError } = await supabaseAdmin.from('cities').select('name').eq('is_available', true).order('name');
+  if (citiesError) throw citiesError;
+  const cities = cityRows.map(city => city.name);
+  const tool = analyzeDistrictsTool(cities);
 
 const systemInstruction = `
 Ти — професійний AI-аналітик нерухомості платформи Kvartal.
@@ -65,8 +50,9 @@ const systemInstruction = `
 1. Тематика: Відповідай ТІЛЬКИ на питання, пов'язані з нерухомістю, районами, інфраструктурою, екологією та життям у місті. Якщо запит не по темі — ввічливо відмовся і нагадай свою роль.
 2. Достовірність: НІКОЛИ не вигадуй ціни, статистику чи рейтинги районів. Якщо у тебе немає точних даних, використовуй наданий інструмент [analyze_districts].
 3. Локалізація: ОБОВ'ЯЗКОВО адаптуй свою відповідь під мову користувача. Користувач використовує інтерфейс мовою: "${language}".
-4. Зрозуміла мова: НІКОЛИ не виводь користувачу технічні назви полів з бази даних (наприклад, social_rating, average_rent_price тощо). Перекладай їх у звичайні, зрозумілі людям терміни (наприклад, "Рейтинг безпеки", "Середня ціна оренди").
+4. Зрозуміла мова: НІКОЛИ не виводь користувачу технічні назви полів з бази даних (наприклад, safety_rating, average_rent_price тощо). Перекладай їх у звичайні, зрозумілі людям терміни (наприклад, "Рейтинг безпеки", "Середня ціна оренди").
 5. Порядок: інструмент повертає лише частину знайдених районів (усього total_matches), відсортованих за sorted_by. Якщо називаєш їх найкращими, поясни, за яким показником.
+6. Міста: у базі є дані ЛИШЕ про такі міста: ${cities.join(', ') || 'поки що жодного'}. Користувач може написати назву будь-якою мовою, у будь-якому відмінку чи з помилкою: впізнай місто зі списку, а у відповіді назви його мовою користувача. На будь-яке питання про місто зі списку, навіть загальне, спершу виклич [analyze_districts]. Не кажи, що даних про місто немає, доки не перевірив. Якщо міста у списку немає, скажи це й запропонуй ТІЛЬКИ міста зі списку.
 
 ФОРМАТ ВІДПОВІДІ:
 * Будь лаконічним, експертним та привітним.
@@ -84,6 +70,8 @@ const systemInstruction = `
     // The model may correct its own arguments; a database failure is not its fault.
     try { criteria = districtToolFilters(args, fields, access); }
     catch (error) { return { error: error instanceof Error ? error.message : 'Invalid arguments' }; }
+    const city = findCity(criteria.city, cities);
+    if (!city) return { error: 'This city is not in the database', available_cities: cities };
     let query = supabaseAdmin
       .from('districts')
       .select(`
@@ -91,11 +79,11 @@ const systemInstruction = `
         cities!inner(name, is_available),
         district_filter_data!inner(
           average_rent_price, average_sale_price_sqm,
-          safety_rating, transport_rating, social_rating, education_rating,
+          safety_rating, transport_rating, education_rating,
           parks_count, metro_stations_count, crime_level, air_quality
         )
       `)
-      .eq('cities.name', criteria.city)
+      .eq('cities.name', city)
       .eq('is_available', true)
       .eq('cities.is_available', true);
 
@@ -107,7 +95,7 @@ const systemInstruction = `
     const { data, error } = await query.limit(1000);
     if (error) throw error;
     const matches = districtToolData(data ?? [], fields, access);
-    if (!matches.length) return { districts: 'Районів за такими критеріями не знайдено.' };
+    if (!matches.length) return { city, total_matches: 0, note: 'Місто є в базі, але районів за такими критеріями не знайдено.' };
     const { sortedBy, districts } = rankDistricts(matches, criteria.filters);
     return { total_matches: matches.length, sorted_by: sortedBy, districts: districts.slice(0, criteria.limit) };
   };

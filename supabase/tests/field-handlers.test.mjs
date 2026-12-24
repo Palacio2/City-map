@@ -33,7 +33,7 @@ const db = {
       range(from, to) { start = from; end = to; return q; },
       then(resolve) {
         verify();
-        const data = table === 'fields_config' ? fields : table === 'user_subscriptions' ?
+        const data = table === 'fields_config' ? fields : table === 'cities' ? [{ name: 'City' }] : table === 'user_subscriptions' ?
           (plan === 'free' ? [] : [{ id: 'paid', plan_name: plan, payment_id: 'SUB_sub_paid', status: 'active',
             starts_at: '2020-01-01', ends_at: '2099-01-01' }])
           : !available ? [] : table === 'districts' ? districtRows.slice(start, end + 1) : [{ id: 'tracked', districts: district, created_at: '2026-01-01' }];
@@ -222,8 +222,23 @@ test('AI handler blocks predicates on restricted fields before returning model d
   assert.equal((await request('gemini-chat')).status, 200);
   fields[1].is_active = false;
   const refused = await (await request('gemini-chat')).text();
-  assert.match(refused, /unavailable for this subscription/);
+  assert.match(refused, /No data for max_rent/);
   assert.doesNotMatch(refused, /777/);
+});
+
+test('AI knows which cities exist, corrects a near spelling and never claims an unknown city', async () => {
+  plan = 'realtor';
+  let sent;
+  modelReply = body => { sent = body; return askForDistricts(body); };
+  aiArgs = { city: 'cíty' };
+  assert.match(await (await request('gemini-chat')).text(), /777/);
+  assert.deepEqual(sent.tools[0].functionDeclarations[0].parameters.properties.city.enum, ['City']);
+  assert.match(sent.systemInstruction.parts[0].text, /ЛИШЕ про такі міста: City\./);
+  aiArgs = { city: 'Київ' };
+  const unknown = await (await request('gemini-chat')).text();
+  assert.match(unknown, /not in the database/);
+  assert.match(unknown, /available_cities/);
+  assert.doesNotMatch(unknown, /777/);
 });
 
 test('guest city lookup includes free statistics without popular district IDs', async () => {
