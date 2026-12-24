@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import type { DistrictCategory } from '@/shared/config/districtFields';
 import { extractRating } from './districtExtractors';
+import { formatFieldValue } from './fieldFormatting';
 import { formatPrice, formatNumber, getCurrencyInfo } from './formatters';
 import type { RowDef } from '@/shared/types/comparison.types';
 
@@ -19,7 +20,7 @@ export const buildCategoryRows = (
   t: TFunction,
   ratingRenderer?: (val: number | null) => ReactNode
 ): RowDef[] => {
-  const catName = t([`common.categories.${catKey}`, catKey], { defaultValue: catKey });
+  const catName = t(`groups.${catKey}`, { defaultValue: catKey });
   const catHeader: RowDef = {
     type: 'header',
     title: catName,
@@ -55,13 +56,7 @@ export const buildCategoryRows = (
       key: `filterData.${catKey}.fields.${f.key}.value`,
       format: (val: unknown, district) => {
         if (val === null || val === undefined) return '-';
-        if (f.type === 'boolean') {
-            if (typeof val === 'number') return formatNumber(val);
-            return val ? t('common.status.yes') : t('common.status.no');
-        }
-        if (f.type === 'price') return formatPrice(val, getCurrencyInfo(district.country));
-        if (f.type === 'number') return formatNumber(val);
-        return safeStringify(val);
+        return formatFieldValue(val, f.type, f.key, { t, formatNumber, formatPrice, currency: getCurrencyInfo(district.country) });
       }
     };
   });

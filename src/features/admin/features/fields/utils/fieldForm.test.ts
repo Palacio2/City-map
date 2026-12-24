@@ -27,3 +27,10 @@ it('treats an empty parser config as valid and absent', () => {
   expect(isValidJson(' ')).toBe(true);
   expect(isValidJson('{')).toBe(false);
 });
+
+it('keeps the names for visitors and picks the input that fits the type', () => {
+  const labels = { uk: 'Парки', en: 'Parks', pl: 'Parki' };
+  expect(toFieldPayload(toFieldForm({ ...row, labels }))).toMatchObject({ labels, ui_component: 'input_number' });
+  expect(toFieldPayload({ ...toFieldForm(row), data_type: 'text' }).ui_component).toBe('input_text');
+  expect(toFieldForm(row).labels).toEqual({ uk: '', en: '', pl: '' });
+});

@@ -32,7 +32,7 @@ export function getRowValue(district: TransformedDistrict, rowKey?: string): unk
 export function getBestValue(rowKey: string, districts: TransformedDistrict[]): number | null {
   const fieldCode = getFieldCode(rowKey);
   // Amounts in different currencies are not comparable as plain numbers.
-  if (/price|cost/.test(fieldCode) && new Set(districts.map(d => getCurrencyInfo(d.country).code)).size > 1) return null;
+  if (/price|cost|salary/.test(fieldCode) && new Set(districts.map(d => getCurrencyInfo(d.country).code)).size > 1) return null;
 
   const values = districts.map(d => getRowValue(d, rowKey))
     .filter((v): v is number => typeof v === 'number' && !Number.isNaN(v));

@@ -26,7 +26,6 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
   const getTranslatedLabel = (key: string) => {
     return t([
       `district.categories.${key}`,
-      `common.categories.${key}`,
       `groups.${key}`,
       `common.fields.${key}`,
       key

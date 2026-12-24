@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
-import { getCrimeLevelText, formatAirQuality, formatTranslatedText } from '@/shared/utils/formatters';
-import type { CurrencyInfo } from '@/shared/utils/formatters';
+import { getCrimeLevelText, formatAirQuality, formatTranslatedText } from './formatters';
+import type { CurrencyInfo } from './formatters';
 
 const FIELD_UNITS: Record<string, 'sqm' | 'm' | 'km' | 'percent'> = {
   avgParkSize: 'sqm',
@@ -53,7 +53,7 @@ export const formatFieldValue = (
     case 'numeric': {
       // The area of a district in square metres is a number nobody can picture.
       if (AREA_FIELDS.has(fieldKey) && Number(value) >= SQM_IN_SQKM) return `${formatNumber(Math.round(Number(value) / SQM_IN_SQKM * 10) / 10)} ${t('common.units.km')}²`;
-      const text = formatNumber(value);
+      const text = formatNumber(AREA_FIELDS.has(fieldKey) ? Math.round(Number(value)) : value);
       const unit = FIELD_UNITS[fieldKey];
       if (!unit) return text;
       return `${text} ${unit === 'percent' ? '%' : t(`common.units.${unit}`)}`;

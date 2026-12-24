@@ -6,7 +6,7 @@ import { CategoryIcon } from '@/shared/ui/CategoryIcon';
 import { useFormat } from '@/shared/hooks/useFormat';
 import type { TransformedCategory, TransformedFieldData } from '@/shared/types/district.types';
 import type { RatingVariant, StatsGridProps } from '../types';
-import { formatFieldValue } from '../utils/fieldFormatting';
+import { formatFieldValue } from '@/shared/utils/fieldFormatting';
 import { StatCard } from './StatCard';
 
 const getRatingVariant = (rating: number): RatingVariant => {

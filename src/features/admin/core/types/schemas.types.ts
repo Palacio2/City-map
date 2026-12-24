@@ -1,13 +1,17 @@
+import type { Language } from '@shared/languages';
+
 // From schemas/adminSchemas.ts
 export interface FieldConfigItem {
   id: string;
   field_code: string;
   admin_label: string;
+  /** Names shown to visitors, by language. */
+  labels?: Partial<Record<Language, string>> | null;
   icon: string;
   data_type: 'integer' | 'numeric' | 'boolean' | 'text';
   ui_group: string;
   source_type: 'osm' | 'scraper' | 'api' | 'gus' | 'rcn' | 'manual';
-  ui_component: 'input_number' | 'input_text' | 'select' | 'textarea';
+  ui_component: 'input_number' | 'input_text' | 'checkbox' | 'select' | 'textarea';
   parser_config: Record<string, unknown> | null;
   is_visible_table: boolean;
   is_visible_form: boolean;

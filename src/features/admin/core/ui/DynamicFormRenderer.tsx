@@ -25,7 +25,7 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = React.mem
                     { items: sorted.filter(f => !isText(f)), columns: 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6' },
                     { items: sorted.filter(isText), columns: 'grid-cols-1' }
                 ].filter(section => section.items.length > 0);
-                const groupDisplayName = t(`common.categories.${group}`, group);
+                const groupDisplayName = t(`groups.${group}`, group);
 
                 return (
                     <div key={group} className="flex flex-col">

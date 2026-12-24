@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { adminQueryKeys } from '@/features/admin/core/api/adminQueryKeys';
 import { useModals } from '@/features/admin/core/context/useModals';
+import type { Language } from '@shared/languages';
 import type { FieldGroupItem } from '@/features/admin/core/types/schemas.types';
 import type { SelectOption } from '@/shared/ui/CustomSelect';
 import { adminFieldsApi } from '../api/adminFieldsApi';
@@ -60,6 +61,9 @@ export function useFieldsManager() {
         if (name === 'ui_group' && value) setGroupError(null);
     };
 
+    const handleNameChange = (language: Language, name: string) =>
+        setFormData(prev => ({ ...prev, labels: { ...prev.labels, [language]: name } }));
+
     const openForm = (form: FieldFormData, editing: boolean) => {
         setFormData(form);
         setIsEditing(editing);
@@ -113,7 +117,7 @@ export function useFieldsManager() {
 
     const groupOptions: SelectOption[] = [
         { value: '', label: t('common.select_option') },
-        ...groups.map(g => ({ value: String(g.id || ''), label: String(g.label_key || '') }))
+        ...groups.map(g => ({ value: String(g.id || ''), label: t(`groups.${g.id}`, { defaultValue: g.label_key }) }))
     ];
 
     const dataTypeOptions: SelectOption[] = [
@@ -150,6 +154,7 @@ export function useFieldsManager() {
         sourceTypeOptions,
         handleInputChange,
         handleSelectChange,
+        handleNameChange,
         handleEdit: (row: FieldRow) => openForm(toFieldForm(row), true),
         handleAddNew: () => openForm({ ...initialFieldForm, sort_order: Math.max(0, ...fields.map(field => field.sort_order ?? 0)) + 1 }, false),
         handleDelete,

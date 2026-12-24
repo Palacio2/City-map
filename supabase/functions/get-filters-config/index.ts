@@ -1,4 +1,5 @@
 import { HIDDEN_FIELDS } from '../../../shared/siteConfig.ts';
+import { byLanguage, type Language } from '../../../shared/languages.ts';
 import { corsHeaders, json } from '../_shared/http.ts';
 import { getPublicClient } from '../_shared/security.ts';
 
@@ -29,7 +30,7 @@ Deno.serve(async (req) => {
     stage = 'mapping';
     const dynamicCategories: Record<string, {
       key: string; labelKey: string; icon: string; ratingDbKey: string; isPremium: boolean;
-      fields: { key: string; dbKey: string; type: string; icon: string | null; isPremiumField: boolean; isRealtorOnly: boolean }[];
+      fields: { key: string; dbKey: string; type: string; icon: string | null; isPremiumField: boolean; isRealtorOnly: boolean; labels: Record<Language, string> }[];
     }> = {};
 
     groups.forEach(group => {
@@ -51,7 +52,7 @@ Deno.serve(async (req) => {
           if (f.data_type === 'boolean' || f.ui_component === 'checkbox') {
               fieldType = 'boolean';
           } else if (f.ui_component === 'input_number') {
-              if (f.field_code.includes('price') || f.field_code.includes('cost')) {
+              if (f.field_code.includes('price') || f.field_code.includes('cost') || f.field_code.includes('salary')) {
                   fieldType = 'price';
               } else if (f.field_code.endsWith('_count')) {
                   fieldType = 'boolean'; 
@@ -62,11 +63,14 @@ Deno.serve(async (req) => {
 
           if (f.field_code === 'crime_level') fieldType = 'crimeLevel';
 
+          const names = (f.labels ?? {}) as Partial<Record<Language, string>>;
           return {
             key: f.field_code, 
             dbKey: f.field_code, 
             type: fieldType,
             icon: f.icon,
+            // Visitors never see a code: a missing name falls back to the one from the admin panel.
+            labels: byLanguage(language => names[language] || names.uk || f.admin_label),
             isPremiumField: f.is_premium === true,
             isRealtorOnly: f.is_realtor_only === true,
           };

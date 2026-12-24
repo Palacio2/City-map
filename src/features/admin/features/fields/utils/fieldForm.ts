@@ -1,8 +1,10 @@
+import { byLanguage } from '@shared/languages';
 import type { FieldFormData, FieldRow } from '../types';
 
 export const initialFieldForm: FieldFormData = {
     field_code: '',
     admin_label: '',
+    labels: byLanguage(() => ''),
     icon: '📍',
     data_type: 'integer',
     ui_group: '',
@@ -23,6 +25,7 @@ export function toFieldForm(row: FieldRow): FieldFormData {
         id: row.id,
         field_code: row.field_code,
         admin_label: row.admin_label,
+        labels: byLanguage(language => row.labels?.[language] ?? ''),
         icon: row.icon,
         data_type: row.data_type,
         ui_group: row.ui_group,
@@ -49,7 +52,9 @@ export function isValidJson(text: string): boolean {
     }
 }
 
+const INPUTS: Record<string, string> = { boolean: 'checkbox', text: 'input_text' };
+
 /** An empty parser config means that the field has none. */
 export function toFieldPayload(form: FieldFormData): Record<string, unknown> {
-    return { ...form, sort_order: Number(form.sort_order) || 0, parser_config: form.parser_config.trim() ? JSON.parse(form.parser_config) : null };
+    return { ...form, ui_component: INPUTS[form.data_type] ?? form.ui_component, sort_order: Number(form.sort_order) || 0, parser_config: form.parser_config.trim() ? JSON.parse(form.parser_config) : null };
 }

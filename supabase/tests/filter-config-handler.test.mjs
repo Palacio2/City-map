@@ -11,7 +11,8 @@ globalThis.filterConfigFixture = {
         ? [{ id: 'economics', label_key: 'economics', icon: 'icon' }]
         : [{ ui_group: 'economics', field_code: 'average_rent_price', data_type: 'numeric',
           ui_component: 'input_number', is_premium: true, is_realtor_only: true,
-          parser_config: { isPremium: false, isRealtorOnly: false } }] }); },
+          parser_config: { isPremium: false, isRealtorOnly: false }, admin_label: 'Оренда', labels: { uk: 'Ціна оренди', en: 'Rent' } },
+          { ui_group: 'economics', field_code: 'museum_test', data_type: 'integer', ui_component: 'input_number', admin_label: 'Музеї' }] }); },
     }; return query;
   },
 };
@@ -31,8 +32,12 @@ test('public filter DTO uses the same authoritative access flags as data endpoin
   const data = await response.json();
   assert.equal(data.economics.fields[0].isPremiumField, true);
   assert.equal(data.economics.fields[0].isRealtorOnly, true);
+  // Every language has a name, whatever the admin left empty.
+  assert.deepEqual(data.economics.fields.map(field => field.labels), [
+    { uk: 'Ціна оренди', en: 'Rent', pl: 'Ціна оренди' }, { uk: 'Музеї', en: 'Музеї', pl: 'Музеї' }]);
 });
-test('the rent switch removes the field and its empty category from the filters', async () => {
+test('the rent switch removes the field from the filters', async () => {
   await load(false);
-  assert.deepEqual(await (await handler(new Request('https://fixture.invalid'))).json(), {});
+  const { economics } = await (await handler(new Request('https://fixture.invalid'))).json();
+  assert.deepEqual(economics.fields.map(field => field.key), ['museum_test']);
 });

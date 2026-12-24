@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { MFA_CODE, PASSWORD, serve, USER } from './server.mjs';
+import { ROUTES } from '../shared/routes.ts';
+import { DISTRICTS, MFA_CODE, PASSWORD, serve, session, USER } from './server.mjs';
 
 test('a guest filters districts, meets the limit and opens a district by link', async ({ page }) => {
   await serve(page);
@@ -75,4 +76,46 @@ test('an administrator passes the second step and sees the dashboard', async ({ 
   await page.locator('form button[type=submit]').click();
   await expect(page.getByText('Опубліковано').first()).toBeVisible();
   expect(unknown).toEqual([]);
+});
+
+test('a data field created in the admin panel appears on the district card in every language', async ({ page }) => {
+  const admin = { ...USER, app_metadata: { role: 'super_admin' } };
+  await serve(page, { user: admin });
+  const fields = [];
+  const reply = (route, json) => route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
+  const onPost = handler => route => route.request().method() === 'OPTIONS' ? route.fallback() : handler(route, route.request().postDataJSON?.() ?? {});
+  await page.route('**/functions/v1/admin-fields-manage', onPost((route, { action, payload }) => {
+    if (action === 'create_field') fields.push({ id: '1', ...payload });
+    return reply(route, { data: action === 'get_groups' ? [{ id: 'culture_leisure', label_key: 'groups.culture_leisure', sort_order: 1 }] : fields });
+  }));
+  await page.route('**/functions/v1/get-filters-config', onPost(route => reply(route, { culture_leisure: {
+    key: 'culture_leisure', labelKey: 'groups.culture_leisure', icon: '', ratingDbKey: 'culture_leisure_rating', isPremium: false,
+    fields: fields.map(({ field_code, labels }) => ({ key: field_code, dbKey: field_code, type: 'number', icon: null, isPremiumField: false, isRealtorOnly: false, labels })),
+  } })));
+  await page.route('**/functions/v1/get-districts*', onPost(route => reply(route, {
+    districts: [{ ...DISTRICTS[0], filterData: { culture_leisure_rating: 7, museum_test: 12 } }], total: 1, originalTotal: 1 })));
+  await page.addInitScript(value => {
+    localStorage.setItem('sb-fixture-auth-token', value);
+  }, JSON.stringify(session(admin, 'aal2')));
+
+  await page.goto(ROUTES.admin);
+  await page.getByRole('button', { name: 'Поля', exact: true }).click();
+  await page.getByRole('button', { name: 'Додати поле' }).click();
+  const form = page.locator('#fieldForm');
+  await form.locator('[name=field_code]').fill('museum_test');
+  await form.locator('[name=admin_label]').fill('Музеї');
+  for (const [language, name] of [['uk', 'Музеї міста'], ['en', 'City museums'], ['pl', 'Muzea miasta']]) await form.locator(`[name=label_${language}]`).fill(name);
+  await form.getByRole('button', { name: 'Оберіть' }).click();
+  await page.getByText('Культура та відпочинок').last().click();
+  await page.getByRole('button', { name: 'Зберегти' }).click();
+  await expect.poll(() => fields.map(field => field.labels)).toEqual([{ uk: 'Музеї міста', en: 'City museums', pl: 'Muzea miasta' }]);
+
+  await page.addInitScript(() => { const next = sessionStorage.getItem('language'); if (next) localStorage.setItem('i18nextLng', next); });
+  for (const [language, name] of [['uk', 'Музеї міста'], ['en', 'City museums'], ['pl', 'Muzea miasta']]) {
+    await page.evaluate(value => sessionStorage.setItem('language', value), language);
+    await page.goto('/map/Poland/Warszawa?district=' + encodeURIComponent('Mokotów'));
+    const card = page.getByRole('dialog');
+    await expect(card.getByText(name)).toBeVisible();
+    await expect(card).not.toContainText('museum_test');
+  }
 });

@@ -1002,6 +1002,7 @@ export type Database = {
           is_realtor_only: boolean | null
           is_visible_form: boolean | null
           is_visible_table: boolean | null
+          labels: Json
           osm_key: string | null
           osm_value: string | null
           parser_config: Json | null
@@ -1022,6 +1023,7 @@ export type Database = {
           is_realtor_only?: boolean | null
           is_visible_form?: boolean | null
           is_visible_table?: boolean | null
+          labels?: Json
           osm_key?: string | null
           osm_value?: string | null
           parser_config?: Json | null
@@ -1042,6 +1044,7 @@ export type Database = {
           is_realtor_only?: boolean | null
           is_visible_form?: boolean | null
           is_visible_table?: boolean | null
+          labels?: Json
           osm_key?: string | null
           osm_value?: string | null
           parser_config?: Json | null

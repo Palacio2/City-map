@@ -15,7 +15,6 @@ export const DistrictCard = memo(({ district, onClick, isPriority = false, order
   const getTranslatedLabel = (key: string) => {
     return t([
       `district.categories.${key}`,
-      `common.categories.${key}`,
       `groups.${key}`,
       `common.fields.${key}`,
       key

@@ -1,3 +1,5 @@
+import type { Language } from '@shared/languages';
+
 export type DistrictFieldType = 'number' | 'price' | 'boolean' | 'text' | 'crimeLevel' | 'rating_10';
 
 interface DistrictField {
@@ -7,6 +9,8 @@ interface DistrictField {
   isPremiumField?: boolean;
   isRealtorOnly?: boolean;
   icon?: string;
+  /** Names from the admin panel. */
+  labels?: Partial<Record<Language, string>>;
 }
 
 export interface DistrictCategory {

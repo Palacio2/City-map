@@ -29,7 +29,7 @@ export function useFieldsColumns({ t, groups, canDo, onEdit, onDelete }: FieldsC
             header: t('admin_fields.table.group'),
             render: row => {
                 const group = groups.find(g => g.id === row.ui_group);
-                return <span className="text-textMuted font-medium text-xs">{group ? group.label_key : row.ui_group}</span>;
+                return <span className="text-textMuted font-medium text-xs">{t(`groups.${row.ui_group}`, { defaultValue: group?.label_key ?? row.ui_group })}</span>;
             }
         },
         {

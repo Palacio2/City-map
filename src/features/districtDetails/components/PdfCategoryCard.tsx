@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { TransformedCategory } from '@/shared/types/district.types';
-import { formatFieldValue } from '../utils/fieldFormatting';
-import type { FieldFormatters } from '../utils/fieldFormatting';
+import { formatFieldValue } from '@/shared/utils/fieldFormatting';
+import type { FieldFormatters } from '@/shared/utils/fieldFormatting';
 
 const FONT = '"Inter", system-ui, sans-serif';
 

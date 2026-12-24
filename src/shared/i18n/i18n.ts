@@ -25,6 +25,7 @@ i18n
     backend: {
       loadPath: `/locales/{{lng}}.json${version ? `?v=${version}` : ''}`,
     },
+    ns: 'db',
     defaultNS: 'db',
     fallbackNS: 'db',
     debug: false,

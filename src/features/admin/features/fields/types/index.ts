@@ -1,3 +1,4 @@
+import type { Language } from '@shared/languages';
 import type { FieldConfigItem } from '@/features/admin/core/types/schemas.types';
 
 /** A stored field. The access flags are nullable in the database. */
@@ -11,6 +12,7 @@ export interface FieldFormData {
     id?: string;
     field_code: string;
     admin_label: string;
+    labels: Record<Language, string>;
     icon: string;
     data_type: string;
     ui_group: string;

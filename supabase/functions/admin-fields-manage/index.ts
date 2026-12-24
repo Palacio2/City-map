@@ -1,4 +1,5 @@
 import { requireAction } from '../../../shared/authorization.ts';
+import { LANGUAGES } from '../../../shared/languages.ts';
 import { objectValue, requiredId, rows, serveAdmin } from '../_shared/admin.ts';
 import type { TablesInsert } from '../_shared/dbTypes.ts';
 import { RequestError } from '../_shared/request.ts';
@@ -12,7 +13,14 @@ function validField(value: unknown, creating: boolean) {
   if ((creating || 'ui_group' in field) && (typeof field.ui_group !== 'string' || !field.ui_group.trim())) throw new RequestError('Field group is required');
   if (FLAGS.some(flag => flag in field && typeof field[flag] !== 'boolean')) throw new RequestError('Invalid field flag');
   if ('data_type' in field && !DATA_TYPES.includes(String(field.data_type))) throw new RequestError('Invalid field type');
-  // The database rejects unknown columns and missing required ones.
+  if (creating || 'labels' in field) {
+    const labels = objectValue(field.labels, 'field names');
+    if (Object.keys(labels).length !== LANGUAGES.length || LANGUAGES.some(language => {
+      const name = labels[language];
+      return typeof name !== 'string' || !name.trim() || name.length > 80;
+    })) throw new RequestError('A name in every language is required');
+  }
+  // The database adds the column for a new code and rejects reserved codes and missing required values.
   return field as unknown as TablesInsert<'fields_config'>;
 }
 

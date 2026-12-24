@@ -1,4 +1,5 @@
 import { FaCode } from 'react-icons/fa';
+import { LANGUAGES } from '@shared/languages';
 import BaseModal from '@/features/admin/core/ui/BaseModal';
 import { Button } from '@/features/admin/core/ui/Button';
 import { Input, FormGroup } from '@/features/admin/core/ui/Input';
@@ -30,6 +31,18 @@ export default function FieldFormModal({ logic }: { logic: ReturnType<typeof use
                         <Input required type="text" name="admin_label" value={logic.formData.admin_label} onChange={logic.handleInputChange} className="h-9 text-xs font-semibold" />
                     </FormGroup>
                 </div>
+
+                <fieldset className="m-0 p-3 border border-[#d6ccbf] dark:border-[#4a3f37] rounded-xl">
+                    <legend className="px-1 text-xs font-bold text-textMain">{t('admin_fields.modal.site_names')}</legend>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {LANGUAGES.map(language => (
+                            <FormGroup key={language} label={language.toUpperCase()} className="mb-0">
+                                <Input required type="text" name={`label_${language}`} maxLength={80} value={logic.formData.labels[language]} onChange={e => logic.handleNameChange(language, e.target.value)} className="h-9 text-xs" />
+                            </FormGroup>
+                        ))}
+                    </div>
+                    <p className="m-0 mt-2 text-[11px] text-textMuted">{t('admin_fields.modal.site_names_hint')}</p>
+                </fieldset>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <FormGroup label={t('admin_fields.modal.icon')} className="mb-0">

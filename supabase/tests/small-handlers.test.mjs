@@ -12,7 +12,7 @@ const wrote = log => log.some(({ steps }) => steps.some(([method]) => ['insert',
 
 test('fields: every action needs its own right', async () => {
   const call = await loadHandler('admin-fields-manage', AUTH);
-  const field = { field_code: 'schools_count', ui_group: 'education' };
+  const field = { field_code: 'schools_count', ui_group: 'education', labels: { uk: 'Школи', en: 'Schools', pl: 'Szkoły' } };
   const actions = { create_field: ['fields.add', field], update_field: ['fields.edit', { id: '1', updates: field }], delete_field: ['fields.delete', { id: '1' }] };
   for (const [action, [right, payload]] of Object.entries(actions)) {
     let log = admin(['fields']);
@@ -27,10 +27,11 @@ test('fields: every action needs its own right', async () => {
 test('fields: a wrong value never reaches the database', async () => {
   const call = await loadHandler('admin-fields-manage', AUTH);
   const log = admin(['fields', 'fields.add', 'fields.edit', 'fields.delete']);
-  const field = { field_code: 'schools_count', ui_group: 'education' };
+  const field = { field_code: 'schools_count', ui_group: 'education', labels: { uk: 'Школи', en: 'Schools', pl: 'Szkoły' } };
   for (const [action, payload] of [
     ['create_field', { ...field, field_code: 'Bad code' }], ['create_field', { ...field, ui_group: ' ' }], ['create_field', { field_code: 'x' }],
     ['create_field', { ...field, is_premium: 'yes' }], ['create_field', { ...field, data_type: 'json' }],
+    ['create_field', { ...field, labels: undefined }], ['update_field', { id: '1', updates: { labels: { uk: 'Школи', en: 'Schools', pl: ' ' } } }],
     ['update_field', { updates: field }], ['delete_field', {}], ['drop_everything', {}],
   ]) assert.equal((await call('', { action, payload })).status, 400, JSON.stringify(payload));
   assert.equal(wrote(log), false);
