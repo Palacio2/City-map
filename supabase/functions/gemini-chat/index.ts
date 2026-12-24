@@ -36,9 +36,10 @@ serveJson(async req => {
   if (quotaError) throw new Error('AI quota unavailable');
   if (quota !== true) throw new RequestError('AI request limit reached', 429);
 
-  const { data: cityRows, error: citiesError } = await supabaseAdmin.from('cities').select('name').eq('is_available', true).order('name');
+  const { data: cityRows, error: citiesError } = await supabaseAdmin.from('cities').select('name, data_state').eq('is_available', true).order('name');
   if (citiesError) throw citiesError;
   const cities = cityRows.map(city => city.name);
+  const unverified = cityRows.filter(city => city.data_state !== 'verified').map(city => city.name);
   const tool = analyzeDistrictsTool(cities);
 
 const systemInstruction = `
@@ -54,7 +55,8 @@ const systemInstruction = `
 4. Зрозуміла мова: НІКОЛИ не виводь користувачу технічні назви полів з бази даних (наприклад, transport_rating, average_rent_price тощо). Перекладай їх у звичайні, зрозумілі людям терміни (наприклад, "Рейтинг транспорту", "Середня ціна оренди").
 5. Порядок: інструмент повертає лише частину знайдених районів (усього total_matches), відсортованих за sorted_by. Якщо називаєш їх найкращими, поясни, за яким показником.
 6. Міста: у базі є дані ЛИШЕ про такі міста: ${cities.join(', ') || 'поки що жодного'}. Користувач може написати назву будь-якою мовою, у будь-якому відмінку чи з помилкою: впізнай місто зі списку, а у відповіді назви його мовою користувача. На будь-яке питання про місто зі списку, навіть загальне, спершу виклич [analyze_districts]. Не кажи, що даних про місто немає, доки не перевірив. Якщо міста у списку немає, скажи це й запропонуй ТІЛЬКИ міста зі списку.${SAFETY_RATING_ENABLED ? '' : `
-7. Безпека: даних про злочинність і оцінки безпеки районів у нас немає. Якщо питають про безпеку, прямо скажи це й не оцінюй її ні за своїми знаннями, ні за іншими показниками.`}
+7. Безпека: даних про злочинність і оцінки безпеки районів у нас немає. Якщо питають про безпеку, прямо скажи це й не оцінюй її ні за своїми знаннями, ні за іншими показниками.`}${unverified.length ? `
+8. Перевірка: дані про ці міста зібрано автоматично й ще не перевірено людиною: ${unverified.join(', ')}. Називаючи їхні цифри, коротко попередь про це.` : ''}
 
 ФОРМАТ ВІДПОВІДІ:
 * Будь лаконічним, експертним та привітним.

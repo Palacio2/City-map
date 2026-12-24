@@ -20,9 +20,13 @@ export const PARSER_CONFIG = {
         RCN_FLATS_URL: (filter, count, startIndex) => `https://mapy.geoportal.gov.pl/wss/service/rcn?${new URLSearchParams({
             service: 'WFS', version: '2.0.0', request: 'GetFeature', typeNames: 'ms:lokale', count, startIndex, filter
         })}`,
+        BDL_POPULATION_URL: (year, page, pageSize) => `https://bdl.stat.gov.pl/api/v1/data/by-variable/1645341?unit-level=6&year=${year}&page=${page}&page-size=${pageSize}&format=json`,
         BDL_DATA_URL: (unitId, varId) => `https://bdl.stat.gov.pl/api/v1/data/by-unit/${unitId}?var-id=${varId}&format=json`
     },
     QUERIES: {
+        CITY_BOUNDARY: (terc, name) => `[out:json][timeout:60];rel["teryt:terc"="${terc}"][boundary=administrative];${terc.endsWith('4')
+            ? `rel["teryt:terc"="${terc.slice(0, -1)}3"][boundary=administrative];map_to_area->.g;rel(area.g)[boundary=administrative][admin_level=8]["name"="${name.replace(/["\\\\]/g, '')}"];` : ''}out geom;`,
+        CITY_DISTRICTS: (relationId) => `[out:json][timeout:90];rel(${relationId});map_to_area->.c;rel(area.c)[boundary=administrative][admin_level~"^(9|10|11)$"][name];out geom;`,
         OVERPASS_DISTRICTS: (cityName) => {
             // Sanitize cityName to prevent Overpass QL injection
             const safeName = cityName.replace(/["\\[\]{}]/g, '');

@@ -7,7 +7,7 @@
     "start": "node index.js",
     "dev": "node --watch index.js",
     "extract": "node ../scripts/extract-keys.mjs",
-    "test": "node --test middleware/*.test.js services/*.test.js controllers/*.test.js"
+    "test": "node --test middleware/*.test.js services/*.test.js autopilot/*.test.js controllers/*.test.js"
   },
   "engines": {
     "node": ">=24.0.0"

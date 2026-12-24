@@ -19,7 +19,7 @@ export const rcnAdapter = {
     async fetchData(config, fields, logger) {
         const results = {};
         try {
-            const sales = await getCountryAdapter(config.countryCode).getFlatSales(config.cityName, salesPeriod());
+            const sales = await getCountryAdapter(config.countryCode).getFlatSales(config.cityName, salesPeriod(), config.bdlUnit);
             const index = createDistrictIndex(config.districtsData, (message, status) => logger.log(message, status));
             const prices = new Map(index.districts.map(district => [district.id, []]));
             for (const { coord, sqmPrice } of sales) prices.get(index.find(coord)?.id)?.push(sqmPrice);

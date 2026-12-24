@@ -2,6 +2,7 @@ import { FaCogs, FaGlobe, FaMapMarkedAlt, FaPlay } from 'react-icons/fa';
 import { Button } from '@/features/admin/core/ui/Button';
 import { PARSER_STEPS } from '../config/parserDefaults';
 import { useParserContext } from '../context/useParserContext';
+import AutopilotPanel from './AutopilotPanel';
 import DistrictResultsGrid from './DistrictResultsGrid';
 import DistrictsManager from './DistrictsManager';
 import ParserConsole from './ParserConsole';
@@ -35,6 +36,8 @@ export default function ParserTabContent() {
                     {t('admin_parser.tab.reset_all')}
                 </Button>
             </div>
+
+            <AutopilotPanel />
 
             <ParserStepTabs activeStep={activeStep} isStepDisabled={isStepDisabled} onSelect={setActiveStep} />
 

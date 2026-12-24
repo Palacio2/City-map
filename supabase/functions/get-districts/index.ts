@@ -42,7 +42,7 @@ serveJson(async req => {
     const query = supabase.from('districts').select(`
       id, name, is_available, updated_at,
       district_photos(photo_url, is_main, description),
-      cities!inner(name, is_available, countries!inner(name)),
+      cities!inner(name, is_available, data_state, countries!inner(name)),
       district_filter_data(*)
     `).eq('is_available', true).eq('cities.is_available', true);
     const scoped = ids.length ? query.in('id', ids) : query.eq('cities.name', city).eq('cities.countries.name', country);
@@ -61,6 +61,7 @@ serveJson(async req => {
       city: district.cities?.name,
       country: district.cities?.countries?.name,
       available: district.is_available,
+      verified: district.cities?.data_state === 'verified',
       ...districtPhotoFields(district),
       updated_at: metrics?.data_updated_at || metrics?.last_updated || district.updated_at,
       ...(metrics && { filterData: metrics }),

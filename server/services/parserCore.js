@@ -4,21 +4,8 @@ import { queueService } from './queueService.js';
 import { supabase } from '../utils/supabase.js';
 const canonicalSource = source => source === 'osm_pbf' ? 'osm' : source === 'otodom' ? 'scraper' : source;
 
-export const runUniversalParser = async (config, logger) => {
-    const { data: allFields, error: fieldsError } = await supabase.from('fields_config').select('*').eq('is_active', true);
-    if (fieldsError || !allFields) throw fieldsError || new Error('Missing parser configuration');
-    
-    const { data: geoData, error: geoError } = await supabase.from('district_geo_data')
-        .select('district_id, geojson')
-        .in('district_id', config.districts.map(d => d.id));
-    if (geoError) throw geoError;
-
-    config.districtsData = config.districts.map(d => ({
-        district_id: d.id,
-        name: d.name,
-        geojson: geoData?.find(g => g.district_id === d.id)?.geojson
-    })).filter(d => d.geojson);
-
+/** Runs every enabled source and builds one row per district; nothing is stored. Needs `config.districtsData` with boundaries. */
+export async function collectDistrictRows(config, allFields, logger) {
     const sourceResults = {};
     const uniqueSources = [...new Set(allFields.map(f => canonicalSource(f.source_type)))];
     const enabledSources = new Set(config.enabledSources.map(canonicalSource));
@@ -69,6 +56,25 @@ export const runUniversalParser = async (config, logger) => {
         });
         return result;
     });
+    return finalResults;
+}
+
+export const runUniversalParser = async (config, logger) => {
+    const { data: allFields, error: fieldsError } = await supabase.from('fields_config').select('*').eq('is_active', true);
+    if (fieldsError || !allFields) throw fieldsError || new Error('Missing parser configuration');
+    
+    const { data: geoData, error: geoError } = await supabase.from('district_geo_data')
+        .select('district_id, geojson')
+        .in('district_id', config.districts.map(d => d.id));
+    if (geoError) throw geoError;
+
+    config.districtsData = config.districts.map(d => ({
+        district_id: d.id,
+        name: d.name,
+        geojson: geoData?.find(g => g.district_id === d.id)?.geojson
+    })).filter(d => d.geojson);
+
+    const finalResults = await collectDistrictRows(config, allFields, logger);
 
     // Зберігаємо результати у БД через queueService, а не у файл
     await queueService.save({ ...config, results: finalResults, status: 'completed' });

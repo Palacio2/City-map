@@ -45,8 +45,8 @@ function flatSales(records) {
 }
 
 /** The register has mistyped future dates, so the period needs both ends. */
-export async function fetchFlatSales(cityName, { from, to }) {
-    const teryt = powiatTeryt((await findCity(cityName)).id);
+export async function fetchFlatSales(cityName, { from, to }, knownCity) {
+    const teryt = powiatTeryt((knownCity ?? await findCity(cityName)).id);
     const filter = `<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:And>${equals('TERYT', teryt)}${since('DOK_DATA', from)}${until('DOK_DATA', to)}</fes:And></fes:Filter>`;
     // Pages may overlap when the register changes between requests.
     const records = new Map();

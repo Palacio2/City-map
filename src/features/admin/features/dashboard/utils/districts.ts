@@ -10,7 +10,7 @@ export const combineDistricts = (stats: DashboardStats): AttentionDistrict[] => 
 };
 
 /** ManualTab reads these parameters; '...' makes it load the missing name itself. */
-export const getDistrictEditUrl = (district: DistrictRowData): string => {
+export const getDistrictEditUrl = (district: Partial<DistrictRowData>): string => {
     const params = new URLSearchParams();
 
     if (district.countryId) params.set('country', district.countryId);

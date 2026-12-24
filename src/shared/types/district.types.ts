@@ -36,6 +36,8 @@ export interface DistrictData {
   country?: string;
   photo_url?: string;
   updated_at?: string | null;
+  /** false: collected automatically and not checked by a person yet. */
+  verified?: boolean;
   filterData?: Record<string, unknown> | Record<string, unknown>[];
   district_data?: Record<string, unknown> | Record<string, unknown>[];
   population?: number;

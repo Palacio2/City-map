@@ -6,6 +6,7 @@ import { logger } from './utils/logger.js';
 import helmet from 'helmet';
 import { createRateLimits } from './middleware/rateLimit.js';
 import { interruptActiveJobs } from './services/parserRunner.js';
+import { startAutopilot } from './autopilot/index.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -58,6 +59,7 @@ app.use((err, req, res, next) => {
 
 const server = app.listen(PORT, HOST, () => {
     logger.info(`🚀 Backend API Parser Server running on port ${PORT}`);
+    startAutopilot();
 });
 
 let shuttingDown = false;

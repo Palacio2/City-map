@@ -45,8 +45,8 @@ async function latestValue(variableId, unitId) {
 }
 
 /** City-wide figures. Salary and unemployment are published only for the powiat, the parent of the gmina. */
-export async function fetchCityMacroStats(cityName) {
-    const city = await findCity(cityName);
+export async function fetchCityMacroStats(cityName, knownCity) {
+    const city = knownCity ?? await findCity(cityName);
     const [salary, unemployment, populationThousands] = await Promise.all([
         latestValue(BDL_VARS.SALARY, city.parentId),
         latestValue(BDL_VARS.UNEMPLOYMENT, city.parentId),

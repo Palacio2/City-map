@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const suites = {
   'server/services': /^(outboundPolicy|pbfFiles|parserAuthorization|parserCore|gusService)\.test\.js$/,
+  'server/autopilot': /\.test\.js$/,
   'server/middleware': /^adminAuthorization\.test\.js$/,
   'server/controllers': /^authorization\.test\.js$/,
   shared: /\.test\.mjs$/,

@@ -62,6 +62,9 @@ export const DistrictsMap = ({
           <h1 className="text-textMain font-heading text-2xl font-bold tracking-tight m-0">
             {city}, {country}
           </h1>
+          {districts.some(({ verified }) => verified === false) && (
+            <p className="m-0 mt-1 text-xs text-textSecondary">{t('district.status.unverified')}</p>
+          )}
         </div>
         {districts.length > 0 && (
           <div className="self-start sm:self-auto">

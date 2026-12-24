@@ -293,10 +293,25 @@ export type Database = {
         }
         Relationships: []
       }
+      autopilot_cities: {
+        Row: { attempts: number; city_id: string | null; error: string | null; name: string; population: number; problems: Json; state: string; terc: string; updated_at: string }
+        Insert: { attempts?: number; city_id?: string | null; error?: string | null; name: string; population: number; problems?: Json; state?: string; terc: string; updated_at?: string }
+        Update: { attempts?: number; city_id?: string | null; error?: string | null; name?: string; population?: number; problems?: Json; state?: string; terc?: string; updated_at?: string }
+        Relationships: [
+          { foreignKeyName: "autopilot_cities_city_id_fkey"; columns: ["city_id"]; isOneToOne: false; referencedRelation: "cities"; referencedColumns: ["id"] },
+        ]
+      }
+      autopilot_settings: {
+        Row: { enabled: boolean; id: boolean }
+        Insert: { enabled?: boolean; id?: boolean }
+        Update: { enabled?: boolean; id?: boolean }
+        Relationships: []
+      }
       cities: {
         Row: {
           country_id: string
           created_at: string
+          data_state: string
           id: string
           is_available: boolean
           name: string
@@ -304,6 +319,7 @@ export type Database = {
         Insert: {
           country_id: string
           created_at?: string
+          data_state?: string
           id?: string
           is_available?: boolean
           name: string
@@ -311,6 +327,7 @@ export type Database = {
         Update: {
           country_id?: string
           created_at?: string
+          data_state?: string
           id?: string
           is_available?: boolean
           name?: string
@@ -1515,6 +1532,8 @@ export type Database = {
       }
     }
     Functions: {
+      set_autopilot_enabled: { Args: { p_actor: string; p_enabled: boolean }; Returns: undefined }
+      verify_city: { Args: { p_actor: string; p_city: string }; Returns: undefined }
       abandon_billing_account_deletion: {
         Args: { p_actor: string; p_target: string }
         Returns: boolean

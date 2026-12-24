@@ -1,0 +1,100 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { citiesFromUnits, cityName, loadCities } from './cityQueue.js';
+import { chooseLevel, districtName, relationFeature } from './boundaries.js';
+import { residentsIn, scaleToCity } from './populationGrid.js';
+import { rentLink, slug } from './otodomLinks.js';
+import { cityState, findProblems } from './checks.js';
+import * as turf from '@turf/turf';
+
+const unit = (id, name, val) => ({ id, name, values: [{ year: '2025', val }] });
+
+test('the queue holds towns once, largest first, with codes and official districts', () => {
+    const cities = citiesFromUnits([
+        unit('030210564011', 'Wrocław', 672.6), unit('071412865011', 'M.st.Warszawa od 2002', 1866.7),
+        unit('071412865058', 'Mokotów - dzielnica', 228.1), unit('071412865998', 'GMINY-DZIELNICY WARSZAWY NIE USTALONO', 0),
+        unit('071427618043', 'Piaseczno', 90), unit('071427618044', 'Piaseczno - miasto', 51.4), unit('071427618045', 'Piaseczno - obszar wiejski', 39),
+        unit('011212001011', 'Bochnia do 1998', 28),
+    ], 20_000);
+    assert.deepEqual(cities.map(city => [city.name, city.population, city.terc]),
+        [['Warszawa', 1866700, '1465011'], ['Wrocław', 672600, '0264011'], ['Piaseczno', 51400, '1418044']]);
+    assert.deepEqual(cities[0].districts, [{ name: 'Mokotów', population: 228100 }]);
+    assert.equal(cities[0].parentId, '071412865000');
+    assert.equal(cityName('Wałbrzych od 2013'), 'Wałbrzych');
+});
+
+const square = (x, y, size) => turf.polygon([[[x, y], [x + size, y], [x + size, y + size], [x, y + size], [x, y]]]);
+
+test('a level is used only when its districts hold the residents, and a very coarse level gives way to a finer one', () => {
+    const areaAsResidents = polygons => polygons.map(polygon => turf.area(polygon));
+    const city = square(20, 52, 0.4);
+    const grid = (count, level) => Array.from({ length: count ** 2 }, (_, i) => ({ name: `${level}-${i}`, level,
+        geojson: square(20 + (i % count) * 0.4 / count, 52 + Math.floor(i / count) * 0.4 / count, 0.4 / count) }));
+    assert.equal(chooseLevel({ city, districts: [...grid(2, '9'), ...grid(4, '10')] }, areaAsResidents).level, '10');
+    assert.equal(chooseLevel({ city, districts: grid(2, '9') }, areaAsResidents).level, '9');
+    const partial = chooseLevel({ city, districts: grid(4, '9').slice(0, 7) }, areaAsResidents);
+    assert.equal(partial.level, null);
+    assert.ok(partial.coverage > 0.4 && partial.coverage < 0.5);
+});
+
+test('OSM relations become closed polygons with holes, broken outlines are refused', () => {
+    const way = (role, ...points) => ({ type: 'way', role, geometry: points.map(([lon, lat]) => ({ lon, lat })) });
+    const members = [way('outer', [0, 0], [4, 0], [4, 4]), way('outer', [0, 0], [0, 4], [4, 4]), way('inner', [1, 1], [2, 1], [2, 2], [1, 1])];
+    const { geometry } = relationFeature({ members });
+    assert.equal(geometry.type, 'Polygon');
+    assert.equal(geometry.coordinates.length, 2);
+    assert.equal(relationFeature({ members: members.slice(0, 1) }), null);
+    assert.equal(districtName('Dzielnica IV Prądnik Biały'), 'Prądnik Biały');
+});
+
+test('census cells are divided between districts and scaled to the current population', () => {
+    // The cell that contains the point 21.0 E, 52.2 N.
+    const cells = new Map([['5072,3290', 1000]]);
+    const whole = square(19, 51, 3);
+    const total = residentsIn(cells, [whole])[0];
+    assert.equal(total, 1000);
+    assert.deepEqual(residentsIn(cells, []), []);
+    assert.deepEqual(scaleToCity([300, 100], 800), [600, 200]);
+    assert.deepEqual(scaleToCity([0, 0], 800), [0, 0]);
+});
+
+test('rent links follow the addresses of Otodom and are not guessed for smaller towns', () => {
+    assert.equal(slug('Praga-Południe'), 'praga--poludnie');
+    assert.equal(slug('Stare Miasto'), 'stare-miasto');
+    assert.equal(rentLink({ name: 'Łódź', powiat: '1061' }, 'Bałuty'), 'https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/lodzkie/lodz/lodz/lodz/baluty');
+    assert.equal(rentLink({ name: 'Piaseczno', powiat: '1418' }), null);
+});
+
+const row = (values) => ({ district_name: 'A', district_area_sqm: 2e6, population_estimate: 10_000, average_sale_price_sqm: 10_000, bus_stops_count: 3, ...values });
+const check = (rows, coverage = { level: '9', share: 1 }) => findProblems({ city: { salary: 9000, unemployment: 3 }, rows, coverage });
+
+test('wrong looking figures hide the city, missing ones are only listed', () => {
+    assert.deepEqual(check([row(), row()]), []);
+    assert.equal(cityState([]), 'collected');
+    const missing = check([row(), row({ average_sale_price_sqm: undefined }), row({ average_sale_price_sqm: undefined })], { level: null, share: 0.4 });
+    assert.deepEqual(missing.map(problem => problem.code), ['no_districts', 'few_sale_prices']);
+    assert.equal(cityState(missing), 'collected');
+    for (const [code, broken] of [['price_unusual', { average_sale_price_sqm: 30_000 }], ['density_high', { district_area_sqm: 1e5 }],
+        ['no_everyday_places', { bus_stops_count: 0 }], ['no_area', { district_area_sqm: 0 }]]) {
+        const problems = check([row(), row(), row(broken)]);
+        assert.ok(problems.some(problem => problem.code === code), code);
+        assert.equal(cityState(problems), 'suspicious');
+    }
+});
+
+test('in winter the list of the year before is used, and a stored list is not asked for again', async () => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'autopilot-test-'));
+    const newest = new Date().getFullYear() - 1;
+    const asked = [];
+    const request = async year => { asked.push(year); return year === newest ? [] : [unit('030210564011', 'Wrocław', 672.6)]; };
+    try {
+        for (let run = 0; run < 2; run++) assert.equal((await loadCities(directory, newest, 1000, request))[0].name, 'Wrocław');
+        assert.deepEqual(asked, [newest, newest - 1, newest]);
+        await assert.rejects(loadCities(path.join(directory, 'empty'), newest, 1000, async () => []), /GUS/);
+    } finally {
+        await fs.rm(directory, { recursive: true });
+    }
+});
