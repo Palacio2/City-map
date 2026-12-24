@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaUser, FaEnvelope, FaLock } from 'react-icons/fa';
 import { ROUTES } from '@shared/routes';
+import { GOOGLE_LOGIN_ENABLED } from '@shared/siteConfig';
 import useAuthRedirect from '../hooks/useAuthRedirect';
 import { AuthInput } from '../components/AuthInput';
 import { AuthDivider } from '../components/AuthDivider';
@@ -104,14 +105,15 @@ export default function Register() {
           </button>
         </form>
         
-        <AuthDivider />
-        
-        <SocialLoginButton 
-          provider="google"
-          onClick={socialLogin}
-          disabled={isLoading}
-          text={t('auth.register.social', { provider: 'Google' })}
-        />
+        {GOOGLE_LOGIN_ENABLED && <>
+          <AuthDivider />
+          <SocialLoginButton 
+            provider="google"
+            onClick={socialLogin}
+            disabled={isLoading}
+            text={t('auth.register.social', { provider: 'Google' })}
+          />
+        </>}
         
         <div className="text-center text-textSecondary text-[0.95rem] mt-6 pt-4 border-t border-borderClient/50">
           {t('auth.register.has_account')} 
