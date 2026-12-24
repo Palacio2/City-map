@@ -9,6 +9,8 @@ import * as Sentry from '@sentry/react';
 if (import.meta.env.MODE === 'production') {
   Sentry.init({
     dsn: import.meta.env.VITE_SENTRY_DSN || "",
+    release: import.meta.env.VITE_VERCEL_GIT_COMMIT_SHA,
+    environment: import.meta.env.VITE_VERCEL_ENV || 'production',
     tracesSampleRate: 0,
     sendDefaultPii: false,
     beforeSend(event) {

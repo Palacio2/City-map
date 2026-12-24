@@ -1,4 +1,5 @@
 import { AccessError } from '../../../shared/authorization.js';
+import { errorDetails } from './errorDetails.ts';
 import { RequestError } from './request.ts';
 
 export const corsHeaders = {
@@ -45,7 +46,7 @@ export function serveJson(
     } catch (error) {
       const known = error instanceof RequestError || error instanceof AccessError ? error : databaseError(error);
       if (known) return json({ error: known.message }, known.status);
-      console.error(unavailable, error);
+      console.error(unavailable, errorDetails(error));
       return json({ error: unavailable }, 503);
     }
   });

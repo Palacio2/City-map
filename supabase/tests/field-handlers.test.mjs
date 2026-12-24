@@ -40,23 +40,32 @@ const db = {
     }; return q;
   },
 };
-globalThis.fieldFixture = { db, ai: {
-  getGenerativeModel: () => { aiCalls++; return ({ startChat: () => ({ sendMessage: async input => ({ response: {
-    functionCalls: () => [{ name: 'analyze_districts', args: aiArgs }],
-    text: () => JSON.stringify(input),
-  } }) }) }); },
-} };
+globalThis.fieldFixture = { db };
+// The model asks for districts first and then repeats what it was given.
+let modelReply;
+const askForDistricts = body => {
+  const last = body.contents.at(-1).parts;
+  return last[0].functionResponse
+    ? { content: { role: 'model', parts: [{ text: JSON.stringify(last) }] }, finishReason: 'STOP' }
+    : { content: { role: 'model', parts: [{ functionCall: { id: 'call', name: 'analyze_districts', args: aiArgs }, thoughtSignature: 'signature' }] }, finishReason: 'STOP' };
+};
+globalThis.fetch = async (url, init) => {
+  assert.match(String(url), /^https:\/\/generativelanguage\.googleapis\.com\//);
+  aiCalls++;
+  return Response.json({ candidates: [modelReply(JSON.parse(init.body))] });
+};
 globalThis.Deno = { env: { get: key => /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$/.test(key) ? undefined : key.startsWith('UNLOCK_ALL') ? 'true' : key === 'FREE_FILTERS_LIMIT' ? '2' : key }, serve: () => {} };
 for (const name of ['get-districts', 'get-district-geo', 'favorites', 'get-tracked-districts', 'gemini-chat']) {
   globalThis.Deno.serve = handler => { handlers[name] = handler; };
   const bundle = await build({ entryPoints: [`supabase/functions/${name}/index.ts`], bundle: true,
     write: false, platform: 'node', format: 'esm', plugins: [paymentsMode(true), { name: 'fixture', setup(b) {
-      b.onResolve({ filter: /^npm:/ }, args => ({ path: args.path.includes('google') ? 'google' : 'supabase', namespace: 'fixture' }));
-      b.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: args.path === 'google' ? 'export class GoogleGenerativeAI { constructor(){return globalThis.fieldFixture.ai;} } export const SchemaType={};' : 'export const createClient=(url,key,options)=>{ if(key==="SUPABASE_SERVICE_ROLE_KEY" && options?.global?.headers?.Authorization) throw Error("Leaked caller token"); return {...globalThis.fieldFixture.db,role:key}; };' }));
+      b.onResolve({ filter: /^npm:/ }, args => ({ path: args.path, namespace: 'fixture' }));
+      b.onLoad({ filter: /.*/, namespace: 'fixture' }, args => ({ contents: 'export const createClient=(url,key,options)=>{ if(key==="SUPABASE_SERVICE_ROLE_KEY" && options?.global?.headers?.Authorization) throw Error("Leaked caller token"); return {...globalThis.fieldFixture.db,role:key}; };' }));
     } }] });
   await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].text + `\n//# sourceURL=${name}.test-bundle.js`).toString('base64'));
 }
 beforeEach(() => {
+  modelReply = askForDistricts;
   districtRows = [district];
   quota = true; quotaError = null; aiCalls = 0;
   aiArgs = { city: 'City' };
@@ -200,7 +209,9 @@ test('AI handler blocks predicates on restricted fields before returning model d
   plan = 'realtor';
   assert.equal((await request('gemini-chat')).status, 200);
   fields[1].is_active = false;
-  assert.notEqual((await request('gemini-chat')).status, 200);
+  const refused = await (await request('gemini-chat')).text();
+  assert.match(refused, /unavailable for this subscription/);
+  assert.doesNotMatch(refused, /777/);
 });
 
 test('guest city lookup includes free statistics without popular district IDs', async () => {

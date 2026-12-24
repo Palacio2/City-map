@@ -7,6 +7,7 @@ import { PAYMENTS_ENABLED } from '../../../shared/siteConfig.ts';
 import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
 import { planPrices } from '../_shared/planPrices.ts';
 import { stripeClient } from '../_shared/stripe.ts';
+import { errorDetails } from '../_shared/errorDetails.ts';
 import { resolvePromotion } from './promotion.ts';
 import {
   assertSessionOwner,
@@ -108,6 +109,13 @@ const deps = {
   expireSession: async (id: string) => session(await stripe.checkout.sessions.expire(id)),
   subscriptionTerminated: async (id: string) =>
     terminal((await stripe.subscriptions.retrieve(id)).status),
+  findSession: async (a: Attempt) => {
+    const sessions = await stripe.checkout.sessions.list({ customer: a.customer_id!, limit: 100 });
+    const found = sessions.data.find((value) => value.metadata?.attempt_id === a.attempt_id);
+    if (!found && sessions.has_more) throw new CheckoutError('payment.errors.checkout_reconciliation');
+    return found ? session(found) : null;
+  },
+  isRejection: (error: unknown) => [400, 402, 403, 404].includes((error as { statusCode?: number } | null)?.statusCode ?? 0),
   createSession: async (a: Attempt) =>
     session(
       await stripe.checkout.sessions.create({
@@ -128,6 +136,7 @@ const deps = {
     ),
 };
 Deno.serve(async (req: Request) => {
+  let action = 'unknown';
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   try {
@@ -144,6 +153,7 @@ Deno.serve(async (req: Request) => {
     } catch {
       return json({ error: 'Invalid request' }, 400);
     }
+    if (['status', 'cancel', 'checkout'].includes(String(body.action))) action = String(body.action);
     if (body.action === 'status') {
       if (typeof body.sessionId !== 'string' || !/^cs_[A-Za-z0-9_]+$/.test(body.sessionId)) {
         return json({ error: 'Invalid session' }, 400);
@@ -203,7 +213,7 @@ Deno.serve(async (req: Request) => {
     return json(await startCheckout(deps, user.id, body.planKey, prices[body.planKey], promotion));
   } catch (error) {
     if (error instanceof CheckoutError) return json({ error: error.code }, error.status);
-    console.error('Payment operation failed');
+    console.error('Payment operation failed', { action, ...errorDetails(error) });
     return json({ error: 'payment.errors.create_failed' }, 503);
   }
 });

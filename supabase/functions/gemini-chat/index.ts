@@ -3,8 +3,13 @@ import { getDistrictDataClient, getFieldsConfig, getUserAccess, requireUser } fr
 import { districtToolFilters, districtToolData } from './districtTool.ts';
 import { AI_LIMITS, parseAiRequest } from '../../../shared/aiContract.ts';
 import { readJsonObject, RequestError } from '../_shared/request.ts';
-import { GoogleGenerativeAI, SchemaType, type FunctionDeclaration } from "npm:@google/generative-ai@0.21.0";
+import { runChat } from './model.ts';
 
+const NOTICES = {
+  uk: { disabled: 'Адміністратор тимчасово вимкнув AI-помічника.', blocked: 'Я не можу відповісти на це запитання. Спробуйте запитати про райони чи нерухомість.', truncated: 'Відповідь скорочено. Попросіть продовжити або поставте вужче запитання.' },
+  en: { disabled: 'The administrator has temporarily switched off the AI assistant.', blocked: 'I cannot answer this question. Try asking about districts or real estate.', truncated: 'The answer was cut short. Ask me to continue or ask a narrower question.' },
+  pl: { disabled: 'Administrator tymczasowo wyłączył asystenta AI.', blocked: 'Nie mogę odpowiedzieć na to pytanie. Zapytaj o dzielnice lub nieruchomości.', truncated: 'Odpowiedź została skrócona. Poproś o kontynuację lub zadaj węższe pytanie.' },
+} as const;
 
 serveJson(async req => {
   const { user } = await requireUser(req);
@@ -21,36 +26,35 @@ serveJson(async req => {
     .maybeSingle();
   if (settingsError) throw new Error('AI settings unavailable');
 
-  if (latestSysLog?.system_action === 'disabled_ai') {
-    return { text: "Вибачте, адміністратор тимчасово вимкнув AI Assistant на сервері." };
-  }
-
   const raw = await readJsonObject(req, 96_000);
   let input;
   try { input = parseAiRequest(raw); } catch { throw new RequestError('Invalid AI request'); }
-  const { message, context, history, language } = input;
+  const { context, language } = input;
+  const notices = NOTICES[language];
+  if (latestSysLog?.system_action === 'disabled_ai') return { text: notices.disabled };
+  const apiKey = Deno.env.get('GEMINI_API_KEY');
+  if (!apiKey) throw new Error('AI is not configured');
   const { data: quota, error: quotaError } = await supabaseAdmin.rpc('claim_ai_request', {
     p_user_id: user.id, p_hourly_limit: AI_LIMITS.hourlyRequests, p_daily_limit: AI_LIMITS.dailyRequests,
   });
   if (quotaError) throw new Error('AI quota unavailable');
   if (quota !== true) throw new RequestError('AI request limit reached', 429);
-  const genAI = new GoogleGenerativeAI(Deno.env.get('GEMINI_API_KEY') ?? '');
 
-  const analyzeDistrictsTool: FunctionDeclaration = {
+  const tool = {
     name: "analyze_districts",
     description: "Пошук та аналіз районів у базі даних Kvartal за розширеними критеріями.",
     parameters: {
-      type: SchemaType.OBJECT,
+      type: 'OBJECT',
       properties: {
-        city: { type: SchemaType.STRING, description: "Назва міста (обов'язково)" },
-        max_rent: { type: SchemaType.NUMBER, description: "Максимальна ціна оренди" },
-        max_sale_sqm: { type: SchemaType.NUMBER, description: "Максимальна ціна за м2 при купівлі" },
-        min_safety: { type: SchemaType.NUMBER, description: "Мінімальний рейтинг безпеки (0-10)" },
-        min_transport: { type: SchemaType.NUMBER, description: "Мінімальний рейтинг транспорту (0-10)" },
-        min_ecology: { type: SchemaType.NUMBER, description: "Мінімальний рейтинг екології/соціуму (0-10)" },
-        needs_metro: { type: SchemaType.BOOLEAN, description: "Чи потрібне метро" },
-        needs_parks: { type: SchemaType.BOOLEAN, description: "Чи потрібні парки" },
-        limit: { type: SchemaType.NUMBER, description: "Кількість результатів (за замовчуванням 5)" }
+        city: { type: 'STRING', description: "Назва міста (обов'язково)" },
+        max_rent: { type: 'NUMBER', description: "Максимальна ціна оренди" },
+        max_sale_sqm: { type: 'NUMBER', description: "Максимальна ціна за м2 при купівлі" },
+        min_safety: { type: 'NUMBER', description: "Мінімальний рейтинг безпеки (0-10)" },
+        min_transport: { type: 'NUMBER', description: "Мінімальний рейтинг транспорту (0-10)" },
+        min_ecology: { type: 'NUMBER', description: "Мінімальний рейтинг екології/соціуму (0-10)" },
+        needs_metro: { type: 'BOOLEAN', description: "Чи потрібне метро" },
+        needs_parks: { type: 'BOOLEAN', description: "Чи потрібні парки" },
+        limit: { type: 'NUMBER', description: "Кількість результатів (за замовчуванням 5)" }
       },
       required: ["city"]
     }
@@ -78,29 +82,12 @@ const systemInstruction = `
 Поточні налаштування фільтрів користувача: ${JSON.stringify(context)}.
 `;
 
-  const model = genAI.getGenerativeModel({
-    model: "gemini-2.5-flash",
-    generationConfig: { maxOutputTokens: AI_LIMITS.outputTokens },
-    tools: [{ functionDeclarations: [analyzeDistrictsTool] }],
-    systemInstruction: systemInstruction
-  });
-
-  const chatHistory = history.map(msg => ({
-    role: msg.role === 'user' ? 'user' : 'model',
-    parts: [{ text: msg.content }]
-  }));
-
-  const chat = model.startChat({ history: chatHistory });
-  const result = await chat.sendMessage(message);
-  const response = result.response;
-  const functionCall = response.functionCalls()?.[0];
-
-  let finalOutput = "";
-
-  if (functionCall && functionCall.name === "analyze_districts") {
-    const args = functionCall.args as any;
+  const callTool = async (args: Record<string, unknown>) => {
     const fields = await getFieldsConfig();
-    const criteria = districtToolFilters(args, fields, access);
+    let criteria;
+    // The model may correct its own arguments; a database failure is not its fault.
+    try { criteria = districtToolFilters(args, fields, access); }
+    catch (error) { return { error: error instanceof Error ? error.message : 'Invalid arguments' }; }
     let query = supabaseAdmin
       .from('districts')
       .select(`
@@ -119,23 +106,14 @@ const systemInstruction = `
       query = query[filter.operator]('district_filter_data.' + filter.column, filter.value);
       if (filter.operator === 'lte') query = query.gt('district_filter_data.' + filter.column, 0);
     }
-    const { data: rawData, error } = await query.limit(criteria.limit);
+    const { data, error } = await query.limit(criteria.limit);
     if (error) throw error;
+    const districts = districtToolData(data ?? [], fields, access);
+    return { districts: districts.length ? districts : 'Районів за такими критеріями не знайдено.' };
+  };
 
-    const dbData = districtToolData(rawData ?? [], fields, access);
-    const toolResult = await chat.sendMessage([{
-      functionResponse: {
-        name: "analyze_districts",
-        response: { districts: dbData?.length ? dbData : "Районів за такими критеріями не знайдено." }
-      }
-    }]);
-    finalOutput = toolResult.response.text();
-  } else {
-    finalOutput = response.text();
-  }
-
-  if (finalOutput.length > AI_LIMITS.responseChars) throw new Error('AI output too large');
-
-  return { text: finalOutput };
-
+  const result = await runChat({ apiKey, instruction: systemInstruction, request: input, tool, callTool });
+  if (result.status === 'blocked') return { text: notices.blocked };
+  if (result.text.length > AI_LIMITS.responseChars) throw new Error('AI output too large');
+  return { text: result.status === 'truncated' ? `${result.text}\n\n_${notices.truncated}_` : result.text };
 }, { unavailable: 'AI service unavailable' });

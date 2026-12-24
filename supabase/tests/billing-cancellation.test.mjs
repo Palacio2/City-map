@@ -24,10 +24,15 @@ test('foreign customer or subscription is rejected before any mutation',async()=
     const f=fixture();change(f);await assert.rejects(f.run());assert.equal(f.writes.length,0);
   }
 });
-test('uncertain checkout and unseen completed subscription fail before mutations',async()=>{
-  const f=fixture();f.snapshot.checkout_snapshot.session_id=null;await assert.rejects(f.run(),/Uncertain Checkout/);
+test('an interrupted checkout is closed through the session history of its customer',async()=>{
+  const f=fixture();f.snapshot.checkout_snapshot.session_id=null;
+  assert.deepEqual((await f.run()).session_ids,['cs_fixture']);assert.deepEqual(f.writes[0],['expire','cs_fixture']);
+  const empty=fixture();empty.snapshot.checkout_snapshot={customer_id:null,session_id:null};empty.snapshot.subscription_snapshot=[];
+  assert.deepEqual((await empty.run()).customer_ids,[]);assert.equal(empty.writes.length,0);
+});
+test('unseen completed subscription fails before mutations',async()=>{
   const g=fixture();g.session.status='complete';g.session.subscription='sub_unseen';await assert.rejects(g.run(),/requires reconciliation/);
-  assert.equal(f.writes.length+g.writes.length,0);
+  assert.equal(g.writes.length,0);
 });
 test('complete pagination detects a foreign subscription on the second page',async()=>{
   const f=fixture();f.stripe.subscriptions.list=async args=>args.starting_after?{data:[{...f.sub,id:'sub_other',metadata:{app:'other'}}],has_more:false}:{data:[f.sub],has_more:true};

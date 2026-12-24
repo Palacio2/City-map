@@ -7,23 +7,28 @@ import SeoMeta from '@/shared/seo/SeoMeta';
 import { safeParse } from '@/shared/utils/jsonParser';
 import type { TermsSection } from './types';
 
+const DOCUMENTS = {
+  terms: { title: 'terms.title', sections: 'terms.sections', seoTitle: 'terms.seo.title', seoDescription: 'terms.seo.desc' },
+  privacy: { title: 'privacy.title', sections: 'privacy.sections', seoTitle: 'privacy.seo.title', seoDescription: 'privacy.seo.desc' },
+} as const;
+
 interface LegalDocumentProps {
-  /** Prefix of the translation keys: `<name>.title`, `<name>.sections`, `<name>.seo.*`. */
-  readonly name: 'terms' | 'privacy';
+  readonly name: keyof typeof DOCUMENTS;
 }
 
 export function LegalDocument({ name }: LegalDocumentProps) {
   const { t, i18n } = useTranslation('db');
+  const keys = DOCUMENTS[name];
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const sections = useMemo<TermsSection[]>(() => {
-    const rawSections = t(`${name}.sections`, { returnObjects: true, email: CONTACTS.email, seller: SELLER.name });
+    const rawSections = t(keys.sections, { returnObjects: true, email: CONTACTS.email, seller: SELLER.name });
     const parsed = safeParse<TermsSection[]>(rawSections, []);
     return Array.isArray(parsed) ? parsed : [];
-  }, [t, name]);
+  }, [t, keys]);
 
   const formattedDate = new Date(LEGAL_VERSION).toLocaleDateString(i18n.language, {
     year: 'numeric',
@@ -35,15 +40,15 @@ export function LegalDocument({ name }: LegalDocumentProps) {
   return (
     <div className="min-h-screen pt-32 pb-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden flex flex-col items-center">
       <SeoMeta
-        title={t(`${name}.seo.title`)}
-        description={t(`${name}.seo.desc`)}
+        title={t(keys.seoTitle)}
+        description={t(keys.seoDescription)}
       />
 
       <div className="absolute top-[5%] left-1/2 -translate-x-1/2 w-[80vw] max-w-[600px] h-[50vw] max-h-[400px] bg-accent/15 blur-[120px] sm:blur-[150px] rounded-full pointer-events-none -z-10" />
 
       <div className="text-center max-w-3xl mb-14 animate-slide-up-fade">
         <h1 className="ui-heading-1 mb-6">
-          {t(`${name}.title`)}
+          {t(keys.title)}
         </h1>
         <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full border border-borderClient bg-surface/60 backdrop-blur-md shadow-xs">
           <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />

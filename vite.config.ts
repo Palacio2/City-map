@@ -4,8 +4,7 @@ import react from '@vitejs/plugin-react';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig(({ mode }) => {
-  const isDev = mode === 'development';
+export default defineConfig(() => {
   return {
     plugins: [
       tailwindcss(),
@@ -28,7 +27,8 @@ export default defineConfig(({ mode }) => {
       }
     },
     build: {
-      sourcemap: isDev,
+      // The repository is public, so readable stacks in Sentry reveal nothing new.
+      sourcemap: true,
       chunkSizeWarningLimit: 800,
       rollupOptions: {
         output: {
@@ -50,6 +50,8 @@ export default defineConfig(({ mode }) => {
         ? ['--no-experimental-webstorage'] : [],
       globals: true,
       environment: 'jsdom',
+      // Tests also run before every release: never let them see the real project.
+      env: { VITE_SUPABASE_URL: 'https://fixture.invalid', VITE_SUPABASE_ANON_KEY: 'fixture', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture' },
       setupFiles: './vitest.setup.js',
       include: ['src/**/*.test.{ts,tsx}']
     }

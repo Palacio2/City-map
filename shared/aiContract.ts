@@ -1,4 +1,4 @@
-export const AI_LIMITS = { messageChars: 4000, historyMessages: 20, historyChars: 16000, responseChars: 16000, outputTokens: 2048, hourlyRequests: 30, dailyRequests: 100 } as const;
+export const AI_LIMITS = { messageChars: 4000, historyMessages: 20, historyChars: 16000, responseChars: 16000, outputTokens: 4096, hourlyRequests: 30, dailyRequests: 100 } as const;
 export interface AiChatRequest {
   message: string;
   history: { role: 'user' | 'assistant'; content: string }[];

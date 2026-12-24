@@ -10,7 +10,7 @@ before(async()=>{
     create table admin_profiles(user_id uuid primary key references auth.users on delete cascade,role text,allowed_tabs text[]);
     create table audit_logs(admin_id uuid references auth.users on delete set null,action text,target_table text,record_id text,new_data jsonb);
     create table user_subscriptions(user_id uuid references auth.users on delete cascade,payment_id text unique,plan_name text,status text,starts_at timestamptz,ends_at timestamptz,cancel_at timestamptz,cancelled_at timestamptz);`);
-  for(const file of ['20261005124019_stripe_webhook_serialization.sql','20261009142325_durable_checkout_attempts.sql','20261016142907_guard_billing_account_deletion.sql','20261017132356_audited_auth_deletion.sql','20261017223902_billing_deletion_workflow.sql']) {
+  for(const file of ['20261005124019_stripe_webhook_serialization.sql','20261009142325_durable_checkout_attempts.sql','20261016142907_guard_billing_account_deletion.sql','20261017132356_audited_auth_deletion.sql','20261017223902_billing_deletion_workflow.sql','20261224020000_checkout_recovery.sql']) {
     await db.exec(await readFile(new URL('../migrations/'+file,import.meta.url),'utf8'));
   }
 });
@@ -75,4 +75,24 @@ test('late terminal webhook updates archive, never recreates entitlement; active
   assert.equal((await db.query('select latest_record from deleted_billing_subscriptions')).rows[0].latest_record.status,'canceled');
   const token2=(await db.query("select claim_stripe_webhook('evt_active','sub_fixture') claim")).rows[0].claim.token;
   await assert.rejects(db.query("select finish_stripe_webhook('evt_active','sub_fixture','customer.subscription.updated',$1,$2)",[token2,{...record,status:'active'}]),/requires reconciliation/);
+});
+test('an interrupted checkout is reconciled from what is known',async()=>{
+  for(const [customer,session] of [[null,null],['cus_fixture',null]]) {
+    await db.query('update billing_checkout_state set customer_id=$1,session_id=$2 where user_id=$3',[customer,session,target]);
+    await db.exec('delete from billing_account_deletions');
+    await begin();
+    if(customer) await assert.rejects(save({...result(),customer_ids:[]}),/Checkout not reconciled/);
+    assert.equal((await save({...result(),customer_ids:customer?[customer]:[],session_ids:[]})).rows[0].ready,true);
+  }
+});
+test('a started deletion can be called off by an administrator who may delete',async()=>{
+  const abandon=()=>db.query('select abandon_billing_account_deletion($1,$2) ok',[actor,target]);
+  assert.equal((await abandon()).rows[0].ok,false);
+  await begin();
+  await db.query("update admin_profiles set role='user' where user_id=$1",[actor]);
+  await assert.rejects(abandon(),/permission required/);
+  await db.query("update admin_profiles set role='admin' where user_id=$1",[actor]);
+  assert.equal((await abandon()).rows[0].ok,true);
+  await db.query("select claim_billing_checkout($1,'premium','price_fixture')",[target]);
+  await assert.rejects(remove(),/Billing reconciliation/);
 });

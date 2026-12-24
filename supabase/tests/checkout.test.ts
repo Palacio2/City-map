@@ -75,6 +75,8 @@ function fixture(patch: Partial<Attempt> = {}, changes: Partial<CheckoutDependen
       return { ...session, status: 'expired' };
     },
     subscriptionTerminated: async () => false,
+    findSession: async () => null,
+    isRejection: () => false,
     createSession: async (a) => {
       calls.push('create:' + a.attempt_id);
       return { ...session };
@@ -134,13 +136,38 @@ test('lost customer persistence retries with the same customer idempotency key',
   await f.run();
   assert.equal(f.calls.filter((x) => x === 'city-map:customer:attempt').length, 2);
 });
-test('unknown attempt older than retention safety margin requires reconciliation instead of creating again', async () => {
-  const f = fixture({ attempt_created_at: new Date(now - 22 * 3600_000).toISOString() });
-  await assert.rejects(f.run(), /reconciliation/);
-  assert.deepEqual(f.calls, ['claim', 'release']);
+const hoursAgo = (hours: number) => new Date(now - hours * 3600_000).toISOString();
+test('an old attempt that created nothing at Stripe is replaced instead of blocking payment', async () => {
+  for (const customer_id of [null, 'cus_one']) {
+    const f = fixture({ customer_id, attempt_created_at: hoursAgo(25) });
+    assert.equal((await f.run('realtor', 'price_agent')).completed, false);
+    assert.deepEqual(f.calls.filter((x) => x.startsWith('create:')), ['create:new']);
+    assert.equal(f.row().plan_key, 'realtor');
+  }
 });
-test('configuration cannot change during an uncertain creation', async () => {
+test('a session created by a lost request is adopted, so there is never a second one', async () => {
+  for (const age of [0, 25]) {
+    const f = fixture({ customer_id: 'cus_one', attempt_created_at: hoursAgo(age) });
+    f.deps.findSession = async () => ({ ...f.session });
+    assert.equal((await f.run()).sessionId, 'cs_test_one');
+    assert.equal(f.row().session_id, 'cs_test_one');
+    assert.equal(f.calls.some((x) => x.startsWith('create:')), false);
+  }
+});
+test('an attempt stopped before the customer was created does not lock the plan', async () => {
   const f = fixture();
+  await f.run('realtor', 'price_agent');
+  assert.equal(f.row().plan_key, 'realtor');
+});
+test('a definite refusal by Stripe starts a new attempt; an unknown failure keeps the old key', async () => {
+  for (const [refused, attempt] of [[true, 'new'], [false, 'attempt']] as const) {
+    const f = fixture({}, { isRejection: () => refused, createSession: async () => { throw new Error('failed'); } });
+    await assert.rejects(f.run(), /failed/);
+    assert.equal(f.row().attempt_id, attempt);
+  }
+});
+test('configuration cannot change while a creation request may still be running', async () => {
+  const f = fixture({ customer_id: 'cus_one' });
   await assert.rejects(f.run('realtor', 'price_agent'), /resume_original/);
   assert.deepEqual(f.calls, ['claim', 'release']);
 });

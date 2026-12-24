@@ -1,3 +1,4 @@
+import { errorDetails } from '../_shared/errorDetails.ts';
 import { eventSubscriptionId, object, subscriptionRecord } from '../_shared/stripeSubscription.ts';
 
 type RecordData = ReturnType<typeof subscriptionRecord>;
@@ -37,12 +38,12 @@ export function createWebhookHandler(deps: WebhookDependencies) {
       const record = subscriptionRecord(current, deps.prices, owner);
       await deps.finish(event.id, subscriptionId, event.type, token, record);
       return Response.json({ received: true });
-    } catch {
+    } catch (error) {
       if (subscriptionId && token) {
         try { await deps.release(subscriptionId, token); } catch { /* Lease expiry permits retry after a database outage. */ }
       }
       // Do not echo payloads, customer data or provider errors.
-      console.error('Stripe webhook reconciliation failed');
+      console.error('Stripe webhook reconciliation failed', errorDetails(error));
       return new Response('Webhook processing failed', { status: 500 });
     }
   };

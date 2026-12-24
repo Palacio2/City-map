@@ -1,4 +1,7 @@
 {
+  "installCommand": "npm ci && npm ci --prefix server --ignore-scripts",
+  "buildCommand": "npm run check",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/(.*)",

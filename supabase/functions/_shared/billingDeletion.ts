@@ -32,9 +32,8 @@ export async function cancelBillingForDeletion(stripe:Stripe,snapshot:BillingDel
   const subscriptions=new Map<string,Stripe.Subscription>();
   const sessions=new Map<string,Stripe.Checkout.Session>();
   const checkout=snapshot.checkout_snapshot;
-  if(checkout && (!checkout.customer_id || !checkout.session_id)) {
-    throw new BillingDeletionError('Uncertain Checkout creation requires reconciliation');
-  }
+  // Without a customer no session was ever requested. Without a session id the customer's
+  // full session history below shows whatever an interrupted checkout created.
   if(checkout?.customer_id) customerIds.add(checkout.customer_id);
   const checkSub=(sub:Stripe.Subscription)=>{
     if(sub.metadata.app!=='city-map' || sub.metadata.user_id!==user || !subscriptionRecord(sub,prices,user)) {
