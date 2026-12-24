@@ -32,13 +32,18 @@ const ADMIN = {
   'admin-notifications-manage:get_all': { notifications: [{ id: 'n1', message: 'Fixture', type: 'info', is_active: true, created_at: now }] },
   'admin-feedback-manage:get_messages': [{ id: 'm1', name: 'Fixture', email: 'x@example.invalid', message: 'Hello', status: 'new', type: 'contact', created_at: now }],
   'admin-comments-manage:getComments': [{ id: 'k1', district_id: districts[0].id, user_id: person.id, content: 'Fixture comment', rating: 4, is_hidden: false, created_at: now, districts: { city_id: 'c1' } }],
-  'admin-scraper-manage:getRules': [],
+  'admin-scraper-manage:getRules': [{ id: 'r1', country_code: 'PL', platform: 'otodom', type: 'rent', item_selector: 'x', price_regex: 'x', sqm_regex: 'x', min_price: 700, max_price: 15000, min_sqm: 10, max_sqm: 200, is_active: true, created_at: now }],
   'admin-fields-manage:get_fields': [field], 'admin-fields-manage:get_groups': [group],
   'admin-translations-manage:get_all': translations,
   'admin-geo-list:get_countries': [place], 'admin-geo-list:get_cities': [city], 'admin-geo-list:get_districts': districts,
   'admin-cities-list': { cities: [city] }, 'admin-map-data': districts,
   'admin-district-manage:get': { ...districts[0], hospitals_count: 1 }, 'admin-district-manage:get_photo': null,
   'admin-dashboard-stats': { stats: { totalCountries: 1, totalCities: 1, totalDistricts: 3, publishedDistricts: 2, problematicDistricts: [{ id: districts[0].id, name: 'Mokotów', city_id: 'c1', cityName: 'Warszawa' }], outdatedDistricts: [] }, chartData: [{ label: '24.12', value: 1 }] },
+};
+// The parser server, which the site reaches at its own address when VITE_API_URL is empty.
+const PARSER = {
+  '/geo/status': { isParsing: false }, '/geo/pbf-files': ['mazowieckie.osm.pbf'], '/geo/find-districts': { districts: [{ name: 'Bemowo' }, { name: 'Bielany' }] },
+  '/geo/pending-results': districts.slice(0, 2).map(({ id, name }) => ({ district_id: id, district_name: name, is_available: true, hospitals_count: 2 })),
 };
 const REST = {
   fields_config: [field], field_groups: [group], admin_profiles: { role: 'super_admin', assigned_cities: [], allowed_tabs: [] },
@@ -49,7 +54,7 @@ const PERSON = { 'cityCountrySelect/popular-cities/Poland': [{ id: '1', city: 'W
 
 const COMPARED = JSON.stringify(DISTRICTS.slice(0, 2).map(({ id, name, city, country }) => ({ id, name, city, country })));
 
-async function open(browser, { path, role, tab, dark }) {
+async function open(browser, { path, role, tab, dark, step }) {
   const user = role === 'admin' ? { ...USER, app_metadata: { role: 'super_admin' } } : USER;
   const context = await browser.newContext({ locale: 'uk-UA', viewport: { width: 1360, height: 900 }, acceptDownloads: true });
   const page = await context.newPage();
@@ -72,16 +77,24 @@ async function open(browser, { path, role, tab, dark }) {
     const single = (route.request().headers().accept ?? '').includes('vnd.pgrst.object');
     return route.fulfill({ json: name.startsWith('admin-') && url.pathname.startsWith('/functions') ? { data: found } : single && Array.isArray(found) ? found[0] : found, headers: { 'access-control-allow-origin': '*' } });
   });
+  await page.route(url => url.pathname.startsWith('/geo/'), route => {
+    const { pathname } = new URL(route.request().url());
+    net.requests.push({ path: pathname });
+    return pathname === '/geo/current-log' ? route.fulfill({ body: '[10:00] [INFO] Fixture', contentType: 'text/plain' })
+      : route.fulfill({ json: route.request().method() === 'GET' || pathname === '/geo/find-districts' ? PARSER[pathname] ?? {} : { success: true } });
+  });
   await page.addInitScript(([key, value, adminTab, theme, owner, compared]) => {
     if (sessionStorage.getItem('prepared')) return;
     sessionStorage.setItem('prepared', 'true');
     if (value) { localStorage.setItem(key, value); localStorage.setItem('city-map:account-owner', owner); localStorage.setItem('comparison_selected_districts', compared); }
     if (adminTab) localStorage.setItem('admin_active_tab', adminTab);
+    if (adminTab === 'parser') { localStorage.setItem('parser_country', JSON.stringify({ id: 'p1', name: 'Polska' })); localStorage.setItem('parser_city', JSON.stringify({ id: 'c1', name: 'Warszawa' })); }
     if (theme) localStorage.setItem('theme', theme);
   }, [STORAGE, role === 'guest' ? '' : JSON.stringify(session(user, role === 'admin' ? 'aal2' : 'aal1')), tab ?? '', dark ? 'dark' : '', USER.id, COMPARED]);
   await page.goto(ORIGIN + path);
   await page.waitForLoadState('networkidle').catch(() => {});
   await page.waitForTimeout(500);
+  if (step) { await page.getByRole('button', { name: step, exact: true }).click(); await page.waitForTimeout(500); }
   return { page, context, net, seen };
 }
 
@@ -94,8 +107,12 @@ const state = async (page, net, seen) => JSON.stringify([page.url(), net.request
 
 const guest = [ROUTES.home, '/map/Poland/Warszawa', `/map/Poland/Warszawa?district=${encodeURIComponent('Mokotów')}`, ROUTES.about, ROUTES.contacts, ROUTES.faq, ROUTES.terms, ROUTES.privacy, ROUTES.subscription, ROUTES.login, ROUTES.register, ROUTES.forgotPassword, '/no-such-page'];
 const member = [ROUTES.home, '/map/Poland/Warszawa', `/map/Poland/Warszawa?district=${encodeURIComponent('Mokotów')}`, ROUTES.contacts, ROUTES.subscription, ROUTES.profile, ROUTES.changePassword, ROUTES.stats, ROUTES.comparison, ROUTES.favorites];
+// Later steps of the parser, named by the button that opens them.
+const uk = JSON.parse(readFileSync(new URL('../public/locales/uk.json', import.meta.url), 'utf8'));
+const parserSteps = ['admin_parser.tab.step2_title', 'admin_parser.tab.step3_title', 'admin_parser.steps.parsing_and_results'].map(key => uk[key]);
 const PAGES = [...guest.map(path => ({ name: `guest:${path}`, path, role: 'guest' })), ...member.map(path => ({ name: `member:${path}`, path, role: 'member' })),
-  ...PERMISSION_SECTIONS.flatMap(section => section.tabs.map(({ id }) => id)).filter(tab => !['parser', 'scraper'].includes(tab)).map(tab => ({ name: `admin:${tab}`, path: ROUTES.admin, role: 'admin', tab }))];
+  ...PERMISSION_SECTIONS.flatMap(section => section.tabs.map(({ id }) => id)).map(tab => ({ name: `admin:${tab}`, path: ROUTES.admin, role: 'admin', tab })),
+  ...parserSteps.map(step => ({ name: `admin:parser:${step}`, path: ROUTES.admin, role: 'admin', tab: 'parser', step }))];
 
 const only = process.argv[2];
 const browser = await chromium.launch({ channel: process.env.E2E_BROWSER || undefined });
@@ -125,6 +142,8 @@ async function press(target, earlier, index, covered = false) {
     label.push(name);
     const shared = !inDialog && await element.evaluate((node, isAdmin) => Boolean(node.closest(isAdmin ? 'aside' : 'header,footer')), target.role === 'admin');
     if (shared && target.path !== ROUTES.home && target.tab !== 'dashboard') return {};
+    // The step that is already open has nothing to do.
+    if (target.step && name === `button "${target.step}"`) return {};
     if (seenNames.has(label.join(' > '))) return {};
     seenNames.add(label.join(' > '));
     const opened = view.seen.errors.length + view.net.unknown.length;
