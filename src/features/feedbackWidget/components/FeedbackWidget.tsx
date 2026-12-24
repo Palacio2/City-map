@@ -20,7 +20,8 @@ export default function FeedbackWidget() {
   return (
     <div
       ref={widgetRef}
-      className="fixed z-[9999] bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[30px] sm:right-[30px] flex flex-col items-end gap-4 pointer-events-none"
+      // The closed button stays under menus and sheets (z 1050 and up), so it does not cover their buttons.
+      className={`fixed ${isOpen || isClosing ? 'z-[9999]' : 'z-[1045]'} bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[30px] sm:right-[30px] flex flex-col items-end gap-4 pointer-events-none`}
     >
       {showHint && !isOpen && !isClosing && (
         <FeedbackHint onDismiss={() => setShowHint(false)} />
