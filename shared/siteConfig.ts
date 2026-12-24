@@ -24,6 +24,16 @@ export const HIDDEN_FIELDS: readonly string[] = ['registered_population', ...(RE
 /** Кнопка входу через Google. Спершу ввімкнути Google у Supabase (Authentication, Sign In / Providers), інакше вхід не працює. */
 export const GOOGLE_LOGIN_ENABLED: boolean = false;
 
+/**
+ * Оцінка категорії «Безпека». false: її не показують ні сайт, ні PDF, ні AI, і вона не входить у середню оцінку району.
+ * База рахує її лише з кількості поліцейських відділків і камер, без даних про злочинність. Самі ці кількості видно завжди.
+ * Щоб повернути: true, потім випустити сайт і серверні функції разом.
+ */
+export const SAFETY_RATING_ENABLED: boolean = false;
+
+/** Категорії (групи полів), оцінку яких відвідувачі зараз не бачать. */
+export const HIDDEN_RATINGS: readonly string[] = SAFETY_RATING_ENABLED ? [] : ['security'];
+
 /** Дата чинної редакції умов і політики. Змінити разом із текстом: тоді люди погодяться на нову редакцію. */
 export const LEGAL_VERSION: string = '2026-12-24';
 

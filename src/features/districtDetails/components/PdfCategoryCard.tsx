@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { HIDDEN_RATINGS } from '@shared/siteConfig';
 import type { TransformedCategory } from '@/shared/types/district.types';
 import { formatFieldValue } from '@/shared/utils/fieldFormatting';
 import type { FieldFormatters } from '@/shared/utils/fieldFormatting';
@@ -30,9 +31,9 @@ export const PdfCategoryCard = ({ category, formatters }: PdfCategoryCardProps) 
             {t(`groups.${category.key}`, { defaultValue: category.key })}
           </h4>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: 800, padding: '4px 10px', borderRadius: '8px', borderWidth: '1px', borderStyle: 'solid', ...getRatingColors(category.rating) }}>
+        {!HIDDEN_RATINGS.includes(category.key) && <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: 800, padding: '4px 10px', borderRadius: '8px', borderWidth: '1px', borderStyle: 'solid', ...getRatingColors(category.rating) }}>
           <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', lineHeight: 1 }}>{category.rating ? category.rating.toFixed(1) : '-'}</span>
-        </div>
+        </div>}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         {Object.values(category.fields).map((field) => {

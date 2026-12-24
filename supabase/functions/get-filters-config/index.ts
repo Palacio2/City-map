@@ -39,6 +39,7 @@ Deno.serve(async (req) => {
 
       let ratingDbKey = `${group.id}_rating`;
       if (group.id === 'utilities') ratingDbKey = 'utilities_quality_rating';
+      if (group.id === 'security') ratingDbKey = 'safety_rating';
 
       dynamicCategories[group.id] = {
         key: group.id,

@@ -1,5 +1,6 @@
-import { districtToolFilters, districtToolData, rankDistricts } from '../functions/gemini-chat/districtTool.ts';
-import type { FieldRule } from '../functions/_shared/fieldAccess.ts';
+import { SAFETY_RATING_ENABLED } from '../../shared/siteConfig.ts';
+import { analyzeDistrictsTool, findCity, districtToolFilters, districtToolData, rankDistricts } from '../functions/gemini-chat/districtTool.ts';
+import { visibleFields, type FieldRule } from '../functions/_shared/fieldAccess.ts';
 const fields: FieldRule[] = [
   { field_code: 'average_rent_price', is_active: true, is_premium: true, is_realtor_only: false },
   { field_code: 'metro_stations_count', is_active: true, is_premium: false, is_realtor_only: false },
@@ -37,4 +38,26 @@ Deno.test('AI gets the best matches in a stable order, whatever the order of row
   if (names(cheap) !== 'ABC' || names(cheap, rows.toReversed()) !== 'ABC') throw new Error('Unstable order');
   if (names([{ column: 'metro_stations_count', operator: 'gt' }, { column: 'safety_rating', operator: 'gte' }]) !== 'ACB') throw new Error('Not the safest first');
   if (names([]) !== 'ACB') throw new Error('Not the best rated first');
+});
+Deno.test('AI is told the exact city names and a near spelling still finds the city', () => {
+  const cities = ['Bydgoszcz', 'Katowice', 'Kraków', 'Łódź'];
+  if (JSON.stringify(analyzeDistrictsTool(cities).parameters.properties.city).includes('"enum":["Bydgoszcz","Katowice","Kraków","Łódź"]') !== true) throw new Error('Names are missing');
+  if ('enum' in analyzeDistrictsTool([]).parameters.properties.city) throw new Error('An empty list is refused by the provider');
+  for (const [written, name] of [['Bydgoszcz', 'Bydgoszcz'], [' bydgoszcz ', 'Bydgoszcz'], ['Krakow', 'Kraków'], ['KRAKÓW', 'Kraków'], ['lodz', 'Łódź'],
+    ['Бидгощ', undefined], ['Київ', undefined]]) {
+    if (findCity(written as string, cities) !== name) throw new Error(`Wrong city for ${written}`);
+  }
+});
+Deno.test('AI can filter by a rating when the fields it is made of are readable', () => {
+  const stops: FieldRule = { field_code: 'bus_stops_count', ui_group: 'transport', is_active: true, is_premium: true, is_realtor_only: false };
+  if (districtToolFilters({ city: 'City', min_transport: 5 }, [stops], premium).filters[0]?.column !== 'transport_rating') throw new Error('Rating is refused');
+  rejects(() => districtToolFilters({ city: 'City', min_transport: 5 }, [stops], free));
+});
+Deno.test('a hidden safety rating reaches neither the site nor the AI, but the counts do', () => {
+  const cameras: FieldRule = { field_code: 'cctv_count', ui_group: 'security', is_active: true, is_premium: false, is_realtor_only: false };
+  const shown = visibleFields({ cctv_count: 30, safety_rating: 2.7, security_rating: 9.4 }, [cameras], premium);
+  const expected = SAFETY_RATING_ENABLED ? 'cctv_count,safety_rating' : 'cctv_count';
+  if (Object.keys(shown).join() !== expected) throw new Error('Wrong safety data');
+  if ('min_safety' in analyzeDistrictsTool(['City']).parameters.properties !== SAFETY_RATING_ENABLED) throw new Error('Wrong tool');
+  if (!SAFETY_RATING_ENABLED) rejects(() => districtToolFilters({ city: 'City', min_safety: 5 }, [cameras], premium));
 });

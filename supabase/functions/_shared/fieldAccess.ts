@@ -1,8 +1,11 @@
+import { HIDDEN_RATINGS } from '../../../shared/siteConfig.ts';
+
 export interface UserAccess { isFree: boolean; isPremium: boolean; isRealtor: boolean }
 export interface FieldRule { field_code: string; is_premium: boolean; is_realtor_only: boolean; is_active: boolean; ui_group?: string; data_type?: string; ui_component?: string | null }
+// security_rating is an abandoned column with old values; the database calculates safety_rating.
 const ratingGroups: Record<string, string> = {
   education_rating: 'education', medicine_rating: 'medicine', transport_rating: 'transport',
-  safety_rating: 'security', security_rating: 'security', commerce_rating: 'commerce',
+  safety_rating: 'security', commerce_rating: 'commerce',
   economics_rating: 'economics', sports_rating: 'sports', culture_leisure_rating: 'culture_leisure',
   utilities_quality_rating: 'utilities', social_rating: 'social', street_lighting_rating: 'security',
 };
@@ -17,6 +20,7 @@ export function visibleFields(data: Record<string, unknown>, fields: FieldRule[]
     const field = rules.get(key);
     if (field) return canReadField(field, access);
     if (Object.hasOwn(ratingGroups, key)) {
+      if (HIDDEN_RATINGS.includes(ratingGroups[key])) return false;
       // Derived data may not disclose a category with restricted inputs.
       const inputs = fields.filter(rule => rule.ui_group === ratingGroups[key]);
       return inputs.length > 0 && inputs.every(rule => canReadField(rule, access));
