@@ -7,6 +7,7 @@ import {
     FaChartBar
 } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/features/admin/core/ui/PageHeader';
 import MiniStatsChart from '@/features/admin/core/ui/MiniStatsChart';
 import { StatCard } from '@/features/admin/core/ui/StatCard';
 import { Button } from '@/features/admin/core/ui/Button';
@@ -20,7 +21,7 @@ export default function DashboardTab() {
 
     if (loading) {
         return (
-            <div className="py-20 text-xs text-textMuted font-mono font-bold flex flex-col items-center justify-center gap-3 bg-surface rounded-2xl sm:rounded-3xl border border-border shadow-2xs">
+            <div className="py-20 text-xs text-textMuted tabular-nums font-bold flex flex-col items-center justify-center gap-3 bg-surface rounded-2xl sm:rounded-3xl border border-border shadow-2xs">
                 <Loader variant="pulse" size="lg" />
                 <div>{t('common.loading')}</div>
             </div>
@@ -42,24 +43,10 @@ export default function DashboardTab() {
         : '0%';
 
     return (
-        <div className="flex flex-col gap-4 sm:gap-6 w-full pb-8 flex-1 h-full animate-fadeIn">
-            <div className="bg-surface p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-border shadow-2xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 bg-primary/10 text-primary rounded-xl border border-primary/20 flex items-center justify-center text-lg shadow-2xs shrink-0">
-                        <FaChartBar />
-                    </div>
-                    <div>
-                        <h2 className="m-0 text-base sm:text-lg font-bold text-textMain tracking-tight">
-                            {t('admin_dashboard.tab.title')}
-                        </h2>
-                        <p className="m-0 text-textMuted text-xs mt-0.5 font-medium">
-                            {t('admin_dashboard.tab.subtitle')}
-                        </p>
-                    </div>
-                </div>
-            </div>
+        <div className="flex flex-col gap-4 sm:gap-5 w-full animate-fadeIn">
+            <PageHeader icon={FaChartBar} title={t('admin_dashboard.tab.title')} subtitle={t('admin_dashboard.tab.subtitle')} />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 w-full">
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 w-full">
                 <StatCard
                     title={t('admin_dashboard.tab.stats_countries')}
                     value={stats.totalCountries}
@@ -70,7 +57,7 @@ export default function DashboardTab() {
                     title={t('admin_dashboard.tab.stats_cities')}
                     value={stats.totalCities}
                     icon={FaCity}
-                    variant="purple"
+                    variant="primary"
                 />
                 <StatCard
                     title={t('admin_dashboard.tab.stats_districts')}

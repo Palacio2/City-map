@@ -23,7 +23,7 @@ export default function TablePagination({ page, totalPages, onPageChange, t }: T
             >
                 <FaChevronLeft className="text-xs" />
             </Button>
-            <span className="text-[11px] text-textMuted font-bold">
+            <span className="text-xs text-textMuted font-bold">
                 {page} / {totalPages}
             </span>
             <Button

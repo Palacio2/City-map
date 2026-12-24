@@ -20,9 +20,9 @@ export default function MapTab() {
             {Boolean(logic.selectedCity) && logic.mapData.length > 0 && (
                 <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 z-30 flex items-center gap-2 bg-surface px-3.5 py-2 rounded-xl border border-border shadow-md">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-xs font-mono font-bold text-textMain">{logic.mapData.length} {logic.t('admin_map.tab.districts_text')}</span>
+                    <span className="text-xs tabular-nums font-bold text-textMain">{logic.mapData.length} {logic.t('admin_map.tab.districts_text')}</span>
                     <span className="text-border text-xs">•</span>
-                    <span className="text-xs font-mono font-semibold text-textMuted">{allPois.length} POI</span>
+                    <span className="text-xs tabular-nums font-semibold text-textMuted">{allPois.length} POI</span>
                 </div>
             )}
 
@@ -58,7 +58,7 @@ export default function MapTab() {
                     <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/20">
                         <div className="flex items-center gap-3 bg-surface px-4 py-2.5 rounded-2xl border border-border shadow-xl">
                             <div className="w-4 h-4 border-2 border-border border-t-primary rounded-full animate-spin" />
-                            <span className="text-xs font-mono font-bold text-textMain">
+                            <span className="text-xs tabular-nums font-bold text-textMain">
                                 {logic.t('admin_map.tab.loading')}
                             </span>
                         </div>

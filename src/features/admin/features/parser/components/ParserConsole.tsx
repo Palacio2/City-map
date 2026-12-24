@@ -22,8 +22,8 @@ export default function ParserConsole() {
     }, [displayLogs]);
 
     return (
-        <div className="bg-[#12100e] text-slate-200 rounded-b-2xl border border-[#d6ccbf] dark:border-[#4a3f37] shadow-xl overflow-hidden flex flex-col h-[380px]">
-            <div className="px-4 py-2.5 bg-surface/90 border-b border-[#d6ccbf] dark:border-[#4a3f37] flex justify-between items-center shrink-0">
+        <div className="bg-[#12100e] text-slate-200 rounded-2xl border border-border overflow-hidden flex flex-col h-[380px]">
+            <div className="px-3 sm:px-4 py-2 bg-surface border-b border-border flex flex-wrap justify-between items-center gap-2 shrink-0">
                 <div className="flex items-center gap-2">
                     <FaTerminal className="text-primary text-xs" />
                     <span className="text-xs font-bold text-textMain tracking-tight">
@@ -34,7 +34,7 @@ export default function ParserConsole() {
                     <button
                         onClick={clearLogs}
                         disabled={logs.length === 0}
-                        className="p-1.5 text-textMuted hover:text-textMain disabled:opacity-30 transition-colors rounded-lg text-xs flex items-center gap-1"
+                        className="h-9 px-2 inline-flex items-center gap-1.5 shrink-0 text-textMuted hover:text-textMain disabled:opacity-30 transition-colors rounded-xl text-xs"
                         title={t('admin_parser.console.clear')}
                     >
                         <FaTrashAlt className="text-xs" />
@@ -43,7 +43,7 @@ export default function ParserConsole() {
                     <button
                         onClick={downloadLogs}
                         disabled={logs.length === 0}
-                        className="p-1.5 text-textMuted hover:text-textMain disabled:opacity-30 transition-colors rounded-lg text-xs flex items-center gap-1"
+                        className="h-9 px-2 inline-flex items-center gap-1.5 shrink-0 text-textMuted hover:text-textMain disabled:opacity-30 transition-colors rounded-xl text-xs"
                         title={t('admin_parser.console.download')}
                     >
                         <FaDownload className="text-xs" />
@@ -55,7 +55,7 @@ export default function ParserConsole() {
                         onClick={() => handleStartParser()}
                         disabled={isStartDisabled}
                     >
-                        <FaPlay className="text-[10px]" />
+                        <FaPlay className="text-xs" />
                         <span>{t('admin_parser.console.start')} {selectedCount > 0 ? `(${selectedCount})` : ''}</span>
                     </Button>
                 </div>
@@ -63,7 +63,7 @@ export default function ParserConsole() {
 
             <div
                 ref={consoleRef}
-                className="flex-1 p-4 overflow-y-auto font-mono text-[11px] leading-relaxed scrollbar-thin bg-[#12100e]"
+                className="flex-1 p-4 overflow-y-auto font-mono text-xs leading-relaxed scrollbar-thin bg-[#12100e]"
             >
                 {isParsing && (
                     <div className="flex items-center gap-2 text-emerald-400 mb-3 animate-pulse">

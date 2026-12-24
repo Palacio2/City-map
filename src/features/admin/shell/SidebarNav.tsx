@@ -40,7 +40,7 @@ export function SidebarNav({ activeTab, onSelect }: SidebarNavProps) {
 
                 return (
                     <div key={group.id} className="space-y-1.5">
-                        <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-textMuted/80 font-mono select-none">
+                        <div className="px-3 text-xs font-bold uppercase tracking-wider text-textMuted/80 font-mono select-none">
                             {t(`admin_panel.sections.${group.id}`)}
                         </div>
 

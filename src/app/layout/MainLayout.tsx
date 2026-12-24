@@ -52,10 +52,10 @@ export default function MainLayout() {
   const isAdmin = pathname.startsWith(ROUTES.admin);
 
   return (
-    <div className="flex flex-col min-h-[100dvh] w-full bg-body text-textMain transition-colors duration-300">
+    <div className={`flex flex-col w-full bg-body text-textMain transition-colors duration-300 ${isAdmin ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh]'}`}>
       <Header />
-      <main className={`flex-1 w-full flex flex-col relative px-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] ${isAdmin ? '' : 'pt-6 md:pt-8 pb-8 md:pb-10'}`}>
-        <div className={`w-full mx-auto flex-1 flex flex-col justify-start ${isAdmin ? 'max-w-none px-0' : 'max-w-[1440px] px-4 lg:px-8'}`}>
+      <main className={`flex-1 w-full flex flex-col relative px-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] ${isAdmin ? 'min-h-0' : 'pt-6 md:pt-8 pb-8 md:pb-10'}`}>
+        <div className={`w-full mx-auto flex-1 flex flex-col justify-start ${isAdmin ? 'max-w-none px-0 min-h-0' : 'max-w-[1440px] px-4 lg:px-8'}`}>
           <Suspense fallback={<Loader fullScreen={true} text={t('layout.loading')} />}>
             <Outlet />
           </Suspense>
@@ -66,7 +66,7 @@ export default function MainLayout() {
 
       <Suspense fallback={null}>
         <CookieBanner />
-        {authReady && session && hasConsent && <FeedbackWidget />}
+        {authReady && session && hasConsent && !isAdmin && <FeedbackWidget />}
         {authReady && session && showRodoModal && <RodoModal onAccept={onAccept} onDecline={() => void onDecline()} />}
       </Suspense>
     </div>

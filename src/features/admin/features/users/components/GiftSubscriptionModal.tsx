@@ -73,7 +73,7 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
     return (
         <BaseModal isOpen={isOpen} onClose={onClose} title={modalTitle} maxWidth="440px" actions={modalActions}>
             <div className="flex flex-col gap-4">
-                <div className="bg-main/50 p-3.5 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] text-xs text-textMain leading-relaxed font-medium">
+                <div className="bg-main/50 p-3.5 rounded-2xl border border-border text-xs text-textMain leading-relaxed font-medium">
                     {t('admin_users.gift_modal.desc')} <strong className="text-emerald-600 font-bold">{selectedUser.email}</strong>.
                 </div>
 
@@ -101,7 +101,7 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
                         max="365"
                         value={days}
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDays(e.target.value)}
-                        className="h-9 font-mono font-bold text-xs"
+                        className="h-9 tabular-nums font-bold text-xs"
                     />
                     
                     <div className="flex gap-1.5 mt-2">
@@ -110,10 +110,10 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
                                 key={preset}
                                 type="button"
                                 onClick={() => setDays(preset)}
-                                className={`px-2.5 py-1 rounded-xl text-[11px] font-mono font-bold border transition-colors cursor-pointer ${
+                                className={`px-2.5 py-1 rounded-xl text-xs tabular-nums font-bold border transition-colors cursor-pointer ${
                                     Number(days) === preset 
                                         ? 'bg-primary-subtle border-primary/30 text-primary' 
-                                        : 'bg-surface border-[#d6ccbf] dark:border-[#4a3f37] hover:bg-hover text-textMuted'
+                                        : 'bg-surface border-border hover:bg-hover text-textMuted'
                                 }`}
                             >
                                 {t('admin_users.gift_modal.preset_days', { count: preset })}

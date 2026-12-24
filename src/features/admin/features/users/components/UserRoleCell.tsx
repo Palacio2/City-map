@@ -20,7 +20,7 @@ export default function UserRoleCell({ row, onRoleChange }: UserRoleCellProps) {
     if (isSuperAdminRole(row.role)) {
         return (
             <span className={`${BADGE_BASE} bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/60`}>
-                <FaCrown className="text-[11px] text-amber-500 shrink-0" />
+                <FaCrown className="text-xs text-amber-500 shrink-0" />
                 <span>Super Admin</span>
             </span>
         );
@@ -30,7 +30,7 @@ export default function UserRoleCell({ row, onRoleChange }: UserRoleCellProps) {
         return (
             <div className="flex items-center gap-2 flex-wrap">
                 <span className={`${BADGE_BASE} bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/60`}>
-                    <FaUserShield className="text-[11px] text-sky-500 shrink-0" />
+                    <FaUserShield className="text-xs text-sky-500 shrink-0" />
                     <span>Admin</span>
                 </span>
                 {!isSelf && isSuperAdmin && (
@@ -40,7 +40,7 @@ export default function UserRoleCell({ row, onRoleChange }: UserRoleCellProps) {
                         className={`${BADGE_BASE} bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 border-rose-500/60 hover:border-rose-500 cursor-pointer active:scale-95`}
                         title={t('admin_users.tab.revoke_admin')}
                     >
-                        <FaUserMinus className="text-[10px] text-rose-600 dark:text-rose-400 shrink-0" />
+                        <FaUserMinus className="text-xs text-rose-600 dark:text-rose-400 shrink-0" />
                         <span>{t('admin_users.table.revoke')}</span>
                     </button>
                 )}
@@ -56,10 +56,10 @@ export default function UserRoleCell({ row, onRoleChange }: UserRoleCellProps) {
             className={`${BADGE_BASE} bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/60 hover:border-emerald-500 cursor-pointer active:scale-95`}
             title={t('admin_users.tab.make_admin')}
         >
-            <FaUserPlus className="text-[11px] text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <FaUserPlus className="text-xs text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>{t('admin_users.table.make_admin')}</span>
         </button>
     ) : (
-        <span className="text-textMuted/40 font-mono text-xs">-</span>
+        <span className="text-textMuted/40 tabular-nums text-xs">-</span>
     );
 }

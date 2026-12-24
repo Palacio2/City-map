@@ -62,12 +62,12 @@ export default function EntityModal({ isOpen, onClose, onSubmit, title, placehol
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
                         disabled={isSubmitting}
-                        className="h-10 text-xs sm:text-sm font-medium"
+                        className="h-10 text-sm font-medium"
                     />
                 </FormGroup>
                 <div className="flex items-start gap-2.5 text-textMuted bg-main/60 p-3 rounded-2xl border border-border/80">
                     <FaGlobeAmericas className="mt-0.5 text-primary shrink-0 opacity-80" />
-                    <p className="text-[11px] leading-relaxed m-0 font-medium">
+                    <p className="text-xs leading-relaxed m-0 font-medium">
                         {t('admin.ui.entity_modal.hint')}
                     </p>
                 </div>

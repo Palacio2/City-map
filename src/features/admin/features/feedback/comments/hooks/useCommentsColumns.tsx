@@ -24,10 +24,10 @@ export const useCommentsColumns = ({ usersMap, handleToggleHide, handleDelete }:
         if (!c.created_at) return '—';
         return (
           <div className="flex flex-col">
-            <span className="font-mono font-bold text-xs text-textMain whitespace-nowrap">
+            <span className="tabular-nums font-bold text-sm text-textMain whitespace-nowrap">
               {formatDay(c.created_at, i18n.language)}
             </span>
-            <span className="font-mono font-semibold text-[10px] text-textMuted whitespace-nowrap">
+            <span className="tabular-nums font-semibold text-sm text-textMuted whitespace-nowrap">
               {formatTime(c.created_at, i18n.language)}
             </span>
           </div>
@@ -46,9 +46,9 @@ export const useCommentsColumns = ({ usersMap, handleToggleHide, handleDelete }:
               <FaUserCircle className="text-textMuted/60" />
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="font-bold text-textMain text-xs truncate">{name}</span>
+              <span className="font-bold text-textMain text-sm truncate">{name}</span>
               {authorDisplay !== t('admin_comments.tab.anonymous') && (
-                <span className="text-[10px] text-textMuted font-medium truncate">{authorDisplay}</span>
+                <span className="text-sm text-textMuted font-medium truncate">{authorDisplay}</span>
               )}
             </div>
           </div>
@@ -58,15 +58,15 @@ export const useCommentsColumns = ({ usersMap, handleToggleHide, handleDelete }:
     {
       header: t('admin_comments.tab.col_rating'),
       render: (c) => (
-        <span className="inline-flex items-center gap-1.5 bg-amber-500/10 text-amber-600 border border-amber-500/20 px-2.5 py-1 rounded-lg text-xs font-mono font-bold">
-          {c.rating ?? '—'} <FaStar className="text-[10px] mb-0.5" />
+        <span className="inline-flex items-center gap-1.5 bg-amber-500/10 text-amber-600 border border-amber-500/20 px-2.5 py-1 rounded-lg text-sm tabular-nums font-bold">
+          {c.rating ?? '—'} <FaStar className="text-sm mb-0.5" />
         </span>
       )
     },
     {
-      header: t('admin_comments.tab.col_comment'),
+      header: t('admin_comments.tab.col_comment'), wide: true,
       render: (c) => (
-        <p className="text-xs text-textMain leading-relaxed m-0 max-w-[300px] sm:max-w-md break-words font-medium opacity-90 line-clamp-3 hover:line-clamp-none transition-all" title={c.content}>
+        <p className="text-sm text-textMain leading-relaxed m-0 max-w-[300px] sm:max-w-md break-words font-medium opacity-90 line-clamp-3 hover:line-clamp-none transition-all" title={c.content}>
           {c.content}
         </p>
       )
@@ -88,7 +88,7 @@ export const useCommentsColumns = ({ usersMap, handleToggleHide, handleDelete }:
           {canDo('comments.hide') && (
             <button
               onClick={() => handleToggleHide(c.id, Boolean(c.is_hidden))}
-              className="p-2 text-textMuted hover:text-primary hover:bg-primary/10 rounded-xl transition-colors cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center shrink-0 text-textMuted hover:text-primary hover:bg-primary/10 rounded-xl transition-colors cursor-pointer"
               title={c.is_hidden ? t('admin_comments.tab.show') : t('admin_comments.tab.hide')}
             >
               {c.is_hidden ? <FaEye className="text-sm" /> : <FaEyeSlash className="text-sm" />}
@@ -97,7 +97,7 @@ export const useCommentsColumns = ({ usersMap, handleToggleHide, handleDelete }:
           {canDo('comments.delete') && (
             <button
               onClick={() => handleDelete(c.id)}
-              className="p-2 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer"
+              className="w-9 h-9 inline-flex items-center justify-center shrink-0 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer"
               title={t('admin_comments.tab.delete_forever')}
             >
               <FaTrash className="text-sm" />

@@ -30,18 +30,18 @@ export const StatCard: React.FC<StatCardProps> = ({
     }[variant];
 
     return (
-        <div className="bg-surface p-4 rounded-2xl border border-border shadow-2xs hover:border-primary/40 transition-all flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center text-xl shrink-0 shadow-2xs ${colors}`}>
+        <div className="bg-surface p-3.5 sm:p-4 rounded-2xl border border-border shadow-2xs flex items-center gap-3 sm:gap-4">
+            <div className={`hidden sm:flex w-12 h-12 rounded-2xl border items-center justify-center text-xl shrink-0 shadow-2xs ${colors}`}>
                 <Icon />
             </div>
 
             <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-1">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-textMuted truncate">
+                    <span className="text-sm font-semibold text-textMuted truncate">
                         {title}
                     </span>
                     {badgeText && (
-                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-sm border ${colors}`}>
+                        <span className={`text-xs tabular-nums font-bold px-1.5 py-0.5 rounded-sm border ${colors}`}>
                             {badgeText}
                         </span>
                     )}
@@ -52,7 +52,7 @@ export const StatCard: React.FC<StatCardProps> = ({
                         {typeof value === 'number' ? value.toLocaleString() : value}
                     </span>
                     {trend && (
-                        <span className={`text-[10px] font-mono font-bold flex items-center gap-0.5 shrink-0 ${
+                        <span className={`text-xs tabular-nums font-bold flex items-center gap-0.5 shrink-0 ${
                             trendType === 'up' ? 'text-emerald-500' :
                             trendType === 'down' ? 'text-rose-500' :
                             'text-textMuted'

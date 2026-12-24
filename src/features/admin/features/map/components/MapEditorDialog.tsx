@@ -44,7 +44,7 @@ export default function MapEditorDialog({ onClose, rowData, onSaveMapData, readO
                         mapRef={logic.mapRef}
                     />
                     {logic.selectedPoiIndex !== null && (
-                        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[1000] bg-surface p-3.5 rounded-2xl shadow-xl border border-[#d6ccbf] dark:border-[#4a3f37] flex items-center gap-3.5">
+                        <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-[1000] bg-surface p-3.5 rounded-2xl shadow-xl border border-border flex items-center gap-3.5">
                             <span className="text-xs font-semibold text-textMain flex items-center gap-2">
                                 <span>{logic.getFieldByPoiType(logic.localPois[logic.selectedPoiIndex][2])?.icon}</span>
                                 <span>{logic.getFieldByPoiType(logic.localPois[logic.selectedPoiIndex][2])?.label}</span>

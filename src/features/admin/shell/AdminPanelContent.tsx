@@ -28,7 +28,7 @@ export function AdminPanelContent() {
 
     if (loadingAdmin) {
         return (
-            <div className="h-screen w-screen flex flex-col items-center justify-center bg-main text-textMain gap-3 font-sans">
+            <div className="flex-1 w-full flex flex-col items-center justify-center bg-main text-textMain gap-3 font-sans">
                 <Loader variant="pulse" size="xl" text={t('common.loading')} />
             </div>
         );
@@ -36,7 +36,7 @@ export function AdminPanelContent() {
 
     if (adminFailed) {
         return (
-            <div role="alert" className="h-screen w-screen flex flex-col items-center justify-center bg-main text-textMain gap-4 p-6 text-center font-sans">
+            <div role="alert" className="flex-1 w-full flex flex-col items-center justify-center bg-main text-textMain gap-4 p-6 text-center font-sans">
                 <p className="m-0 max-w-sm text-sm font-medium">{t('admin_login.profile_failed')}</p>
                 <Button variant="primary" size="sm" onClick={reloadAdmin}>{t('stats.actions.retry')}</Button>
                 <Button variant="cancel" size="sm" onClick={adminLogout}>{t('header.logout')}</Button>
@@ -49,7 +49,7 @@ export function AdminPanelContent() {
     }
 
     return (
-        <div className="flex h-screen w-screen overflow-hidden bg-main font-sans antialiased text-textMain select-none">
+        <div className="flex flex-1 min-h-0 w-full overflow-hidden bg-main antialiased text-textMain">
             <AdminSidebar
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
@@ -60,17 +60,17 @@ export function AdminPanelContent() {
 
             <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden">
                 <div className="md:hidden shrink-0 z-10">
-                    <header className="h-14 px-4 sm:px-6 bg-surface border-b border-[#d6ccbf] dark:border-[#4a3f37] flex items-center justify-between">
+                    <header className="h-14 px-4 sm:px-6 bg-surface border-b border-border flex items-center justify-between">
                         <div className="flex items-center gap-3 min-w-0">
                             <button
                                 type="button"
                                 onClick={() => setIsMobileOpen(true)}
-                                className="p-2 rounded-xl text-textMuted hover:text-textMain hover:bg-hover border border-[#d6ccbf] dark:border-[#4a3f37] shadow-xs transition-colors"
+                                className="w-10 h-10 inline-flex items-center justify-center rounded-xl text-textMuted hover:text-textMain hover:bg-hover border border-border transition-colors"
                                 aria-label={t('admin_panel.menu_open')}
                             >
                                 <FaBars className="text-sm" />
                             </button>
-                            <h1 className="text-sm sm:text-base font-bold text-textMain tracking-tight m-0 truncate">
+                            <h1 className="text-base font-bold text-textMain tracking-tight m-0 truncate">
                                 {t(`admin_panel.tabs.${activeTab}`)}
                             </h1>
                         </div>

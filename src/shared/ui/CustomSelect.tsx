@@ -91,7 +91,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
     };
 
     const isLarge = size === 'lg';
-    const sizeClasses = { sm: 'border-2 shadow-xs px-3 py-1.5 text-xs', md: 'border-2 shadow-xs px-3.5 py-2 text-xs sm:text-sm', lg: 'border px-4 py-3 text-base' }[size];
+    const sizeClasses = { sm: 'border min-h-9 px-3 py-1.5 text-sm', md: 'border min-h-10 px-3.5 py-2 text-sm', lg: 'border px-4 py-3 text-base' }[size];
     const activeColorClass = selectedOption?.colorClass || `${isLarge ? 'bg-body' : 'bg-surface'} border-borderClient text-textMain`;
 
     return (

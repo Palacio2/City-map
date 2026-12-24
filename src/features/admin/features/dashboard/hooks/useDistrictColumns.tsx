@@ -21,7 +21,7 @@ export const useDistrictColumns = (canEdit: boolean) => {
             {
                 header: t('admin_dashboard.tab.col_city'),
                 render: (d) => (
-                    <span className="text-textMuted font-medium text-xs truncate max-w-[100px] block">
+                    <span className="text-textMuted font-medium text-sm truncate max-w-[100px] block">
                         {d.cityName}
                     </span>
                 )
@@ -29,7 +29,7 @@ export const useDistrictColumns = (canEdit: boolean) => {
             {
                 header: t('admin_dashboard.tab.col_district'),
                 render: (d) => (
-                    <span className="font-bold text-textMain text-xs truncate max-w-[130px] block">
+                    <span className="font-bold text-textMain text-sm truncate max-w-[130px] block">
                         {d.name}
                     </span>
                 )
@@ -43,7 +43,7 @@ export const useDistrictColumns = (canEdit: boolean) => {
             {
                 header: t('admin_dashboard.tab.last_parsed'),
                 render: (d) => d.lastUpdated
-                    ? <span className={`font-mono text-xs font-semibold ${d.isOutdated ? 'text-rose-600' : 'text-textMain'}`}>{formatDay(d.lastUpdated, i18n.language)}</span>
+                    ? <span className={`tabular-nums text-sm font-semibold ${d.isOutdated ? 'text-rose-600' : 'text-textMain'}`}>{formatDay(d.lastUpdated, i18n.language)}</span>
                     : <Badge variant="danger">{t('admin_dashboard.tab.never')}</Badge>
             },
             {
@@ -66,10 +66,10 @@ export const useDistrictColumns = (canEdit: boolean) => {
                         <button
                             type="button"
                             onClick={() => openDistrictEditor(d)}
-                            className="p-1.5 text-textMuted hover:text-primary hover:bg-primary/10 rounded-lg transition-colors cursor-pointer"
+                            className="w-9 h-9 inline-flex items-center justify-center shrink-0 text-textMuted hover:text-primary hover:bg-primary/10 rounded-xl transition-colors cursor-pointer"
                             title={t('admin_dashboard.tab.btn_edit')}
                         >
-                            <FaEdit className="text-xs" />
+                            <FaEdit className="text-sm" />
                         </button>
                     </div>
                 )

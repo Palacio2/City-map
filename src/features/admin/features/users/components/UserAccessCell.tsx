@@ -31,7 +31,7 @@ export default function UserAccessCell({ row, onAssignCities, onAssignTabs }: Us
                     onClick={() => onAssignCities(row)} 
                     className={`${BADGE_BASE} bg-main hover:bg-hover text-textMain border-border hover:border-primary/40 cursor-pointer active:scale-95`}
                 >
-                    <FaMapMarkerAlt className="text-[10px] text-primary shrink-0" /> 
+                    <FaMapMarkerAlt className="text-xs text-primary shrink-0" /> 
                     <span>
                         {row.cities && row.cities.length > 0 
                             ? t('admin_users.tab.cities_count', { count: row.cities.length }) 
@@ -43,12 +43,12 @@ export default function UserAccessCell({ row, onAssignCities, onAssignTabs }: Us
                     onClick={() => onAssignTabs(row)} 
                     className={`${BADGE_BASE} bg-main hover:bg-hover text-textMain border-border hover:border-purple-500/40 cursor-pointer active:scale-95`}
                 >
-                    <FaSlidersH className="text-[10px] text-purple-500 shrink-0" />
+                    <FaSlidersH className="text-xs text-purple-500 shrink-0" />
                     <span>{t('admin_users.tab.tabs_btn')}</span>
                 </button>
             </div>
         );
     }
 
-    return <span className="text-textMuted/40 font-mono text-xs">—</span>;
+    return <span className="text-textMuted/40 tabular-nums text-xs">—</span>;
 }

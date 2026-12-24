@@ -25,12 +25,12 @@ export default function ParserParameters() {
     };
 
     return (
-        <div className="flex flex-col gap-4 p-4 bg-surface rounded-b-2xl">
+        <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-                <h4 className="m-0 text-xs font-bold text-textMain uppercase tracking-wider">
+                <h4 className="m-0 text-xs font-bold text-textMain">
                     {t('admin_parser.metrics_modal.sources_title')}
                 </h4>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3  gap-2">
                     {visibleSources.map(source => (
                         <CustomCheckbox
                             key={source}
@@ -44,7 +44,7 @@ export default function ParserParameters() {
 
             {showPropertyUrls && <PropertyUrlList districts={selectedDistricts} urls={propertyUrls} onChange={setPropertyUrl} />}
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#d6ccbf] dark:border-[#4a3f37] mt-1">
+            <div className="flex justify-end gap-2 pt-3 border-t border-border mt-1">
                 <Button variant="success" size="sm" onClick={() => handleStartParser(getConfig())} disabled={isStartDisabled}>
                     <FaPlay className="text-xs" /> {t('admin_parser.metrics_modal.start')}
                 </Button>

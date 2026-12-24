@@ -20,8 +20,8 @@ export const Badge: React.FC<BadgeProps> = ({ children, variant = 'default', ico
     const selectedVariant = variants[variant] || variants.default;
 
     return (
-        <span className={`inline-flex items-center gap-1.5 py-0.5 px-2.5 rounded-lg text-[11px] font-semibold tracking-tight border shadow-2xs select-none transition-colors ${selectedVariant} ${className}`}>
-            {Icon && <Icon className="text-[10px] shrink-0" />}
+        <span className={`inline-flex items-center gap-1.5 py-0.5 px-2.5 rounded-lg text-xs font-semibold tracking-tight border shadow-2xs select-none transition-colors ${selectedVariant} ${className}`}>
+            {Icon && <Icon className="text-xs shrink-0" />}
             <span className="truncate">{children}</span>
         </span>
     );

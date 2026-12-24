@@ -98,7 +98,7 @@ export const LeafletGeoViewer: React.FC<LeafletGeoViewerProps> = ({
         <MapContainer
             center={[52.23, 21.01]}
             zoom={6}
-            className={`w-full h-full z-10 ${isAddingMode ? 'cursor-crosshair' : ''}`}
+            className={`w-full h-full z-10 bg-main! ${isAddingMode ? 'cursor-crosshair' : ''}`}
             zoomControl={!isAddingMode}
             ref={mapRef as React.Ref<LeafletMap>}
         >

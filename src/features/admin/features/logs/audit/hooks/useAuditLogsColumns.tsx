@@ -17,8 +17,8 @@ export const useAuditLogsColumns = (adminName: (id: string) => string) => {
                 const actor = log.actor_id ?? log.admin_id;
                 const name = actor ? adminName(actor) : t('admin_audit.tab.system');
                 return (
-                    <div className="flex items-center gap-1.5 text-textMain text-xs font-medium">
-                        <FaUserShield className="text-textMuted text-[10px]" />
+                    <div className="flex items-center gap-1.5 text-textMain text-sm font-medium">
+                        <FaUserShield className="text-textMuted text-sm" />
                         <span className="truncate max-w-[200px]" title={name}>{name}</span>
                     </div>
                 );
@@ -34,15 +34,15 @@ export const useAuditLogsColumns = (adminName: (id: string) => string) => {
         {
             header: t('admin_audit.tab.col_target'),
             render: (log) => (
-                <span className="font-mono text-xs text-textMain uppercase tracking-wide bg-main border border-border px-1.5 py-0.5 rounded-sm">
+                <span className="tabular-nums text-sm text-textMain bg-main border border-border px-1.5 py-0.5 rounded-sm">
                     {log.target_table || 'system'}
                 </span>
             )
         },
         {
-            header: t('admin_audit.tab.col_details'),
+            header: t('admin_audit.tab.col_details'), wide: true,
             render: (log) => (
-                <span className="text-xs font-normal text-textMuted max-w-md truncate block" title={formatDetails(log, t)}>
+                <span className="text-sm font-normal text-textMuted max-w-md truncate block" title={formatDetails(log, t)}>
                     {formatDetails(log, t)}
                 </span>
             )
@@ -50,7 +50,7 @@ export const useAuditLogsColumns = (adminName: (id: string) => string) => {
         {
             header: t('admin_audit.tab.col_date'),
             render: (log) => (
-                <span className="text-textMuted font-mono text-[11px] whitespace-nowrap">
+                <span className="text-textMuted tabular-nums text-sm whitespace-nowrap">
                     {formatLogDate(log.created_at, i18n.language)}
                 </span>
             )

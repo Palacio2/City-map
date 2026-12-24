@@ -26,7 +26,7 @@ export default function UserActionsCell({ row, onGift, onTerminateSessions, onDe
                 <button 
                     type="button"
                     onClick={() => onGift({ id: row.id, email: row.email, gift: row.gift })} 
-                    className="p-2 text-textMuted hover:text-emerald-600 hover:bg-emerald-500/10 rounded-xl transition-colors cursor-pointer"
+                    className="w-9 h-9 inline-flex items-center justify-center shrink-0 text-textMuted hover:text-emerald-600 hover:bg-emerald-500/10 rounded-xl transition-colors cursor-pointer"
                     title={t('admin_users.tab.gift_title')}
                 >
                     <FaGift className="text-sm" />
@@ -37,7 +37,7 @@ export default function UserActionsCell({ row, onGift, onTerminateSessions, onDe
                 <button
                     type="button"
                     onClick={() => onTerminateSessions(row.id)}
-                    className="p-2 text-textMuted hover:text-amber-600 hover:bg-amber-500/10 rounded-xl transition-colors cursor-pointer"
+                    className="w-9 h-9 inline-flex items-center justify-center shrink-0 text-textMuted hover:text-amber-600 hover:bg-amber-500/10 rounded-xl transition-colors cursor-pointer"
                     title={t('admin_users.tab.terminate_sessions')}
                 >
                     <FaPowerOff className="text-sm" />
@@ -48,7 +48,7 @@ export default function UserActionsCell({ row, onGift, onTerminateSessions, onDe
                 <button
                     type="button"
                     onClick={() => onCancelDeletion(row.id)}
-                    className="p-2 text-amber-600 hover:bg-amber-500/10 rounded-xl transition-colors cursor-pointer"
+                    className="w-9 h-9 inline-flex items-center justify-center shrink-0 text-amber-600 hover:bg-amber-500/10 rounded-xl transition-colors cursor-pointer"
                     title={t('admin_users.tab.cancel_deletion')}
                 >
                     <FaUndo className="text-sm" />
@@ -60,7 +60,7 @@ export default function UserActionsCell({ row, onGift, onTerminateSessions, onDe
                     type="button"
                     onClick={() => onDelete(row.id, row.email)}
                     disabled={isSelf || isSuperAdminRole(row.role)}
-                    className="p-2 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-xl transition-colors disabled:opacity-20 cursor-pointer"
+                    className="w-9 h-9 inline-flex items-center justify-center shrink-0 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-xl transition-colors disabled:opacity-20 cursor-pointer"
                     title={t('admin_users.tab.delete_user')}
                 >
                     <FaTrash className="text-sm" />

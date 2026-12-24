@@ -63,9 +63,9 @@ const CityAssignmentModal = ({
     return (
         <BaseModal isOpen={isOpen} onClose={onClose} title={modalTitle} maxWidth="600px" actions={modalActions}>
             <div className="flex flex-col gap-4">
-                <div className="bg-main/50 text-textMain px-3.5 py-2.5 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] text-xs flex items-center justify-between shadow-2xs">
+                <div className="bg-main/50 text-textMain px-3.5 py-2.5 rounded-2xl border border-border text-xs flex items-center justify-between shadow-2xs">
                     <span className="text-textMuted font-medium">{t('admin_users.city_modal.assignment_for')}</span>
-                    <span className="font-mono font-bold text-primary bg-primary-subtle px-2.5 py-0.5 rounded-md border border-primary/20">
+                    <span className="tabular-nums font-bold text-primary bg-primary-subtle px-2.5 py-0.5 rounded-md border border-primary/20">
                         {selectedAdmin.email}
                     </span>
                 </div>

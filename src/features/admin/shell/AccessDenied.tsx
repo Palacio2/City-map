@@ -5,7 +5,7 @@ export function AccessDenied() {
     const { t } = useTranslation('db');
 
     return (
-        <div className="h-full flex flex-col items-center justify-center p-8 text-center bg-surface rounded-3xl border border-[#d6ccbf] dark:border-[#4a3f37]">
+        <div className="h-full flex flex-col items-center justify-center p-8 text-center bg-surface rounded-3xl border border-border">
             <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 flex items-center justify-center text-xl mb-3">
                 <FaExclamationTriangle />
             </div>

@@ -24,7 +24,7 @@ export default function CityMapModal({ isOpen, onClose, city }: CityMapModalProp
         <BaseModal isOpen={isOpen} onClose={onClose} title={titleContent} maxWidth="85vw" noPadding>
             <div className="h-[80vh] w-full relative bg-main overflow-hidden">
                 {!loading && mapData.length > 0 && (
-                    <div className="absolute top-3 right-3 z-[400] flex bg-surface/95 backdrop-blur-md p-1 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] shadow-md">
+                    <div className="absolute top-3 right-3 z-[400] flex bg-surface/95 backdrop-blur-md p-1 rounded-2xl border border-border shadow-md">
                         {(['polygons', 'markers', 'all'] as const).map(layer => (
                             <button
                                 key={layer}

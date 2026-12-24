@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FaCogs, FaGlobe, FaMapMarkedAlt, FaPlay, FaCheckCircle } from 'react-icons/fa';
+import { FaCheck } from 'react-icons/fa';
 import { PARSER_STEPS } from '../config/parserDefaults';
 
 interface ParserStepTabsProps {
@@ -12,15 +12,15 @@ export default function ParserStepTabs({ activeStep, isStepDisabled, onSelect }:
     const { t } = useTranslation('db');
 
     const STEPS = [
-        { id: PARSER_STEPS.location, label: t('admin_parser.tab.step1_title'), icon: <FaGlobe /> },
-        { id: PARSER_STEPS.districts, label: t('admin_parser.tab.step2_title'), icon: <FaMapMarkedAlt /> },
-        { id: PARSER_STEPS.parameters, label: t('admin_parser.tab.step3_title'), icon: <FaCogs /> },
-        { id: PARSER_STEPS.results, label: t('admin_parser.steps.parsing_and_results'), icon: <FaPlay /> },
+        { id: PARSER_STEPS.location, label: t('admin_parser.tab.step1_title') },
+        { id: PARSER_STEPS.districts, label: t('admin_parser.tab.step2_title') },
+        { id: PARSER_STEPS.parameters, label: t('admin_parser.tab.step3_title') },
+        { id: PARSER_STEPS.results, label: t('admin_parser.steps.parsing_and_results') },
     ];
 
     return (
-        <div className="flex overflow-x-auto scrollbar-hide pb-2 gap-2 border-b border-[#d6ccbf] dark:border-[#4a3f37]">
-            {STEPS.map(step => {
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-2">
+            {STEPS.map((step, index) => {
                 const disabled = isStepDisabled(step.id);
                 const active = activeStep === step.id;
                 const completed = step.id < activeStep && !disabled;
@@ -28,20 +28,22 @@ export default function ParserStepTabs({ activeStep, isStepDisabled, onSelect }:
                 return (
                     <button
                         key={step.id}
+                        type="button"
+                        aria-current={active ? 'step' : undefined}
                         disabled={disabled}
                         onClick={() => onSelect(step.id)}
-                        className={`flex items-center gap-2 px-5 py-3 rounded-t-xl text-sm font-semibold transition-all whitespace-nowrap relative ${
+                        className={`flex items-center gap-2.5 p-2.5 sm:px-3.5 rounded-xl border text-left text-sm font-semibold leading-tight transition-colors ${
                             active
-                                ? 'bg-surface text-primary border-t border-l border-r border-[#d6ccbf] dark:border-[#4a3f37] shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]'
+                                ? 'bg-surface border-primary text-primary'
                                 : disabled
-                                ? 'text-textMuted/50 cursor-not-allowed opacity-50'
-                                : 'text-textMuted hover:text-textMain hover:bg-surface/50 border-t border-l border-r border-transparent'
+                                ? 'border-border text-textMuted opacity-50 cursor-not-allowed'
+                                : 'bg-surface border-border text-textMuted hover:text-textMain hover:bg-hover'
                         }`}
-                        style={{ marginBottom: active ? '-1px' : '0' }}
                     >
-                        {completed && !active ? <FaCheckCircle className="text-success text-xs" /> : <span className={active ? 'text-primary' : ''}>{step.icon}</span>}
+                        <span aria-hidden="true" className={`w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 text-xs ${active ? 'bg-primary text-onAccent' : completed ? 'bg-primary/10 text-primary' : 'bg-main'}`}>
+                            {completed ? <FaCheck /> : index + 1}
+                        </span>
                         {step.label}
-                        {active && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-surface z-10" style={{ marginBottom: '-1px' }}></div>}
                     </button>
                 );
             })}

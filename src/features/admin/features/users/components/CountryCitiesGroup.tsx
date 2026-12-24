@@ -14,20 +14,20 @@ export default function CountryCitiesGroup({ countryName, cities, adminCities, o
     const allSelected = cities.length > 0 && selectedCount === cities.length;
 
     return (
-        <div className="flex flex-col gap-2.5 bg-surface border border-[#d6ccbf] dark:border-[#4a3f37] rounded-2xl p-3.5 shadow-2xs">
-            <div className="flex items-center justify-between pb-2 border-b border-[#d6ccbf] dark:border-[#4a3f37]">
+        <div className="flex flex-col gap-2.5 bg-surface border border-border rounded-2xl p-3.5 shadow-2xs">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
                 <button
                     type="button"
                     aria-pressed={allSelected ? true : selectedCount > 0 ? 'mixed' : false}
                     onClick={() => onToggleCountry(cities)}
                     className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer"
                 >
-                    <div className={`w-4 h-4 rounded-md border flex items-center justify-center text-[9px] transition-colors ${
+                    <div className={`w-4 h-4 rounded-md border flex items-center justify-center text-xs transition-colors ${
                         allSelected 
                             ? 'bg-primary border-primary text-onAccent' 
                             : selectedCount > 0 
                                 ? 'bg-primary-subtle border-primary text-primary font-bold' 
-                                : 'bg-main border-[#d6ccbf] dark:border-[#4a3f37] text-transparent'
+                                : 'bg-main border-border text-transparent'
                     }`}>
                         <FaCheck />
                     </div>
@@ -37,7 +37,7 @@ export default function CountryCitiesGroup({ countryName, cities, adminCities, o
                     </span>
                 </button>
 
-                <span className="text-[11px] font-mono font-bold text-textMuted bg-main px-2 py-0.5 rounded-md border border-[#d6ccbf] dark:border-[#4a3f37]">
+                <span className="text-xs tabular-nums font-bold text-textMuted bg-main px-2 py-0.5 rounded-md border border-border">
                     {selectedCount} / {cities.length}
                 </span>
             </div>
@@ -54,11 +54,11 @@ export default function CountryCitiesGroup({ countryName, cities, adminCities, o
                             className={`flex items-center gap-2 p-2 rounded-xl border text-xs text-left transition-all cursor-pointer ${
                                 isActive 
                                     ? 'bg-primary-subtle border-primary/30 text-primary font-bold shadow-2xs' 
-                                    : 'bg-main/40 border-[#d6ccbf] dark:border-[#4a3f37] hover:bg-hover text-textMuted hover:text-textMain'
+                                    : 'bg-main/40 border-border hover:bg-hover text-textMuted hover:text-textMain'
                             }`}
                         >
-                            <div className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center text-[8px] shrink-0 transition-colors ${
-                                isActive ? 'bg-primary border-primary text-onAccent' : 'bg-surface border-[#d6ccbf] dark:border-[#4a3f37] text-transparent'
+                            <div className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center text-xs shrink-0 transition-colors ${
+                                isActive ? 'bg-primary border-primary text-onAccent' : 'bg-surface border-border text-transparent'
                             }`}>
                                 <FaCheck />
                             </div>

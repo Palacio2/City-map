@@ -10,11 +10,11 @@ export default function SidebarList({ title, parentName, onAdd, searchPlaceholde
     const visibleItems = items.filter(item => item.name.toLowerCase().includes(search.toLowerCase()));
 
     return (
-        <div className="bg-surface border border-[#d6ccbf] dark:border-[#4a3f37] rounded-2xl p-3.5 shadow-xs flex flex-col gap-3">
+        <div className="bg-surface border border-border rounded-2xl p-3.5 shadow-xs flex flex-col gap-3">
             <div className="flex justify-between items-center px-1">
-                <div className="text-[11px] font-bold text-textMuted uppercase tracking-wider flex items-center gap-1.5">
+                <div className="text-xs font-bold text-textMuted flex items-center gap-1.5">
                     <span>{title}</span>
-                    {parentName && <span className="text-primary bg-primary-subtle border border-primary/20 px-2 py-0.5 rounded-md text-[10px] font-semibold">{parentName}</span>}
+                    {parentName && <span className="text-primary bg-primary-subtle border border-primary/20 px-2 py-0.5 rounded-md text-xs font-semibold">{parentName}</span>}
                 </div>
                 {onAdd && (
                     <button
@@ -24,7 +24,7 @@ export default function SidebarList({ title, parentName, onAdd, searchPlaceholde
                         className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-colors cursor-pointer"
                         title={t('common.add')}
                     >
-                        <FaPlus className="text-[10px]" />
+                        <FaPlus className="text-xs" />
                     </button>
                 )}
             </div>
@@ -49,9 +49,9 @@ export default function SidebarList({ title, parentName, onAdd, searchPlaceholde
                                 style={{ opacity: item.is_available === false ? 0.6 : 1 }}
                             >
                                 <span className="truncate">{item.name}</span>
-                                {showEyeIcon && !item.is_available && <FaEyeSlash className="text-textMuted text-[10px] shrink-0" aria-label={t('admin_dashboard.tab.status_hidden')} />}
+                                {showEyeIcon && !item.is_available && <FaEyeSlash className="text-textMuted text-xs shrink-0" aria-label={t('admin_dashboard.tab.status_hidden')} />}
                             </button>
-                            <div className={`flex items-center gap-1.5 pr-3 transition-opacity shrink-0 ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}`}>
+                            <div className={`flex items-center gap-1.5 pr-3 transition-opacity shrink-0 ${isSelected ? 'opacity-100' : '[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:opacity-100'}`}>
                                 {onMapClick && (
                                     <button
                                         type="button"
@@ -69,7 +69,7 @@ export default function SidebarList({ title, parentName, onAdd, searchPlaceholde
                                         onClick={() => onDelete(item)}
                                         aria-label={`${t('admin_map.editor.delete')}: ${item.name}`}
                                     >
-                                        <FaTrash className="text-[10px]" />
+                                        <FaTrash className="text-xs" />
                                     </button>
                                 )}
                             </div>
@@ -77,9 +77,9 @@ export default function SidebarList({ title, parentName, onAdd, searchPlaceholde
                     );
                 })}
                 {visibleItems.length === 0 && (
-                    <div className="py-6 flex flex-col items-center justify-center text-textMuted bg-main/50 rounded-xl border border-dashed border-[#d6ccbf] dark:border-[#4a3f37] gap-1.5">
+                    <div className="py-6 flex flex-col items-center justify-center text-textMuted bg-main/50 rounded-xl border border-dashed border-border gap-1.5">
                         <FaFolderOpen className="text-base opacity-40" />
-                        <span className="text-[11px] font-medium">{t('admin_manual.sidebar.no_data')}</span>
+                        <span className="text-xs font-medium">{t('admin_manual.sidebar.no_data')}</span>
                     </div>
                 )}
             </div>

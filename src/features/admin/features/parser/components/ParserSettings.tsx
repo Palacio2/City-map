@@ -3,8 +3,8 @@ import { getRegionsForCountry } from '@/features/admin/core/utils/countryHelpers
 import { useTranslation } from 'react-i18next';
 import { FormGroup, Input } from '@/features/admin/core/ui/Input';
 import { CustomSelect, SelectOption } from '@/shared/ui/CustomSelect';
-import { Button } from '@/features/admin/core/ui/Button';
-import { FaSyncAlt, FaFileCode, FaGlobe, FaCity, FaMapMarkedAlt } from 'react-icons/fa';
+import { RefreshButton } from '@/features/admin/core/ui/RefreshButton';
+import { FaFileCode, FaGlobe, FaCity, FaMapMarkedAlt } from 'react-icons/fa';
 import { useParserContext } from '../context/useParserContext';
 
 export default function ParserSettings() {
@@ -93,7 +93,7 @@ export default function ParserSettings() {
                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setRegion(e.target.value)}
                         placeholder={t('admin_parser.settings.manual_region')}
                         disabled={!city}
-                        className="h-9 text-xs border-2"
+                        className="h-10"
                     />
                 )}
             </FormGroup>
@@ -102,7 +102,7 @@ export default function ParserSettings() {
                 <div className="flex items-center gap-2">
                     <div className="flex-1">
                         {availableFiles.length === 0 ? (
-                            <div className="p-2 text-center text-textMuted bg-surface rounded-xl border border-dashed border-[#d6ccbf] dark:border-[#4a3f37] text-xs font-medium">
+                            <div className="p-2 text-center text-textMuted bg-surface rounded-xl border border-dashed border-border text-xs font-medium">
                                 {t('admin_parser.tab.empty_folder')}
                             </div>
                         ) : (
@@ -113,9 +113,7 @@ export default function ParserSettings() {
                             />
                         )}
                     </div>
-                    <Button variant="cancel" size="md" onClick={() => { void loadAvailableFiles(); }} className="shrink-0 h-9 w-9 p-0 flex justify-center items-center rounded-xl" title={t('admin_parser.tab.refresh')}>
-                        <FaSyncAlt className="text-xs text-textMuted" />
-                    </Button>
+                    <RefreshButton onClick={() => { void loadAvailableFiles(); }} />
                 </div>
             </FormGroup>
         </div>

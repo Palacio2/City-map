@@ -38,18 +38,18 @@ export default function ScraperRuleModal({ logic }: { logic: ReturnType<typeof u
                     </FormGroup>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] bg-main/30">
+                <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl border border-border bg-main/30">
                     <FormGroup label={t('admin_scraper.modal.min_price')} className="mb-0">
-                        <Input required type="number" name="min_price" value={logic.formData.min_price} onChange={logic.handleInputChange} className="font-mono text-xs" />
+                        <Input required type="number" name="min_price" value={logic.formData.min_price} onChange={logic.handleInputChange} className="tabular-nums text-xs" />
                     </FormGroup>
                     <FormGroup label={t('admin_scraper.modal.max_price')} className="mb-0">
-                        <Input required type="number" name="max_price" value={logic.formData.max_price} onChange={logic.handleInputChange} className="font-mono text-xs" />
+                        <Input required type="number" name="max_price" value={logic.formData.max_price} onChange={logic.handleInputChange} className="tabular-nums text-xs" />
                     </FormGroup>
                 </div>
 
                 <p className="text-xs text-textMuted">{t(logic.formData.type === 'sale' ? 'admin_scraper.modal.sale_hint' : 'admin_scraper.modal.rent_hint')}</p>
 
-                <label className="flex items-center gap-2 cursor-pointer p-3 border border-[#d6ccbf] dark:border-[#4a3f37] rounded-xl hover:bg-main/30 transition-colors">
+                <label className="flex items-center gap-2 cursor-pointer p-3 border border-border rounded-xl hover:bg-main/30 transition-colors">
                     <input type="checkbox" name="is_active" checked={logic.formData.is_active} onChange={logic.handleInputChange} className="w-4 h-4 rounded-sm accent-primary cursor-pointer" />
                     <span className="text-xs font-bold text-textMain">{t('admin_scraper.modal.is_active')}</span>
                 </label>

@@ -14,7 +14,7 @@ export const useAiLogsColumns = () => {
         {
             header: t('admin_ai.tab.col_time'),
             render: (log) => (
-                <span className="whitespace-nowrap text-textMuted text-[11px] font-mono">
+                <span className="whitespace-nowrap text-textMuted text-sm tabular-nums">
                     {formatLogDate(log.created_at, i18n.language)}
                 </span>
             )
@@ -22,8 +22,8 @@ export const useAiLogsColumns = () => {
         {
             header: t('admin_ai.tab.col_user'),
             render: (log) => (
-                <div className="flex items-center gap-1.5 text-textMain text-xs font-medium">
-                    <FaUser className="text-textMuted text-[10px]" />
+                <div className="flex items-center gap-1.5 text-textMain text-sm font-medium">
+                    <FaUser className="text-textMuted text-sm" />
                     <span className="truncate max-w-[180px]" title={log.user_email || ''}>
                         {log.user_email || t('admin_ai.tab.unknown_user')}
                     </span>
