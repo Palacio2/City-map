@@ -4,6 +4,20 @@ import { collectPages } from '../_shared/pagination.ts';
 import { RequestError } from '../_shared/request.ts';
 
 const MAX_DELETE = 999;
+const LANGUAGES = ['uk', 'pl', 'en'];
+
+/** Only the texts can be written: an update must not rename a key or touch service columns. */
+function texts(value: unknown) {
+  const entries = Object.entries(objectValue(value, 'translation')).filter(([key]) => key !== 'translation_key');
+  if (!entries.length || entries.some(([key, text]) => !LANGUAGES.includes(key) || (text !== null && typeof text !== 'string'))) {
+    throw new RequestError('Invalid translation');
+  }
+  return Object.fromEntries(entries);
+}
+function translationKey(value: unknown) {
+  if (typeof value !== 'string' || !/^\S{1,200}$/.test(value)) throw new RequestError('Invalid translation key');
+  return value;
+}
 
 serveAdmin(async ({ access, body: { action, payload } }) => {
   const { supabaseAdmin } = access;
@@ -15,12 +29,12 @@ serveAdmin(async ({ access, body: { action, payload } }) => {
         .select('*').order('translation_key').range(offset, offset + size - 1)) ?? []) };
     case 'insert':
       requireAction(access, 'translations.add');
-      await rows(translations.insert([objectValue(payload)]));
+      await rows(translations.insert([{ ...texts(payload), translation_key: translationKey(objectValue(payload).translation_key) }]));
       break;
     case 'update': {
       requireAction(access, 'translations.edit');
       const { key, updates } = objectValue(payload);
-      await rows(translations.update(objectValue(updates, 'updates')).eq('translation_key', requiredId(key, 'key')));
+      await rows(translations.update(texts(updates)).eq('translation_key', requiredId(key, 'key')));
       break;
     }
     case 'delete':

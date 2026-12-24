@@ -92,7 +92,7 @@ const systemInstruction = `
       .from('districts')
       .select(`
         name,
-        cities!inner(name),
+        cities!inner(name, is_available),
         district_filter_data!inner(
           average_rent_price, average_sale_price_sqm,
           safety_rating, transport_rating, social_rating, education_rating,
@@ -100,7 +100,8 @@ const systemInstruction = `
         )
       `)
       .eq('cities.name', criteria.city)
-      .eq('is_available', true);
+      .eq('is_available', true)
+      .eq('cities.is_available', true);
 
     for (const filter of criteria.filters) {
       query = query[filter.operator]('district_filter_data.' + filter.column, filter.value);

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FaGift, FaPowerOff, FaTrash } from 'react-icons/fa';
+import { FaGift, FaPowerOff, FaTrash, FaUndo } from 'react-icons/fa';
 import { canManageAccount, isSuperAdminRole } from '@shared/permissions';
 import { useAdmin } from '@/features/admin/core/context/useAdmin';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
@@ -10,9 +10,10 @@ interface UserActionsCellProps {
     onGift: (user: SelectedAccount) => void;
     onTerminateSessions: (userId: string) => void;
     onDelete: (userId: string, email: string) => void;
+    onCancelDeletion: (userId: string) => void;
 }
 
-export default function UserActionsCell({ row, onGift, onTerminateSessions, onDelete }: UserActionsCellProps) {
+export default function UserActionsCell({ row, onGift, onTerminateSessions, onDelete, onCancelDeletion }: UserActionsCellProps) {
     const { t } = useTranslation('db');
     const { currentAdmin } = useAdmin();
     const { canDo } = useActionGuard();
@@ -24,7 +25,7 @@ export default function UserActionsCell({ row, onGift, onTerminateSessions, onDe
             {canDo('users.gift_sub') && canManageUser && (
                 <button 
                     type="button"
-                    onClick={() => onGift({ id: row.id, email: row.email })} 
+                    onClick={() => onGift({ id: row.id, email: row.email, gift: row.gift })} 
                     className="p-2 text-textMuted hover:text-emerald-600 hover:bg-emerald-500/10 rounded-xl transition-colors cursor-pointer"
                     title={t('admin_users.tab.gift_title')}
                 >
@@ -40,6 +41,17 @@ export default function UserActionsCell({ row, onGift, onTerminateSessions, onDe
                     title={t('admin_users.tab.terminate_sessions')}
                 >
                     <FaPowerOff className="text-sm" />
+                </button>
+            )}
+
+            {canDo('users.delete') && canManageUser && row.deletion_pending && (
+                <button
+                    type="button"
+                    onClick={() => onCancelDeletion(row.id)}
+                    className="p-2 text-amber-600 hover:bg-amber-500/10 rounded-xl transition-colors cursor-pointer"
+                    title={t('admin_users.tab.cancel_deletion')}
+                >
+                    <FaUndo className="text-sm" />
                 </button>
             )}
 

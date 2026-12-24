@@ -19,7 +19,9 @@ const db = {
     function verify() {
       if (selection.includes('district_filter_data') || table === 'district_geo_data') {
         assert.equal(role, 'SUPABASE_SERVICE_ROLE_KEY', 'raw data requires the isolated server client');
-        assert.equal(conditions.get(table === 'districts' ? 'is_available' : 'districts.is_available'), true);
+        const prefix = table === 'districts' ? '' : 'districts.';
+        assert.equal(conditions.get(prefix + 'is_available'), true);
+        assert.equal(conditions.get(prefix + 'cities.is_available'), true, 'a hidden city hides its districts');
         if (['favorite_districts', 'user_tracked_districts'].includes(table)) assert.equal(conditions.get('user_id'), 'user');
       }
     }

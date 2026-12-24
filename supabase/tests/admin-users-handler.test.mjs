@@ -5,13 +5,19 @@ import { build } from 'esbuild';
 const actor = '11111111-1111-4111-8111-111111111111';
 const target = '22222222-2222-4222-8222-222222222222';
 let handler, role, profileError, writeError, targetRole, writes, authWrites;
+let files, removed;
 let checkout, billing, billingError, alreadyDeleted, deleteError, cancellationError, cancellations;
 const db = {
   rpc: async (name, args) => {
-    assert.ok(['set_admin_role','admin_terminate_user_sessions','prepare_admin_user_deletion'].includes(name));
+    assert.ok(['set_admin_role','admin_terminate_user_sessions','prepare_admin_user_deletion','abandon_billing_account_deletion','forget_account_data'].includes(name));
+    if (name === 'forget_account_data') { assert.deepEqual(args, { p_target: target }); removed.push(name); return { error: null }; }
     assert.deepEqual(args, name === 'set_admin_role' ? { p_actor: actor, p_target: target, p_role: 'admin' } : {p_actor:actor,p_target:target});
     writes++; return { error: writeError, data: name === 'prepare_admin_user_deletion' ? alreadyDeleted : null };
   },
+  storage: { from: bucket => ({
+    list: async folder => { assert.equal(folder, target); return files === null ? { error: new Error('storage down') } : { data: files[bucket] ?? [], error: null }; },
+    remove: async paths => { removed.push(...paths.map(path => `${bucket}/${path}`)); files[bucket] = []; return { error: null }; },
+  }) },
   auth: { admin: {
     updateUserById: async () => { authWrites++; return { error: null }; },
     deleteUser: async () => { authWrites++; return { error: deleteError }; },
@@ -36,7 +42,7 @@ const bundle = await build({ entryPoints: ['supabase/functions/admin-users-manag
   } }] });
 await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 delete globalThis.Deno;
-beforeEach(() => { role = 'super_admin'; profileError = writeError = billingError = deleteError = cancellationError = null; alreadyDeleted = false; checkout = null; billing = []; targetRole = 'user'; writes = authWrites = cancellations = 0; });
+beforeEach(() => { files = {}; removed = []; role = 'super_admin'; profileError = writeError = billingError = deleteError = cancellationError = null; alreadyDeleted = false; checkout = null; billing = []; targetRole = 'user'; writes = authWrites = cancellations = 0; });
 const request = (action, payload = {}, targetUserId = target) => handler(new Request('https://fixture.invalid', {
   method: 'POST', body: JSON.stringify({ action, payload, targetUserId }),
 }));
@@ -121,4 +127,20 @@ test('lost Auth response reports uncertainty and a completed receipt makes retry
   alreadyDeleted=true;
   assert.equal((await request('delete_user')).status,200);
   assert.equal(authWrites,1);
+});
+test('files and messages are removed before the account, and a storage failure keeps the account', async () => {
+  files = { avatars: [{ name: 'a.png' }], feedback_images: [{ name: 'b.jpg' }] };
+  assert.equal((await request('delete_user')).status, 200);
+  assert.deepEqual(removed, [`avatars/${target}/a.png`, `feedback_images/${target}/b.jpg`, 'forget_account_data']);
+  assert.equal(authWrites, 1);
+  files = null;
+  assert.equal((await request('delete_user')).status, 503);
+  assert.equal(authWrites, 1);
+});
+test('a started deletion can be called off, but not of a higher account', async () => {
+  assert.equal((await request('cancel_deletion')).status, 200);
+  assert.equal(writes, 1);
+  role = 'admin'; targetRole = 'super_admin';
+  assert.equal((await request('cancel_deletion')).status, 403);
+  assert.equal(writes, 1);
 });

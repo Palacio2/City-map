@@ -40,6 +40,14 @@ export default function MainLayout() {
     }
   };
 
+  const onDecline = async () => {
+    try {
+      await handleDeclineRodo();
+    } catch {
+      alert(t('auth.errors.generic'));
+    }
+  };
+
   const isAdmin = pathname.startsWith(ROUTES.admin);
 
   return (
@@ -57,7 +65,7 @@ export default function MainLayout() {
         {!isAdmin && <Footer />}
         <CookieBanner />
         {authReady && session && hasConsent && <FeedbackWidget />}
-        {authReady && session && showRodoModal && <RodoModal onAccept={onAccept} onDecline={handleDeclineRodo} />}
+        {authReady && session && showRodoModal && <RodoModal onAccept={onAccept} onDecline={() => void onDecline()} />}
       </Suspense>
     </div>
   );

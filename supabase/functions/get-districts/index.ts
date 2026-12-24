@@ -42,9 +42,9 @@ serveJson(async req => {
     const query = supabase.from('districts').select(`
       id, name, is_available, updated_at,
       district_photos(photo_url, is_main, description),
-      cities!inner(name, countries!inner(name)),
+      cities!inner(name, is_available, countries!inner(name)),
       district_filter_data(*)
-    `).eq('is_available', true);
+    `).eq('is_available', true).eq('cities.is_available', true);
     const scoped = ids.length ? query.in('id', ids) : query.eq('cities.name', city).eq('cities.countries.name', country);
     const { data, error } = await scoped.order('id').range(offset, offset + size - 1);
     if (error) throw error;

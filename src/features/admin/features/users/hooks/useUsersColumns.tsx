@@ -53,6 +53,7 @@ export function useUsersColumns(logic: ReturnType<typeof useUsersManager>) {
                     onGift={logic.openGiftModal}
                     onTerminateSessions={logic.handleTerminateSessions}
                     onDelete={logic.handleDeleteUser}
+                    onCancelDeletion={logic.handleCancelDeletion}
                 />
             )
         }

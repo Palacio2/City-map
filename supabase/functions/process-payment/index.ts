@@ -47,6 +47,7 @@ function session(value: Stripe.Checkout.Session): Session {
 }
 async function rpc(name: string, args: Record<string, unknown>) {
   const { data, error } = await db.rpc(name, args);
+  if (error?.code === 'CM409') throw new CheckoutError('payment.errors.account_closing');
   if (error) throw error;
   return data;
 }

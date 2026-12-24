@@ -55,11 +55,11 @@ test('too many keys are refused instead of being deleted partly', async () => {
 test('database details stay on the server; conflicts are explained', async t => {
   t.mock.method(console, 'error', () => {});
   failure = { code: 'XX000', message: 'private SQL detail' };
-  const response = await send(translations, { action: 'insert', payload: { translation_key: 'a' } });
+  const response = await send(translations, { action: 'insert', payload: { translation_key: 'a', uk: 'text' } });
   assert.equal(response.status, 503);
   assert.doesNotMatch(await response.text(), /private/);
   failure = { code: '23505', message: 'duplicate key value violates private_index' };
-  const conflict = await send(translations, { action: 'insert', payload: { translation_key: 'a' } });
+  const conflict = await send(translations, { action: 'insert', payload: { translation_key: 'a', uk: 'text' } });
   assert.equal(conflict.status, 409);
   assert.doesNotMatch(await conflict.text(), /private/);
 });
@@ -67,4 +67,11 @@ test('preflight and other methods never reach the handler', async () => {
   assert.equal((await send(translations, null, 'OPTIONS')).status, 200);
   assert.equal((await send(translations, null, 'GET')).status, 405);
   assert.equal(calls.length, 0);
+});
+test('a translation write is limited to the known languages and never renames a key', async () => {
+  for (const [action, payload] of [
+    ['insert', { translation_key: '', uk: 'text' }], ['insert', { translation_key: 'a' }], ['insert', { translation_key: 'a', id: 1 }],
+    ['update', { key: 'a', updates: { uk: 5 } }], ['update', { key: 'a', updates: { updated_at: 'now' } }],
+  ]) assert.equal((await send(translations, { action, payload })).status, 400, JSON.stringify(payload));
+  assert.ok(!calls.some(([name]) => ['update', 'insert'].includes(name)));
 });

@@ -9,7 +9,8 @@ serveJson(async req => {
   if (typeof districtId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(districtId)) throw new RequestError('Invalid district');
   const url = Deno.env.get('SUPABASE_URL') ?? '';
   const db = createClient(url, secretKey());
-  const { data: district, error: districtError } = await db.from('districts').select('id').eq('id', districtId).eq('is_available', true).maybeSingle();
+  const { data: district, error: districtError } = await db.from('districts').select('id, cities!inner(is_available)')
+    .eq('id', districtId).eq('is_available', true).eq('cities.is_available', true).maybeSingle();
   if (districtError) throw districtError;
   if (!district) return { data: [] };
   const { data, error } = await db.rpc('get_district_comments_with_users', { p_district_id: districtId });

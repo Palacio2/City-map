@@ -11,11 +11,11 @@ async function listFavorites(req: Request, userId: string) {
       created_at,
       districts!inner (
         id, name, is_available,
-        cities (name, countries (name)),
+        cities!inner (name, is_available, countries (name)),
         district_photos (photo_url, description, is_main),
         district_filter_data (*)
       )
-    `).eq('user_id', userId).eq('districts.is_available', true).order('created_at', { ascending: false }),
+    `).eq('user_id', userId).eq('districts.is_available', true).eq('districts.cities.is_available', true).order('created_at', { ascending: false }),
   ]);
   if (error) throw error;
 

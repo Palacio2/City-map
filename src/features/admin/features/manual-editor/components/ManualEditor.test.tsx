@@ -66,7 +66,7 @@ it('does not restore the old photo when saving again after a photo change', asyn
   expect(saves()[1].photo_url).not.toBe('https://cdn/old.webp');
 });
 
-it('keeps only edited fields in the draft, so newer server values are not reverted', async () => {
+it('saves only edited fields, so newer server values are not reverted', async () => {
   const { unmount } = renderEditor();
   await screen.findByText(/rent 700/);
   fireEvent.click(screen.getByText(/edit population/));
@@ -75,7 +75,9 @@ it('keeps only edited fields in the draft, so newer server values are not revert
   renderEditor();
   await screen.findByText(/rent 900/);
   await save();
-  expect(saves()[0]).toMatchObject({ population: 5000, average_rent_price: 900 });
+  expect(saves()[0]).toEqual({ population: 5000 });
+  await save();
+  expect(saves()[1]).toEqual({});
 });
 
 it('keeps editing when browser storage is full', async () => {

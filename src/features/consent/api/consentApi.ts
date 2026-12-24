@@ -1,35 +1,21 @@
 import { supabase } from '@/shared/api/supabaseClient';
+import { LEGAL_VERSION } from '@shared/siteConfig';
 
 export const consentApi = {
-  checkConsentStatus: async (): Promise<boolean> => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return false;
-
+  /** Agreement to an earlier edition does not count: the terms have changed since. */
+  checkConsentStatus: async (userId: string): Promise<boolean> => {
     const { data, error } = await supabase
       .from('user_stats')
-      .select('is_terms_accepted')
-      .eq('user_id', session.user.id)
+      .select('is_terms_accepted, terms_version')
+      .eq('user_id', userId)
       .maybeSingle();
 
     if (error) throw error;
-    return data?.is_terms_accepted || false;
+    return Boolean(data?.is_terms_accepted) && data?.terms_version === LEGAL_VERSION;
   },
+  /** The database sets the account and the time itself. */
   acceptConsent: async (): Promise<void> => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) throw new Error('Unauthorized');
-
-    const { error } = await supabase
-      .from('user_stats')
-      .upsert({
-        user_id: session.user.id,
-        is_terms_accepted: true,
-        terms_accepted_at: new Date().toISOString()
-      }, { onConflict: 'user_id' });
-
+    const { error } = await supabase.rpc('accept_terms', { p_version: LEGAL_VERSION });
     if (error) throw error;
-  },
-  /** Copies the decision to auth metadata, which is only a fallback for the database record. */
-  syncConsentMetadata: async (accepted: boolean): Promise<void> => {
-    await supabase.auth.updateUser({ data: { rodo_accepted: accepted } });
   }
 };

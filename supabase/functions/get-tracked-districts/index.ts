@@ -10,10 +10,11 @@ serveJson(async req => {
     getDistrictDataClient().from('user_tracked_districts').select(`
       id, country, city, district, district_id, created_at,
       districts!inner (
-        updated_at, is_available,
+        updated_at, is_available, cities!inner (is_available),
         district_filter_data ( average_rent_price, average_sale_price_sqm, average_property_price )
       )
-    `).eq('user_id', user.id).eq('districts.is_available', true).order('created_at', { ascending: false }),
+    `).eq('user_id', user.id).eq('districts.is_available', true)
+      .eq('districts.cities.is_available', true).order('created_at', { ascending: false }),
   ]);
   if (error) throw error;
   return (data ?? []).map(item => mapTrackedDistrict(item, stats => {

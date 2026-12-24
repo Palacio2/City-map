@@ -27,6 +27,9 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
         description: t(`admin_users.plans.${plan}_desc`),
     }));
 
+    // One gift per account: the same plan adds days, another plan replaces the rest of the current gift.
+    const replaced = selectedUser.gift && selectedUser.gift.plan !== planName ? selectedUser.gift : null;
+
     const presetDays = [7, 30, 90, 365];
 
     const handleSubmit = async () => {
@@ -73,7 +76,7 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
                 {t('admin_users.gift_modal.cancel')}
             </Button>
             <Button variant="success" size="sm" onClick={handleSubmit} disabled={loading || revoking || !Number.isInteger(Number(days)) || Number(days) < 1 || Number(days) > 365}>
-                {loading ? t('admin_users.gift_modal.granting') : <><FaGift /> {t('admin_users.gift_modal.grant_btn')}</>}
+                {loading ? t('admin_users.gift_modal.granting') : <><FaGift /> {t(replaced ? 'admin_users.gift_modal.replace_btn' : 'admin_users.gift_modal.grant_btn')}</>}
             </Button>
         </>
     );
@@ -92,6 +95,15 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
                         onChange={(val) => setPlanName(String(val))}
                     />
                 </FormGroup>
+
+                {replaced && (
+                    <p role="alert" className="m-0 p-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-xs text-textMain leading-relaxed">
+                        {t('admin_users.gift_modal.replace_warning', {
+                            plan: t(`admin_users.plans.${replaced.plan}`),
+                            date: new Date(replaced.ends_at).toLocaleDateString('uk-UA')
+                        })}
+                    </p>
+                )}
 
                 <FormGroup label={t('admin_users.gift_modal.days_label')} className="mb-0">
                     <Input

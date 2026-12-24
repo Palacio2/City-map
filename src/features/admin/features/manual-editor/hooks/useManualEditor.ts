@@ -25,6 +25,8 @@ export const useManualEditor = (selectedDistrict: Entity | null, setSelectedDist
     const queryClient = useQueryClient();
 
     const [formData, setFormData] = useState<Record<string, unknown>>({});
+    // What was edited here and is not saved yet; everything else may have been changed by another administrator.
+    const [changes, setChanges] = useState<Record<string, unknown>>({});
     const [photoFile, setPhotoFile] = useState<File | null>(null);
     const [photoPreview, setPhotoPreview] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
@@ -32,14 +34,16 @@ export const useManualEditor = (selectedDistrict: Entity | null, setSelectedDist
     const lastPhotoRequest = useRef(0);
     const districtId = selectedDistrict?.id;
 
-    const updateFormData = (changes: Record<string, unknown>) => {
-        setFormData(prev => ({ ...prev, ...changes }));
-        if (districtId) updateDistrictDraft(districtId, changes);
+    const updateFormData = (edited: Record<string, unknown>) => {
+        setFormData(prev => ({ ...prev, ...edited }));
+        setChanges(prev => ({ ...prev, ...edited }));
+        if (districtId) updateDistrictDraft(districtId, edited);
     };
 
     useEffect(() => {
         let active = true;
         setFormData({});
+        setChanges({});
         setPhotoFile(null);
         setPhotoPreview(null);
         setIsMapEditorOpen(false);
@@ -51,7 +55,9 @@ export const useManualEditor = (selectedDistrict: Entity | null, setSelectedDist
                 const data = await adminGeoApi.getDistrictData(districtId);
                 if (!active) return;
                 if (data) {
-                    setFormData({ ...data, ...readDistrictDraft(districtId) });
+                    const draft = readDistrictDraft(districtId);
+                    setFormData({ ...data, ...draft });
+                    setChanges(draft);
                     setPhotoPreview((data.photo_preview_url as string) || null);
                 } else {
                     setSelectedDistrict(null);
@@ -80,12 +86,13 @@ export const useManualEditor = (selectedDistrict: Entity | null, setSelectedDist
         setLoading(true);
         try {
             const excluded = canDo('manual.gis') ? READ_ONLY_FIELDS : [...READ_ONLY_FIELDS, ...GIS_FIELDS];
-            const payload = Object.fromEntries(Object.entries(formData).filter(([key]) => !excluded.includes(key)));
+            const payload = Object.fromEntries(Object.entries(changes).filter(([key]) => !excluded.includes(key)));
             if (photoFile) payload.photo_url = await manualEditorApi.uploadDistrictPhoto(districtId, photoFile);
 
             await withLogging('update_district_data', () => manualEditorApi.saveDistrict(districtId, payload), { districtId, payload });
 
             clearDistrictDraft(districtId);
+            setChanges({});
             setPhotoFile(null);
             // The sidebar shows whether each district is published.
             queryClient.invalidateQueries({ queryKey: geoQueryKeys.districts() });

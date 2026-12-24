@@ -6,6 +6,7 @@ import { collectPages } from '../_shared/pagination.ts';
 import { RequestError } from '../_shared/request.ts';
 import { subscriptionState } from '../_shared/subscriptionState.ts';
 import { reconcileDeletionBilling } from './billing.ts';
+import { removeAccountFiles } from './files.ts';
 import { userManagementRequest } from './validation.ts';
 
 async function requireManageableTarget({ supabaseAdmin, role }: AdminAccess, targetUserId: string) {
@@ -24,7 +25,7 @@ async function listUsers({ supabaseAdmin }: AdminAccess) {
     if (error || !data) throw new RequestError('Unable to load users', 503);
     return data;
   });
-  const [users, stats, subscriptions, activity, profiles] = await Promise.all([
+  const [users, stats, subscriptions, activity, profiles, deletions] = await Promise.all([
     collectPages<any>(async (offset, size) => {
       const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page: offset / size + 1, perPage: size });
       if (error) throw error;
@@ -34,17 +35,21 @@ async function listUsers({ supabaseAdmin }: AdminAccess) {
     readRows('user_subscriptions', 'id, user_id, plan_name, status, payment_id, starts_at, ends_at, cancel_at', 'id', true),
     readRows('user_activity_logs', 'user_id, searches_count', 'id'),
     readRows('admin_profiles', 'user_id, role, assigned_cities, allowed_tabs', 'user_id'),
+    readRows('billing_account_deletions', 'user_id', 'user_id'),
   ]);
 
   const byUser = (items: any[]) => new Map(items.map(item => [item.user_id, item]));
   const statsByUser = byUser(stats), profileByUser = byUser(profiles);
   const subscriptionsByUser = Map.groupBy(subscriptions, item => item.user_id);
+  const deleting = new Set(deletions.map(item => item.user_id));
   const searches = new Map<string, number>();
   for (const log of activity) searches.set(log.user_id, (searches.get(log.user_id) ?? 0) + (log.searches_count || 0));
 
   return users.map(user => {
     const userStats = statsByUser.get(user.id), profile = profileByUser.get(user.id);
     const cities = profile?.assigned_cities || [];
+    const owned = subscriptionsByUser.get(user.id) ?? [];
+    const gift = owned.find(item => item.payment_id?.startsWith('GIFT_') && Date.parse(item.ends_at ?? '') > Date.now());
     return {
       id: user.id,
       email: user.email,
@@ -52,8 +57,10 @@ async function listUsers({ supabaseAdmin }: AdminAccess) {
       cities,
       assigned_cities: cities,
       allowed_tabs: profile?.allowed_tabs || [],
-      plan: subscriptionState(subscriptionsByUser.get(user.id) ?? []).plan,
-      rodo_accepted: user.user_metadata?.rodo_accepted || userStats?.is_terms_accepted || false,
+      plan: subscriptionState(owned).plan,
+      gift: gift ? { plan: gift.plan_name, ends_at: gift.ends_at } : null,
+      deletion_pending: deleting.has(user.id),
+      rodo_accepted: userStats?.is_terms_accepted || false,
       last_active: userStats?.last_active || user.last_sign_in_at,
       created_at: user.created_at,
       searches_count: searches.get(user.id) ?? 0,
@@ -81,6 +88,10 @@ async function deleteUser({ supabaseAdmin, user }: AdminAccess, targetUserId: st
   const { data: alreadyDeleted, error: prepareError } = await supabaseAdmin.rpc('prepare_admin_user_deletion', { p_actor: user.id, p_target: targetUserId });
   if (prepareError || typeof alreadyDeleted !== 'boolean') throw new RequestError('Unable to record account deletion request', 503);
   if (alreadyDeleted) return;
+  try {
+    await removeAccountFiles(supabaseAdmin, targetUserId);
+    await rows(supabaseAdmin.rpc('forget_account_data', { p_target: targetUserId }));
+  } catch { throw new RequestError('Personal data not removed; retry account deletion', 503); }
   const { error } = await supabaseAdmin.auth.admin.deleteUser(targetUserId);
   if (error) throw new RequestError('Account deletion not confirmed; retry to reconcile its status', 503);
 }
@@ -126,6 +137,10 @@ serveAdmin(async ({ access, body }) => {
     case 'delete_user':
       requireAction(access, 'users.delete');
       await deleteUser(access, targetUserId);
+      break;
+    case 'cancel_deletion':
+      requireAction(access, 'users.delete');
+      await confirm(supabaseAdmin.rpc('abandon_billing_account_deletion', { p_actor: user.id, p_target: targetUserId }), 'Unable to cancel account deletion');
       break;
     case 'terminate_sessions':
       requireAction(access, 'users.terminate');

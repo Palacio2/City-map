@@ -11,9 +11,10 @@ serveJson(async req => {
 
   const [{ data, error }, access, fields] = await Promise.all([
     getDistrictDataClient().from('district_geo_data')
-      .select('geojson, poi_data, districts!inner(is_available)')
+      .select('geojson, poi_data, districts!inner(is_available, cities!inner(is_available))')
       .eq('district_id', String(districtId))
       .eq('districts.is_available', true)
+      .eq('districts.cities.is_available', true)
       .maybeSingle(),
     getUserAccess(req),
     getFieldsConfig(),

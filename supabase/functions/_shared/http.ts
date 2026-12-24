@@ -19,6 +19,8 @@ function databaseError(error: unknown): RequestError | null {
     case '23505': return new RequestError('Already exists', 409);
     case '23503': return new RequestError('Record is still in use', 409);
     case '42501': return new RequestError('Forbidden', 403);
+    // A value of the wrong type or outside its limits is a mistake in the request, not an outage.
+    case '22P02': case '22003': case '22007': case '22008': case '23502': case '23514': return new RequestError('Invalid value');
     case 'P0001': case 'P0002': case '22023': return new RequestError(String(message ?? 'Invalid request'));
     default: return null;
   }

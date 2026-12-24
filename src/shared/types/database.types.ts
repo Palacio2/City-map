@@ -870,6 +870,39 @@ export type Database = {
           },
         ]
       }
+      early_access_signups: {
+        Row: {
+          consent_at: string
+          created_at: string
+          email: string
+          id: string
+          language: string
+          note: string | null
+          plan: string | null
+          user_id: string | null
+        }
+        Insert: {
+          consent_at?: string
+          created_at?: string
+          email: string
+          id?: string
+          language?: string
+          note?: string | null
+          plan?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          consent_at?: string
+          created_at?: string
+          email?: string
+          id?: string
+          language?: string
+          note?: string | null
+          plan?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       favorite_districts: {
         Row: {
           created_at: string
@@ -1316,6 +1349,7 @@ export type Database = {
           last_active: string | null
           saved_districts_count: number | null
           terms_accepted_at: string | null
+          terms_version: string | null
           total_time_seconds: number | null
           updated_at: string | null
           user_id: string
@@ -1330,6 +1364,7 @@ export type Database = {
           last_active?: string | null
           saved_districts_count?: number | null
           terms_accepted_at?: string | null
+          terms_version?: string | null
           total_time_seconds?: number | null
           updated_at?: string | null
           user_id: string
@@ -1344,6 +1379,7 @@ export type Database = {
           last_active?: string | null
           saved_districts_count?: number | null
           terms_accepted_at?: string | null
+          terms_version?: string | null
           total_time_seconds?: number | null
           updated_at?: string | null
           user_id?: string
@@ -1461,6 +1497,11 @@ export type Database = {
       }
     }
     Functions: {
+      abandon_billing_account_deletion: {
+        Args: { p_actor: string; p_target: string }
+        Returns: boolean
+      }
+      accept_terms: { Args: { p_version: string }; Returns: undefined }
       add_dynamic_column: {
         Args: { col_name: string; col_type: string }
         Returns: undefined
@@ -1565,6 +1606,7 @@ export type Database = {
         Args: { target_user_id: string }
         Returns: undefined
       }
+      forget_account_data: { Args: { p_target: string }; Returns: undefined }
       get_district_comments_with_users: {
         Args: { p_district_id: string }
         Returns: {

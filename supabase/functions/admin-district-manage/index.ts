@@ -1,6 +1,6 @@
 import { requireAction, requireCity } from '../../../shared/authorization.js';
-import { objectValue, requiredId, rows, serveAdmin } from '../_shared/admin.ts';
-import { signDistrictPhoto } from '../_shared/districtPhoto.ts';
+import { objectValue, requiredId, rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
+import { districtPhotoPath, signDistrictPhoto } from '../_shared/districtPhoto.ts';
 import { RequestError } from '../_shared/request.ts';
 
 const PHOTO_SECONDS = 900;
@@ -24,7 +24,18 @@ function bundleRow(districtId: string, payload: Record<string, unknown>) {
     photo: photo_url ? { photo_url } : {},
     metrics,
   };
-  return { district_id: districtId, ...Object.fromEntries(Object.entries(parts).filter(([, part]) => Object.keys(part).length)) };
+  const filled: { [Part in keyof typeof parts]?: Record<string, unknown> } = Object.fromEntries(Object.entries(parts).filter(([, part]) => Object.keys(part).length));
+  return { district_id: districtId, ...filled };
+}
+
+/** A district shows one photo, so earlier uploads are only taking space. A failure here does not undo the save. */
+async function removeOldPhotos(db: AdminAccess['supabaseAdmin'], districtId: string, photoUrl: unknown) {
+  const current = districtPhotoPath(photoUrl, districtId);
+  if (!current) return;
+  const bucket = db.storage.from('district-photos');
+  const { data } = await bucket.list('', { search: districtId, limit: 100 });
+  const old = (data ?? []).map(file => file.name).filter(name => name !== current && districtPhotoPath(name, districtId));
+  if (old.length) await bucket.remove(old);
 }
 
 serveAdmin(async ({ access, body }) => {
@@ -40,6 +51,7 @@ serveAdmin(async ({ access, body }) => {
     const row = bundleRow(districtId, objectValue(payload));
     if ('geo' in row) requireAction(access, 'manual.gis', 'parser.run_offline');
     await rows(supabaseAdmin.rpc('save_district_bundle', { p_actor: user.id, p_rows: [row] }));
+    if (row.photo) await removeOldPhotos(supabaseAdmin, districtId, row.photo.photo_url).catch(() => console.warn('Old district photos were not removed'));
     return { success: true };
   }
 

@@ -56,6 +56,15 @@ export function useUserManagement(t: TranslateFn) {
         );
     };
 
+    const handleCancelDeletion = (userId: string) => {
+        showConfirm(
+            t('admin_users.confirm.cancel_deletion_title'),
+            t('admin_users.confirm.cancel_deletion_desc'),
+            () => manageUser({ action: 'cancel_deletion', targetUserId: userId }),
+            { confirmText: t('admin_users.confirm.cancel_deletion_btn'), confirmVariant: 'primary' }
+        );
+    };
+
     const handleTerminateSessions = (userId: string) => {
         showConfirm(
             t('admin_users.confirm.terminate_title'),
@@ -68,5 +77,5 @@ export function useUserManagement(t: TranslateFn) {
         );
     };
 
-    return { processingId, manageUser, handleRoleChange, handleDeleteUser, handleTerminateSessions };
+    return { processingId, manageUser, handleRoleChange, handleDeleteUser, handleCancelDeletion, handleTerminateSessions };
 }

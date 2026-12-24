@@ -1,7 +1,7 @@
 import { isUserRole, validPermissions } from '../../../shared/permissions.ts';
 import { RequestError } from '../_shared/request.ts';
 
-const actions = ['get_all', 'update_role', 'update_cities', 'update_tabs', 'delete_user', 'terminate_sessions',
+const actions = ['get_all', 'update_role', 'update_cities', 'update_tabs', 'delete_user', 'terminate_sessions', 'cancel_deletion',
   'list_signups', 'delete_signup'] as const;
 /** Actions that are not about one account. */
 const WITHOUT_TARGET: readonly string[] = ['get_all', 'list_signups', 'delete_signup'];
