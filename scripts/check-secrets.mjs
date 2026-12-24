@@ -6,6 +6,9 @@ const rules = [
  ['stripe-secret', /\b[rs]k_(?:live|test)_[A-Za-z0-9]{20,}\b/g],
  ['google-api-key', /\bAIza[0-9A-Za-z_-]{35}\b/g],
  ['github-token', /\bgh[pousr]_[A-Za-z0-9]{30,}\b/g],
+ ['stripe-webhook', /\bwhsec_[A-Za-z0-9+/=]{24,}/g],
+ ['supabase-token', /\bsbp_[A-Za-z0-9]{30,}\b/g],
+ ['database-url', /\bpostgres(?:ql)?:\/\/[^\s:/@]+:[^\s@$<{[*]{6,}@(?!localhost|127\.0\.0\.1)/g],
  ['supabase-secret', /\bsb_secret_[A-Za-z0-9_-]{30,}\b/g],
 ];
 const findings=[];

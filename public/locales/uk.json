@@ -526,7 +526,7 @@
   "admin_users.confirm.role_revoke_desc": "{{email}} втратить доступ до адмінки. Список розділів і міст збережеться на випадок повторного призначення.",
   "admin_users.confirm.role_title": "Зміна ролі",
   "admin_users.confirm.terminate_btn": "Завершити",
-  "admin_users.confirm.terminate_desc": "Користувача буде вилогинено з усіх пристроїв. Продовжити?",
+  "admin_users.confirm.terminate_desc": "Користувача буде вилогинено з усіх пристроїв. Уже відкрита сторінка може працювати ще до години. Продовжити?",
   "admin_users.confirm.terminate_success": "Всі активні сесії успішно завершено",
   "admin_users.confirm.terminate_title": "Скидання сесій",
   "admin_users.gift_modal.cancel": "Скасувати",

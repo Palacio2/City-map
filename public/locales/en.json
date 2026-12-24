@@ -526,7 +526,7 @@
   "admin_users.confirm.role_revoke_desc": "{{email}} will lose access to the admin panel. The list of sections and cities is kept in case of a new appointment.",
   "admin_users.confirm.role_title": "Change Role",
   "admin_users.confirm.terminate_btn": "Terminate",
-  "admin_users.confirm.terminate_desc": "The user will be logged out from all devices. Continue?",
+  "admin_users.confirm.terminate_desc": "The user will be logged out from all devices. A page that is already open may keep working for up to an hour. Continue?",
   "admin_users.confirm.terminate_success": "All sessions terminated successfully",
   "admin_users.confirm.terminate_title": "Terminate Sessions",
   "admin_users.gift_modal.cancel": "Cancel",

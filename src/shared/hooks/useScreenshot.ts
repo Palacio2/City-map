@@ -74,7 +74,8 @@ export const useScreenshot = (): UseScreenshotReturn => {
       const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.9));
       if (!blob) throw new Error(t('feedback.errors.blob_error'));
 
-      const options = { maxSizeMB: 0.5, maxWidthOrHeight: 1920, useWebWorker: true };
+      // The library's worker downloads its code from a public CDN, which the site does not allow.
+      const options = { maxSizeMB: 0.5, maxWidthOrHeight: 1920, useWebWorker: false };
       const compressedFile = await imageCompression(blob as File, options);
       if (!isCurrent()) return;
       

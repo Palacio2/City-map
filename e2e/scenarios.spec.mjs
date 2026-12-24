@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { MFA_CODE, PASSWORD, serve, USER } from './server.mjs';
 
@@ -23,8 +24,8 @@ test('a guest filters districts, meets the limit and opens a district by link', 
   await expect(page).toHaveURL(/medicine\.hospitals_count=true/);
 });
 
-test('a person signs in and gets back to the page they wanted', async ({ page }) => {
-  await serve(page);
+test('a person signs in, gets back to the page they wanted and saves a PDF', async ({ page }) => {
+  const { unknown, requests } = await serve(page);
   await page.goto('/profile');
   await expect(page).toHaveURL(/login/);
   await page.locator('input[type=email]').fill(USER.email);
@@ -34,6 +35,20 @@ test('a person signs in and gets back to the page they wanted', async ({ page })
   await page.locator('input[type=password]').fill(PASSWORD);
   await page.locator('form button[type=submit]').click();
   await expect(page).toHaveURL(/\/profile$/);
+
+  await page.goto('/favorites');
+  await page.getByText('Mokotów').first().click();
+  const photos = () => requests.filter(({ path }) => path.endsWith('/get-district-photo')).length;
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const before = photos();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Завантажити PDF' }).click();
+  const file = await (await download).path();
+  const pdf = await readFile(file, 'latin1');
+  expect(pdf).toMatch(/^%PDF-/);
+  expect(pdf).toContain('/Subtype /Image');
+  expect(photos()).toBeGreaterThan(before);
+  expect(unknown).toEqual([]);
 });
 
 test('a visitor leaves an email for the paid plans', async ({ page }) => {
@@ -47,7 +62,7 @@ test('a visitor leaves an email for the paid plans', async ({ page }) => {
 });
 
 test('an administrator passes the second step and sees the dashboard', async ({ page }) => {
-  await serve(page, { user: { ...USER, app_metadata: { role: 'super_admin' } } });
+  const { unknown } = await serve(page, { user: { ...USER, app_metadata: { role: 'super_admin' } } });
   await page.goto('/admin');
   await page.locator('#admin-email').fill(USER.email);
   await page.locator('#admin-password').fill(PASSWORD);
@@ -59,4 +74,5 @@ test('an administrator passes the second step and sees the dashboard', async ({ 
   await code.fill(MFA_CODE);
   await page.locator('form button[type=submit]').click();
   await expect(page.getByText('Опубліковано').first()).toBeVisible();
+  expect(unknown).toEqual([]);
 });

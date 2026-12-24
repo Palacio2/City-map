@@ -127,7 +127,7 @@ export const useManualEditor = (selectedDistrict: Entity | null, setSelectedDist
         const request = ++lastPhotoRequest.current;
         const target = districtId;
         try {
-            const compressedFile = await imageCompression(file, { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true, fileType: 'image/webp' });
+            const compressedFile = await imageCompression(file, { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: false, fileType: 'image/webp' });
             if (request !== lastPhotoRequest.current || !target) return;
             savePhotoDraft(target, compressedFile);
             setPhotoFile(compressedFile);

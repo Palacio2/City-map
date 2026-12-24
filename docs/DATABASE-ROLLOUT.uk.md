@@ -1,33 +1,29 @@
-# Синхронізація БД — 18.10.2026
+# Як випускати KVARTAL
 
-> **Випуск 23.12.2026: виконано повністю, у такому порядку.**
-> 1. **Усі** Edge Functions разом: змінено спільні модулі `_shared/` і `shared/`. Нова функція `get-plan-prices` публічна (`verify_jwt = false`).
-> 2. Frontend. Без `get-plan-prices` він працює, але не показує ціни.
-> 3. Міграції `20261222120000_complete_ui_translations_after_refactor`, `20261222121000_store_visited_district_name`, `20261222130000_tighten_permissions_and_grants`. Остання має йти **після** функцій: `cityCountrySelect` уже повинна читати `popular_cities_view` серверним ключем. Разом із ними застосовано й `20261018190108_complete_browser_ui_translations`.
->
-> Секрет `STRIPE_CITY_MAP_PRODUCT_IDS` новому коду не потрібен: продукти читаються з цін `STRIPE_PRICE_*`. Не використовуються також `FREE_FILTERS_LIMIT` та `UNLOCK_ALL_*`.
->
-> Після міграції `20261222130000` нові таблиці й функції закриті для браузера; потрібні права слід давати явно в міграції, яка їх створює.
->
-> Функції без жодного виклику, розгорнуті копії яких можна видалити: `add-favorites`, `update-user-time`, `get-dashboard-stats`, а також закриті `admin-users-list`, `get-admin-users`, `update-admin-user`.
+Окремої тестової бази немає: проєкт Supabase, до якого прив'язаний репозиторій, є робочим. Кожен крок нижче, крім перевірок, виконують лише за згодою власника. Виконані міграції записано в самій базі; `supabase db push --linked --dry-run` показує ті, яких там ще немає.
 
-Користувач підтвердив: поточний City-map проєкт `puwcmmwlpxxcolwifexp` використовується як тестовий; окремої staging-БД немає, ризик втрати тестових даних прийнятний. Це дозволило виконати синхронізацію без відкладеного Docker/restore. Дані навмисно не видалялися, reset/repair не використовувалися.
+Не виконувати: `supabase db reset` чи `migration repair` на прив'язаній базі, `supabase config push`, `npm run sync-translations -- --apply` без рішення власника.
 
-## Виконано
+## Порядок
 
-- Застосовано всі **17** нових міграцій від `20261015150947_release_audit_hardening` до `20261018130836_limit_activity_events`. Тепер у remote history 30 міграцій.
-- Повторний `supabase db push --linked --dry-run`: `upToDate: true`, порожній список міграцій.
-- Розгорнуто **35 Edge Functions** через API без Docker, включно з photo/comments, audit, billing та retired endpoints; функції не видалялися через prune.
-- TypeScript-контракти перегенеровано з актуальної public-схеми БД.
-- Виправлено deployment-помилку: legacy-only Supabase проєкт отримує порожній словник нових ключів. Resolver використовує legacy key тільки за порожнього словника; неправильний непорожній словник, невалідний JSON і неправильний direct key залишаються помилками. [Формат ключів Supabase](https://supabase.com/docs/guides/functions/secrets).
-- Read-only deployed smoke: **14 passed, 0 failed, 1 skipped**. Перевірено retired endpoints, відмову анонімному доступу, public filters. Пропущено перевірку конкретного attachment URL: тестовий шлях не задано.
+1. **Перевірки:** `npm run check`, `npm run check:edge`, `npm run check:secrets`, `npm run test:e2e`, `npm test --prefix server`.
+2. **Копія бази:** структура й дані в теку поза репозиторієм. Там особисті дані, у Git їм не місце.
+3. **Міграції:** спершу `--dry-run`, звірити перелік, потім `supabase db push --linked`.
+4. **Edge Functions:** усі разом, бо вони мають спільні модулі `_shared/` і `shared/`.
+5. **Сайт:** злиття в `master` одразу запускає випуск на Vercel. Потрібні змінні названо в `.env.example`; без обов'язкових збірка зупиниться.
+6. **Після випуску:** `node --test supabase/tests/security-smoke.mjs` (звертається до робочого сервісу, лише читає), потім вручну: карта, вхід, вікно району, PDF, форма на сторінці тарифів, вхід в адмінку, один запит до AI.
 
-## Межі та залишок
+Між кроками 3 і 5 сайт працює зі старим кодом, тому випускати їх поспіль.
 
-Frontend і Node parser backend підготовлено в Git; їхні віддалені deployment не виконувалися цією командою. Старі browser bundles з прямими photo/RPC URL потребують оновлення. Повноцінні authenticated/browser/payment/worker/concurrency сценарії ще потрібні. Реальних Stripe mutations під час синхронізації не виконувалось.
+## Відкат
 
-CAPTCHA ключі відсутні: анонімна форма звернень лишається fail-closed до [налаштування провайдера](audit/2026-10-15/CONTACT-CAPTCHA.uk.md). Оновлення PostgreSQL F08 та restore/baseline F06 не закриті. Docker-попередження CLI стосувалося локального кешування catalog після успішних міграцій, не відкату міграцій.
+- **Сайт:** у Vercel повернути попередній випуск (Promote), потім скасувати коміт.
+- **Функції:** знову випустити їх із попереднього коміту.
+- **База:** міграції лише додають зміни. Назад повертають новою міграцією; копію даних використовують, коли дані пошкоджено.
 
-Security advisors після deployment ще вказують на PostgreSQL patches, leaked-password protection і pg_trgm у public. Повідомлення про RLS без policies на приватних службових таблицях та навмисні definer RPC слід оцінювати за grants/авторизацією; не відкривати таблиці заради зникнення INFO.
+## Особливості
 
-Поточні локальні логи — ігнорована директорія `logs/`; їх не комітити. Перед наступним релізом повторити перевірки, а не покладатися на старі логи.
+- Нові таблиці й функції бази закриті для браузера. Права слід давати явно в міграції, яка їх створює. Перелік того, що дозволено браузеру, перевіряє `supabase/tests/full-schema.sql.test.mjs`.
+- `supabase/tests/fixtures/schema-2026-12-22.sql` є знімком структури без даних. На ньому тести проходять усі пізніші міграції.
+- Новий текст інтерфейсу додають у `public/locales/*.json` і міграцією в таблицю `translations`: з неї редагують переклади в адмінці.
+- Умову `LEGAL_VERSION` у `shared/siteConfig.ts` змінюють разом із текстом умов.

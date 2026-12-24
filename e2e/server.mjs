@@ -23,7 +23,7 @@ export const FILTERS = {
   transport: category('transport', '🚌', [field('bus_stops_count', 'boolean')]),
 };
 export const DISTRICTS = ['Mokotów', 'Wola', 'Ochota'].map((name, index) => ({
-  id: `22222222-2222-4222-8222-22222222222${index}`, name, is_available: true, photo_url: null, updated_at: '2026-12-01T00:00:00Z',
+  id: `22222222-2222-4222-8222-22222222222${index}`, name, is_available: true, photo_url: `https://fixture.invalid/functions/v1/get-district-photo?id=${index}`, updated_at: '2026-12-01T00:00:00Z',
   city: 'Warszawa', country: 'Poland',
   filterData: { hospitals_count: 1 + index, clinics_count: 3, pharmacies_count: 9, bus_stops_count: 40, medicine_rating: 7.5, transport_rating: 8, population: 200000 },
 }));
@@ -35,6 +35,7 @@ const DASHBOARD = {
 const FUNCTIONS = {
   'get-filters-config': () => FILTERS,
   'get-districts': body => {
+    if (body.ids) return DISTRICTS.filter(({ id }) => body.ids.split(',').includes(id));
     const filters = JSON.parse(body.filters ?? '{}');
     const districts = Object.keys(filters).length > 1 ? DISTRICTS.slice(0, 1) : DISTRICTS;
     return body.includeTotals ? { districts, total: districts.length, originalTotal: DISTRICTS.length } : districts;
@@ -49,9 +50,11 @@ const FUNCTIONS = {
   'admin-logs-manage': () => ({ data: { success: true } }),
 };
 
-/** `requests` collects what the site asked for; an address without an answer here fails the test. */
+/** `requests` collects what the site asked for; `unknown`: addresses without an answer here and blocked content. */
 export async function serve(page, { user = USER } = {}) {
   const requests = [], unknown = [];
+  // A rule of the site's own security headers that stops something is a failure too.
+  page.on('console', message => { if (/Content Security Policy/i.test(message.text())) unknown.push(message.text()); });
   const factor = { id: 'factor', factor_type: 'totp', status: 'verified', friendly_name: 'fixture', created_at: USER.created_at, updated_at: USER.created_at };
   await page.route(url => !['localhost', '127.0.0.1'].includes(url.hostname), async route => {
     const request = route.request();
@@ -70,6 +73,8 @@ export async function serve(page, { user = USER } = {}) {
     if (path.endsWith('/challenge')) return answer({ id: 'challenge', type: 'totp', expires_at: Math.floor(Date.now() / 1000) + 300 });
     if (path.endsWith('/verify')) return body.code === MFA_CODE ? answer(session(user, 'aal2')) : answer({ error_code: 'mfa_verification_failed', msg: 'Invalid TOTP code entered' }, 422);
     if (path === '/rest/v1/admin_profiles') return answer({ role: user.app_metadata.role, assigned_cities: [], allowed_tabs: ['dashboard'] });
+    if (path === '/rest/v1/favorite_districts') return answer([{ district_id: DISTRICTS[0].id }]);
+    if (path === '/functions/v1/get-district-photo') return route.fulfill({ path: 'public/preview.jpg', headers: { 'access-control-allow-origin': '*' } });
     if (path === '/rest/v1/user_stats') return answer([{ is_terms_accepted: true, terms_version: LEGAL_VERSION }]);
     if (path.startsWith('/rest/v1/')) return answer([]);
     const respond = FUNCTIONS[path.replace('/functions/v1/', '')];

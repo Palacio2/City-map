@@ -1,11 +1,30 @@
 /// <reference types="vitest" />
-import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import tailwindcss from '@tailwindcss/vite';
 import { SITE_URL } from './shared/siteConfig.ts';
 
-export default defineConfig(() => {
+const REQUIRED = [['VITE_SUPABASE_URL'], ['VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_ANON_KEY']];
+
+/** Without these the site would build and then show an empty page. */
+function checkVariables(mode: string) {
+  const variables = loadEnv(mode, process.cwd(), 'VITE_');
+  const missing = REQUIRED.filter(names => !names.some(name => variables[name]));
+  if (missing.length) throw new Error(`Missing variables, see .env.example: ${missing.map(names => names.join(' or ')).join(', ')}`);
+  return variables;
+}
+
+/** `vite preview` answers with the headers of the hosting, so the browser tests notice a rule that breaks the site. */
+function hostingHeaders(supabaseUrl: string | undefined) {
+  const { headers } = JSON.parse(readFileSync('vercel.json', 'utf8')) as { headers: { headers: { key: string; value: string }[] }[] };
+  return Object.fromEntries(headers.flatMap(rule => rule.headers).map(({ key, value }) =>
+    [key, supabaseUrl ? value.replace('connect-src', `connect-src ${new URL(supabaseUrl).origin} ${new URL(supabaseUrl).origin.replace(/^http/, 'ws')}`) : value]));
+}
+
+export default defineConfig(({ command, mode, isPreview }) => {
+  const variables = command === 'build' ? checkVariables(mode) : loadEnv(mode, process.cwd(), 'VITE_');
   return {
     plugins: [
       tailwindcss(),
@@ -19,6 +38,7 @@ export default defineConfig(() => {
         'html2canvas': 'html2canvas-pro'
       }
     },
+    preview: isPreview ? { headers: hostingHeaders(variables.VITE_SUPABASE_URL) } : undefined,
     server: {
       proxy: {
         '/geo': {

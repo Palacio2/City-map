@@ -2,6 +2,7 @@ name: Project checks
 
 on:
   push:
+    branches: [master]
   pull_request:
 
 permissions:
@@ -23,10 +24,10 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: fixture-service-key
       PUPPETEER_SKIP_DOWNLOAD: 'true'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24'
           cache: npm
@@ -35,6 +36,10 @@ jobs:
             server/package-lock.json
       - run: npm ci
       - run: npm ci --prefix server
+      - run: npm run check:secrets
+      - run: npm run check:unused
+      - name: The list of translation keys is up to date
+        run: npm run extract-keys && git diff --exit-code -- src/features/admin/features/translations/data
       - run: npm run check
       - run: npm test --prefix server
       - run: npm run check:edge
@@ -47,10 +52,10 @@ jobs:
     env:
       PUPPETEER_SKIP_DOWNLOAD: 'true'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '24'
           cache: npm

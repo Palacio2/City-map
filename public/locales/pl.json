@@ -526,7 +526,7 @@
   "admin_users.confirm.role_revoke_desc": "{{email}} straci dostęp do panelu. Lista sekcji i miast zostanie zachowana na wypadek ponownego nadania roli.",
   "admin_users.confirm.role_title": "Zmiana roli",
   "admin_users.confirm.terminate_btn": "Zakończ",
-  "admin_users.confirm.terminate_desc": "Użytkownik zostanie wylogowany ze wszystkich urządzeń. Kontynuować?",
+  "admin_users.confirm.terminate_desc": "Użytkownik zostanie wylogowany ze wszystkich urządzeń. Otwarta już strona może działać jeszcze do godziny. Kontynuować?",
   "admin_users.confirm.terminate_success": "Wszystkie aktywne sesje zostały zakończone",
   "admin_users.confirm.terminate_title": "Resetowanie sesji",
   "admin_users.gift_modal.cancel": "Anuluj",

@@ -1,9 +1,10 @@
 /**
  * Adds the translation keys used in the code to the `translations` table and lists the unused ones.
  *
- * Usage: node scripts/sync_translations_db.mjs [--dry-run] [--delete]
- *   --dry-run  only show the difference
- *   --delete   also delete unused keys from the database (irreversible; look at --dry-run first)
+ * Usage: node scripts/sync_translations_db.mjs [--apply] [--delete]
+ *   without flags  only show the difference
+ *   --apply        write to the database behind .env; it is the live one, so agree with the owner first
+ *   --delete       with --apply: also delete unused keys (irreversible)
  */
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
@@ -14,7 +15,7 @@ import { extractKeys } from './extract-keys.mjs';
 dotenv.config();
 dotenv.config({ path: fileURLToPath(new URL('../server/.env', import.meta.url)) });
 
-const dryRun = process.argv.includes('--dry-run');
+const apply = process.argv.includes('--apply');
 const deleteUnused = process.argv.includes('--delete');
 const BATCH = 500;
 
@@ -50,7 +51,8 @@ const unused = stored.filter(value => !exact.has(value) && !prefixes.some(prefix
 
 console.log(`Missing in the database (${missing.length}):`, missing);
 console.log(`Unused in the code (${unused.length}):`, unused);
-if (!dryRun) {
+if (!apply) console.log('Nothing was changed. Add --apply to write to the database.');
+else {
   await inBatches(missing, keys => table().insert(keys.map(translation_key => ({ translation_key, uk: '', en: '', pl: '' }))));
   if (deleteUnused) await inBatches(unused, keys => table().delete().in('translation_key', keys));
   console.log(`Added ${missing.length}, deleted ${deleteUnused ? unused.length : 0}.`);

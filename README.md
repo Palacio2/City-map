@@ -1,26 +1,36 @@
-# Kvartals / City-Maps
+# KVARTAL (city-maps)
 
-Urban analytics application: React/Vite frontend, Supabase PostgreSQL and Edge Functions, and a Node.js parser backend in `server/`.
+Urban analytics: React/Vite site, Supabase (PostgreSQL, Auth, Edge Functions) and a Node.js parser server in `server/`.
 
-Code layout and layer rules: [docs/ARCHITECTURE.uk.md](docs/ARCHITECTURE.uk.md).
+| Where to look | What it answers |
+| --- | --- |
+| [`shared/siteConfig.ts`](shared/siteConfig.ts) | Free or paid mode, contacts, seller, site address |
+| [docs/ARCHITECTURE.uk.md](docs/ARCHITECTURE.uk.md) | Code layout, layer rules, where each rule lives |
+| [docs/DATABASE-ROLLOUT.uk.md](docs/DATABASE-ROLLOUT.uk.md) | How to release and roll back |
+| [docs/POSTPONED.uk.md](docs/POSTPONED.uk.md) | What was left for later, including switching payments on |
 
 ## Development
 
-Use Node.js 24 or newer. Install dependencies with `npm ci` and `npm ci --prefix server`. Configure local environment variables outside Git, then run `npm run dev`. Frontend configuration is validated in `src/shared/config/env.ts`; backend configuration is in `server/config/env.js`. Maps use OpenStreetMap tiles by default; set the optional public `VITE_CARTO_BASEMAPS_KEY` (free key from carto.com/basemaps/apikey) to use the CARTO style.
+Node.js 24 or newer.
 
-Never place a Supabase secret/service-role key or Stripe private key in a `VITE_*` variable. The Stripe account is shared: billing operations must remain scoped to City-map ownership.
+1. `npm ci` and `npm ci --prefix server`
+2. Copy `.env.example` to `.env` and fill in the required names.
+3. `npm run dev`
 
-## Verification
+There is no separate test database: a filled-in `.env` points to the live project. Never put a Supabase secret key or a Stripe key in a `VITE_*` variable. The Stripe account is shared with another product: only touch objects tagged `metadata.app = "city-map"`.
 
-- `npm run check`: lint, frontend tests, security tests, TypeScript and production build.
-- `npm run check:edge`: Edge type checks, offline Deno tests and dependency audit.
-- `npm test --prefix server`: backend tests.
-- `node scripts/check-secrets.mjs`: credential-pattern scan; outputs paths only, never matched secrets.
-- `node scripts/check-security.mjs --list`: list the security suites. New `supabase/tests/*.test.mjs` and `*.test.ts` files are discovered automatically; Deno/live smoke tests stay separate.
-- `npm run check:db:clean`: isolated database restore check; requires Docker and a complete baseline.
+## Checks
 
-Generate temporary verification logs under ignored `logs/`. Keep regression tests and migrations in Git, not captured database responses or one-off diagnostic scripts.
+| Command | What it does |
+| --- | --- |
+| `npm run check` | lint, unit tests, security tests, types and build; Vercel runs it too |
+| `npm run test:e2e` | the built site in a browser with a fictitious backend and the real security headers; `E2E_BROWSER=msedge` or `chrome` uses an installed browser, otherwise run `npx playwright install chromium` once |
+| `npm run check:edge` | types, tests and dependency audit of Edge Functions |
+| `npm test --prefix server` | parser server |
+| `npm run check:secrets` | looks for keys in files; prints paths, never values |
+| `npm run check:unused` | unused files, exports and dependencies |
+| `npm run extract-keys` | updates the list of translation keys after adding a text |
+| `node --test supabase/tests/security-smoke.mjs` | read-only check of the live service after a release |
+| `npm run check:db:clean` | restores the database from migrations; needs Docker and a baseline that does not exist yet |
 
-## Release state
-
-Start with [release status](docs/audit/2026-10-15/REMEDIATION.uk.md) and [database rollout](docs/DATABASE-ROLLOUT.uk.md). A successful build is not evidence that pending migrations have been deployed or that backup restoration works. Do not reset a linked production database.
+`npm run sync-translations` only shows the difference with the live table; it writes with `-- --apply`.
