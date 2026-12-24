@@ -67,7 +67,7 @@ const FilterSection = memo(({
                         <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd"></path></svg>
                       </span>
                     )}
-                    <label id={labelId} className={`text-[0.85rem] font-medium truncate ${filter.disabled ? 'text-textSecondary opacity-50' : 'text-textMain'}`}>
+                    <label id={labelId} className={`m-0 text-[0.95rem] lg:text-[0.85rem] font-medium truncate ${filter.disabled ? 'text-textSecondary opacity-50' : 'text-textMain'}`}>
                       {t(`common.fields.${filter.name}`, { defaultValue: t(filter.name) })}
                     </label>
                   </div>

@@ -2,16 +2,19 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchCountries, fetchCitiesByCountry } from '../api/cityCountryApi';
 import { createSelectOptions } from '../utils/selectOptions';
-import type { UseCityCountryDataReturn } from '../types';
+import { isList } from '../utils/isList';
+import { rememberAnswer, savedAnswer } from '@/shared/utils/savedAnswer';
+import type { Country, UseCityCountryDataReturn } from '../types';
 
 export function useCityCountryData(selectedCountry: string): UseCityCountryDataReturn {
   const {
     data: countries = [],
     isLoading: isLoadingCountries,
     isError: isCountriesError,
-  } = useQuery({
+  } = useQuery<Country[]>({
     queryKey: ['countries'],
-    queryFn: fetchCountries,
+    queryFn: rememberAnswer('countries', fetchCountries),
+    placeholderData: () => savedAnswer('countries', isList<Country>),
     staleTime: 10 * 60 * 1000,
   });
 

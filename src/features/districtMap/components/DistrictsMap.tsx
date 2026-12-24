@@ -1,6 +1,8 @@
 import { useMemo, useRef, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { FaCity, FaSearch } from 'react-icons/fa';
+import { EmptyStateIcon } from '@/shared/ui/EmptyStateIcon';
 import { countActiveFilters } from '@/features/filters/utils/filterLogic';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import type { DistrictsMapProps } from '../types';
@@ -50,20 +52,20 @@ export const DistrictsMap = ({
 
   return (
     <div
-      className="flex-1 w-full min-w-0 h-auto min-h-[500px] lg:h-[calc(100dvh-var(--header-height)-40px)] lg:sticky lg:top-[calc(var(--header-height)+20px)] bg-surface rounded-none sm:rounded-2xl md:rounded-3xl px-0 py-4 sm:p-5 md:p-6 shadow-xs lg:shadow-glass border-y border-x-0 sm:border-x border-borderClient flex flex-col overflow-hidden mb-8 lg:mb-0"
+      className="flex-1 w-full min-w-0 h-auto min-h-[calc(100dvh-var(--header-height))] lg:min-h-[500px] lg:h-[calc(100dvh-var(--header-height)-40px)] lg:sticky lg:top-[calc(var(--header-height)+20px)] sm:bg-surface sm:rounded-2xl md:rounded-3xl sm:p-5 md:p-6 sm:shadow-xs lg:shadow-glass sm:border border-borderClient flex flex-col overflow-hidden mb-8 lg:mb-0"
       ref={mapContainerRef}
     >
       {/* Верхня інформаційна панель */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 sm:mb-4 shrink-0 pb-2.5 sm:pb-3.5 border-b border-borderClient px-4 sm:px-0">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 sm:mb-4 shrink-0 pb-2.5 sm:pb-3.5 sm:border-b border-borderClient">
         <div>
           {/* The router has already decoded the params. */}
-          <h1 className="text-textMain font-heading text-lg sm:text-2xl font-bold tracking-tight m-0">
+          <h1 className="text-textMain font-heading text-2xl font-bold tracking-tight m-0">
             {city}, {country}
           </h1>
         </div>
         {districts.length > 0 && (
           <div className="self-start sm:self-auto">
-            <span className="inline-flex items-center bg-body py-0.5 sm:py-1 px-2.5 sm:px-3 rounded-full text-[11px] sm:text-xs text-textSecondary border border-borderClient font-medium">
+            <span className="inline-flex items-center bg-body py-0.5 sm:py-1 px-2.5 sm:px-3 rounded-full text-xs text-textSecondary border border-borderClient font-medium">
               {t('district.status.stats_shown', { shown: isFree ? shownCount : filteredTotal, total: dbTotal })}
               {isFree && filteredTotal > shownCount && (
                 <span className="ml-1 text-accent font-semibold">
@@ -78,7 +80,7 @@ export const DistrictsMap = ({
       {districts.length === 0 ? (
         <div className="flex-1 flex items-center justify-center h-full px-4 sm:px-0">
           <div className="text-center text-textSecondary p-6 sm:p-8 flex flex-col items-center gap-3">
-            <div className="text-4xl opacity-50 grayscale">{hasActiveFilters ? '🔍' : '🏙️'}</div>
+            <EmptyStateIcon icon={hasActiveFilters ? FaSearch : FaCity} />
             <h3 className="m-0 font-heading text-base sm:text-lg font-bold text-textMain">
               {hasActiveFilters ? t('district.status.not_found_title') : t('district.status.no_data_title')}
             </h3>
@@ -95,7 +97,7 @@ export const DistrictsMap = ({
           <div className="flex-1 flex flex-col overflow-hidden">
             <div key={currentPage} className="flex-1 overflow-y-auto overflow-x-hidden p-0.5 sm:p-1 custom-scrollbar">
               {/* 2 колонки на мобільних, 2 на планшетах, 3 на десктопі, 4 на широких моніторах */}
-              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 pb-4 px-1 sm:px-0">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 pb-4">
                 {paginatedDistricts.map((district, index) => (
                   <DistrictCard
                     key={district.id}

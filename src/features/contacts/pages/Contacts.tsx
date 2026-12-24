@@ -34,7 +34,7 @@ export default function Contacts() {
 
           <div className="flex flex-col gap-4">
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold font-heading tracking-tight text-textMain leading-[1.1]">
-              {t('contacts.title')}<span className="text-accent">.</span>
+              {t('contacts.title')}
             </h1>
             <p className="text-lg sm:text-xl text-textSecondary font-medium max-w-md leading-relaxed">
               {t('contacts.subtitle')}

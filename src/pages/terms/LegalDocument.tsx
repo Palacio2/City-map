@@ -55,7 +55,7 @@ export function LegalDocument({ name }: LegalDocumentProps) {
       </div>
 
       <div className="ui-glass-panel w-full max-w-4xl p-5 sm:p-12 md:p-16 relative animate-slide-up-fade" style={{ animationDelay: '0.1s' }}>
-        <div className="ui-watermark absolute top-6 right-10 z-0">§</div>
+        <div className="ui-watermark max-sm:hidden absolute top-6 right-10 z-0">§</div>
         
         <div className="relative border-l-2 border-borderClient ml-2 sm:ml-4 space-y-14 pb-4 z-10">
           {sections.map((section, index) => (

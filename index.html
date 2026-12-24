@@ -2,9 +2,8 @@
 <html lang="uk">
   <head>
     <meta charset="UTF-8" />
-    
-
-
+    <script src="/boot.js"></script>
+    <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
@@ -34,7 +33,8 @@
   </head>
 
   <body>
-    <div id="root"></div>
+    <!-- Shown until the application starts; the same markup as src/shared/ui/PageLoader.tsx. -->
+    <div id="root"><div class="app-shell"><div class="app-shell-bar">KVARTAL<span>.</span></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

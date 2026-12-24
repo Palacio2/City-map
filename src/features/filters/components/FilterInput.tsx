@@ -19,7 +19,7 @@ export default function FilterInput({ filter, value, labelId, onChange }: Filter
           disabled={filter.disabled}
           onClick={() => onChange(isChecked ? undefined : true)}
           className={`
-              relative inline-flex items-center h-[20px] w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent
+              relative inline-flex items-center h-7 w-12 lg:h-[20px] lg:w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent
               transition-colors duration-200 ease-in-out
               ${filter.disabled ? 'opacity-50 cursor-not-allowed grayscale' : ''}
               ${isChecked ? 'bg-accent' : 'bg-gray-300 dark:bg-gray-600'}
@@ -28,9 +28,9 @@ export default function FilterInput({ filter, value, labelId, onChange }: Filter
           <span
             aria-hidden="true"
             className={`
-                pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0
+                pointer-events-none inline-block h-6 w-6 lg:h-4 lg:w-4 transform rounded-full bg-white shadow-sm ring-0
                 transition duration-200 ease-in-out
-                ${isChecked ? 'translate-x-4' : 'translate-x-0'}
+                ${isChecked ? 'translate-x-5 lg:translate-x-4' : 'translate-x-0'}
               `}
           />
         </button>

@@ -14,7 +14,7 @@ export default function Footer() {
 
       <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
         
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10 sm:gap-12 mb-10 sm:mb-16 text-left">
+        <div className="grid grid-cols-[auto_auto] sm:grid-cols-2 max-sm:justify-between lg:grid-cols-4 gap-x-6 gap-y-10 sm:gap-12 mb-10 sm:mb-16 text-left">
           
           <div className="flex flex-col items-start col-span-2 lg:col-span-2 lg:max-w-md">
             <Link to={ROUTES.home} className="text-2xl sm:text-3xl font-bold uppercase text-white tracking-tight flex items-center mb-3 sm:mb-4 group">

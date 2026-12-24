@@ -32,4 +32,6 @@ export const STORAGE_KEYS = {
 export const STORAGE_PREFIXES = {
   DISTRICT_DRAFT: 'draft_district_',
   GIFT_REQUEST: 'city-map:gift:',
+  /** Last public answers of the server, see savedAnswer.ts. */
+  SAVED_ANSWER: 'city-map:answer:',
 } as const;

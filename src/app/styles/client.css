@@ -119,7 +119,7 @@
 
   /* 3. Кнопки */
   .ui-button-primary {
-    @apply inline-flex items-center justify-center text-center gap-2 px-8 py-4 
+    @apply inline-flex items-center justify-center text-center gap-2 px-5 sm:px-8 py-4 
            font-semibold rounded-xl transition-all duration-300;
     background-color: var(--accent-color);
     color: var(--on-accent);
@@ -137,7 +137,7 @@
   }
 
   .ui-button-outline {
-    @apply inline-flex items-center justify-center text-center gap-2 px-8 py-4
+    @apply inline-flex items-center justify-center text-center gap-2 px-5 sm:px-8 py-4
            font-semibold rounded-xl transition-all duration-300 cursor-pointer;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-color);

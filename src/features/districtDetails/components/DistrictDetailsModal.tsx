@@ -1,6 +1,8 @@
 import { Suspense, lazy, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { FaChartBar } from 'react-icons/fa';
+import { EmptyStateIcon } from '@/shared/ui/EmptyStateIcon';
 import SeoMeta from '@/shared/seo/SeoMeta';
 import { PDF_CONTAINER_ID, useDistrictDetailsModal } from '../hooks/useDistrictDetailsModal';
 import type { DistrictDetailsModalProps } from '../types';
@@ -114,7 +116,7 @@ export default function DistrictDetailsModal({
               />
             ) : (
               <div className="flex flex-col items-center justify-center p-16 px-8 text-center text-textSecondary h-full">
-                <div className="text-5xl mb-4 opacity-50 grayscale">📊</div>
+                <EmptyStateIcon icon={FaChartBar} />
                 <h3 className="m-0 font-heading text-xl text-textMain">{t('district.status.no_data_title')}</h3>
                 <p className="m-0 mt-2">{t('district.status.no_data_text')}</p>
               </div>

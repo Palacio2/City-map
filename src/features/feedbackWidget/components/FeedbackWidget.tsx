@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { HiOutlineLightBulb, HiX } from 'react-icons/hi';
 import { useDialog } from '@/shared/hooks/useDialog';
+import { useScrollingDown } from '@/shared/hooks/useScrollingDown';
 import { useFeedbackWidget } from '../hooks/useFeedbackWidget';
 import { FeedbackForm } from './FeedbackForm';
 import { FeedbackHint } from './FeedbackHint';
@@ -9,6 +10,7 @@ import { FeedbackSuccess } from './FeedbackSuccess';
 export default function FeedbackWidget() {
   const { t } = useTranslation('db');
   const widget = useFeedbackWidget();
+  const isScrollingDown = useScrollingDown();
   const { isAvailable, isOpen, isClosing, showHint, sent, widgetRef, setShowHint, toggleModal } = widget;
 
   const dialogRef = useDialog<HTMLDivElement>(isAvailable && isOpen && !isClosing, toggleModal, { modal: false });
@@ -18,11 +20,7 @@ export default function FeedbackWidget() {
   return (
     <div
       ref={widgetRef}
-      className="fixed z-[9999] flex flex-col items-end gap-4 pointer-events-none"
-      style={{
-        bottom: 'max(30px, env(safe-area-inset-bottom))',
-        right: 'max(30px, env(safe-area-inset-right))'
-      }}
+      className="fixed z-[9999] bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] sm:bottom-[30px] sm:right-[30px] flex flex-col items-end gap-4 pointer-events-none"
     >
       {showHint && !isOpen && !isClosing && (
         <FeedbackHint onDismiss={() => setShowHint(false)} />
@@ -80,7 +78,7 @@ export default function FeedbackWidget() {
       {!isOpen && !isClosing && (
         <button
           type="button"
-          className="w-14 h-14 rounded-full flex items-center justify-center text-2xl transition-all duration-300 shadow-xl border border-borderClient shrink-0 bg-textMain text-surface hover:-translate-y-1 hover:scale-105 hover:bg-accent hover:shadow-[0_10px_20px_-10px_var(--accent-color)] pointer-events-auto active:scale-90"
+          className={`w-12 h-12 sm:w-14 sm:h-14 focus-visible:translate-y-0 ${isScrollingDown ? 'max-sm:translate-y-24' : ''} rounded-full flex items-center justify-center text-2xl transition-all duration-300 shadow-xl border border-borderClient shrink-0 bg-textMain text-surface hover:-translate-y-1 hover:scale-105 hover:bg-accent hover:shadow-[0_10px_20px_-10px_var(--accent-color)] pointer-events-auto active:scale-90`}
           onClick={toggleModal}
           aria-label={t('feedback.actions.open')}
         >

@@ -21,6 +21,9 @@ const FIELD_UNITS: Record<string, 'sqm' | 'm' | 'km' | 'percent'> = {
   unemployment_rate: 'percent',
 };
 
+const AREA_FIELDS = new Set(['district_area_sqm', 'residential_area_sqm']);
+const SQM_IN_SQKM = 1_000_000;
+
 export interface FieldFormatters {
   readonly t: TFunction<'db'>;
   readonly formatNumber: (value: unknown) => string;
@@ -48,6 +51,8 @@ export const formatFieldValue = (
       return t(getCrimeLevelText(Number(value)));
     case 'number':
     case 'numeric': {
+      // The area of a district in square metres is a number nobody can picture.
+      if (AREA_FIELDS.has(fieldKey) && Number(value) >= SQM_IN_SQKM) return `${formatNumber(Math.round(Number(value) / SQM_IN_SQKM * 10) / 10)} ${t('common.units.km')}²`;
       const text = formatNumber(value);
       const unit = FIELD_UNITS[fieldKey];
       if (!unit) return text;

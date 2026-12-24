@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>KVARTAL</title>
+<style>
+@media (max-width:480px){.pad{padding:28px 22px 30px!important}.outer{padding:0 0 24px!important}.card{border-radius:0!important;border-left:0!important;border-right:0!important}}
+@media (prefers-color-scheme:dark){.back{background:#0f172a!important}.card{background:#1e293b!important;border-color:#334155!important}.ink,.soft strong{color:#f0f6fc!important}.soft{color:#a8b3c0!important}.line{border-color:#334155!important}.link,.soft a{color:#34d399!important}}
+</style>
+</head>
+<body class="back" style="margin:0;padding:0;background:#f4f5f6">
+<table role="presentation" class="back" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f5f6"><tr><td class="outer" align="center" style="padding:32px 16px">
+<table role="presentation" class="card" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #e2e5e8;border-radius:20px;border-collapse:separate;overflow:hidden">
+<tr><td bgcolor="#111820" style="background:#111820;line-height:0"><a href="https://city-map-alpha.vercel.app" style="text-decoration:none"><img src="https://city-map-alpha.vercel.app/email/header.png" width="560" alt="KVARTAL." style="display:block;width:100%;height:auto;border:0;font-family:'Lora',Georgia,'Times New Roman',serif;font-size:26px;line-height:96px;font-weight:700;color:#ffffff;text-align:center"></a></td></tr>
+<tr><td class="pad" align="left" style="padding:40px 44px 44px;font-family:'Manrope','Segoe UI',Roboto,Helvetica,Arial,sans-serif">{{ if eq .Data.locale "uk" }}
+<div lang="uk">
+<h1 class="ink" style="margin:0 0 16px;font-family:'Lora',Georgia,'Times New Roman',serif;font-size:28px;line-height:1.25;font-weight:700;color:#121820">Вхід із кодом вимкнено</h1>
+<p class="soft" style="margin:0 0 28px;font-size:16px;line-height:1.6;color:#5a6578;word-break:break-word">Від акаунта <strong>{{ .Email }}</strong> від’єднано застосунок із кодами. Коди з нього більше не діють.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#046c4e" style="border-radius:14px;background:#046c4e">
+<a href="mailto:youworkday@gmail.com" style="display:inline-block;padding:16px 30px;font-size:16px;line-height:1.25;font-weight:700;color:#ffffff;text-decoration:none;border-radius:14px">Це не я, написати нам</a>
+</td></tr></table>
+<p class="soft" style="margin:28px 0 0;font-size:14px;line-height:1.6;color:#5a6578">Якщо це зробили ви, усе гаразд, лист можна закрити.</p>
+</div>{{ else if eq .Data.locale "pl" }}
+<div lang="pl">
+<h1 class="ink" style="margin:0 0 16px;font-family:'Lora',Georgia,'Times New Roman',serif;font-size:28px;line-height:1.25;font-weight:700;color:#121820">Logowanie z kodem wyłączone</h1>
+<p class="soft" style="margin:0 0 28px;font-size:16px;line-height:1.6;color:#5a6578;word-break:break-word">Od konta <strong>{{ .Email }}</strong> odłączono aplikację z kodami. Kody z niej już nie działają.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#046c4e" style="border-radius:14px;background:#046c4e">
+<a href="mailto:youworkday@gmail.com" style="display:inline-block;padding:16px 30px;font-size:16px;line-height:1.25;font-weight:700;color:#ffffff;text-decoration:none;border-radius:14px">To nie ja, napisz do nas</a>
+</td></tr></table>
+<p class="soft" style="margin:28px 0 0;font-size:14px;line-height:1.6;color:#5a6578">Jeśli to Ty, wszystko w porządku i możesz zamknąć tę wiadomość.</p>
+</div>{{ else }}
+<div lang="en">
+<h1 class="ink" style="margin:0 0 16px;font-family:'Lora',Georgia,'Times New Roman',serif;font-size:28px;line-height:1.25;font-weight:700;color:#121820">Sign-in codes are off</h1>
+<p class="soft" style="margin:0 0 28px;font-size:16px;line-height:1.6;color:#5a6578;word-break:break-word">The authenticator app was removed from <strong>{{ .Email }}</strong>. Its codes no longer work.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#046c4e" style="border-radius:14px;background:#046c4e">
+<a href="mailto:youworkday@gmail.com" style="display:inline-block;padding:16px 30px;font-size:16px;line-height:1.25;font-weight:700;color:#ffffff;text-decoration:none;border-radius:14px">It wasn’t me, write to us</a>
+</td></tr></table>
+<p class="soft" style="margin:28px 0 0;font-size:14px;line-height:1.6;color:#5a6578">If it was you, all is well and you can close this email.</p>
+</div>{{ end }}
+</td></tr>
+</table>
+<p class="soft" style="margin:22px 16px 0;font-family:'Manrope','Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#5a6578">{{ if eq .Data.locale "uk" }}Карта й порівняння районів міста. Питання? <a class="link" href="mailto:youworkday@gmail.com" style="color:#046c4e">youworkday@gmail.com</a>{{ else if eq .Data.locale "pl" }}Mapa i porównanie dzielnic miasta. Pytania? <a class="link" href="mailto:youworkday@gmail.com" style="color:#046c4e">youworkday@gmail.com</a>{{ else }}Map and comparison of city districts. Questions? <a class="link" href="mailto:youworkday@gmail.com" style="color:#046c4e">youworkday@gmail.com</a>{{ end }}</p>
+</td></tr></table>
+</body>
+</html>

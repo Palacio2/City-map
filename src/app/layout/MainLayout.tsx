@@ -3,12 +3,12 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@shared/routes';
 import { useAuth } from '@/features/auth/context/useAuth';
+import Footer from './Footer';
 import Header from './Header';
 import Loader from '@/shared/ui/Loader';
 import { useUserConsent } from '@/features/consent/hooks/useUserConsent';
 import { useTimeTracker } from '@/features/stats/hooks/useTimeTracker';
 
-const Footer = lazy(() => import('./Footer'));
 const RodoModal = lazy(() => import('@/features/consent/components/RodoModal'));
 const CookieBanner = lazy(() => import('@/features/consent/components/CookieBanner'));
 const FeedbackWidget = lazy(() => import('@/features/feedbackWidget/components/FeedbackWidget'));
@@ -62,8 +62,9 @@ export default function MainLayout() {
         </div>
       </main>
       
+      {!isAdmin && <Footer />}
+
       <Suspense fallback={null}>
-        {!isAdmin && <Footer />}
         <CookieBanner />
         {authReady && session && hasConsent && <FeedbackWidget />}
         {authReady && session && showRodoModal && <RodoModal onAccept={onAccept} onDecline={() => void onDecline()} />}

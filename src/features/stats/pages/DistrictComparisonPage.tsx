@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { FaArrowLeft, FaFilePdf, FaTimes } from 'react-icons/fa';
+import { EmptyStateIcon } from '@/shared/ui/EmptyStateIcon';
+import { FaArrowLeft, FaBalanceScale, FaFilePdf, FaTimes } from 'react-icons/fa';
 import { MAX_COMPARED_DISTRICTS } from '@shared/planRules';
 import { ROUTES } from '@shared/routes';
 import { useGoBack } from '@/shared/hooks/useGoBack';
@@ -40,7 +41,7 @@ export default function DistrictComparisonPage() {
           </div>
         </div>
         
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           {selectedDistricts.length > 0 && (
             <button 
               className="bg-transparent border-none text-danger text-[0.9rem] font-semibold cursor-pointer transition-colors hover:text-danger/70 flex items-center gap-1.5 p-0" 
@@ -49,11 +50,11 @@ export default function DistrictComparisonPage() {
               <FaTimes /> {t('stats.actions.clear_selection')}
             </button>
           )}
-          <button className="ui-button-outline !py-2.5 flex items-center gap-2" onClick={() => setIsModalOpen(true)}>
+          <button className="ui-button-outline !py-2.5 max-sm:!px-4 max-sm:text-sm whitespace-nowrap flex items-center gap-2" onClick={() => setIsModalOpen(true)}>
             {t('stats.comparison.change_districts')}
           </button>
           <button 
-            className="ui-button-primary !py-2.5 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed" 
+            className="ui-button-primary !py-2.5 max-sm:!px-4 max-sm:text-sm whitespace-nowrap flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed" 
             onClick={() => setIsExportModalOpen(true)} 
             disabled={isDownloading || isLoadingData || displayDistricts.length === 0}
           >
@@ -63,8 +64,8 @@ export default function DistrictComparisonPage() {
       </div>
       
       {selectedDistricts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center p-16 bg-surface dark:bg-white/5 rounded-xl border border-borderClient dark:border-white/10 border-dashed text-textSecondary text-center">
-          <div className="text-5xl mb-4 opacity-50 grayscale">⚖️</div>
+        <div className="flex flex-col items-center justify-center p-8 py-12 sm:p-16 bg-surface dark:bg-white/5 rounded-xl border border-borderClient dark:border-white/10 border-dashed text-textSecondary text-center">
+          <EmptyStateIcon icon={FaBalanceScale} />
           <h3 className="m-0 font-heading text-xl font-bold text-textMain">{t('stats.comparison.empty_title')}</h3>
           <p className="mt-2 mb-6 text-[0.95rem] max-w-[400px]">{t('stats.comparison.empty_text')}</p>
           <button className="ui-button-primary" onClick={() => setIsModalOpen(true)}>

@@ -23,7 +23,7 @@ export const LocationDualSelector = ({
   const canSubmit = Boolean(selectedCountry && selectedCity && !isFormDisabled);
 
   return (
-    <div className="w-full max-w-xl mx-auto p-5 sm:p-8 bg-surface border border-borderClient rounded-3xl shadow-xl shadow-black/5 relative z-10 animate-slideUp [animation-delay:80ms]">
+    <div className="w-full max-w-xl mx-auto p-5 sm:p-8 bg-surface border border-borderClient rounded-3xl shadow-xl shadow-black/5 relative z-10">
       <form onSubmit={onSubmit} className="flex flex-col gap-5">
         {/* Country Selector */}
         <div className="relative z-30">

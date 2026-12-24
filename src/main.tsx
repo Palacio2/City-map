@@ -4,13 +4,15 @@ import App from '@/app/App';
 import { ThemeProvider } from '@/shared/theme/ThemeProvider';
 import '@/app/styles/index.css';
 import '@/shared/i18n/i18n';
+import { isLoadingInAdvance, preloadPages } from '@/app/routes/preloadPages';
 import { startErrorReporting } from '@/shared/utils/errorReporting';
 import { reloadOutdatedTab } from '@/shared/utils/reloadOutdated';
 import { GlobalErrorBoundary } from '@/shared/components/GlobalErrorBoundary';
 
-window.addEventListener('vite:preloadError', event => reloadOutdatedTab(event));
+window.addEventListener('vite:preloadError', event => { if (!isLoadingInAdvance()) reloadOutdatedTab(event); });
 
 startErrorReporting();
+preloadPages();
 
 const container = document.getElementById("root");
 

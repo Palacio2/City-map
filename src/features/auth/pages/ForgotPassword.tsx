@@ -26,7 +26,7 @@ export default function ForgotPassword() {
   return (
     <div className="flex justify-center items-center min-h-[calc(100dvh-var(--header-height)-5rem)] sm:p-5">
       <div className="bg-surface rounded-3xl p-8 px-6 sm:p-12 w-full max-w-[480px] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-borderClient transition-all duration-300 flex flex-col animate-slideUp">
-        <div className="grid grid-cols-[40px_1fr_40px] items-center mb-10 gap-2">
+        <div className="flex flex-col sm:grid sm:grid-cols-[40px_1fr_40px] sm:items-center mb-8 sm:mb-10 gap-4 sm:gap-2">
           <button 
             type="button"
             onClick={handleBack} 
