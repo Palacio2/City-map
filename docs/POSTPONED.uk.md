@@ -23,7 +23,6 @@
 
 - **Supabase:** підтвердити, що другий фактор увімкнено; другий супер-адмін або записана процедура скидання коду; строк токена сесії; оновлення Postgres.
 - **Вхід через Google:** створити ключі в Google Cloud, увімкнути Google у Supabase, потім `GOOGLE_LOGIN_ENABLED = true` у `shared/siteConfig.ts`.
-- **Листи:** власна пошта (SMTP) у Supabase. Вбудована надсилає лише учасникам команди й кілька листів на годину, а без листа новий акаунт не підтвердити.
 - **Cloudflare Turnstile:** `VITE_CONTACT_TURNSTILE_SITE_KEY`, `CONTACT_TURNSTILE_SECRET_KEY`, `CONTACT_TURNSTILE_HOSTNAMES` (точні домени через кому). До того форма контактів для гостей закрита, вони бачать email і телефон.
 - **Google AI:** бюджет і сповіщення про витрати.
 - **GitHub:** захист гілки `master` з обов'язковими перевірками.
