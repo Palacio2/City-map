@@ -10,7 +10,7 @@ export default function FaqPage() {
   const { categories, activeCategory, openIndex, questions, selectCategory, toggleQuestion } = useFaq();
 
   return (
-    <div className="pt-2 sm:pt-12 pb-6 sm:pb-16 sm:px-6 lg:px-8 relative overflow-hidden bg-body">
+    <div className="pt-2 sm:pt-12 pb-6 sm:pb-16 sm:px-6 lg:px-8 relative overflow-clip bg-body">
       <SeoMeta
         title={t('faq.seo.title')}
         description={t('faq.seo.desc')}

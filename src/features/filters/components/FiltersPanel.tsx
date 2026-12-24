@@ -1,7 +1,8 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaFilter, FaChevronDown, FaSpinner, FaTrash } from 'react-icons/fa';
+import { FaFilter, FaChevronDown, FaTrash } from 'react-icons/fa';
 import { useDialog } from '@/shared/hooks/useDialog';
+import { useScrollingDown } from '@/shared/hooks/useScrollingDown';
 import { FREE_LIMITS } from '@shared/planRules';
 import { useFiltersPanel } from '../hooks/useFiltersPanel';
 import type { FiltersPanelProps } from '../types';
@@ -23,17 +24,18 @@ const FiltersPanel = memo((props: FiltersPanelProps) => {
     clearFilters,
   } = useFiltersPanel(props);
 
+  const isScrollingDown = useScrollingDown();
   const panelRef = useDialog<HTMLElement>(isMobileOpen, () => setIsMobileOpen(false));
 
   return (
     <>
       {/* Mobile Filter Toggle Button */}
-      <div className="lg:hidden fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[1040]">
+      <div className={`lg:hidden fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[1040] transition-transform duration-300 focus-within:translate-y-0 ${isScrollingDown ? 'translate-y-24' : ''}`}>
         <button
           type="button"
           aria-expanded={isMobileOpen}
           onClick={() => setIsMobileOpen(true)}
-          className="ui-button-primary shadow-2xl flex items-center gap-2 !rounded-full !px-6"
+          className="ui-button-primary shadow-2xl flex items-center gap-2 !rounded-full !px-6 !py-3"
         >
           <FaFilter />
           <span>{t('filter.panel.title')}</span>
@@ -64,7 +66,7 @@ const FiltersPanel = memo((props: FiltersPanelProps) => {
         lg:sticky lg:top-[calc(var(--header-height)+20px)] lg:w-[340px] lg:h-[calc(100vh-var(--header-height)-40px)]
         lg:translate-y-0 lg:visible lg:rounded-2xl lg:border-b
       `}>
-        <div className="w-full p-5 flex justify-between items-center bg-surface border-b border-borderClient/30 shrink-0 z-10 sticky top-0 shadow-xs">
+        <div className="w-full px-5 py-3.5 lg:p-5 flex justify-between items-center bg-surface border-b border-borderClient/30 shrink-0 z-10 sticky top-0 shadow-xs">
           <div className="flex items-center gap-3">
             <FaFilter className="text-accent" />
             <h2 className="m-0 text-lg font-bold font-heading">{t('filter.panel.title')}</h2>
@@ -81,8 +83,13 @@ const FiltersPanel = memo((props: FiltersPanelProps) => {
 
         <div className="flex-1 overflow-y-auto [scrollbar-gutter:stable] custom-scrollbar py-2 flex flex-col min-h-0 bg-body">
           {isLoading && (
-            <div className="flex justify-center items-center py-10 text-accent">
-              <FaSpinner className="animate-spin text-2xl" />
+            <div role="status" className="animate-pulse">
+              {Array.from({ length: 8 }, (_, index) => (
+                <div key={index} className="flex items-center gap-3 h-[57px] px-4 border-b border-borderClient/50">
+                  <div className="w-8 h-8 rounded-lg bg-hover" />
+                  <div className="h-4 w-1/2 rounded bg-hover" />
+                </div>
+              ))}
             </div>
           )}
 

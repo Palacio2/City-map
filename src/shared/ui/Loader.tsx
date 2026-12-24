@@ -12,7 +12,7 @@ export default function Loader({
   className = ''
 }: LoaderProps) {
   const containerBase = fullScreen
-    ? "w-full flex-1 min-h-[70dvh] flex flex-col items-center justify-center gap-5 animate-fadeIn [animation-delay:200ms]"
+    ? "w-full flex-1 min-h-[calc(100dvh-var(--header-height))] flex flex-col items-center justify-center gap-5 animate-fadeIn [animation-delay:200ms]"
     : "flex flex-col items-center justify-center gap-4 p-8 w-full h-full";
 
   const dimensions = {

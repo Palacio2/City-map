@@ -19,7 +19,7 @@ const getIcon = (type?: string): ReactNode => {
   }
 };
 
-export const LocationCard = ({ item, onClick }: LocationCardProps) => {
+export const LocationCard = ({ item, onClick, onReach }: LocationCardProps) => {
   const { t } = useTranslation('db');
   const displayTag = item.districtsCount ? t('city.districts_total', { count: item.districtsCount }) : null;
 
@@ -27,6 +27,8 @@ export const LocationCard = ({ item, onClick }: LocationCardProps) => {
     <button
       type="button"
       onClick={() => onClick(item.country, item.city)}
+      onPointerEnter={() => onReach(item.country, item.city)}
+      onFocus={() => onReach(item.country, item.city)}
       className="group relative flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-surface border border-borderClient hover:border-primary/50 shadow-xs hover:shadow-lg transition-all duration-300 text-left cursor-pointer hover:-translate-y-1 overflow-hidden"
     >
       {/* Subtle hover gradient background */}
@@ -38,7 +40,7 @@ export const LocationCard = ({ item, onClick }: LocationCardProps) => {
         </div>
 
         {displayTag && (
-          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary-subtle text-primary shrink-0 flex items-center gap-1">
+          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-primary-subtle text-primary shrink-0 flex items-center gap-1">
             {item.districtsCount ? <FaMapMarkerAlt className="text-[9px]" /> : null}
             {displayTag}
           </span>
@@ -51,7 +53,7 @@ export const LocationCard = ({ item, onClick }: LocationCardProps) => {
         </h3>
         <div className="flex items-center justify-between text-xs text-textSecondary font-medium">
           <span>{item.country}</span>
-          <span className="inline-flex items-center gap-1 font-semibold text-primary opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all duration-200">
+          <span className="inline-flex items-center gap-1 font-semibold text-primary opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 [@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-x-0 transition-all duration-200">
             {t('city.open')} <FaArrowRight className="text-[10px]" />
           </span>
         </div>

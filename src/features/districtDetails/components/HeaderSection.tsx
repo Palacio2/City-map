@@ -7,6 +7,7 @@ import type { HeaderSectionProps } from '../types';
 import { CloseButton } from './CloseButton';
 import { CommentButton } from './CommentButton';
 import { DistrictMosaic } from '@/shared/ui/DistrictMosaic';
+import { DistrictPhoto } from '@/shared/ui/DistrictPhoto';
 import { FavoriteButton } from './FavoriteButton';
 import { HeaderQuickStats } from './HeaderQuickStats';
 
@@ -44,7 +45,7 @@ export const HeaderSection = ({
          {!photo_url && <DistrictMosaic seed={name} className="absolute inset-0 w-full h-full text-white/[0.07]" />}
          {photo_url && (
            <div className="absolute inset-0 z-0">
-              <img src={photo_url} alt={name || ''} className="w-full h-full object-cover animate-slowZoom" />
+              <DistrictPhoto name={name} url={photo_url} isPriority isDark className="animate-slowZoom" />
               <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 via-30% to-black/95 to-100%" />
            </div>
          )}
@@ -87,11 +88,11 @@ export const HeaderSection = ({
           </div>
           <div className="flex flex-col gap-2 md:gap-4 mt-auto">
             <div>
-              <h1 id="district-modal-title" className="font-heading text-[1.75rem] md:text-[3rem] font-semibold m-0 leading-tight tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
+              <h2 id="district-modal-title" className="font-heading text-[1.75rem] md:text-[3rem] font-semibold m-0 leading-tight tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
                 {name}
-              </h1>
+              </h2>
               {formattedDate && (
-                <div className="md:hidden mt-1.5 inline-flex items-center gap-1.5 bg-black/40 px-2 py-0.5 rounded-full font-body text-[0.65rem] text-white/80 border border-white/10">
+                <div className="md:hidden mt-1.5 inline-flex items-center gap-1.5 bg-black/40 px-2 py-0.5 rounded-full font-body text-xs text-white/80 border border-white/10">
                   <span className="w-1.5 h-1.5 bg-success rounded-full" />
                   {t('district.status.updated_label')} {formattedDate}
                 </div>

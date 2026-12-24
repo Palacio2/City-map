@@ -1,0 +1,16 @@
+/* Системні шрифти з розмірами наших: текст не стрибає, коли шрифт сайту завантажився. */
+@font-face {
+  font-family: 'Manrope Fallback';
+  src: local('Arial');
+  size-adjust: 104.2%;
+  ascent-override: 103.1%;
+  descent-override: 28.8%;
+}
+
+@font-face {
+  font-family: 'Lora Fallback';
+  src: local('Georgia');
+  size-adjust: 105.6%;
+  ascent-override: 94.7%;
+  descent-override: 26%;
+}

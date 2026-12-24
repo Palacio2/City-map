@@ -4,7 +4,7 @@ import { FaTrashAlt } from 'react-icons/fa';
 import { useFormat } from '@/shared/hooks/useFormat';
 import { extractBaseVal } from '@/shared/utils/districtExtractors';
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
-import { DistrictMosaic } from '@/shared/ui/DistrictMosaic';
+import { DistrictPhoto } from '@/shared/ui/DistrictPhoto';
 import type { FavoriteDistrictCardProps } from '../types';
 import { getAverageRating, getCardStats, getRatingTextClass } from '@/shared/utils/districtRatings';
 
@@ -50,18 +50,7 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
     >
       {/* Media Block */}
       <div className="relative aspect-[16/10] w-full bg-surface overflow-hidden shrink-0">
-        {district.photo_url ? (
-          <img
-            src={district.photo_url}
-            alt={district.name}
-            className="block w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105 origin-center"
-            loading="lazy"
-          />
-        ) : (
-          <DistrictMosaic seed={district.name} className="block w-full h-full bg-[#141b26] text-white/10" />
-        )}
-
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/20 pointer-events-none" />
+        <DistrictPhoto name={district.name} url={district.photo_url} className="group-hover:scale-105" />
 
         {/* Trash Icon */}
         <button
@@ -78,20 +67,18 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
 
         {/* Rating Badge */}
         {avgScore && (
-          <div className="absolute top-2 right-2 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg backdrop-blur-md bg-black/60 border border-white/20 text-white font-bold text-[10px] sm:text-xs flex items-center gap-1 shadow-md z-10">
+          <div className="absolute top-2 right-2 px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg backdrop-blur-md bg-black/60 border border-white/20 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1 shadow-md z-10">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
             <span className="tracking-tight">{avgScore}</span>
           </div>
         )}
 
-        <div className="absolute bottom-3 left-3 right-3 z-10 pointer-events-none">
-          <h3 className="text-white text-[1.15rem] font-bold drop-shadow-md font-heading m-0 truncate">
-            {district.name}
-          </h3>
-        </div>
       </div>
 
       <div className="p-3 sm:p-4 bg-surface flex flex-col flex-1 gap-3">
+        <h3 title={district.name} className="font-heading font-bold text-sm sm:text-base md:text-lg text-textMain tracking-tight truncate m-0">
+          {district.name}
+        </h3>
         {/* Price display */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center pb-2 border-b border-borderClient/50">
           <span className="text-xs text-textMuted font-bold">

@@ -679,6 +679,7 @@
   "common.success",
   "common.too_many_requests",
   "common.units.",
+  "common.units.km",
   "common.warning",
   "contacts.buttons.send_another",
   "contacts.buttons.submit",

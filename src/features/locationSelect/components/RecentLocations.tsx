@@ -22,7 +22,7 @@ export const RecentLocations = ({
         <button
           type="button"
           onClick={onClearAll}
-          className="text-xs text-textSecondary hover:text-danger transition-colors font-medium cursor-pointer"
+          className="text-xs py-2 text-textSecondary hover:text-danger transition-colors font-medium cursor-pointer"
         >
           {t('country.clear_recent')}
         </button>
@@ -32,12 +32,12 @@ export const RecentLocations = ({
         {locations.map((loc) => (
           <div
             key={loc.id}
-            className="group shrink-0 inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-xl bg-surface border border-borderClient hover:border-primary/50 shadow-xs transition-all text-xs font-medium text-textMain"
+            className="group shrink-0 inline-flex items-center pl-3 pr-1 rounded-xl bg-surface border border-borderClient hover:border-primary/50 shadow-xs transition-all text-sm font-medium text-textMain"
           >
             <button
               type="button"
               onClick={() => onSelect(loc.country, loc.city)}
-              className="inline-flex items-center gap-1.5 hover:text-primary transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-10 hover:text-primary transition-colors cursor-pointer"
             >
               <FaMapMarkerAlt className="text-[10px] text-primary" />
               <span>
@@ -51,7 +51,7 @@ export const RecentLocations = ({
                 e.stopPropagation();
                 onRemove(loc.id);
               }}
-              className="w-5 h-5 flex items-center justify-center rounded-full text-textSecondary hover:text-danger hover:bg-danger/10 transition-colors ml-1 cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-full text-textSecondary hover:text-danger hover:bg-danger/10 transition-colors cursor-pointer"
               title={t('common.delete')}
             >
               <FaTimes className="text-[10px]" />

@@ -6,6 +6,7 @@ import DistrictDetailsModal from '@/features/districtDetails/components/District
 import { DistrictsMap } from '../components/DistrictsMap';
 import { DistrictsSkeleton } from '../components/DistrictsSkeleton';
 import { LoadError } from '@/shared/ui/LoadError';
+import { usePrefetchDistricts } from '../hooks/useDistrictsQuery';
 import { useDistrictMap } from '../hooks/useDistrictMap';
 
 export default function DistrictMap() {
@@ -31,7 +32,9 @@ export default function DistrictMap() {
     handleCloseModal
   } = useDistrictMap();
 
-  if (!country || !city) return <LocationSelect />;
+  const prefetchDistricts = usePrefetchDistricts();
+
+  if (!country || !city) return <LocationSelect onReachCity={prefetchDistricts} />;
 
   return (
     <div className="flex flex-col w-full box-border overflow-x-hidden">
@@ -44,7 +47,7 @@ export default function DistrictMap() {
           resultCount={isLoading || error ? undefined : districtsToDisplay.length}
         />
         {isLoading ? (
-          <DistrictsSkeleton />
+          <DistrictsSkeleton title={`${city}, ${country}`} />
         ) : error ? (
           <LoadError onRetry={refetch} />
         ) : (

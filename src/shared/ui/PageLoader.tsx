@@ -1,7 +1,8 @@
+/** The same markup as in index.html, so the page does not blink while the application starts. */
 export default function PageLoader() {
   return (
-    <div role="status" className="min-h-screen flex items-center justify-center bg-body">
-      <div className="w-12 h-12 border-4 border-t-accent border-borderClient rounded-full animate-spin" />
+    <div role="status" className="app-shell">
+      <div className="app-shell-bar">KVARTAL<span>.</span></div>
     </div>
   );
 }

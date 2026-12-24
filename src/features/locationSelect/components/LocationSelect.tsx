@@ -5,7 +5,12 @@ import { LocationDualSelector } from './LocationDualSelector';
 import { RecentLocations } from './RecentLocations';
 import { PopularLocations } from './PopularLocations';
 
-export default function LocationSelect() {
+interface LocationSelectProps {
+  /** Called when a city is about to be opened, to load it in advance. */
+  readonly onReachCity: (country: string, city: string) => void;
+}
+
+export default function LocationSelect({ onReachCity }: LocationSelectProps) {
   const {
     selectedCountry, selectedCity, countryOptions, cityOptions, isLoadingCountries, isLoadingCities,
     isCountriesError, isCitiesError,
@@ -33,7 +38,7 @@ export default function LocationSelect() {
           selectedCountry={selectedCountry}
           selectedCity={selectedCity}
           onCountryChange={handleCountryChange}
-          onCityChange={handleCityChange}
+          onCityChange={city => { handleCityChange(city); onReachCity(selectedCountry, city); }}
           onSubmit={handleSubmit}
           isLoadingCountries={isLoadingCountries}
           isLoadingCities={isLoadingCities}
@@ -46,6 +51,7 @@ export default function LocationSelect() {
           popularCities={popularCities}
           isLoading={isLoadingPopular}
           onSelectLocation={handleDirectSelect}
+          onReachLocation={onReachCity}
         />
       </div>
     </div>

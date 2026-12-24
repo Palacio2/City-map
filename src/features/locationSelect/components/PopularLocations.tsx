@@ -8,6 +8,7 @@ export const PopularLocations = ({
   popularCities,
   isLoading,
   onSelectLocation,
+  onReachLocation,
 }: PopularLocationsProps) => {
   const { t } = useTranslation('db');
 
@@ -24,7 +25,7 @@ export const PopularLocations = ({
     : t('country.popular_subtitle');
 
   return (
-    <div className="w-full max-w-4xl mx-auto mt-10 sm:mt-12 animate-slideUp [animation-delay:160ms]">
+    <div className="w-full max-w-4xl mx-auto mt-10 sm:mt-12">
       <div className="flex items-center justify-between mb-4 sm:mb-6 px-1">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 shrink-0 rounded-xl bg-accent/10 text-accent flex items-center justify-center text-lg">
@@ -43,7 +44,7 @@ export const PopularLocations = ({
 
       {isLoading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
-          {[1, 2, 3, 4, 5, 6].map((idx) => (
+          {[1, 2, 3].map((idx) => (
             <div
               key={idx}
               className="h-28 rounded-2xl bg-surface border border-borderClient animate-pulse p-4 flex flex-col justify-between"
@@ -66,6 +67,7 @@ export const PopularLocations = ({
               key={cityItem.id}
               item={cityItem}
               onClick={onSelectLocation}
+              onReach={onReachLocation}
             />
           ))}
         </div>

@@ -11,7 +11,7 @@ export function FaqCategoryNav({ categories, activeCategory, onSelect }: FaqCate
   const { t } = useTranslation('db');
 
   return (
-    <div className="sticky top-20 sm:top-32 flex lg:flex-col gap-2 sm:gap-3 overflow-x-auto pb-2 lg:pb-0 scrollbar-none [&::-webkit-scrollbar]:hidden snap-x">
+    <div className="sticky top-20 sm:top-32 flex lg:flex-col gap-2 sm:gap-3 overflow-x-auto max-lg:-mx-4 max-lg:px-4 scroll-px-4 pb-2 lg:pb-0 scrollbar-none [&::-webkit-scrollbar]:hidden snap-x">
       {categories.map((cat) => {
         const Icon = cat.icon;
         const isActive = activeCategory === cat.id;

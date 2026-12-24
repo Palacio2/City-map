@@ -70,11 +70,14 @@ export interface PopularLocationsProps {
   popularCities: PopularCityItem[];
   isLoading: boolean;
   onSelectLocation: (country: string, city: string) => void;
+  onReachLocation: (country: string, city: string) => void;
 }
 
 export interface LocationCardProps {
   item: PopularCityItem;
   onClick: (country: string, city: string) => void;
+  /** The person is about to choose this city. */
+  onReach: (country: string, city: string) => void;
 }
 
 export interface RecentLocationsProps {

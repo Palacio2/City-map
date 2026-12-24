@@ -1,6 +1,7 @@
 @import "leaflet/dist/leaflet.css";
 @import "@fontsource-variable/lora";
 @import "@fontsource-variable/manrope";
+@import "./fallbackFonts.css";
 
 @layer base {
 /* =========================================================
@@ -8,8 +9,8 @@
    ========================================================= */
 :root {
   /* Шрифти */
-  --font-heading: 'Lora Variable', serif;
-  --font-body: 'Manrope Variable', sans-serif;
+  --font-heading: 'Lora Variable', 'Lora Fallback', serif;
+  --font-body: 'Manrope Variable', 'Manrope Fallback', sans-serif;
 
   /* Базові поверхні та фони */
   --bg-main: #f4f5f6;            /* Нейтральний м'який світло-сірий */
@@ -207,6 +208,33 @@ button {
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* =========================================================
+   ЗАСТАВКА ДО ЗАПУСКУ ЗАСТОСУНКУ (index.html, PageLoader)
+   ========================================================= */
+.app-shell {
+  min-height: 100dvh;
+  background-color: var(--bg-body);
+}
+
+.app-shell-bar {
+  display: flex;
+  align-items: center;
+  height: calc(var(--header-height) + 1px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(1rem, calc((100% - 1440px) / 2 + 2rem)) 0;
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+}
+
+.app-shell-bar span {
+  margin-left: 0.125rem;
+  color: var(--accent-color);
+  font-size: 1.875rem;
+  line-height: 1;
 }
 
 /* =========================================================
