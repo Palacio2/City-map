@@ -1,4 +1,4 @@
-import { requireAction } from '../../../shared/authorization.js';
+import { requireAction } from '../../../shared/authorization.ts';
 import { rows, serveAdmin } from '../_shared/admin.ts';
 import { firstRow } from '../_shared/districtPhoto.ts';
 

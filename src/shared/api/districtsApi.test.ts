@@ -19,6 +19,11 @@ it('uses the same transport for selected IDs and skips empty selections', async 
   await fetchDistrictsByIds(['a', 'b']);
   expect(invoke).toHaveBeenCalledWith('get-districts', { body: { ids: 'a,b', filters: 'true' } });
 });
+it('reads a long selection in parts the server accepts', async () => {
+  invoke.mockResolvedValue({ data: [], error: null });
+  await fetchDistrictsByIds(Array.from({ length: 501 }, (_, index) => index));
+  expect(invoke.mock.calls.map(([, { body }]) => body.ids.split(',').length)).toEqual([500, 1]);
+});
 it('does not turn transport failures into an empty map', async () => {
   invoke.mockResolvedValue({ data: null, error: new Error('unavailable') });
   await expect(fetchDistrictsWithFilters('Country', 'City')).rejects.toThrow('unavailable');

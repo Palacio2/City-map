@@ -1,5 +1,6 @@
 import { RequestError } from '../_shared/request.ts';
 import type { AdminAccess } from '../_shared/admin.ts';
+import { nullable } from '../_shared/dbTypes.ts';
 import { canManageAccount, isUserRole } from '../../../shared/permissions.ts';
 import { GIFT_PLANS } from '../../../shared/planRules.ts';
 
@@ -19,10 +20,10 @@ export async function manageGift(
   const target = ids[0];
   if (typeof target !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(target)
     || ids.some(value => value !== target)) throw new GiftError('Invalid user');
-  const plan = payload.planName ?? payload.plan_name;
+  const plan = GIFT_PLANS.find(item => item === (payload.planName ?? payload.plan_name));
   const days = payload.days;
   if (action === 'grant_subscription' && (
-    !GIFT_PLANS.some(item => item === plan) || typeof days !== 'number'
+    !plan || typeof days !== 'number'
     || !Number.isInteger(days) || days < 1 || days > 365
     || (payload.planName !== undefined && payload.plan_name !== undefined && payload.planName !== payload.plan_name)
   )) throw new GiftError('Invalid gift plan or duration');
@@ -36,8 +37,8 @@ export async function manageGift(
   const { data, error } = await db.rpc('manage_manual_gift', {
     p_request_id: requestId.toLowerCase(),
     p_actor: user.id, p_target: target.toLowerCase(), p_action: action,
-    p_plan: action === 'grant_subscription' ? plan : null,
-    p_days: action === 'grant_subscription' ? days : null,
+    p_plan: nullable(action === 'grant_subscription' ? plan ?? null : null),
+    p_days: (action === 'grant_subscription' ? days : null) as number,
   });
   if (error) {
     if (error.code === 'CM409') throw new GiftError('Gift request identity conflict', 409);
@@ -45,6 +46,7 @@ export async function manageGift(
     if (error.code === '22023') throw new GiftError('Invalid gift request');
     throw new GiftError('Unable to apply gift transaction', 503);
   }
-  if (data?.success !== true || data?.source !== 'gift') throw new GiftError('Invalid gift transaction response', 503);
+  const result = data as { success?: unknown; source?: unknown } | null;
+  if (result?.success !== true || result.source !== 'gift') throw new GiftError('Invalid gift transaction response', 503);
   return { success: true, source: 'gift' };
 }

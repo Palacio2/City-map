@@ -1,4 +1,4 @@
-import { requireAction } from '../../../shared/authorization.js';
+import { requireAction } from '../../../shared/authorization.ts';
 import { objectValue, rows, serveAdmin } from '../_shared/admin.ts';
 import { RequestError } from '../_shared/request.ts';
 

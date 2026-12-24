@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { z } from 'zod';
-import { resolveSupabaseKey } from '../../shared/supabaseKeys.js';
+import { resolveSupabaseKey } from '../../shared/supabaseKeys.ts';
 
 const EnvSchema = z.object({
     VITE_SUPABASE_URL: z.string().url().optional(),

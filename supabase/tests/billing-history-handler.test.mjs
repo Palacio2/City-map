@@ -12,7 +12,7 @@ globalThis.billingFixture = {
     const q={select:()=>q,eq:(key,value)=>{assert.equal(key,'user_id');assert.equal(value,user);return q;},like:()=>q,order:()=>q,
       range:async()=>({data:links,error:dbError})};return q;
   } },
-  stripe: { subscriptions:{retrieve:async()=>{reads++;return sub;}},invoices:{list:async args=>{
+  stripe: { subscriptions:{retrieve:async id=>{reads++;if(id!=='sub_owned')throw new Error('damaged');return sub;}},invoices:{list:async args=>{
     invoiceCalls++;assert.equal(args.subscription,'sub_owned');assert.equal(args.status,'paid');
     const start=args.starting_after?invoiceRows.findIndex(row=>row.id===args.starting_after)+1:0;
     return {data:invoiceRows.slice(start,start+100),has_more:start+100<invoiceRows.length};
@@ -46,6 +46,11 @@ test('invoice pagination includes renewals beyond one Stripe page',async()=>{
   const result=await (await request({page:21,limit:5})).json();
   assert.equal(result.count,101);assert.equal(result.subscriptions.length,1);assert.equal(result.subscriptions[0].id,'in_0');assert.equal(invoiceCalls,2);
 });
+test('one unavailable subscription does not hide the payments of the other',async()=>{
+  links=[{payment_id:'SUB_sub_broken'},{payment_id:'SUB_sub_owned'}];
+  const result=await (await request()).json();
+  assert.equal(result.count,2);assert.equal(result.incomplete,true);
+});
 test('auth and pagination failures never reach Stripe',async()=>{
   validAuth=false;assert.equal((await request()).status,401);
   validAuth=true;for(const body of [{page:0},{page:1.5},{limit:51},{limit:'5'}])assert.equal((await request(body)).status,400);
@@ -62,7 +67,7 @@ test('foreign invoice customer or subscription is never exposed',async()=>{
   invoiceRows[0]=invoice(1);invoiceRows[0].parent.subscription_details.subscription='sub_foreign';assert.equal((await request()).status,503);
 });
 test('gifts are not fabricated as payments and database errors do not return empty success',async()=>{
-  links=[{payment_id:'GIFT_MANUAL_user'}];assert.deepEqual(await (await request()).json(),{subscriptions:[],count:0});assert.equal(reads,0);
+  links=[{payment_id:'GIFT_MANUAL_user'}];assert.deepEqual(await (await request()).json(),{subscriptions:[],count:0,incomplete:false});assert.equal(reads,0);
   dbError=new Error('private SQL detail');const response=await request();assert.equal(response.status,503);assert.doesNotMatch(await response.text(),/private SQL detail/);
 });
 

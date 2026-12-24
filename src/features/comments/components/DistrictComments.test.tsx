@@ -15,6 +15,7 @@ const comment = (id: string, extra = {}) => ({
   id, district_id: 'd', user_id: 'u', content: `text ${id}`, rating: 4, is_hidden: false,
   created_at: '2026-10-03T12:00:00Z', full_name: 'Olena', ...extra,
 });
+const page = (...data: ReturnType<typeof comment>[]) => ({ data, hasMore: false });
 const show = () => render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <DistrictComments districtId="d" />
@@ -22,7 +23,7 @@ const show = () => render(
 );
 
 beforeEach(() => {
-  api.fetchComments.mockReset().mockResolvedValue([comment('1')]);
+  api.fetchComments.mockReset().mockResolvedValue(page(comment('1')));
   api.addComment.mockReset();
   vi.spyOn(window, 'alert').mockImplementation(() => {});
 });
@@ -41,7 +42,7 @@ it('reloads the list after a submit, because the inserted row has no author name
   show();
   await screen.findByText('text 1');
   api.addComment.mockResolvedValue(comment('2', { full_name: undefined }));
-  api.fetchComments.mockResolvedValue([comment('2', { full_name: 'Me Myself' }), comment('1')]);
+  api.fetchComments.mockResolvedValue(page(comment('2', { full_name: 'Me Myself' }), comment('1')));
   fireEvent.change(screen.getByRole('textbox'), { target: { value: ' text 2 ' } });
   fireEvent.click(screen.getByRole('button', { name: 'comments.submit' }));
   expect(await screen.findByText('Me Myself')).toBeInTheDocument();
@@ -57,6 +58,15 @@ it('keeps the draft when a submit fails', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'comments.submit' }));
   await waitFor(() => expect(window.alert).toHaveBeenCalledWith('quota'));
   expect(screen.getByRole('textbox')).toHaveValue('draft');
+});
+
+it('shows older comments on request', async () => {
+  api.fetchComments.mockResolvedValueOnce({ data: [comment('1')], hasMore: true }).mockResolvedValueOnce(page(comment('2')));
+  show();
+  fireEvent.click(await screen.findByRole('button', { name: 'comments.load_more' }));
+  expect(await screen.findByText('text 2')).toBeInTheDocument();
+  expect(api.fetchComments).toHaveBeenLastCalledWith('d', 1);
+  expect(screen.queryByRole('button', { name: 'comments.load_more' })).toBeNull();
 });
 
 it('formats comment dates in the application language', async () => {

@@ -26,6 +26,8 @@ export const useComments = () => {
     const [selectedCity, setCity] = useState<string>('');
     const [selectedDistrict, setSelectedDistrict] = useState<string>('');
 
+    const [search, setSearch] = useState('');
+
     // A district belongs to one city, so it cannot stay selected when the city changes.
     const setSelectedCity = (cityId: string) => {
         setCity(cityId);
@@ -101,12 +103,16 @@ export const useComments = () => {
     const filteredComments = useMemo(() => filterComments(comments ?? [], {
         allowedCityIds: isSuperAdmin ? null : adminCityIds,
         selectedCity,
-        selectedDistrict
-    }), [comments, selectedCity, selectedDistrict, isSuperAdmin, adminCityIds]);
+        selectedDistrict,
+        search,
+        authors: usersMap
+    }), [comments, usersMap, search, selectedCity, selectedDistrict, isSuperAdmin, adminCityIds]);
 
     return {
         comments: filteredComments,
         usersMap,
+        search,
+        setSearch,
         loading: isLoading,
         isError,
         loadData,

@@ -1,3 +1,4 @@
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { supabase } from './supabaseClient';
 
 interface EdgeOptions {
@@ -24,9 +25,23 @@ async function explain(error: { message: string; context?: unknown }): Promise<E
   return new EdgeError(error.message, status, reason || null);
 }
 
+/** The server no longer accepts the access token: get a new one, or leave a session that has been ended elsewhere. */
+async function renewSession(): Promise<boolean> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return false;
+  const { data, error } = await supabase.auth.refreshSession();
+  if (data.session) return true;
+  // Without a network the session may still be good.
+  if (error && !isAuthRetryableFetchError(error)) await supabase.auth.signOut({ scope: 'local' });
+  return false;
+}
+
 /** The only way the site calls a Supabase Edge Function. Returns the body as it came; check its shape. */
 export async function callEdge(name: string, options: EdgeOptions = {}): Promise<unknown> {
-  const { data, error } = await supabase.functions.invoke(name, options);
+  let { data, error } = await supabase.functions.invoke(name, options);
+  if (error?.context instanceof Response && error.context.status === 401 && await renewSession()) {
+    ({ data, error } = await supabase.functions.invoke(name, options));
+  }
   if (error) throw await explain(error);
   if (typeof data?.error === 'string' && data.error) throw new EdgeError(data.error, 200, data.error);
   return data;

@@ -38,7 +38,7 @@ serveJson(async req => {
     const { data } = await supabase.rpc('get_popular_district_ids', { city_name: city, country_name: country });
     return (data ?? []).map((item: { id: string }) => item.id);
   };
-  const [order, districts] = await Promise.all([loadOrder(), collectPages<any>(async (offset, size) => {
+  const [order, districts] = await Promise.all([loadOrder(), collectPages(async (offset, size) => {
     const query = supabase.from('districts').select(`
       id, name, is_available, updated_at,
       district_photos(photo_url, is_main, description),
@@ -52,7 +52,7 @@ serveJson(async req => {
   })]);
 
   const result = districts.map(district => {
-    const raw = firstRow<Record<string, any>>(district.district_filter_data);
+    const raw = firstRow(district.district_filter_data);
     const metrics = raw && { ...raw };
     stripRestrictedFields(metrics, fieldsConfig, access);
     return {

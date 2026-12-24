@@ -1,12 +1,9 @@
-/** Resolve server credentials without logging values or hiding broken new configuration.
- * @param {(name: string) => string | undefined} get
- * @param {'secret' | 'publishable'} kind
- */
-export function resolveSupabaseKey(get, kind) {
+/** Resolve server credentials without logging values or hiding broken new configuration. */
+export function resolveSupabaseKey(get: (name: string) => string | undefined, kind: 'secret' | 'publishable'): string {
   const prefix = kind === 'secret' ? 'SECRET' : 'PUBLISHABLE';
   const directName = `SUPABASE_${prefix}_KEY`;
   const bundleName = `SUPABASE_${prefix}_KEYS`;
-  const validate = (value, name) => {
+  const validate = (value: unknown, name: string): string => {
     if (typeof value !== 'string' || !value.startsWith(`sb_${kind}_`) || value.trim() !== value) {
       throw new Error(`Invalid ${name}`);
     }
@@ -16,7 +13,7 @@ export function resolveSupabaseKey(get, kind) {
   if (direct !== undefined) return validate(direct, directName);
   const bundle = get(bundleName);
   if (bundle !== undefined) {
-    let parsed;
+    let parsed: { default?: unknown };
     try { parsed = JSON.parse(bundle); } catch { throw new Error(`Invalid ${bundleName}`); }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(`Invalid ${bundleName}`);
     // Hosted legacy-only projects receive an empty dictionary before new keys

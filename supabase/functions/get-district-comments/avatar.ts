@@ -1,3 +1,6 @@
+/** Accounts created through Google keep their picture there. Any other host would see every reader of the comment. */
+const GOOGLE_AVATARS = /^lh[0-9]+\.googleusercontent\.com$/;
+
 /** Only sign an author's own avatar; never sign arbitrary paths from editable user metadata. */
 export function commentAvatar(value: unknown, owner: unknown, supabaseUrl: string): { path?: string; url?: string } {
   if (typeof value !== 'string' || value.length > 2048 || typeof owner !== 'string') return {};
@@ -6,7 +9,7 @@ export function commentAvatar(value: unknown, owner: unknown, supabaseUrl: strin
     try {
       const url = new URL(value);
       if (url.username || url.password) return {};
-      if (url.origin !== new URL(supabaseUrl).origin) return { url: url.href };
+      if (url.origin !== new URL(supabaseUrl).origin) return GOOGLE_AVATARS.test(url.host) ? { url: url.href } : {};
       const prefix = ['/storage/v1/object/public/avatars/', '/storage/v1/object/sign/avatars/'].find(p => url.pathname.startsWith(p));
       if (!prefix) return {};
       path = decodeURIComponent(url.pathname.slice(prefix.length));

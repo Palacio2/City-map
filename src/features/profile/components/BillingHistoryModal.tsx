@@ -18,6 +18,7 @@ export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
   const {
     history,
     totalCount,
+    isIncomplete,
     totalPages,
     currentPage,
     isLoading,
@@ -101,6 +102,7 @@ export const BillingHistoryModal = ({ isOpen, onClose }: ProfileModalProps) => {
               </div>
             ) : (
               <div className="mt-6">
+                {isIncomplete && <p role="status" className="mb-4 text-sm text-warning">{t('billing.incomplete')}</p>}
                 <BillingHistorySection
                   history={history}
                   totalCount={totalCount}

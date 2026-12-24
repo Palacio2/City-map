@@ -1,4 +1,4 @@
-import { AccessError } from '../../../shared/authorization.js';
+import { AccessError } from '../../../shared/authorization.ts';
 import { errorDetails } from './errorDetails.ts';
 import { RequestError } from './request.ts';
 

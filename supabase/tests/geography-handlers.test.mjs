@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
-import { normalizeAdminProfile } from '../../shared/authorization.js';
+import { normalizeAdminProfile } from '../../shared/authorization.ts';
 
 // Bundle real handlers in memory; only authentication and database I/O are replaced.
 const handlers = {};

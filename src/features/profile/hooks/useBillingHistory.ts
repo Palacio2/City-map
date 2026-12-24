@@ -76,6 +76,7 @@ export const useBillingHistory = (enabled = true) => {
   return {
     history: data?.subscriptions || [],
     totalCount,
+    isIncomplete: data?.incomplete ?? false,
     totalPages: Math.ceil(totalCount / ITEMS_PER_PAGE),
     isLoading,
     isError,

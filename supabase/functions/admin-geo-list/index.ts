@@ -1,4 +1,4 @@
-import { hasAction, requireAction, requireCity } from '../../../shared/authorization.js';
+import { hasAction, requireAction, requireCity } from '../../../shared/authorization.ts';
 import { requiredId, rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
 import { RequestError } from '../_shared/request.ts';
 

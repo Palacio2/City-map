@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
-import { normalizeAdminProfile } from '../../shared/authorization.js';
+import { normalizeAdminProfile } from '../../shared/authorization.ts';
 
 async function loadController(name) {
     const result = await build({ entryPoints: [fileURLToPath(new URL(`./${name}.js`, import.meta.url))], bundle: true, write: false, format: 'esm', platform: 'node',

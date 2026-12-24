@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { authorizeParserConfig, scopeParserJobs } from './parserAuthorization.js';
-import { normalizeAdminProfile } from '../../shared/authorization.js';
+import { normalizeAdminProfile } from '../../shared/authorization.ts';
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const access = normalizeAdminProfile({ role: 'admin', allowed_tabs: ['parser', 'parser.run_offline'], assigned_cities: ['own'] });
 function client(cityId = 'own') {

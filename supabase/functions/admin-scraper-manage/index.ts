@@ -1,5 +1,6 @@
-import { requireAction } from '../../../shared/authorization.js';
+import { requireAction } from '../../../shared/authorization.ts';
 import { objectValue, requiredId, rows, serveAdmin } from '../_shared/admin.ts';
+import type { TablesInsert, TablesUpdate } from '../_shared/dbTypes.ts';
 import { RequestError } from '../_shared/request.ts';
 
 serveAdmin(async ({ access, body: { action, payload } }) => {
@@ -10,11 +11,11 @@ serveAdmin(async ({ access, body: { action, payload } }) => {
       return { data: await rows(rules.select('*').order('created_at')) ?? [] };
     case 'insertRule':
       requireAction(access, 'scraper.add_rule');
-      return { data: await rows(rules.insert([objectValue(payload)]).select().single()) };
+      return { data: await rows(rules.insert([objectValue(payload) as unknown as TablesInsert<'scraper_rules'>]).select().single()) };
     case 'updateRule': {
       requireAction(access, 'scraper.edit_rule');
       const rule = objectValue(payload);
-      return { data: await rows(rules.update(rule).eq('id', requiredId(rule.id)).select().single()) };
+      return { data: await rows(rules.update(rule as TablesUpdate<'scraper_rules'>).eq('id', requiredId(rule.id)).select().single()) };
     }
     case 'deleteRule':
       requireAction(access, 'scraper.delete_rule');

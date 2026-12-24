@@ -1,3 +1,4 @@
+import { stripeCurrencyDivisor } from '../../../shared/billingCurrency.ts';
 import { json, serveJson } from '../_shared/http.ts';
 import { planPrices } from '../_shared/planPrices.ts';
 import { stripeClient } from '../_shared/stripe.ts';
@@ -9,8 +10,9 @@ async function loadPrices() {
   const stripe = stripeClient();
   return Object.fromEntries(await Promise.all(Object.entries(planPrices()).map(async ([plan, id]) => {
     const { unit_amount, currency, recurring } = await stripe.prices.retrieve(id);
-    if (unit_amount === null || !recurring) throw new Error('Unsupported price: ' + plan);
-    return [plan, { amount: unit_amount / 100, currency: currency.toUpperCase(), interval: recurring.interval }];
+    if (unit_amount === null || recurring?.interval_count !== 1) throw new Error('Unsupported price: ' + plan);
+    const code = currency.toUpperCase();
+    return [plan, { amount: unit_amount / stripeCurrencyDivisor(code), currency: code, interval: recurring.interval }];
   })));
 }
 

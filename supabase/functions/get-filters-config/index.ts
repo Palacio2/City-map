@@ -28,7 +28,7 @@ Deno.serve(async (req) => {
     stage = 'mapping';
     const dynamicCategories: Record<string, {
       key: string; labelKey: string; icon: string; ratingDbKey: string; isPremium: boolean;
-      fields: { key: string; dbKey: string; type: string; icon: string; isPremiumField: boolean; isRealtorOnly: boolean }[];
+      fields: { key: string; dbKey: string; type: string; icon: string | null; isPremiumField: boolean; isRealtorOnly: boolean }[];
     }> = {};
 
     groups.forEach(group => {

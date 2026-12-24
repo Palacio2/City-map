@@ -1,4 +1,4 @@
-import { requireVerifiedMfa } from '../../shared/authorization.js';
+import { requireVerifiedMfa } from '../../shared/authorization.ts';
 
 Deno.test('admin assurance rejects password-only sessions even when user metadata claims MFA', () => {
   for (const payload of [{ aal: 'aal1', user_metadata: { aal: 'aal2' } }, {}, { aal: null }]) {

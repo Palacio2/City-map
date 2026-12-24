@@ -1,22 +1,16 @@
-import { secretKey, publishableKey } from './keys.ts';
+import { serverClient } from './db.ts';
+import { publishableKey } from './keys.ts';
 import { createClient } from "npm:@supabase/supabase-js@2.112.2";
+import type { Database } from '../../../shared/database.types.ts';
 import { RequestError } from './request.ts';
-import { normalizeAdminProfile, requireVerifiedMfa } from '../../../shared/authorization.js';
-
-const getAdminClient = (verifiedActor?: string) => {
-    return createClient(
-        Deno.env.get("SUPABASE_URL") ?? "",
-        secretKey(),
-        verifiedActor ? { global: { headers: { 'x-citymaps-admin-actor': verifiedActor } } } : undefined
-    );
-};
+import { normalizeAdminProfile, requireVerifiedMfa } from '../../../shared/authorization.ts';
 
 export const verifyAdminUser = async (req: Request) => {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) throw new RequestError('Unauthorized', 401);
 
     const token = authHeader.replace("Bearer ", "");
-    const supabaseClient = createClient(
+    const supabaseClient = createClient<Database>(
         Deno.env.get("SUPABASE_URL") ?? "",
         publishableKey(),
         { global: { headers: { Authorization: authHeader } } }
@@ -26,9 +20,7 @@ export const verifyAdminUser = async (req: Request) => {
     if (userError || !user) throw new RequestError('Unauthorized', 401);
     requireVerifiedMfa(token);
 
-    const supabaseAdmin = getAdminClient();
-
-    const { data: profile, error: profileError } = await supabaseAdmin
+    const { data: profile, error: profileError } = await serverClient()
         .from("admin_profiles")
         .select("role, allowed_tabs, assigned_cities")
         .eq("user_id", user.id)
@@ -42,6 +34,6 @@ export const verifyAdminUser = async (req: Request) => {
         ...access,
         // Never copy this header from the incoming request. PostgREST accepts
         // the actor context only on our server's service-role connection.
-        supabaseAdmin: getAdminClient(user.id)
+        supabaseAdmin: serverClient({ 'x-citymaps-admin-actor': user.id })
     };
 };

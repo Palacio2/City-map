@@ -1,5 +1,5 @@
 import type { ReactNode, ElementType } from 'react';
-import type { Database } from '@/shared/types/database.types';
+import type { Database } from '@shared/database.types';
 
 export interface CollapsibleSectionProps {
   id: string;

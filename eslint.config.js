@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'server', 'node_modules', 'supabase', 'logs', 'scratch'] },
+  { ignores: ['dist', 'server', 'node_modules', 'supabase/functions', 'supabase/tests/**/*.ts', 'logs', 'scratch'] },
   {
     extends: [
       js.configs.recommended,
@@ -20,7 +20,7 @@ export default tseslint.config(
       },
       parser: tseslint.parser,
       parserOptions: {
-        project: ['./tsconfig.json', './tsconfig.node.json'],
+        project: ['./tsconfig.json', './tsconfig.tools.json'],
       },
     },
     plugins: {
@@ -50,7 +50,7 @@ export default tseslint.config(
     rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['@/app/*', '@/pages/*', '@/features/admin/features/*', '@/features/admin/shell/*'], message: 'admin/core must not depend on admin sections.' }] }] },
   },
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
       globals: {

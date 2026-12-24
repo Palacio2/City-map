@@ -15,5 +15,12 @@ export const fetchDistrictsWithFilters = async (country: string, city: string, s
     body: { country, city, filters: filters ? JSON.stringify(filters) : 'true' }, signal,
   }));
 
-export const fetchDistrictsByIds = async (ids: (string | number)[]): Promise<DistrictData[]> =>
-  ids.length === 0 ? [] : DistrictsSchema.parse(await callEdge('get-districts', { body: { ids: ids.join(','), filters: 'true' } }));
+/** The server refuses a longer list. */
+const MAX_IDS = 500;
+
+export const fetchDistrictsByIds = async (ids: (string | number)[]): Promise<DistrictData[]> => {
+  const parts = Array.from({ length: Math.ceil(ids.length / MAX_IDS) }, (_, index) => ids.slice(index * MAX_IDS, (index + 1) * MAX_IDS));
+  const pages = await Promise.all(parts.map(async part =>
+    DistrictsSchema.parse(await callEdge('get-districts', { body: { ids: part.join(','), filters: 'true' } }))));
+  return pages.flat();
+};

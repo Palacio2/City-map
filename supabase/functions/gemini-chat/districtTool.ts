@@ -30,7 +30,9 @@ export function districtToolFilters(args: Record<string, unknown>, fields: Field
   return { city: args.city.trim(), limit, filters: result };
 }
 
-export function districtToolData(rows: Record<string, any>[], fields: FieldRule[], access: UserAccess) {
+type Metrics = Record<string, unknown>;
+
+export function districtToolData(rows: { name: string; cities?: unknown; district_filter_data: Metrics | Metrics[] | null }[], fields: FieldRule[], access: UserAccess) {
   return rows.map(row => {
     const raw = Array.isArray(row.district_filter_data) ? row.district_filter_data[0] : row.district_filter_data;
     return { name: row.name, cities: row.cities, district_filter_data: visibleFields(raw ?? {}, fields, access) };

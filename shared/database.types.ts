@@ -149,6 +149,12 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_settings: {
+        Row: { enabled: boolean; id: boolean; updated_at: string; updated_by: string | null }
+        Insert: { enabled?: boolean; id?: boolean; updated_at?: string; updated_by?: string | null }
+        Update: { enabled?: boolean; id?: boolean; updated_at?: string; updated_by?: string | null }
+        Relationships: []
+      }
       ai_system_logs: {
         Row: {
           created_at: string | null
@@ -185,6 +191,7 @@ export type Database = {
       audit_logs: {
         Row: {
           action: string
+          actor_id: string | null
           admin_id: string | null
           created_at: string | null
           id: string
@@ -195,6 +202,7 @@ export type Database = {
         }
         Insert: {
           action: string
+          actor_id?: string | null
           admin_id?: string | null
           created_at?: string | null
           id?: string
@@ -205,6 +213,7 @@ export type Database = {
         }
         Update: {
           action?: string
+          actor_id?: string | null
           admin_id?: string | null
           created_at?: string | null
           id?: string
@@ -1636,7 +1645,6 @@ export type Database = {
           name: string
         }[]
       }
-      get_total_users: { Args: never; Returns: number }
       get_weekly_activity_stats: {
         Args: { uid: string }
         Returns: {
@@ -1668,6 +1676,10 @@ export type Database = {
             }
             Returns: Json
           }
+      join_early_access: {
+        Args: { p_email: string; p_language: string; p_note: string; p_plan: string; p_user: string }
+        Returns: boolean
+      }
       pending_promo_operations: {
         Args: { p_actor: string }
         Returns: {
@@ -1742,6 +1754,11 @@ export type Database = {
       }
       set_admin_role: {
         Args: { p_actor: string; p_role: string; p_target: string }
+        Returns: undefined
+      }
+      purge_expired_data: { Args: never; Returns: undefined }
+      set_ai_enabled: {
+        Args: { p_actor: string; p_enabled: boolean }
         Returns: undefined
       }
       show_limit: { Args: never; Returns: number }

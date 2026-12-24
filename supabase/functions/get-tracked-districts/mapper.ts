@@ -6,7 +6,7 @@ interface FilterStats {
 }
 interface TrackedDistrict {
   id: string; country: string; city: string; district: string;
-  district_id: string; created_at: string;
+  district_id: string | null; created_at: string | null;
   districts: Relation<{ updated_at?: string | null; district_filter_data: Relation<FilterStats> }>;
 }
 const firstRelated = <T>(value: Relation<T>): T | undefined => Array.isArray(value) ? value[0] : value ?? undefined;

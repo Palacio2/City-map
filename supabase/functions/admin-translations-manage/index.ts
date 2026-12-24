@@ -1,4 +1,4 @@
-import { requireAction } from '../../../shared/authorization.js';
+import { requireAction } from '../../../shared/authorization.ts';
 import { objectValue, requiredId, rows, serveAdmin } from '../_shared/admin.ts';
 import { collectPages } from '../_shared/pagination.ts';
 import { RequestError } from '../_shared/request.ts';
@@ -12,7 +12,7 @@ function texts(value: unknown) {
   if (!entries.length || entries.some(([key, text]) => !LANGUAGES.includes(key) || (text !== null && typeof text !== 'string'))) {
     throw new RequestError('Invalid translation');
   }
-  return Object.fromEntries(entries);
+  return Object.fromEntries(entries) as { uk?: string | null; pl?: string | null; en?: string | null };
 }
 function translationKey(value: unknown) {
   if (typeof value !== 'string' || !/^\S{1,200}$/.test(value)) throw new RequestError('Invalid translation key');
@@ -25,7 +25,7 @@ serveAdmin(async ({ access, body: { action, payload } }) => {
   switch (action) {
     case 'get_all':
       requireAction(access, 'translations');
-      return { data: await collectPages<unknown>(async (offset, size) => await rows(supabaseAdmin.from('translations')
+      return { data: await collectPages(async (offset, size) => await rows(supabaseAdmin.from('translations')
         .select('*').order('translation_key').range(offset, offset + size - 1)) ?? []) };
     case 'insert':
       requireAction(access, 'translations.add');

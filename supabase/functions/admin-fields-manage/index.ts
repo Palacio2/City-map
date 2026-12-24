@@ -1,5 +1,6 @@
-import { requireAction } from '../../../shared/authorization.js';
+import { requireAction } from '../../../shared/authorization.ts';
 import { objectValue, requiredId, rows, serveAdmin } from '../_shared/admin.ts';
+import type { TablesInsert } from '../_shared/dbTypes.ts';
 import { RequestError } from '../_shared/request.ts';
 
 const FLAGS = ['is_active', 'is_premium', 'is_realtor_only', 'is_visible_form', 'is_visible_table'];
@@ -10,7 +11,8 @@ function validField(value: unknown, creating: boolean) {
   if ((creating || 'field_code' in field) && (typeof field.field_code !== 'string' || !/^[a-z][a-z0-9_]*$/.test(field.field_code))) throw new RequestError('Invalid field code');
   if (FLAGS.some(flag => flag in field && typeof field[flag] !== 'boolean')) throw new RequestError('Invalid field flag');
   if ('data_type' in field && !DATA_TYPES.includes(String(field.data_type))) throw new RequestError('Invalid field type');
-  return field;
+  // The database rejects unknown columns and missing required ones.
+  return field as unknown as TablesInsert<'fields_config'>;
 }
 
 serveAdmin(async ({ access, body: { action, payload } }) => {

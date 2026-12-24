@@ -37,6 +37,8 @@ export interface BillingItem {
 export interface BillingHistoryResponse {
   subscriptions: BillingItem[];
   count: number;
+  /** Some payments could not be read from Stripe. */
+  incomplete: boolean;
 }
 
 export interface ProfileHeaderProps {

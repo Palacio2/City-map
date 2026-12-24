@@ -7,7 +7,7 @@ import { useDeploy } from '../hooks/useDeploy';
 import { useTranslationsColumns } from '../hooks/useTranslationsColumns';
 import { useTranslationsList } from '../hooks/useTranslationsList';
 import { useTranslationsManager } from '../hooks/useTranslationsManager';
-import TablePagination from './TablePagination';
+import TablePagination from '@/features/admin/core/ui/TablePagination';
 import TranslationFormModal from './TranslationFormModal';
 import TranslationsAuditModal from './TranslationsAuditModal';
 

@@ -8,7 +8,7 @@
 import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
-import { resolveSupabaseKey } from '../shared/supabaseKeys.js';
+import { resolveSupabaseKey } from '../shared/supabaseKeys.ts';
 import { extractKeys } from './extract-keys.mjs';
 
 dotenv.config();

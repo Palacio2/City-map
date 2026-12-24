@@ -1,5 +1,14 @@
 // Request guards shared by the Edge Functions and the parser API. The rules themselves are in permissions.ts.
-import { can, isAdminRole, isSuperAdminRole, validPermissions } from './permissions.ts';
+import { can, isAdminRole, isSuperAdminRole, validPermissions, type Permission } from './permissions.ts';
+
+/** What the guards need to know about a verified admin. */
+interface Access {
+  readonly role: string;
+  readonly allowedTabs: readonly string[];
+}
+interface CityAccess extends Access {
+  readonly assignedCities: readonly string[];
+}
 
 export class AccessError extends Error {
   status = 403;
@@ -7,7 +16,7 @@ export class AccessError extends Error {
 
 // Call ONLY after Auth has verified this exact access token (getUser).
 // Decoding alone is not token authentication. user_metadata is never consulted.
-export function requireVerifiedMfa(token) {
+export function requireVerifiedMfa(token: string): void {
   try {
     const parts = token.split('.');
     if (parts.length !== 3) throw new Error('Invalid token');
@@ -17,7 +26,7 @@ export function requireVerifiedMfa(token) {
   throw new AccessError('Multi-factor authentication required');
 }
 
-export function normalizeAdminProfile(profile) {
+export function normalizeAdminProfile(profile: { role?: unknown; allowed_tabs?: unknown; assigned_cities?: unknown } | null | undefined) {
   if (!isAdminRole(profile?.role)) {
     throw new AccessError('Forbidden: active admin profile required');
   }
@@ -25,44 +34,40 @@ export function normalizeAdminProfile(profile) {
     role: profile.role,
     isSuperAdmin: isSuperAdminRole(profile.role),
     allowedTabs: validPermissions(profile.allowed_tabs),
-    assignedCities: Array.isArray(profile.assigned_cities) ? profile.assigned_cities.filter(x => typeof x === 'string') : [],
+    assignedCities: Array.isArray(profile.assigned_cities) ? profile.assigned_cities.filter((id): id is string => typeof id === 'string') : [],
   };
 }
 
-/**
- * True when the verified admin has any of the permissions.
- * @param {{ role: string, allowedTabs: readonly string[] }} access
- * @param {...import('./permissions.ts').Permission} permissions
- */
-export const hasAction = (access, ...permissions) => can(access?.role, access?.allowedTabs, ...permissions);
+/** True when the verified admin has any of the permissions. */
+export const hasAction = (access: Access, ...permissions: Permission[]): boolean => can(access?.role, access?.allowedTabs, ...permissions);
 
-/**
- * @param {{ role: string, allowedTabs: readonly string[] }} access
- * @param {...import('./permissions.ts').Permission} permissions
- */
-export function requireAction(access, ...permissions) {
+export function requireAction(access: Access, ...permissions: Permission[]): void {
   if (!hasAction(access, ...permissions)) throw new AccessError(`Forbidden: missing ${permissions.join(' / ')} permission`);
 }
 
-export function requireCity(access, cityId) {
+export function requireCity(access: CityAccess, cityId: unknown): asserts cityId is string {
   if (!isAdminRole(access?.role)) throw new AccessError('Forbidden: admin required');
   if (typeof cityId !== 'string' || !cityId || (!isSuperAdminRole(access.role) && !access.assignedCities?.includes(cityId))) {
     throw new AccessError('Forbidden: city outside assigned scope');
   }
 }
 
-export function requireSuperAdmin(access) {
+export function requireSuperAdmin(access: Access): void {
   if (!isSuperAdminRole(access?.role)) throw new AccessError('Forbidden: super admin required');
 }
 
-export async function authorizeDistrictBatch(access, rows, loadDistricts) {
+type DistrictRow = { readonly district_id?: unknown; readonly id?: unknown };
+
+export async function authorizeDistrictBatch<T extends { readonly id: string; readonly city_id: string }>(
+  access: CityAccess, rows: unknown, loadDistricts: (ids: string[]) => Promise<T[]>,
+): Promise<T[]> {
   if (!Array.isArray(rows) || rows.length === 0 || rows.length > 1000) {
     throw new AccessError('Invalid district batch');
   }
-  const ids = rows.map(row => {
+  const ids = rows.map((row: DistrictRow | null) => {
     const id = row?.district_id ?? row?.id;
     if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
-        || (row.district_id && row.id && row.district_id !== row.id)) {
+        || (row?.district_id && row.id && row.district_id !== row.id)) {
       throw new AccessError('Invalid district identifier');
     }
     return id.toLowerCase();

@@ -51,7 +51,7 @@ function harness(overrides: Partial<WebhookDependencies> = {}, incoming: unknown
     release: async () => { calls.push('release'); }, endRefunded: async () => { calls.push('refund'); return 'sub_city'; }, ...overrides,
   };
   const handler = createWebhookHandler(deps);
-  return { calls, saved: () => saved, send: (headers = { 'stripe-signature': 'valid' }, method = 'POST') => handler(new Request('https://example.invalid', { method, headers, ...(method === 'POST' ? { body: '{}' } : {}) })) };
+  return { calls, saved: () => saved, send: (headers: Record<string, string> = { 'stripe-signature': 'valid' }, method = 'POST') => handler(new Request('https://example.invalid', { method, headers, ...(method === 'POST' ? { body: '{}' } : {}) })) };
 }
 test('rejects method, missing signature and invalid signature before any database operation', async () => {
   const h = harness();

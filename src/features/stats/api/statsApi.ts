@@ -1,4 +1,4 @@
-import type { Database } from '@/shared/types/database.types';
+import type { Database } from '@shared/database.types';
 import type { PopularDistrictStat, TrackedDistrict, WeeklyActivityData } from '../types';
 import { supabase } from '@/shared/api/supabaseClient';
 

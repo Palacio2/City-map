@@ -1,4 +1,4 @@
-import { AccessError, authorizeDistrictBatch, requireAction } from '../../shared/authorization.js';
+import { AccessError, authorizeDistrictBatch, requireAction } from '../../shared/authorization.ts';
 
 export const authorizeResults = async (supabase, access, rows) => authorizeDistrictBatch(access, rows, async ids => {
     const { data, error } = await supabase.from('districts').select('id, city_id, name').in('id', ids);

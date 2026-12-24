@@ -11,6 +11,7 @@ export const useFeedback = (canDelete: boolean) => {
     const { showConfirm, showAlert } = useModals();
     const queryClient = useQueryClient();
     const [filter, setFilter] = useState('all');
+    const [search, setSearch] = useState('');
 
     const { data: messages = [], isLoading: loading, isLoadingError: isError, refetch } = useQuery({
         queryKey: adminQueryKeys.feedbackMessages,
@@ -48,17 +49,19 @@ export const useFeedback = (canDelete: boolean) => {
     const handleStatusChange = (id: string, newStatus: string) => statusMutation.mutate({ id, newStatus });
 
     const filteredMessages = useMemo(() => {
+        const term = search.trim().toLowerCase();
         return messages.filter((msg) => {
+            if (term && ![msg.message, msg.email, msg.name].some(text => text?.toLowerCase().includes(term))) return false;
             if (filter === 'all') return true;
             if (filter === 'contact') return msg.type === 'contact';
             if (filter === 'bug') return msg.type ? ['critical', 'data_error', 'ui_bug'].includes(msg.type) : false;
             if (filter === 'suggestion') return msg.type === 'suggestion';
             return true;
         });
-    }, [messages, filter]);
+    }, [messages, filter, search]);
 
     return {
-        loading, isError, filter, setFilter, filteredMessages,
+        loading, isError, filter, setFilter, search, setSearch, filteredMessages,
         handleDelete, handleStatusChange, refetch
     };
 };

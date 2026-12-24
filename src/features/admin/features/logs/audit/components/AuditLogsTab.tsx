@@ -58,6 +58,7 @@ export default function AuditLogsTab() {
                 <DataTable
                     columns={columns}
                     data={logs}
+                    pageSize={Infinity}
                     emptyMessage={isError ? t('common.error') : t('admin_audit.tab.empty')}
                 />
             </div>

@@ -1,5 +1,4 @@
-import { secretKey } from '../_shared/keys.ts';
-import { createClient } from 'npm:@supabase/supabase-js@2.112.2';
+import { serverClient } from '../_shared/db.ts';
 import Stripe from 'npm:stripe@22.6.0';
 import { stripeClient } from '../_shared/stripe.ts';
 import { syncDependencies } from '../_shared/subscriptionSync.ts';
@@ -14,7 +13,7 @@ function required(name: string): string {
 const stripe = stripeClient();
 const secret = required('STRIPE_WEBHOOK_SECRET_CITY_MAP');
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
-const sync = syncDependencies(stripe, createClient(required('SUPABASE_URL'), secretKey()));
+const sync = syncDependencies(stripe, serverClient());
 Deno.serve(createWebhookHandler({
   ...sync,
   verify: (body, signature) => stripe.webhooks.constructEventAsync(body, signature, secret, undefined, cryptoProvider),

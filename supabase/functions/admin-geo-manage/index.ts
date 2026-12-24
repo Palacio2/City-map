@@ -1,4 +1,4 @@
-import { requireAction, requireCity, requireSuperAdmin } from '../../../shared/authorization.js';
+import { requireAction, requireCity, requireSuperAdmin } from '../../../shared/authorization.ts';
 import { objectValue, requiredId, rows, serveAdmin } from '../_shared/admin.ts';
 import { RequestError } from '../_shared/request.ts';
 

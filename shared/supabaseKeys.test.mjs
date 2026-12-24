@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveSupabaseKey } from './supabaseKeys.js';
+import { resolveSupabaseKey } from './supabaseKeys.ts';
 
 for (const kind of ['secret', 'publishable']) {
   const prefix = kind.toUpperCase();

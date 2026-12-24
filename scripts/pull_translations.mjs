@@ -1,4 +1,4 @@
-import { resolveSupabaseKey } from '../shared/supabaseKeys.js';
+import { resolveSupabaseKey } from '../shared/supabaseKeys.ts';
 
 import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';

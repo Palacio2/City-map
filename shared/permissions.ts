@@ -7,7 +7,8 @@
  * Only a super admin changes roles, permissions and assigned cities, so these have no permission here.
  */
 export const ADMIN_ROLES = ['admin', 'super_admin'] as const;
-const USER_ROLES = ['user', ...ADMIN_ROLES] as const;
+/** Also the CHECK of admin_profiles.role. */
+export const USER_ROLES = ['user', ...ADMIN_ROLES] as const;
 export type UserRole = typeof USER_ROLES[number];
 
 export const PERMISSION_SECTIONS = [

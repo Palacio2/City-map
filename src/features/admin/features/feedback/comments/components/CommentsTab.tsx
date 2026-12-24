@@ -2,6 +2,7 @@ import { Loader } from '@/features/admin/core/ui/Loader';
 import { useTranslation } from 'react-i18next';
 import { FaComments, FaSyncAlt } from 'react-icons/fa';
 import DataTable from '@/features/admin/core/ui/DataTable';
+import { SearchInput } from '@/features/admin/core/ui/SearchInput';
 import { CustomSelect } from '@/shared/ui/CustomSelect';
 import { useComments } from '../hooks/useComments';
 import { useCommentsColumns } from '../hooks/useCommentsColumns';
@@ -10,7 +11,7 @@ import { Button } from '@/features/admin/core/ui/Button';
 export default function CommentsTab() {
   const { t } = useTranslation('db');
   const {
-    comments, usersMap, loading, isError, loadData, handleToggleHide, handleDelete,
+    comments, usersMap, search, setSearch, loading, isError, loadData, handleToggleHide, handleDelete,
     cities, districts, selectedCity, setSelectedCity, selectedDistrict, setSelectedDistrict, districtsLoading
   } = useComments();
 
@@ -40,6 +41,7 @@ export default function CommentsTab() {
         </div>
         
         <div className="flex items-center gap-2 w-full lg:w-auto flex-wrap">
+          <SearchInput className="sm:w-56" value={search} onChange={event => setSearch(event.target.value)} placeholder={t('admin_comments.tab.search')} />
           <div className="w-48">
             <CustomSelect
               value={selectedCity}

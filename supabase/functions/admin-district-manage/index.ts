@@ -1,5 +1,6 @@
-import { requireAction, requireCity } from '../../../shared/authorization.js';
+import { requireAction, requireCity } from '../../../shared/authorization.ts';
 import { objectValue, requiredId, rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
+import type { JsonObject } from '../_shared/dbTypes.ts';
 import { districtPhotoPath, signDistrictPhoto } from '../_shared/districtPhoto.ts';
 import { RequestError } from '../_shared/request.ts';
 
@@ -12,10 +13,10 @@ function parsed(value: unknown) {
   try { return JSON.parse(value); } catch { return value; }
 }
 
-const withoutUndefined = (value: Record<string, unknown>) =>
+const withoutUndefined = (value: JsonObject): JsonObject =>
   Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined));
 
-function bundleRow(districtId: string, payload: Record<string, unknown>) {
+function bundleRow(districtId: string, payload: JsonObject) {
   const { name, is_available, geojson, poi_data, photo_url, ...rest } = payload;
   const metrics = Object.fromEntries(Object.entries(rest).filter(([key]) => !NOT_METRICS.includes(key)));
   const parts = {
@@ -24,7 +25,7 @@ function bundleRow(districtId: string, payload: Record<string, unknown>) {
     photo: photo_url ? { photo_url } : {},
     metrics,
   };
-  const filled: { [Part in keyof typeof parts]?: Record<string, unknown> } = Object.fromEntries(Object.entries(parts).filter(([, part]) => Object.keys(part).length));
+  const filled: { [Part in keyof typeof parts]?: JsonObject } = Object.fromEntries(Object.entries(parts).filter(([, part]) => Object.keys(part).length));
   return { district_id: districtId, ...filled };
 }
 

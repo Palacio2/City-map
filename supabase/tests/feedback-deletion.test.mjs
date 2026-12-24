@@ -71,7 +71,7 @@ const client = {
   from: (table) => {
     events.push(table);
     const q = {
-      update:()=>q, eq:async()=>({error:null}), select:()=>q, order:()=>q,
+      update:()=>q, eq:async()=>({error:null}), select:()=>q, order:()=>q, range:()=>q,
       limit:async(n)=>{ assert.equal(n,10); return {data:[job],error:null}; },
       then:(resolve)=>Promise.resolve({data:[],error:null}).then(resolve),
     }; return q;

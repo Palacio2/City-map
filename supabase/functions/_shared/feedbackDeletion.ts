@@ -1,10 +1,10 @@
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.112.2';
+import type { Db } from './dbTypes.ts';
 import { feedbackObjectPath } from './feedbackStorage.ts';
 export interface FeedbackDeletionJob { message_id: string; screenshot_url: string }
 
 // Storage and Postgres cannot commit together. Preserve the durable job on
 // every failure, including a lost acknowledgement after successful removal.
-export async function cleanFeedbackAttachment(db: SupabaseClient, actor: string, job: FeedbackDeletionJob): Promise<boolean> {
+export async function cleanFeedbackAttachment(db: Db, actor: string, job: FeedbackDeletionJob): Promise<boolean> {
   try {
     const { error: attemptError } = await db.from('feedback_deletion_jobs')
       .update({ last_attempt_at: new Date().toISOString() }).eq('message_id',job.message_id);
@@ -18,7 +18,7 @@ export async function cleanFeedbackAttachment(db: SupabaseClient, actor: string,
   } catch { return false; }
 }
 
-export async function retryFeedbackAttachments(db: SupabaseClient, actor: string) {
+export async function retryFeedbackAttachments(db: Db, actor: string) {
   const { data, error } = await db.from('feedback_deletion_jobs').select('message_id,screenshot_url')
     .order('last_attempt_at',{ascending:true,nullsFirst:true}).order('created_at',{ascending:true}).limit(10);
   if (error) return;

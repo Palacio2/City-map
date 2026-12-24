@@ -18,7 +18,7 @@ for (const file of files) {
   scanned++;
   for(const [kind,pattern] of rules) for(const match of source.matchAll(pattern)) findings.push({file,kind,line:source.slice(0,match.index).split('\n').length});
   for(const match of source.matchAll(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g)) {
-   try { if(JSON.parse(Buffer.from(match[0].split('.')[1],'base64url').toString()).role==='service_role') findings.push({file,kind:'supabase-service-role',line:source.slice(0,match.index).split('\n').length}); } catch {}
+   try { if(JSON.parse(Buffer.from(match[0].split('.')[1],'base64url').toString()).role==='service_role') findings.push({file,kind:'supabase-service-role',line:source.slice(0,match.index).split('\n').length}); } catch { /* not a token */ }
   }
  } catch (error) { if (error.code !== 'ENOENT') throw error; }
 }

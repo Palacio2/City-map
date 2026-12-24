@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth/context/useAuth';
 import { getSignedAvatarUrl } from '@/features/profile/api/storageApi';
-import { addComment, fetchComments } from '../api/commentsApi';
-import type { DistrictComment } from '../types';
+import { addComment, fetchComments, type CommentsPage } from '../api/commentsApi';
 
 const DEFAULT_RATING = 5;
 // Signed avatar links in the response live for five minutes.
@@ -31,15 +30,20 @@ export const useDistrictComments = (districtId: string) => {
     retry: false,
   });
 
-  const { data: comments, isPending, refetch } = useQuery({
+  const { data, isPending, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
     queryKey: getCommentsKey(districtId),
-    queryFn: () => fetchComments(districtId),
+    queryFn: ({ pageParam }) => fetchComments(districtId, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (page, pages) => page.hasMore ? pages.reduce((count, { data }) => count + data.length, 0) : undefined,
     enabled: !!districtId,
     staleTime: 0,
     gcTime: COMMENTS_REFRESH_MS,
     refetchInterval: COMMENTS_REFRESH_MS,
     refetchIntervalInBackground: true,
   });
+
+  // A comment written meanwhile moves the pages by one and would appear twice.
+  const comments = [...new Map(data?.pages.flatMap(page => page.data).map(comment => [comment.id, comment])).values()];
 
   const submission = useMutation({
     mutationFn: (comment: { districtId: string; content: string; rating: number }) =>
@@ -48,7 +52,9 @@ export const useDistrictComments = (districtId: string) => {
     networkMode: 'always',
     onSuccess: (added, comment) => {
       const queryKey = getCommentsKey(comment.districtId);
-      queryClient.setQueryData<DistrictComment[]>(queryKey, previous => previous && [added, ...previous]);
+      queryClient.setQueryData<InfiniteData<CommentsPage, number>>(queryKey, previous => previous && {
+        ...previous, pages: previous.pages.map((page, index) => index ? page : { ...page, data: [added, ...page.data] }),
+      });
       // The inserted row has no author name or avatar; the list endpoint adds them.
       void queryClient.invalidateQueries({ queryKey });
     },
@@ -70,9 +76,12 @@ export const useDistrictComments = (districtId: string) => {
   return {
     user: session?.user ?? null,
     ownAvatar,
-    comments: comments ?? [],
+    comments,
+    hasMore: hasNextPage,
+    loadMore: fetchNextPage,
+    loadingMore: isFetchingNextPage,
     isLoading: isPending,
-    loadFailed: !isPending && !comments,
+    loadFailed: !isPending && !data,
     refetch,
     content,
     setContent,

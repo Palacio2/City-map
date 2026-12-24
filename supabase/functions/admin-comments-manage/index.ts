@@ -1,4 +1,4 @@
-import { AccessError, requireAction } from '../../../shared/authorization.js';
+import { AccessError, requireAction } from '../../../shared/authorization.ts';
 import { requiredId, rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
 import { firstRow } from '../_shared/districtPhoto.ts';
 import { collectPages } from '../_shared/pagination.ts';

@@ -1,11 +1,11 @@
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.112.2';
+import type { Db } from '../_shared/dbTypes.ts';
 
 const PAGE = 100;
 /** Every upload of an account lies in a folder named by its id. */
 const BUCKETS = ['avatars', 'feedback_images'];
 
 /** Runs before the account disappears: afterwards nobody would know whose files these were. */
-export async function removeAccountFiles(db: SupabaseClient, userId: string) {
+export async function removeAccountFiles(db: Db, userId: string) {
   for (const bucket of BUCKETS) {
     const storage = db.storage.from(bucket);
     for (let page = 0; ; page++) {

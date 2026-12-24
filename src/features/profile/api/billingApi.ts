@@ -7,6 +7,7 @@ const BillingHistorySchema = z.object({
     id: z.string(), created_at: z.string(), amount: z.number(), amount_minor: z.number(), currency: z.string(),
   })),
   count: z.number(),
+  incomplete: z.boolean().default(false),
 });
 const InvoiceSchema = z.object({ url: z.url({ protocol: /^https$/, hostname: /^invoice\.stripe\.com$/ }) });
 

@@ -1,6 +1,6 @@
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import type { TranslateFn } from '@/shared/types/i18n.types';
-import { Button } from '@/features/admin/core/ui/Button';
+import { Button } from './Button';
 
 interface TablePaginationProps {
     page: number;

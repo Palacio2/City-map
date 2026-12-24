@@ -21,6 +21,7 @@ function run(args) {
 
 // Type checking resolves imports but never starts handlers or contacts application services.
 const config = ['--config', 'supabase/deno.json', `--frozen-lockfile=${!updateLock}`];
-run(['check', ...config, ...entries, ...tests]);
+run(['check', ...config, ...entries, ...tests, 'supabase/tests/checkout.test.ts', 'supabase/tests/stripe-webhook.test.ts']);
+run(['lint', '--config', 'supabase/deno.json', '--rules-exclude=no-import-prefix,require-await', 'supabase/functions', ...tests]);
 run(['test', ...config, ...tests]); // No network/env permissions: fixtures only.
 run(['audit', '--lock', 'supabase/deno.lock', '--frozen-lockfile']);

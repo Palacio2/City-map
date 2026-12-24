@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeAdminProfile, requireAction, requireCity, requireSuperAdmin, authorizeDistrictBatch } from './authorization.js';
+import { normalizeAdminProfile, requireAction, requireCity, requireSuperAdmin, authorizeDistrictBatch } from './authorization.ts';
 
 const access = normalizeAdminProfile({ role: 'admin', allowed_tabs: ['manual'], assigned_cities: ['own'] });
 const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';

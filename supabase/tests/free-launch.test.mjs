@@ -43,7 +43,8 @@ test('the free launch opens every feature to signed-in users only', async () => 
   assert.deepEqual(await getUserAccess(request('Bearer token')), { isFree: false, isPremium: true, isRealtor: true });
   assert.equal((await getUserAccess(request())).isPremium, false);
   globalThis.freeLaunch.user = null;
-  assert.equal((await getUserAccess(request('Bearer forged'))).isPremium, false);
+  await assert.rejects(getUserAccess(request('Bearer forged')), { status: 401 });
+  assert.equal((await getUserAccess(request('Bearer sb_publishable_fixture'))).isPremium, false);
   assert.deepEqual(calls, []);
 });
 test('checkout is refused on the server before any Stripe or database call', async () => {

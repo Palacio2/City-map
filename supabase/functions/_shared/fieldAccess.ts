@@ -1,5 +1,5 @@
 export interface UserAccess { isFree: boolean; isPremium: boolean; isRealtor: boolean }
-export interface FieldRule { field_code: string; is_premium: boolean; is_realtor_only: boolean; is_active: boolean; ui_group?: string; data_type?: string; ui_component?: string }
+export interface FieldRule { field_code: string; is_premium: boolean; is_realtor_only: boolean; is_active: boolean; ui_group?: string; data_type?: string; ui_component?: string | null }
 const ratingGroups: Record<string, string> = {
   education_rating: 'education', medicine_rating: 'medicine', transport_rating: 'transport',
   safety_rating: 'security', security_rating: 'security', commerce_rating: 'commerce',

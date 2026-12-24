@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import TablePagination from './TablePagination';
 
 export interface Column<T extends object = Record<string, unknown>> {
     header: React.ReactNode;
@@ -13,9 +15,18 @@ interface DataTableProps<T extends object = Record<string, unknown>> {
     data: T[];
     emptyMessage: React.ReactNode;
     rowClassName?: (row: T) => string;
+    /** Rows drawn at once; longer lists get page buttons. */
+    pageSize?: number;
 }
 
-const DataTable = <T extends object>({ columns, data, emptyMessage, rowClassName }: DataTableProps<T>) => {
+const DataTable = <T extends object>({ columns, data, emptyMessage, rowClassName, pageSize = 50 }: DataTableProps<T>) => {
+    const { t } = useTranslation('db');
+    const [selectedPage, setSelectedPage] = useState(1);
+    const totalPages = Math.ceil(data.length / pageSize) || 1;
+    // A filter can leave fewer pages than the one that is open.
+    const page = Math.min(selectedPage, totalPages);
+    const visibleRows = totalPages > 1 ? data.slice((page - 1) * pageSize, page * pageSize) : data;
+
     return (
         <div className="w-full overflow-x-auto rounded-2xl border border-border bg-surface shadow-xs">
             <table className="w-full border-collapse text-xs text-left">
@@ -39,7 +50,7 @@ const DataTable = <T extends object>({ columns, data, emptyMessage, rowClassName
                             </td>
                         </tr>
                     ) : (
-                        data.map((row, rowIndex) => {
+                        visibleRows.map((row, rowIndex) => {
                             const r = row as Record<string, unknown>;
                             const rowKey = (r.id as string | number | undefined) ||
                                            (r.district_id as string | number | undefined) ||
@@ -64,6 +75,7 @@ const DataTable = <T extends object>({ columns, data, emptyMessage, rowClassName
                     )}
                 </tbody>
             </table>
+            <TablePagination page={page} totalPages={totalPages} onPageChange={setSelectedPage} t={t} />
         </div>
     );
 };

@@ -1,4 +1,4 @@
-import { normalizeAdminProfile, requireAction, requireSuperAdmin, requireVerifiedMfa } from '../../shared/authorization.js';
+import { normalizeAdminProfile, requireAction, requireSuperAdmin, requireVerifiedMfa } from '../../shared/authorization.ts';
 
 export const createRequireAuth = (supabase) => async (req, res, next) => {
     const match = /^Bearer (\S+)$/i.exec(req.headers.authorization || '');

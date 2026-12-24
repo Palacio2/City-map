@@ -1,4 +1,5 @@
 import type Stripe from 'npm:stripe@22.6.0';
+import type { Db, Json } from './dbTypes.ts';
 import { plansByPrice } from './planPrices.ts';
 import { object, subscriptionRecord } from './stripeSubscription.ts';
 
@@ -12,26 +13,27 @@ export interface SyncDependencies {
   prices: Record<string, string>;
   livemode: boolean;
 }
-interface Database {
-  rpc(name: string, args: Record<string, unknown>): PromiseLike<{ data: any; error: unknown }>;
-}
 
-export function syncDependencies(stripe: Stripe, db: Database): SyncDependencies {
+export function syncDependencies(stripe: Stripe, db: Db): SyncDependencies {
   const mode = /^(?:sk|rk)_(live|test)_/.exec(Deno.env.get('STRIPE_SECRET_KEY') ?? '')?.[1];
   if (!mode) throw new Error('Unsupported Stripe key mode');
-  const rpc = async (name: string, args: Record<string, unknown>) => {
-    const { data, error } = await db.rpc(name, args);
+  const done = async <T>(query: PromiseLike<{ data: T; error: unknown }>) => {
+    const { data, error } = await query;
     if (error) throw error;
     return data;
   };
   return {
     prices: plansByPrice(), livemode: mode === 'live',
-    claim: (eventId, subscriptionId) => rpc('claim_stripe_webhook', { p_event_id: eventId, p_subscription_id: subscriptionId }),
+    claim: async (eventId, subscriptionId) =>
+      await done(db.rpc('claim_stripe_webhook', { p_event_id: eventId, p_subscription_id: subscriptionId })) as { state: string; token?: string },
     retrieve: subscriptionId => stripe.subscriptions.retrieve(subscriptionId),
-    owner: subscriptionId => rpc('billing_subscription_owner', { p_subscription_id: subscriptionId }),
-    finish: (eventId, subscriptionId, type, token, record) =>
-      rpc('finish_stripe_webhook', { p_event_id: eventId, p_subscription_id: subscriptionId, p_event_type: type, p_token: token, p_record: record }),
-    release: (subscriptionId, token) => rpc('release_stripe_webhook', { p_subscription_id: subscriptionId, p_token: token }),
+    owner: subscriptionId => done(db.rpc('billing_subscription_owner', { p_subscription_id: subscriptionId })),
+    finish: async (eventId, subscriptionId, type, token, record) => {
+      await done(db.rpc('finish_stripe_webhook', { p_event_id: eventId, p_subscription_id: subscriptionId, p_event_type: type, p_token: token, p_record: record as Json }));
+    },
+    release: async (subscriptionId, token) => {
+      await done(db.rpc('release_stripe_webhook', { p_subscription_id: subscriptionId, p_token: token }));
+    },
   };
 }
 

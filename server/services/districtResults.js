@@ -1,4 +1,4 @@
-import { requireAction } from '../../shared/authorization.js';
+import { requireAction } from '../../shared/authorization.ts';
 import { supabase } from '../utils/supabase.js';
 import { authorizeResults } from './parserAuthorization.js';
 

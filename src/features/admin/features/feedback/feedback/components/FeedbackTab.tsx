@@ -1,6 +1,7 @@
 import { FaComments, FaSyncAlt } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
 import DataTable from '@/features/admin/core/ui/DataTable';
+import { SearchInput } from '@/features/admin/core/ui/SearchInput';
 import { Loader } from '@/features/admin/core/ui/Loader';
 import { useFeedback } from '../hooks/useFeedback';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
@@ -10,7 +11,7 @@ import type { FeedbackMessage } from '../types';
 export default function FeedbackTab() {
     const { t } = useTranslation('db');
     const { canDo } = useActionGuard();
-    const { loading, isError, filter, setFilter, filteredMessages, handleDelete, handleStatusChange, refetch } = useFeedback(canDo('feedback.delete'));
+    const { loading, isError, filter, setFilter, search, setSearch, filteredMessages, handleDelete, handleStatusChange, refetch } = useFeedback(canDo('feedback.delete'));
 
     const columns = useFeedbackColumns(handleStatusChange, handleDelete);
 
@@ -48,6 +49,7 @@ export default function FeedbackTab() {
                 </div>
 
                 <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
+                    <SearchInput className="sm:w-64" value={search} onChange={event => setSearch(event.target.value)} placeholder={t('admin_feedback.tab.search')} />
                     <div className="flex gap-1 bg-main p-1 rounded-2xl border border-border">
                         <button className={getFilterClass('all')} onClick={() => setFilter('all')}>{t('admin_feedback.tab.filter_all')}</button>
                         <button className={getFilterClass('bug')} onClick={() => setFilter('bug')}>{t('admin_feedback.tab.filter_bugs')}</button>

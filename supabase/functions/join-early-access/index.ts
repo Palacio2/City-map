@@ -1,8 +1,10 @@
 import { EMAIL_SIGNUP_ENABLED } from '../../../shared/siteConfig.ts';
+import { nullable } from '../_shared/dbTypes.ts';
+import { serverClient } from '../_shared/db.ts';
 import { serveJson } from '../_shared/http.ts';
 import { isAnonymousAuthorization } from '../_shared/keys.ts';
 import { readJsonObject, RequestError } from '../_shared/request.ts';
-import { getDistrictDataClient as serverClient, requireUser } from '../_shared/security.ts';
+import { requireUser } from '../_shared/security.ts';
 import { earlyAccessRequest } from './validation.ts';
 
 serveJson(async req => {
@@ -13,7 +15,7 @@ serveJson(async req => {
   if (isBot) return { success: true };
 
   const { data: accepted, error } = await serverClient().rpc('join_early_access', {
-    p_email: input.email, p_user: userId, p_plan: input.plan, p_note: input.note, p_language: input.language,
+    p_email: input.email, p_user: nullable(userId), p_plan: nullable(input.plan), p_note: nullable(input.note), p_language: input.language,
   });
   if (error) throw error;
   if (accepted !== true) throw new RequestError('Too many requests. Please try again later.', 429);

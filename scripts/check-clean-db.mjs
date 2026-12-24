@@ -33,6 +33,7 @@ async function main() {
   } finally {
     // Only the disposable project generated above; never --all or --linked.
     try {run('supabase',['stop','--project-id',project,'--no-backup','--workdir',workspace]);}
+    // eslint-disable-next-line no-unsafe-finally -- a failed check must keep its own error
     catch(error) {if(succeeded) throw error;console.error('Disposable project cleanup failed; inspect Docker.');}
   }
 }

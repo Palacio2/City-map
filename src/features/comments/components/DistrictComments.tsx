@@ -11,6 +11,9 @@ export const DistrictComments = ({ districtId }: { readonly districtId: string }
     user,
     ownAvatar,
     comments,
+    hasMore,
+    loadMore,
+    loadingMore,
     isLoading,
     loadFailed,
     refetch,
@@ -54,9 +57,19 @@ export const DistrictComments = ({ districtId }: { readonly districtId: string }
         {comments.length > 0 ? (
           <>
             <h3 className="text-lg font-heading font-semibold text-textMain mb-1">
-              {t('comments.list_title', 'Відгуки мешканців')} <span className="text-textSecondary font-normal text-sm ml-1">({comments.length})</span>
+              {t('comments.list_title', 'Відгуки мешканців')} <span className="text-textSecondary font-normal text-sm ml-1">({comments.length}{hasMore ? '+' : ''})</span>
             </h3>
             {comments.map(comment => <CommentItem key={comment.id} comment={comment} />)}
+            {hasMore && (
+              <button
+                type="button"
+                onClick={() => loadMore()}
+                disabled={loadingMore}
+                className="self-center px-5 py-2.5 rounded-xl border border-borderClient text-sm font-medium text-textMain hover:bg-hover disabled:opacity-50 cursor-pointer"
+              >
+                {t('comments.load_more')}
+              </button>
+            )}
           </>
         ) : (
           <div className="text-center text-sm text-textSecondary py-12 bg-surface border border-dashed border-borderClient rounded-2xl flex flex-col items-center justify-center gap-3">

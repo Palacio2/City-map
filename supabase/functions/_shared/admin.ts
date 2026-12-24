@@ -1,4 +1,5 @@
 import { verifyAdminUser } from './auth.ts';
+import type { JsonObject } from './dbTypes.ts';
 import { serveJson } from './http.ts';
 import { readJsonObject, RequestError } from './request.ts';
 
@@ -21,9 +22,10 @@ export function serveAdmin(
   }, { unavailable });
 }
 
-export function objectValue(value: unknown, name = 'payload'): Record<string, unknown> {
+/** An object from the request body, which is JSON by construction. */
+export function objectValue(value: unknown, name = 'payload'): JsonObject {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new RequestError(`Invalid ${name}`);
-  return value as Record<string, unknown>;
+  return value as JsonObject;
 }
 
 export function requiredId(value: unknown, name = 'id'): string {

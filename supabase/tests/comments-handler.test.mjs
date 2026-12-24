@@ -7,7 +7,7 @@ const owner = '22222222-2222-4222-8222-222222222222';
 const row = { id: 'comment', district_id: district, user_id: owner, content: 'Hello', is_hidden: false, avatar_url: `${owner}/123.webp` };
 globalThis.commentFixture = {
   from: () => { const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: visible ? { id: district } : null, error: databaseError }) }; return q; },
-  rpc: async () => ({ data: rows, error: databaseError }),
+  rpc: () => { const q = { eq: () => q, order: () => q, range: async (from, to) => ({ data: rows.slice(from, to + 1), error: databaseError }) }; return q; },
   storage: { from: bucket => { assert.equal(bucket, 'avatars'); return {
     createSignedUrls: async (paths, ttl) => {
       assert.equal(ttl, 300); signedPaths.push(...paths);
@@ -24,7 +24,7 @@ const bundle = await build({ entryPoints: ['supabase/functions/get-district-comm
 });
 await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 beforeEach(() => { visible = true; rows = [row]; signedPaths = []; storageError = databaseError = null; });
-const request = (districtId = district) => handler(new Request('https://fixture.invalid', { method: 'POST', body: JSON.stringify({ districtId }) }));
+const request = (districtId = district, offset = undefined) => handler(new Request('https://fixture.invalid', { method: 'POST', body: JSON.stringify({ districtId, offset }) }));
 test('only visible comments in the requested district receive signed author avatars', async () => {
   rows.push({ ...row, id: 'hidden', is_hidden: true }, { ...row, id: 'foreign', district_id: owner });
   const response = await request();
@@ -42,11 +42,23 @@ test('editable metadata cannot request another owner, traversal, arbitrary bucke
   }
   assert.deepEqual(signedPaths, []);
 });
-test('owned legacy Storage URL is normalized and external HTTPS avatar stays usable', async () => {
+test('owned legacy Storage URL is normalized and only a Google avatar is served from another host', async () => {
   rows = [{ ...row, avatar_url: `https://fixture.invalid/storage/v1/object/public/avatars/${owner}/123.webp` }];
   assert.match((await (await request()).json()).data[0].avatar_url, /^https:\/\/signed.invalid\//);
-  rows = [{ ...row, avatar_url: 'https://external.invalid/avatar.png' }];
-  assert.equal((await (await request()).json()).data[0].avatar_url, 'https://external.invalid/avatar.png');
+  rows = [{ ...row, avatar_url: 'https://lh3.googleusercontent.com/a/photo' }];
+  assert.equal((await (await request()).json()).data[0].avatar_url, 'https://lh3.googleusercontent.com/a/photo');
+  for (const avatar_url of ['https://external.invalid/avatar.png', 'https://lh3.googleusercontent.com.external.invalid/a']) {
+    rows = [{ ...row, avatar_url }];
+    assert.equal((await (await request()).json()).data[0].avatar_url, null);
+  }
+});
+test('comments come in pages of a limited size', async () => {
+  rows = Array.from({ length: 51 }, (_, index) => ({ ...row, id: `comment-${index}` }));
+  const first = await (await request()).json();
+  assert.deepEqual([first.data.length, first.hasMore], [50, true]);
+  const second = await (await request(district, 50)).json();
+  assert.deepEqual([second.data.map(item => item.id), second.hasMore], [['comment-50'], false]);
+  assert.equal((await request(district, -1)).status, 400);
 });
 test('hidden districts and failed queries expose no comments; unavailable avatars degrade safely', async () => {
   visible = false;

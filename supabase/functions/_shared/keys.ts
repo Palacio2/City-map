@@ -1,4 +1,4 @@
-import { resolveSupabaseKey } from '../../../shared/supabaseKeys.js';
+import { resolveSupabaseKey } from '../../../shared/supabaseKeys.ts';
 
 export const secretKey = () => resolveSupabaseKey(name => Deno.env.get(name), 'secret');
 export const publishableKey = () => resolveSupabaseKey(name => Deno.env.get(name), 'publishable');

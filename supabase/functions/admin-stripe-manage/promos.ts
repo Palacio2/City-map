@@ -1,16 +1,17 @@
 import type Stripe from 'npm:stripe@22.6.0';
 
+import type { JsonObject } from '../_shared/dbTypes.ts';
 import { PromoError, ownsPromo, couponFor } from '../_shared/promotionScope.ts';
 const app = 'city-map';
 export interface PromoJournal {
-  begin(key: string, action: string, payload: Record<string, unknown>): Promise<Record<string, unknown> | null>;
-  complete(key: string, result: Record<string, unknown>): Promise<void>;
+  begin(key: string, action: string, payload: JsonObject): Promise<JsonObject | null>;
+  complete(key: string, result: JsonObject): Promise<void>;
 }
 function dto(promo: Stripe.PromotionCode, coupon: Stripe.Coupon) {
   return { id: promo.id, code: promo.code, times_redeemed: promo.times_redeemed,
     coupon: { percent_off: coupon.percent_off, duration: coupon.duration } };
 }
-export async function managePromo(stripe: Stripe, action: string, payload: Record<string, unknown>,
+export async function managePromo(stripe: Stripe, action: string, payload: JsonObject,
   products: string[], journal: PromoJournal) {
   products = [...products].sort();
   if (action === 'list_promos') {

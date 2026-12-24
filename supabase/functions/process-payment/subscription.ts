@@ -8,8 +8,9 @@ async function ownedSubscription(userId: string, rowId: unknown): Promise<Stripe
   if (typeof rowId !== 'string' || !/^[0-9a-f-]{36}$/i.test(rowId)) throw new RequestError('Invalid subscription');
   const { data, error } = await db.from('user_subscriptions').select('payment_id').eq('id', rowId).eq('user_id', userId).maybeSingle();
   if (error) throw error;
-  if (!data || !/^SUB_sub_[A-Za-z0-9]+$/.test(data.payment_id ?? '')) throw new RequestError('Subscription not found', 404);
-  const sub = await stripe.subscriptions.retrieve(data.payment_id.slice(4));
+  const paymentId = data?.payment_id;
+  if (!paymentId || !/^SUB_sub_[A-Za-z0-9]+$/.test(paymentId)) throw new RequestError('Subscription not found', 404);
+  const sub = await stripe.subscriptions.retrieve(paymentId.slice(4));
   if (
     sub.metadata.user_id !== userId || (sub.metadata.app && sub.metadata.app !== 'city-map') ||
     sub.items.has_more || sub.items.data.length !== 1 ||
@@ -23,7 +24,7 @@ export async function setCancellation(userId: string, rowId: unknown, cancel: bo
   const updated = await stripe.subscriptions.update(sub.id, { cancel_at_period_end: cancel });
   const { error } = await db.from('user_subscriptions').update({
     cancel_at: updated.cancel_at ? new Date(updated.cancel_at * 1000).toISOString() : null,
-  }).eq('id', rowId).eq('user_id', userId);
+  }).eq('id', String(rowId)).eq('user_id', userId);
   if (error) throw error;
   return { success: true };
 }

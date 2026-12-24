@@ -1,3 +1,5 @@
+import type { FeedbackStatus } from '@shared/feedback';
+
 export interface FeedbackMessage {
     id: string;
     created_at: string;
@@ -11,5 +13,5 @@ export interface FeedbackMessage {
     screen_size?: string;
     browser_info?: string;
     os_info?: string;
-    status?: 'new' | 'in_progress' | 'resolved';
+    status?: FeedbackStatus;
 }

@@ -16,7 +16,7 @@
     "sync-translations:dry": "node scripts/sync_translations_db.mjs --dry-run",
     "extract-keys": "node scripts/extract-keys.mjs",
     "test:security": "node scripts/check-security.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
     "test:run": "vitest run",
     "check": "npm run lint && npm run test:run && npm run test:security && npm run build",
     "check:edge": "node scripts/check-edge.mjs",

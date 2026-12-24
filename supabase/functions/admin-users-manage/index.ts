@@ -1,7 +1,8 @@
-import { AccessError, requireAction, requireSuperAdmin } from '../../../shared/authorization.js';
+import { AccessError, requireAction, requireSuperAdmin } from '../../../shared/authorization.ts';
 import { canManageAccount, isUserRole } from '../../../shared/permissions.ts';
 import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
 import { rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
+import type { TablesUpdate } from '../_shared/dbTypes.ts';
 import { collectPages } from '../_shared/pagination.ts';
 import { RequestError } from '../_shared/request.ts';
 import { subscriptionState } from '../_shared/subscriptionState.ts';
@@ -18,32 +19,28 @@ async function requireManageableTarget({ supabaseAdmin, role }: AdminAccess, tar
 }
 
 async function listUsers({ supabaseAdmin }: AdminAccess) {
-  const readRows = (table: string, columns: string, order: string, active = false) => collectPages<any>(async (offset, size) => {
-    let query = supabaseAdmin.from(table).select(columns).order(order).range(offset, offset + size - 1);
-    if (active) query = query.in('status', ACTIVE_STATUSES);
-    const { data, error } = await query;
+  const readAll = <T>(query: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) => collectPages(async (offset, size) => {
+    const { data, error } = await query(offset, offset + size - 1);
     if (error || !data) throw new RequestError('Unable to load users', 503);
     return data;
   });
-  const [users, stats, subscriptions, activity, profiles, deletions] = await Promise.all([
-    collectPages<any>(async (offset, size) => {
+  const [users, stats, subscriptions, profiles, deletions] = await Promise.all([
+    collectPages(async (offset, size) => {
       const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page: offset / size + 1, perPage: size });
       if (error) throw error;
       return data.users;
     }),
-    readRows('user_stats', 'user_id, total_time_seconds, last_active, is_terms_accepted', 'user_id'),
-    readRows('user_subscriptions', 'id, user_id, plan_name, status, payment_id, starts_at, ends_at, cancel_at', 'id', true),
-    readRows('user_activity_logs', 'user_id, searches_count', 'id'),
-    readRows('admin_profiles', 'user_id, role, assigned_cities, allowed_tabs', 'user_id'),
-    readRows('billing_account_deletions', 'user_id', 'user_id'),
+    readAll((from, to) => supabaseAdmin.from('user_stats').select('user_id, last_active, is_terms_accepted').order('user_id').range(from, to)),
+    readAll((from, to) => supabaseAdmin.from('user_subscriptions').select('id, user_id, plan_name, status, payment_id, starts_at, ends_at, cancel_at')
+      .in('status', ACTIVE_STATUSES).order('id').range(from, to)),
+    readAll((from, to) => supabaseAdmin.from('admin_profiles').select('user_id, role, assigned_cities, allowed_tabs').order('user_id').range(from, to)),
+    readAll((from, to) => supabaseAdmin.from('billing_account_deletions').select('user_id').order('user_id').range(from, to)),
   ]);
 
-  const byUser = (items: any[]) => new Map(items.map(item => [item.user_id, item]));
+  const byUser = <T extends { user_id: string }>(items: T[]) => new Map(items.map(item => [item.user_id, item]));
   const statsByUser = byUser(stats), profileByUser = byUser(profiles);
   const subscriptionsByUser = Map.groupBy(subscriptions, item => item.user_id);
   const deleting = new Set(deletions.map(item => item.user_id));
-  const searches = new Map<string, number>();
-  for (const log of activity) searches.set(log.user_id, (searches.get(log.user_id) ?? 0) + (log.searches_count || 0));
 
   return users.map(user => {
     const userStats = statsByUser.get(user.id), profile = profileByUser.get(user.id);
@@ -63,12 +60,11 @@ async function listUsers({ supabaseAdmin }: AdminAccess) {
       rodo_accepted: userStats?.is_terms_accepted || false,
       last_active: userStats?.last_active || user.last_sign_in_at,
       created_at: user.created_at,
-      searches_count: searches.get(user.id) ?? 0,
     };
   }).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 }
 
-const listSignups = ({ supabaseAdmin }: AdminAccess) => collectPages<any>(async (offset, size) => {
+const listSignups = ({ supabaseAdmin }: AdminAccess) => collectPages(async (offset, size) => {
   const { data, error } = await supabaseAdmin.from('early_access_signups').select('id, email, plan, note, language, created_at')
     .order('created_at', { ascending: false }).order('id').range(offset, offset + size - 1);
   if (error || !data) throw new RequestError('Unable to load sign-ups', 503);
@@ -110,7 +106,7 @@ serveAdmin(async ({ access, body }) => {
   }
   if (action === 'delete_signup') {
     requireAction(access, 'users.delete');
-    await rows(supabaseAdmin.from('early_access_signups').delete().eq('id', payload.id));
+    await rows(supabaseAdmin.from('early_access_signups').delete().eq('id', String(payload.id)));
     return { success: true };
   }
 
@@ -118,21 +114,21 @@ serveAdmin(async ({ access, body }) => {
   const confirm = async (query: PromiseLike<{ data: unknown; error: unknown }>, failure: string) => {
     try { await rows(query); } catch { throw new RequestError(failure, 503); }
   };
-  const updateProfile = (values: Record<string, unknown>) =>
+  const updateProfile = (values: TablesUpdate<'admin_profiles'>) =>
     supabaseAdmin.from('admin_profiles').upsert({ user_id: targetUserId, ...values }, { onConflict: 'user_id' });
 
   switch (action) {
     case 'update_role':
       requireSuperAdmin(access);
-      await confirm(supabaseAdmin.rpc('set_admin_role', { p_actor: user.id, p_target: targetUserId, p_role: payload.role }), 'Unable to update role');
+      await confirm(supabaseAdmin.rpc('set_admin_role', { p_actor: user.id, p_target: targetUserId, p_role: String(payload.role) }), 'Unable to update role');
       break;
     case 'update_cities':
       requireSuperAdmin(access);
-      await confirm(updateProfile({ assigned_cities: payload.cities }), 'Unable to assign cities');
+      await confirm(updateProfile({ assigned_cities: payload.cities as string[] }), 'Unable to assign cities');
       break;
     case 'update_tabs':
       requireSuperAdmin(access);
-      await confirm(updateProfile({ allowed_tabs: payload.tabs }), 'Unable to assign permissions');
+      await confirm(updateProfile({ allowed_tabs: payload.tabs as string[] }), 'Unable to assign permissions');
       break;
     case 'delete_user':
       requireAction(access, 'users.delete');

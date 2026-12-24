@@ -1,14 +1,15 @@
 import { ROUTES } from '../../../shared/routes.ts';
 import { PAYMENTS_ENABLED } from '../../../shared/siteConfig.ts';
 import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
+import { nullable } from '../_shared/dbTypes.ts';
 import { RequestError } from '../_shared/request.ts';
 import { type Attempt, type CheckoutDependencies, CheckoutError, isOverdue, isTerminal, startCheckout } from './checkout.ts';
 import { db, origin, prices, stripe } from './context.ts';
 import { resolvePromotion } from './promotion.ts';
 import { session } from './session.ts';
 
-async function rpc(name: string, args: Record<string, unknown>) {
-  const { data, error } = await db.rpc(name, args);
+async function saved<T>(query: PromiseLike<{ data: T; error: { code?: string } | null }>) {
+  const { data, error } = await query;
   if (error?.code === 'CM409') throw new CheckoutError('payment.errors.account_closing');
   if (error) throw error;
   return data;
@@ -27,7 +28,7 @@ async function ensureNoExistingSubscription(userId: string, customerId: string |
       const sub = await stripe.subscriptions.retrieve(row.payment_id.slice(4));
       refuseSecondSubscription(sub.status);
     } else if (
-      ACTIVE_STATUSES.includes(row.status) && Date.parse(row.ends_at) > Date.now()
+      ACTIVE_STATUSES.includes(row.status) && Date.parse(row.ends_at ?? '') > Date.now()
     ) throw new CheckoutError('payment.errors.already_active');
   }
   if (customerId) {
@@ -47,26 +48,23 @@ async function ensureNoExistingSubscription(userId: string, customerId: string |
 }
 const deps: CheckoutDependencies = {
   now: () => Date.now(),
-  claim: (userId: string, plan: string, price: string, promotion: string | null) =>
-    rpc('claim_billing_checkout', { p_user_id: userId, p_plan: plan, p_price: price, p_promotion: promotion }),
-  save: (
+  claim: async (userId: string, plan: string, price: string, promotion: string | null) =>
+    await saved(db.rpc('claim_billing_checkout', { p_user_id: userId, p_plan: plan, p_price: price, p_promotion: nullable(promotion) })) as unknown as Attempt | { busy: true },
+  save: async (
     attempt: Attempt,
     patch: { customer?: string; session?: string; plan?: string; price?: string; promotion?: string | null },
   ) =>
-    rpc('save_billing_checkout', {
+    await saved(db.rpc('save_billing_checkout', {
       p_user_id: attempt.user_id,
       p_token: attempt.lease_token,
-      p_customer: patch.customer ?? null,
-      p_session: patch.session ?? null,
-      p_reset_plan: patch.plan ?? null,
-      p_reset_price: patch.price ?? null,
-      p_reset_promotion: patch.promotion ?? null,
-    }),
+      p_customer: nullable(patch.customer ?? null),
+      p_session: nullable(patch.session ?? null),
+      p_reset_plan: nullable(patch.plan ?? null),
+      p_reset_price: nullable(patch.price ?? null),
+      p_reset_promotion: nullable(patch.promotion ?? null),
+    })) as unknown as Attempt,
   release: async (attempt: Attempt) => {
-    await rpc('release_billing_checkout', {
-      p_user_id: attempt.user_id,
-      p_token: attempt.lease_token,
-    });
+    await saved(db.rpc('release_billing_checkout', { p_user_id: attempt.user_id, p_token: attempt.lease_token }));
   },
   ensureNoExistingSubscription,
   createCustomer: async (userId: string, key: string) =>
