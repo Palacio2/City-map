@@ -7,6 +7,7 @@ export const PARSER_CONFIG = {
         WAQI_API: 5000
     },
     SCRAPER_MAX_PAGES: 2,
+    SCRAPER_MAX_CITY_PAGES: 40,
     STATS: {
         COORD_PRECISION: 5 // Кількість знаків після коми для координат
     },

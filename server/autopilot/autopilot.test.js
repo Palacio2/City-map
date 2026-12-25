@@ -9,6 +9,8 @@ import { residentsIn, scaleToCity } from './populationGrid.js';
 import { rentLink, slug } from './otodomLinks.js';
 import { cityState, findProblems } from './checks.js';
 import { findZipEntry, readGeometry } from './cityParts.js';
+import { build } from 'esbuild';
+import { fileURLToPath } from 'node:url';
 import * as turf from '@turf/turf';
 
 const unit = (id, name, val) => ({ id, name, values: [{ year: '2025', val }] });
@@ -121,4 +123,18 @@ test('one layer is found in a zip directory and its outlines are read from the n
     const geometry = readGeometry(blob);
     assert.equal(geometry.type, 'Polygon');
     assert.ok(Math.abs(geometry.coordinates[0][0][0] - 19) < 0.001 && Math.abs(geometry.coordinates[0][0][1] - 52.4) < 0.2);
+});
+
+test('listings are matched to districts by name, on the level of Otodom that fits the city', async () => {
+    const bundle = await build({ entryPoints: [fileURLToPath(new URL('../countries/pl/otodomScraper.js', import.meta.url))], bundle: true, write: false, format: 'esm', platform: 'node', external: ['axios'],
+        plugins: [{ name: 'fixture', setup(b) {
+            b.onResolve({ filter: /utils\/supabase\.js|parserHttp\.js/ }, args => ({ path: args.path, namespace: 'fixture' }));
+            b.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'export const supabase={},parserHttp={};' }));
+        } }] });
+    const { rentsByDistrict } = await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+    const listing = (rent, district, residential) => ({ rent, locations: [{ locationLevel: 'district', name: district }, ...(residential ? [{ locationLevel: 'residential', name: residential }] : [])] });
+    const wroclaw = [...[2000, 2100, 2200].map(rent => listing(rent, 'Fabryczna', 'Gądów')), ...[3000, 3100, 3200].map(rent => listing(rent, 'Śródmieście', 'Ołbin')), listing(9000, 'Stare Miasto')];
+    assert.deepEqual([...rentsByDistrict(wroclaw, ['Gądów-Popowice Południowe', 'Ołbin', 'Gaj'])], [['Gądów-Popowice Południowe', 2100], ['Ołbin', 3100], ['Gaj', null]]);
+    const warszawa = [2000, 2100, 2200].map(rent => listing(rent, 'Mokotów', 'Stegny')).concat([4000, 4100, 4200].map(rent => listing(rent, 'Wola')));
+    assert.deepEqual([...rentsByDistrict(warszawa, ['Mokotów', 'Wola'])], [['Mokotów', 2100], ['Wola', 4100]]);
 });

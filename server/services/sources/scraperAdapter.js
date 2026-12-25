@@ -19,6 +19,17 @@ export const scraperAdapter = {
             return results;
         }
         const adapter = getCountryAdapter(config.countryCode);
+        if (config.cityRentUrl) {
+            try {
+                const rents = await adapter.getCityRents(config.cityRentUrl, config.districts.map(({ name }) => name));
+                for (const { id, name } of config.districts) results[id] = { rent: { avgPrice: rents.get(name) ?? null } };
+                const known = [...rents.values()].filter(Boolean).length;
+                logger.log(`[SCRAPER] Оренда є для ${known} з ${config.districts.length} районів`, known > 0 ? 'SUCCESS' : 'WARNING');
+            } catch (e) {
+                logger.log(`[SCRAPER] 🛑 ${e.message}`, 'ERROR');
+            }
+            return results;
+        }
         // Prices come from the URL, so districts without a stored boundary are included.
         const districts = config.districts.map(({ id, name }) => ({ id, name, url: propertyUrl(config, id) }));
         // Validate persisted jobs as well as HTTP input, before the first request.

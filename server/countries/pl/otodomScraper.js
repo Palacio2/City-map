@@ -24,13 +24,9 @@ function readSearch(html) {
     return search;
 }
 
-/** Typical monthly rent of a district; null when there are too few listings. */
-export async function scrapeRent(url, maxPages) {
-    const source = new URL(assertPropertyUrl(url));
-    const location = source.pathname.match(RESULTS_PATH)?.[1];
-    if (!location) throw new Error('посилання не веде на пошук квартир в Otodom');
+/** Rents of the listings inside a location: [{ rent, locations: [{ id, locationLevel, name }] }]. */
+async function loadRents(location, maxPages) {
     const limits = await loadPriceLimits();
-
     const rents = new Map();
     for (let page = 1; page <= maxPages; page++) {
         if (page > 1) await pause(PAGE_DELAY_MS);
@@ -39,12 +35,53 @@ export async function scrapeRent(url, maxPages) {
         const { items, pagination } = readSearch(data);
         for (const item of items) {
             // Otodom adds listings of other districts and whole developments to the results.
-            const inDistrict = item.location?.reverseGeocoding?.locations?.some(({ id }) => id === location);
+            const locations = item.location?.reverseGeocoding?.locations ?? [];
             const { value, currency } = item.totalPrice ?? {};
-            if (inDistrict && item.transaction === 'RENT' && item.estate === 'FLAT' && currency === 'PLN'
-                && value >= limits.min_price && value <= limits.max_price) rents.set(item.id, value);
+            if (locations.some(({ id }) => id === location) && item.transaction === 'RENT' && item.estate === 'FLAT' && currency === 'PLN'
+                && value >= limits.min_price && value <= limits.max_price) rents.set(item.id, { rent: value, locations });
         }
         if (page >= (pagination?.totalPages ?? 1)) break;
     }
-    return rents.size >= MIN_LISTINGS ? typicalPrice([...rents.values()]) : null;
+    return [...rents.values()];
+}
+
+const typicalRent = (rents) => rents.length >= MIN_LISTINGS ? typicalPrice(rents) : null;
+
+function locationOf(url) {
+    const location = new URL(assertPropertyUrl(url)).pathname.match(RESULTS_PATH)?.[1];
+    if (!location) throw new Error('посилання не веде на пошук квартир в Otodom');
+    return location;
+}
+
+/** Typical monthly rent of a district; null when there are too few listings. */
+export async function scrapeRent(url, maxPages) {
+    return typicalRent((await loadRents(locationOf(url), maxPages)).map(({ rent }) => rent));
+}
+
+const plain = (name) => name.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/\p{M}/gu, '').replace(/^osiedle /, '').trim();
+
+/** "Gądów-Popowice Południowe" also covers the listings that Otodom keeps under "Gądów" and "Popowice Południowe". */
+const namesOf = (district) => new Set([plain(district), ...district.split(/\s*[-–,]\s*/).map(plain)]);
+
+/**
+ * Otodom has its own division (boroughs, then estates), so listings are matched to our districts by name,
+ * on the level where more of our districts are found.
+ */
+export function rentsByDistrict(listings, districts) {
+    const [best] = ['district', 'residential'].map(level => {
+        const found = new Map(districts.map(district => [district, []]));
+        const names = districts.map(district => [district, namesOf(district)]);
+        for (const { rent, locations } of listings) {
+            const name = locations.find(({ locationLevel }) => locationLevel === level)?.name;
+            const district = name && (names.find(([own]) => plain(own) === plain(name)) ?? names.find(([, all]) => all.has(plain(name))))?.[0];
+            if (district) found.get(district).push(rent);
+        }
+        return { found, matched: [...found.values()].filter(rents => rents.length > 0).length };
+    }).sort((a, b) => b.matched - a.matched);
+    return new Map([...best.found].map(([district, rents]) => [district, typicalRent(rents)]));
+}
+
+/** Rents of all districts from the listings of the whole city: fewer requests than a search per district. */
+export async function scrapeCityRents(url, districts, maxPages) {
+    return rentsByDistrict(await loadRents(locationOf(url), maxPages), districts);
 }

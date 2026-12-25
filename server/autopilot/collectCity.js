@@ -51,7 +51,7 @@ export async function collectCity({ city, fields, grid, pbfFileName, sources }, 
         enabledSources: sources,
         districts,
         districtsData: districts.map(({ id, name }, index) => ({ district_id: id, name, geojson: parts[index].geojson })),
-        propertyUrls: Object.fromEntries(districts.map(({ id, name }) => [id, rentLink(city, divided ? name : null) ?? ''])),
+        ...(divided ? { cityRentUrl: rentLink(city) } : { propertyUrls: { [districts[0].id]: rentLink(city) ?? '' } }),
     }, fields, logger);
 
     const estimates = scaleToCity(residentsIn(grid, parts.map(part => part.geojson)), city.population);
