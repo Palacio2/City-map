@@ -241,6 +241,14 @@ test('AI knows which cities exist, corrects a near spelling and never claims an 
   assert.doesNotMatch(unknown, /777/);
 });
 
+test('a foreign request gets a short sentence in the language of the site, never the inner mark', async () => {
+  plan = 'realtor';
+  modelReply = () => ({ content: { role: 'model', parts: [{ text: 'OFF_TOPIC' }] }, finishReason: 'STOP' });
+  const { text } = await (await request('gemini-chat')).json();
+  assert.match(text, /лише з вибором району/);
+  assert.doesNotMatch(text, /OFF_TOPIC/);
+});
+
 test('guest city lookup includes free statistics without popular district IDs', async () => {
   const response = await handlers['get-districts'](new Request('https://fixture.invalid/get-districts', {
     method: 'POST', body: JSON.stringify({ country: 'Country', city: 'City', filters: 'true' }),
