@@ -22,7 +22,7 @@ export default function AutopilotPanel() {
         : data.enabled ? t('admin_autopilot.on', { count: data.waiting }) : t('admin_autopilot.off');
 
     return (
-        <section aria-labelledby="autopilot-title" className="bg-surface p-4 sm:p-5 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] shadow-xs flex flex-col gap-4">
+        <section aria-labelledby="autopilot-title" className="bg-surface p-4 sm:p-5 rounded-2xl border border-border shadow-xs flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h3 id="autopilot-title" className="m-0 text-base font-bold text-textMain flex items-center gap-2">
@@ -61,7 +61,7 @@ interface CityToCheckProps {
 function CityToCheck({ city, busy, onVerify }: CityToCheckProps) {
     const { t } = useTranslation('db');
     return (
-        <li className="p-3 rounded-xl border border-[#d6ccbf] dark:border-[#4a3f37] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <li className="p-3 rounded-xl border border-border flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-textMain">
                     <a href={getDistrictEditUrl({ cityId: city.id, cityName: city.name, countryId: city.country_id })} className="text-primary underline-offset-2 hover:underline">{city.name}</a>
