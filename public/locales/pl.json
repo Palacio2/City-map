@@ -907,6 +907,7 @@
   "district.status.no_data_title": "Brak danych",
   "district.status.not_found_text": "Żadna dzielnica nie spełnia tych filtrów. Złagodź warunki albo wyczyść filtry.",
   "district.status.not_found_title": "Nic nie znaleziono",
+  "district.status.population_estimated": "Liczba mieszkańców jest szacunkowa, to nie są dokładne dane urzędu miasta.",
   "district.status.stats_shown": "Wyświetlono {{shown}} z {{total}}",
   "district.status.unverified": "Dane o tym mieście zebrano automatycznie i są jeszcze sprawdzane.",
   "district.status.updated_label": "Aktualizacja",

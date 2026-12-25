@@ -59,7 +59,10 @@ export function buildComparisonRows(
     {
       label: t(['common.fields.population', 'population'], { defaultValue: 'population' }),
       key: 'population',
-      format: (_, d) => formatNumber(extractBaseVal(d, 'population')),
+      format: (_, d) => {
+        const population = formatNumber(extractBaseVal(d, 'population'));
+        return d.populationEstimated ? `≈ ${population}` : population;
+      },
     },
   ];
   const visibleRows = baseRows.filter(row => !HIDDEN_FIELDS.includes(row.key ?? ''));

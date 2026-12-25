@@ -36,6 +36,9 @@ const ADMIN = {
   'admin-fields-manage:get_fields': [field], 'admin-fields-manage:get_groups': [group],
   'admin-translations-manage:get_all': translations,
   'admin-geo-list:get_countries': [place], 'admin-geo-list:get_cities': [city], 'admin-geo-list:get_districts': districts,
+  'admin-autopilot:overview': { enabled: true, canSwitch: true, waiting: 370, running: null, failed: [{ name: 'Radom', error: 'геопортал відповів 503' }], cities: [
+    { id: 'c2', name: 'Toruń', country_id: 'p1', data_state: 'collected', problems: [{ code: 'almost_empty', hide: false, district: 'Starotoruńskie Przedmieście', details: { residents: 114 } }] },
+    { id: 'c3', name: 'Kielce', country_id: 'p1', data_state: 'suspicious', problems: [{ code: 'no_districts', hide: false }, { code: 'price_unusual', hide: true, district: 'Barwinek', details: { price: 31000, typical: 9100 } }] }] },
   'admin-cities-list': { cities: [city] }, 'admin-map-data': districts,
   'admin-district-manage:get': { ...districts[0], hospitals_count: 1 }, 'admin-district-manage:get_photo': null,
   'admin-dashboard-stats': { stats: { totalCountries: 1, totalCities: 1, totalDistricts: 3, publishedDistricts: 2, problematicDistricts: [{ id: districts[0].id, name: 'Mokotów', city_id: 'c1', cityName: 'Warszawa' }], outdatedDistricts: [] }, chartData: [{ label: '24.12', value: 1 }] },

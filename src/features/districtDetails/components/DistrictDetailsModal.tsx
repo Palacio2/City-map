@@ -109,11 +109,19 @@ export default function DistrictDetailsModal({
                 <DistrictComments districtId={String(currentDistrict.id)} />
               </>
             ) : currentDistrict.filterData ? (
-              <StatsGrid
-                country={currentDistrict.country}
-                filterData={currentDistrict.filterData}
-                selectedCategory={selectedCategory}
-              />
+              <>
+                <StatsGrid
+                  country={currentDistrict.country}
+                  filterData={currentDistrict.filterData}
+                  selectedCategory={selectedCategory}
+                />
+                {(currentDistrict.verified === false || currentDistrict.populationEstimated) && (
+                  <p className="m-0 mt-4 text-xs text-textSecondary">
+                    {currentDistrict.verified === false && `${t('district.status.unverified')} `}
+                    {currentDistrict.populationEstimated && t('district.status.population_estimated')}
+                  </p>
+                )}
+              </>
             ) : (
               <div className="flex flex-col items-center justify-center p-16 px-8 text-center text-textSecondary h-full">
                 <EmptyStateIcon icon={FaChartBar} />

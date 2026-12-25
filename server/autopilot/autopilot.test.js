@@ -8,6 +8,7 @@ import { chooseLevel, districtName, relationFeature } from './boundaries.js';
 import { residentsIn, scaleToCity } from './populationGrid.js';
 import { rentLink, slug } from './otodomLinks.js';
 import { cityState, findProblems } from './checks.js';
+import { findZipEntry, readGeometry } from './cityParts.js';
 import * as turf from '@turf/turf';
 
 const unit = (id, name, val) => ({ id, name, values: [{ year: '2025', val }] });
@@ -61,11 +62,12 @@ test('census cells are divided between districts and scaled to the current popul
     assert.deepEqual(scaleToCity([0, 0], 800), [0, 0]);
 });
 
-test('rent links follow the addresses of Otodom and are not guessed for smaller towns', () => {
+test('rent links follow the addresses of Otodom in cities and in smaller towns', () => {
     assert.equal(slug('Praga-Południe'), 'praga--poludnie');
     assert.equal(slug('Stare Miasto'), 'stare-miasto');
     assert.equal(rentLink({ name: 'Łódź', powiat: '1061' }, 'Bałuty'), 'https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/lodzkie/lodz/lodz/lodz/baluty');
-    assert.equal(rentLink({ name: 'Piaseczno', powiat: '1418' }), null);
+    assert.equal(rentLink({ name: 'Piaseczno', powiat: '1418' }), 'https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/mazowieckie/piaseczynski/piaseczno/piaseczno');
+    assert.equal(rentLink({ name: 'Nowe', powiat: '0455' }), null);
 });
 
 const row = (values) => ({ district_name: 'A', district_area_sqm: 2e6, population_estimate: 10_000, average_sale_price_sqm: 10_000, bus_stops_count: 3, ...values });
@@ -97,4 +99,23 @@ test('in winter the list of the year before is used, and a stored list is not as
     } finally {
         await fs.rm(directory, { recursive: true });
     }
+});
+
+test('one layer is found in a zip directory and its outlines are read from the national projection', () => {
+    const name = Buffer.from('PL.0463__OT_ADMS_A.gpkg');
+    const entry = Buffer.alloc(46);
+    entry.writeUInt32LE(0x02014b50, 0); entry.writeUInt16LE(8, 10); entry.writeUInt32LE(777, 20); entry.writeUInt16LE(name.length, 28); entry.writeUInt32LE(12345, 42);
+    const end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06054b50, 0); end.writeUInt32LE(5000, 16);
+    const tail = Buffer.concat([Buffer.alloc(100), entry, name, end]);
+    assert.deepEqual(findZipEntry(tail, 4900, /OT_ADMS_A\.gpkg$/), { method: 8, size: 777, offset: 12345 });
+    assert.equal(findZipEntry(tail, 4900, /other/), null);
+
+    const points = [[500000, 500000], [501000, 500000], [501000, 501000], [500000, 500000]];
+    const blob = Buffer.alloc(8 + 1 + 4 + 4 + 4 + points.length * 16);
+    blob.write('GP', 0); blob[3] = 1; blob[8] = 1; blob.writeUInt32LE(3, 9); blob.writeUInt32LE(1, 13); blob.writeUInt32LE(points.length, 17);
+    points.flat().forEach((value, index) => blob.writeDoubleLE(value, 21 + index * 8));
+    const geometry = readGeometry(blob);
+    assert.equal(geometry.type, 'Polygon');
+    assert.ok(Math.abs(geometry.coordinates[0][0][0] - 19) < 0.001 && Math.abs(geometry.coordinates[0][0][1] - 52.4) < 0.2);
 });

@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+
+// Counties by TERYT code, spelled as in the addresses of Otodom.
+const POWIATS = JSON.parse(readFileSync(new URL('./powiatSlugs.json', import.meta.url), 'utf8'));
 const VOIVODESHIPS = {
     '02': 'dolnoslaskie', '04': 'kujawsko--pomorskie', '06': 'lubelskie', '08': 'lubuskie', '10': 'lodzkie', '12': 'malopolskie',
     '14': 'mazowieckie', '16': 'opolskie', '18': 'podkarpackie', '20': 'podlaskie', '22': 'pomorskie', '24': 'slaskie',
@@ -9,10 +13,11 @@ const FIRST_CITY_POWIAT = 61;
 export const slug = (name) => name.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/\p{M}/gu, '')
     .replace(/\s*-\s*/g, '--').replace(/[.']/g, '').trim().replace(/\s+/g, '-');
 
-/** Link for a city with powiat rights, or null: other cities need the powiat and gmina names, which are not derived here. */
+/** Rent search of a city or its district; null when the county is unknown. */
 export function rentLink({ name, powiat }, district) {
-    if (Number(powiat.slice(2)) < FIRST_CITY_POWIAT) return null;
     const city = slug(name);
-    const path = [VOIVODESHIPS[powiat.slice(0, 2)], city, city, city, ...(district ? [slug(district)] : [])];
+    const county = Number(powiat.slice(2)) < FIRST_CITY_POWIAT ? POWIATS[powiat] : city;
+    if (!county) return null;
+    const path = [VOIVODESHIPS[powiat.slice(0, 2)], county, city, city, ...(district ? [slug(district)] : [])];
     return `https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/${path.join('/')}`;
 }

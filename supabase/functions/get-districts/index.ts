@@ -61,6 +61,7 @@ serveJson(async req => {
       city: district.cities?.name,
       country: district.cities?.countries?.name,
       available: district.is_available,
+      populationEstimated: Boolean(raw) && !(Number(raw?.registered_population) > 0),
       verified: district.cities?.data_state === 'verified',
       ...districtPhotoFields(district),
       updated_at: metrics?.data_updated_at || metrics?.last_updated || district.updated_at,

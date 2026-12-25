@@ -41,7 +41,7 @@ export const HeaderSection = ({
 
   return (
     <>
-      <div className={`relative ${photo_url ? 'h-[200px] sm:h-[260px] md:h-[min(380px,42dvh)]' : 'h-[160px] md:h-[240px]'} bg-[#0d1420] shrink-0 overflow-hidden flex flex-col rounded-t-3xl md:rounded-t-[var(--ui-radius-lg)]`}>
+      <div className={`relative ${photo_url ? 'h-[200px] sm:h-[260px] md:h-[min(380px,42dvh)]' : 'min-h-[160px] md:min-h-[240px]'} bg-[#0d1420] shrink-0 overflow-hidden flex flex-col rounded-t-3xl md:rounded-t-[var(--ui-radius-lg)]`}>
          {!photo_url && <DistrictMosaic seed={name} className="absolute inset-0 w-full h-full text-white/[0.07]" />}
          {photo_url && (
            <div className="absolute inset-0 z-0">
@@ -99,7 +99,7 @@ export const HeaderSection = ({
               )}
             </div>
             {isRealtor && filterData?.general && (
-              <HeaderQuickStats general={filterData.general} country={district.country} />
+              <HeaderQuickStats general={filterData.general} country={district.country} isPopulationEstimated={district.populationEstimated} />
             )}
           </div>
         </div>

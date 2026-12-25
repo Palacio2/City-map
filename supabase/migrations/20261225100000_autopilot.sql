@@ -160,8 +160,17 @@ begin
 end $function$;
 revoke all on function public.reconcile_city_population(uuid) from public, anon, authenticated;
 
+-- Ratings count places per resident, so an industrial area with fifty residents got the best ones in the city.
+do $rating$ declare definition text := pg_get_functiondef('public.calculate_district_ratings()'::regprocedure); begin
+  if position('COALESCE(NEW.population, 0) < 300' in definition)=0 then
+    if position('COALESCE(NEW.population, 0) = 0' in definition)=0 then raise exception 'Unexpected rating function'; end if;
+    execute replace(definition,'COALESCE(NEW.population, 0) = 0','COALESCE(NEW.population, 0) < 300');
+  end if;
+end $rating$;
+
 insert into public.translations as t(translation_key, uk, en, pl) values
   ('district.status.unverified', 'Дані про це місто зібрано автоматично й ще перевіряються.', 'The figures for this city were collected automatically and are still being checked.', 'Dane o tym mieście zebrano automatycznie i są jeszcze sprawdzane.'),
+  ('district.status.population_estimated', 'Кількість мешканців розрахована, це не точні дані мерії.', 'The number of residents is an estimate, not an exact figure from the city.', 'Liczba mieszkańców jest szacunkowa, to nie są dokładne dane urzędu miasta.'),
   ('admin_autopilot.title', 'Автоматичний збір міст', 'Automatic city collection', 'Automatyczne zbieranie miast'),
   ('admin_autopilot.on', 'Увімкнено, працює вночі. У черзі міст: {{count}}', 'On, works at night. Cities in the queue: {{count}}', 'Włączone, działa w nocy. Miast w kolejce: {{count}}'),
   ('admin_autopilot.off', 'Вимкнено', 'Off', 'Wyłączone'),

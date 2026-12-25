@@ -907,6 +907,7 @@
   "district.status.no_data_title": "Дані поки відсутні",
   "district.status.not_found_text": "За цими фільтрами районів немає. Послабте умови або очистьте фільтри.",
   "district.status.not_found_title": "Нічого не знайдено",
+  "district.status.population_estimated": "Кількість мешканців розрахована, це не точні дані мерії.",
   "district.status.stats_shown": "Показано {{shown}} із {{total}}",
   "district.status.unverified": "Дані про це місто зібрано автоматично й ще перевіряються.",
   "district.status.updated_label": "Оновлено",

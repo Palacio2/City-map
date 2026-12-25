@@ -8,8 +8,9 @@ import { collectCity } from './collectCity.js';
 import { loadPopulationGrid } from './populationGrid.js';
 import { ensureRegionMap } from './regionMaps.js';
 
-const MIN_POPULATION = 50_000;
-const CITIES_PER_NIGHT = 5;
+// Smaller towns have too few sales for a price.
+const MIN_POPULATION = 10_000;
+const CITIES_PER_NIGHT = 15;
 // Warsaw time: the bots on the same machine and the sources are the least busy.
 const NIGHT = { from: 1, to: 6 };
 const CHECK_EVERY_MS = 10 * 60_000;

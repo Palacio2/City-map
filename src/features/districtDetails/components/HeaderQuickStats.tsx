@@ -7,15 +7,16 @@ import type { GeneralStats } from '@/shared/types/district.types';
 interface HeaderQuickStatsProps {
   readonly general: GeneralStats;
   readonly country?: string;
+  readonly isPopulationEstimated?: boolean;
 }
 
-export const HeaderQuickStats = ({ general, country }: HeaderQuickStatsProps) => {
+export const HeaderQuickStats = ({ general, country, isPopulationEstimated }: HeaderQuickStatsProps) => {
   const { t } = useTranslation('db');
   const { formatNumber, formatPrice, getCurrencyInfo } = useFormat();
   const formatMoney = (value: number) => formatPrice(value, getCurrencyInfo(country));
 
   const stats: Array<{ key: keyof GeneralStats; label: string; icon: ReactNode; format: (value: number) => string }> = [
-    { key: 'population', label: 'common.fields.population', icon: <FiUsers />, format: formatNumber },
+    { key: 'population', label: 'common.fields.population', icon: <FiUsers />, format: (value) => `${isPopulationEstimated ? '≈ ' : ''}${formatNumber(value)}` },
     { key: 'averageSalary', label: 'average_salary', icon: <FiBriefcase />, format: formatMoney },
     { key: 'unemploymentRate', label: 'unemployment_rate', icon: <FiTrendingUp />, format: (value) => `${value}%` },
     { key: 'propertyPrice', label: 'common.fields.propertyPricePerSqm', icon: <FiHome />, format: formatMoney },

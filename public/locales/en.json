@@ -907,6 +907,7 @@
   "district.status.no_data_title": "No data yet",
   "district.status.not_found_text": "No districts match these filters. Loosen the conditions or clear the filters.",
   "district.status.not_found_title": "Nothing found",
+  "district.status.population_estimated": "The number of residents is an estimate, not an exact figure from the city.",
   "district.status.stats_shown": "Showing {{shown}} of {{total}}",
   "district.status.unverified": "The figures for this city were collected automatically and are still being checked.",
   "district.status.updated_label": "Updated",

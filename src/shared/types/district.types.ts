@@ -38,6 +38,8 @@ export interface DistrictData {
   updated_at?: string | null;
   /** false: collected automatically and not checked by a person yet. */
   verified?: boolean;
+  /** The residents are calculated, not published by the city. */
+  populationEstimated?: boolean;
   filterData?: Record<string, unknown> | Record<string, unknown>[];
   district_data?: Record<string, unknown> | Record<string, unknown>[];
   population?: number;

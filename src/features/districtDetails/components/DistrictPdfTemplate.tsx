@@ -28,7 +28,7 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
   const propertyPrice = findDistrictNumber(district, 'propertyPrice', 'average_sale_price_sqm');
 
   const summary = [
-    { label: t('common.fields.population', { defaultValue: t('population') }), value: population !== null ? formatNumber(population) : '-' },
+    { label: t('common.fields.population', { defaultValue: t('population') }), value: population !== null ? `${district.populationEstimated ? '≈ ' : ''}${formatNumber(population)}` : '-' },
     { label: t('average_salary'), value: salary !== null ? formatPrice(salary, currency) : '-', color: '#c5a47e' },
     { label: t('unemployment_rate'), value: unemployment !== null ? `${unemployment}%` : '-' },
     { label: t('common.fields.propertyPricePerSqm', { defaultValue: t('propertyPricePerSqm') }), value: propertyPrice !== null ? formatPrice(propertyPrice, currency) : '-' },
