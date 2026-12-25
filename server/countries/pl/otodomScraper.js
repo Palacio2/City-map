@@ -62,8 +62,9 @@ export async function scrapeRent(url, maxPages) {
 
 const plain = (name) => name.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/\p{M}/gu, '').replace(/^osiedle /, '').trim();
 
-/** "Gądów-Popowice Południowe" also covers the listings that Otodom keeps under "Gądów" and "Popowice Południowe". */
-const namesOf = (district, aliases = []) => new Set([district, ...district.split(/\s*[-–,]\s*/), ...aliases].map(plain));
+/** "Gądów-Popowice Południowe" is also "Gądów" and "Popowice Południowe": both sides join neighbouring estates in their own way. */
+const partsOf = (name) => name.split(/\s*[-–,]\s*/).map(plain).filter(Boolean);
+const wholeName = (name) => partsOf(name).join('-');
 
 /**
  * Otodom has its own division (boroughs, then estates), so listings are matched to our districts by name,
@@ -72,10 +73,13 @@ const namesOf = (district, aliases = []) => new Set([district, ...district.split
 export function rentsByDistrict(listings, districts, aliases = {}) {
     const [best] = ['district', 'residential'].map(level => {
         const found = new Map(districts.map(district => [district, []]));
-        const names = districts.map(district => [district, namesOf(district, level === 'residential' ? aliases[district] : [])]);
+        const names = districts.map(district => ({ district, whole: wholeName(district), parts: partsOf(district), aliases: (aliases[district] ?? []).map(plain) }));
         for (const { rent, locations } of listings) {
             const name = locations.find(({ locationLevel }) => locationLevel === level)?.name;
-            const district = name && (names.find(([own]) => plain(own) === plain(name)) ?? names.find(([, all]) => all.has(plain(name))))?.[0];
+            const parts = name ? partsOf(name) : [];
+            const { district } = names.find(({ whole }) => name && whole === wholeName(name))
+                ?? names.find(own => parts.some(part => own.parts.includes(part)))
+                ?? names.find(own => parts.some(part => own.aliases.includes(part))) ?? {};
             if (district) found.get(district).push(rent);
         }
         return { found, matched: [...found.values()].filter(rents => rents.length > 0).length };
