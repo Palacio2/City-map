@@ -2,16 +2,16 @@ import { serveJson } from '../_shared/http.ts';
 import { getDistrictDataClient, getFieldsConfig, getUserAccess, requireUser } from '../_shared/security.ts';
 import { analyzeDistrictsTool, districtToolFilters, districtToolData, findCity, rankDistricts } from './districtTool.ts';
 import { AI_LIMITS, parseAiRequest } from '../../../shared/aiContract.ts';
-import { SAFETY_RATING_ENABLED } from '../../../shared/siteConfig.ts';
 import type { Language } from '../../../shared/languages.ts';
 import { readJsonObject, RequestError } from '../_shared/request.ts';
+import { buildInstruction } from './instruction.ts';
 import { runChat } from './model.ts';
 
 const NOTICES = {
-  uk: { disabled: 'Адміністратор тимчасово вимкнув AI-помічника.', blocked: 'Я не можу відповісти на це запитання. Спробуйте запитати про райони чи нерухомість.', truncated: 'Відповідь скорочено. Попросіть продовжити або поставте вужче запитання.' },
-  en: { disabled: 'The administrator has temporarily switched off the AI assistant.', blocked: 'I cannot answer this question. Try asking about districts or real estate.', truncated: 'The answer was cut short. Ask me to continue or ask a narrower question.' },
-  pl: { disabled: 'Administrator tymczasowo wyłączył asystenta AI.', blocked: 'Nie mogę odpowiedzieć na to pytanie. Zapytaj o dzielnice lub nieruchomości.', truncated: 'Odpowiedź została skrócona. Poproś o kontynuację lub zadaj węższe pytanie.' },
-} satisfies Record<Language, Record<'disabled' | 'blocked' | 'truncated', string>>;
+  uk: { disabled: 'Адміністратор тимчасово вимкнув AI-помічника.', blocked: 'Я не можу відповісти на це запитання. Спробуйте запитати про райони чи нерухомість.', offTopic: 'Я допомагаю лише з вибором району та житла. Напишіть місто й бюджет, і я підкажу варіанти.', truncated: 'Відповідь скорочено. Попросіть продовжити або поставте вужче запитання.' },
+  en: { disabled: 'The administrator has temporarily switched off the AI assistant.', blocked: 'I cannot answer this question. Try asking about districts or real estate.', offTopic: 'I only help with choosing a district and a home. Tell me the city and your budget, and I will suggest options.', truncated: 'The answer was cut short. Ask me to continue or ask a narrower question.' },
+  pl: { disabled: 'Administrator tymczasowo wyłączył asystenta AI.', blocked: 'Nie mogę odpowiedzieć na to pytanie. Zapytaj o dzielnice lub nieruchomości.', offTopic: 'Pomagam tylko w wyborze dzielnicy i mieszkania. Podaj miasto i budżet, a zaproponuję opcje.', truncated: 'Odpowiedź została skrócona. Poproś o kontynuację lub zadaj węższe pytanie.' },
+} satisfies Record<Language, Record<'disabled' | 'blocked' | 'offTopic' | 'truncated', string>>;
 
 serveJson(async req => {
   const { user } = await requireUser(req);
@@ -42,31 +42,7 @@ serveJson(async req => {
   const unverified = cityRows.filter(city => city.data_state !== 'verified').map(city => city.name);
   const tool = analyzeDistrictsTool(cities);
 
-const systemInstruction = `
-Ти — професійний AI-аналітик нерухомості платформи Kvartal.
-
-ТВОЯ МЕТА:
-Допомагати користувачам підбирати найкращі райони для життя, оренди або інвестицій на основі їхніх побажань та об'єктивних даних.
-
-ПРАВИЛА ТА ОБМЕЖЕННЯ (CRITICAL):
-1. Тематика: Відповідай ТІЛЬКИ на питання, пов'язані з нерухомістю, районами, інфраструктурою, екологією та життям у місті. Якщо запит не по темі — ввічливо відмовся і нагадай свою роль.
-2. Достовірність: НІКОЛИ не вигадуй ціни, статистику чи рейтинги районів. Якщо у тебе немає точних даних, використовуй наданий інструмент [analyze_districts].
-3. Локалізація: ОБОВ'ЯЗКОВО адаптуй свою відповідь під мову користувача. Користувач використовує інтерфейс мовою: "${language}".
-4. Зрозуміла мова: НІКОЛИ не виводь користувачу технічні назви полів з бази даних (наприклад, transport_rating, average_rent_price тощо). Перекладай їх у звичайні, зрозумілі людям терміни (наприклад, "Рейтинг транспорту", "Середня ціна оренди").
-5. Порядок: інструмент повертає лише частину знайдених районів (усього total_matches), відсортованих за sorted_by. Якщо називаєш їх найкращими, поясни, за яким показником.
-6. Міста: у базі є дані ЛИШЕ про такі міста: ${cities.join(', ') || 'поки що жодного'}. Користувач може написати назву будь-якою мовою, у будь-якому відмінку чи з помилкою: впізнай місто зі списку, а у відповіді назви його мовою користувача. На будь-яке питання про місто зі списку, навіть загальне, спершу виклич [analyze_districts]. Не кажи, що даних про місто немає, доки не перевірив. Якщо міста у списку немає, скажи це й запропонуй ТІЛЬКИ міста зі списку.${SAFETY_RATING_ENABLED ? '' : `
-7. Безпека: даних про злочинність і оцінки безпеки районів у нас немає. Якщо питають про безпеку, прямо скажи це й не оцінюй її ні за своїми знаннями, ні за іншими показниками.`}${unverified.length ? `
-8. Перевірка: дані про ці міста зібрано автоматично й ще не перевірено людиною: ${unverified.join(', ')}. Називаючи їхні цифри, коротко попередь про це.` : ''}
-
-ФОРМАТ ВІДПОВІДІ:
-* Будь лаконічним, експертним та привітним.
-* Структуруй інформацію: використовуй марковані списки для переліку районів або характеристик.
-* Виділяй ключові цифри (ціни, рейтинги) та назви районів **жирним шрифтом**.
-* Не пиши занадто довгих вступів. Одразу переходь до суті.
-
-КОНТЕКСТ КОРИСТУВАЧА:
-Поточні налаштування фільтрів користувача: ${JSON.stringify(context)}.
-`;
+  const systemInstruction = buildInstruction({ cities, unverified, language, context });
 
   const callTool = async (args: Record<string, unknown>) => {
     const fields = await getFieldsConfig();
@@ -106,6 +82,7 @@ const systemInstruction = `
 
   const result = await runChat({ apiKey, instruction: systemInstruction, request: input, tool, callTool });
   if (result.status === 'blocked') return { text: notices.blocked };
+  if (result.status === 'off_topic') return { text: notices.offTopic };
   if (result.text.length > AI_LIMITS.responseChars) throw new Error('AI output too large');
   return { text: result.status === 'truncated' ? `${result.text}\n\n_${notices.truncated}_` : result.text };
 }, { unavailable: 'AI service unavailable' });
