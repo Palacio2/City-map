@@ -7,5 +7,5 @@ export const plAdapter = {
     getMacroStats: fetchCityMacroStats,
     getFlatSales: fetchFlatSales,
     getRent: (url) => scrapeRent(url, PARSER_CONFIG.SCRAPER_MAX_PAGES),
-    getCityRents: (url, districts) => scrapeCityRents(url, districts, PARSER_CONFIG.SCRAPER_MAX_CITY_PAGES)
+    getCityRents: (url, districts, aliases) => scrapeCityRents(url, districts, aliases, PARSER_CONFIG.SCRAPER_MAX_CITY_PAGES)
 };

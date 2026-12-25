@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { collectDistrictRows } from '../services/parserCore.js';
 import { loadBoundaries } from './boundaries.js';
+import { loadCityParts, partsInside } from './cityParts.js';
 import { divideCity } from './divideCity.js';
 import { residentsIn, scaleToCity } from './populationGrid.js';
 import { rentLink } from './otodomLinks.js';
@@ -25,6 +26,7 @@ export async function collectCity({ city, fields, grid, pbfFileName, sources }, 
     const parts = divided ? withUniqueNames(chosen.districts) : [{ name: city.name, geojson: boundaries.city }];
     logger.log(divided ? `Районів: ${parts.length} (джерело меж: ${chosen.level}, відомі райони охоплюють ${Math.round(chosen.coverage * 100)} % мешканців)` : `Повного поділу на райони немає (${Math.round(chosen.coverage * 100)} % мешканців), місто зібрано цілим`, 'INFO');
 
+    const officialParts = divided ? await loadCityParts(city).catch(error => { logger.log(`BDOT10k: ${error.message}`, 'WARNING'); return []; }) : [];
     const districts = parts.map(part => ({ id: randomUUID(), name: part.name }));
     const rows = await collectDistrictRows({
         cityName: city.name,
@@ -34,7 +36,7 @@ export async function collectCity({ city, fields, grid, pbfFileName, sources }, 
         enabledSources: sources,
         districts,
         districtsData: districts.map(({ id, name }, index) => ({ district_id: id, name, geojson: parts[index].geojson })),
-        ...(divided ? { cityRentUrl: rentLink(city) } : { propertyUrls: { [districts[0].id]: rentLink(city) ?? '' } }),
+        ...(divided ? { cityRentUrl: rentLink(city), districtAliases: partsInside(parts, officialParts) } : { propertyUrls: { [districts[0].id]: rentLink(city) ?? '' } }),
     }, fields, logger);
 
     const estimates = scaleToCity(residentsIn(grid, parts.map(part => part.geojson)), city.population);

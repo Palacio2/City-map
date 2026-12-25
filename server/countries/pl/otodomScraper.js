@@ -63,16 +63,16 @@ export async function scrapeRent(url, maxPages) {
 const plain = (name) => name.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/\p{M}/gu, '').replace(/^osiedle /, '').trim();
 
 /** "Gądów-Popowice Południowe" also covers the listings that Otodom keeps under "Gądów" and "Popowice Południowe". */
-const namesOf = (district) => new Set([plain(district), ...district.split(/\s*[-–,]\s*/).map(plain)]);
+const namesOf = (district, aliases = []) => new Set([district, ...district.split(/\s*[-–,]\s*/), ...aliases].map(plain));
 
 /**
  * Otodom has its own division (boroughs, then estates), so listings are matched to our districts by name,
- * on the level where more of our districts are found.
+ * on the level where more of our districts are found. `aliases` names the estates that lie inside a district.
  */
-export function rentsByDistrict(listings, districts) {
+export function rentsByDistrict(listings, districts, aliases = {}) {
     const [best] = ['district', 'residential'].map(level => {
         const found = new Map(districts.map(district => [district, []]));
-        const names = districts.map(district => [district, namesOf(district)]);
+        const names = districts.map(district => [district, namesOf(district, level === 'residential' ? aliases[district] : [])]);
         for (const { rent, locations } of listings) {
             const name = locations.find(({ locationLevel }) => locationLevel === level)?.name;
             const district = name && (names.find(([own]) => plain(own) === plain(name)) ?? names.find(([, all]) => all.has(plain(name))))?.[0];
@@ -84,6 +84,6 @@ export function rentsByDistrict(listings, districts) {
 }
 
 /** Rents of all districts from the listings of the whole city: fewer requests than a search per district. */
-export async function scrapeCityRents(url, districts, maxPages) {
-    return rentsByDistrict(await loadRents(locationOf(url), maxPages), districts);
+export async function scrapeCityRents(url, districts, aliases, maxPages) {
+    return rentsByDistrict(await loadRents(locationOf(url), maxPages), districts, aliases);
 }
