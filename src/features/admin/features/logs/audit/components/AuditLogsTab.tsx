@@ -1,7 +1,10 @@
-import { FaHistory, FaSyncAlt } from 'react-icons/fa';
+import { FaHistory } from 'react-icons/fa';
 import DataTable from '@/features/admin/core/ui/DataTable';
 import { Button } from '@/features/admin/core/ui/Button';
+import { Input } from '@/features/admin/core/ui/Input';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/features/admin/core/ui/PageHeader';
+import { RefreshButton } from '@/features/admin/core/ui/RefreshButton';
 import { useAuditLogs } from '../hooks/useAuditLogs';
 import { useAuditLogsColumns } from '../hooks/useAuditLogsColumns';
 
@@ -21,40 +24,28 @@ export default function AuditLogsTab() {
     }
 
     return (
-        <div className="flex flex-col gap-5 w-full">
+        <div className="flex flex-col gap-4 sm:gap-5 w-full">
+            <PageHeader
+                icon={FaHistory}
+                title={t('admin_audit.tab.title')}
+                subtitle={t('admin_audit.tab.subtitle')}
+                count={`${logs.length}${hasMore ? '+' : ''}`}
+                actions={
+                    <>
+                        <Input
+                            type="date"
+                            value={selectedDate}
+                            onChange={(e) => setSelectedDate(e.target.value)}
+                            className="!w-auto h-10"
+                            title={t('admin_audit.tab.filter_date')}
+                            aria-label={t('admin_audit.tab.filter_date')}
+                        />
+                        <RefreshButton onClick={() => fetchLogs()} loading={loading} />
+                    </>
+                }
+            />
 
-            <div className="bg-surface p-4 rounded-xl border border-border shadow-subtle flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 bg-main text-warning rounded-lg border border-border flex items-center justify-center text-sm">
-                        <FaHistory />
-                    </div>
-                    <div>
-                        <h2 className="m-0 text-base font-semibold text-textMain tracking-tight">
-                            {t('admin_audit.tab.title')}
-                        </h2>
-                        <p className="m-0 text-textMuted text-xs mt-0.5">
-                            {t('admin_audit.tab.subtitle')} ({logs.length}{hasMore ? '+' : ''})
-                        </p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <input
-                        type="date"
-                        value={selectedDate}
-                        onChange={(e) => setSelectedDate(e.target.value)}
-                        className="px-3 py-1.5 rounded-lg border border-border bg-main text-textMain text-xs font-medium focus:border-primary focus:outline-hidden"
-                        title={t('admin_audit.tab.filter_date')}
-                    />
-                    <Button variant="cancel" size="sm" onClick={() => fetchLogs()} disabled={loading}>
-                        <FaSyncAlt className={`text-xs ${loading ? 'animate-spin' : ''}`} />
-                        <span>{t('admin_audit.tab.refresh')}</span>
-                    </Button>
-                </div>
-            </div>
-
-
-            <div className="bg-surface rounded-xl border border-border shadow-subtle overflow-hidden">
+            <div className="bg-surface rounded-2xl border border-border shadow-2xs overflow-hidden">
                 <DataTable
                     columns={columns}
                     data={logs}

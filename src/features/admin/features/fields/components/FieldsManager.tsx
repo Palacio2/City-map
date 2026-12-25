@@ -1,5 +1,6 @@
 import { FaPlus, FaDatabase } from 'react-icons/fa';
 import DataTable from '@/features/admin/core/ui/DataTable';
+import { PageHeader } from '@/features/admin/core/ui/PageHeader';
 import { Button } from '@/features/admin/core/ui/Button';
 import { Loader } from '@/features/admin/core/ui/Loader';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
@@ -18,25 +19,20 @@ export default function FieldsManager() {
     const columns = useFieldsColumns({ t, groups: logic.groups, canDo, onEdit: logic.handleEdit, onDelete: logic.handleDelete });
 
     return (
-        <div className="flex flex-col gap-6 w-full pb-4 flex-1 h-full">
-            <div className="bg-surface p-5 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] shadow-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div className="flex items-center gap-3.5">
-                    <div className="w-10 h-10 bg-primary-subtle text-primary rounded-xl border border-primary/20 flex items-center justify-center text-base shadow-2xs">
-                        <FaDatabase />
-                    </div>
-                    <div>
-                        <h2 className="m-0 text-base sm:text-lg font-bold text-textMain tracking-tight">{t('admin_fields.tab.title')}</h2>
-                        <p className="m-0 text-textMuted text-xs mt-0.5 font-medium">{t('admin_fields.tab.subtitle')} ({logic.fields.length})</p>
-                    </div>
-                </div>
-                {canDo('fields.add') && (
-                    <Button variant="primary" size="sm" onClick={logic.handleAddNew}>
+        <div className="flex flex-col gap-4 sm:gap-5 w-full">
+            <PageHeader
+                icon={FaDatabase}
+                title={t('admin_fields.tab.title')}
+                subtitle={t('admin_fields.tab.subtitle')}
+                count={logic.fields.length}
+                actions={canDo('fields.add') && (
+                    <Button variant="primary" onClick={logic.handleAddNew}>
                         <FaPlus className="text-xs" /> {t('admin_fields.btn.add')}
                     </Button>
                 )}
-            </div>
-            
-            <div className="bg-surface rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] shadow-xs overflow-hidden">
+            />
+
+            <div className="bg-surface rounded-2xl border border-border shadow-2xs overflow-hidden">
                 {logic.isLoading && logic.fields.length === 0 ? (
                     <div className="py-16 flex flex-col items-center gap-2 text-textMuted text-xs font-bold">
                         <Loader variant="pulse" size="lg" />

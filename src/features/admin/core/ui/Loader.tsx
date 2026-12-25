@@ -77,7 +77,7 @@ export const Loader: React.FC<LoaderProps> = ({
     if (fullScreen) {
         return (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-main/60 backdrop-blur-xs animate-fadeIn">
-                <div className="bg-surface p-8 rounded-2xl shadow-2xl border border-[#d6ccbf] dark:border-[#4a3f37] flex flex-col items-center">
+                <div className="bg-surface p-8 rounded-2xl shadow-2xl border border-border flex flex-col items-center">
                     {content}
                 </div>
             </div>

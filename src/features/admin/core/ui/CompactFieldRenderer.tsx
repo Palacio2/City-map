@@ -28,8 +28,8 @@ export const CompactFieldRenderer = React.memo(({ field, value, onChange, readOn
 
     if (isTextarea || isText) {
         return (
-            <div className="col-span-full bg-surface p-3 sm:p-3.5 rounded-xl border border-[#d6ccbf] dark:border-[#4a3f37] shadow-2xs hover:border-primary/50 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-all">
-                <label htmlFor={inputId} className="text-[10px] uppercase tracking-wider font-bold text-textMuted flex items-center gap-1.5 mb-1.5">
+            <div className="col-span-full bg-surface p-3 sm:p-3.5 rounded-xl border border-border shadow-2xs hover:border-primary/50 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-all">
+                <label htmlFor={inputId} className="text-xs font-bold text-textMuted flex items-center gap-1.5 mb-1.5">
                     {field.icon && <span className="text-xs">{field.icon}</span>}
                     {field.label}
                 </label>
@@ -37,7 +37,7 @@ export const CompactFieldRenderer = React.memo(({ field, value, onChange, readOn
                     <textarea
                         id={inputId}
                         disabled={readOnly}
-                        className="w-full bg-main/30 dark:bg-main/50 border border-[#d6ccbf] dark:border-[#4a3f37] rounded-lg px-3 py-2 text-xs text-textMain outline-hidden focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 resize-y min-h-[70px] transition-all shadow-2xs"
+                        className="w-full bg-main/30 dark:bg-main/50 border border-border rounded-lg px-3 py-2 text-xs text-textMain outline-hidden focus:border-primary focus:bg-surface focus:ring-2 focus:ring-primary/15 resize-y min-h-[70px] transition-all shadow-2xs"
                         value={(value as string) ?? ''}
                         onChange={handleChange}
                     />
@@ -57,14 +57,14 @@ export const CompactFieldRenderer = React.memo(({ field, value, onChange, readOn
     }
 
     return (
-        <div className="group flex flex-col justify-between p-2 sm:p-2.5 rounded-xl bg-surface border border-[#d6ccbf] dark:border-[#4a3f37] shadow-2xs hover:border-primary/60 transition-all gap-1.5">
+        <div className="group flex flex-col justify-between p-2 sm:p-2.5 rounded-xl bg-surface border border-border shadow-2xs hover:border-primary/60 transition-all gap-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
                 {field.icon && (
                     <span className="text-xs shrink-0 select-none">
                         {field.icon}
                     </span>
                 )}
-                <span className="text-[10px] font-bold uppercase tracking-wider text-textMuted truncate" title={field.label}>
+                <span className="text-xs font-bold text-textMuted truncate" title={field.label}>
                     {field.label}
                 </span>
             </div>
@@ -94,7 +94,7 @@ export const CompactFieldRenderer = React.memo(({ field, value, onChange, readOn
                                 e.preventDefault();
                             }
                         }}
-                        className="w-full h-7.5 px-2 rounded-lg border border-[#d6ccbf] dark:border-[#4a3f37] bg-main/30 dark:bg-main/50 text-textMain font-mono font-bold text-xs focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary/20 outline-hidden transition-all placeholder:text-textMuted/40 disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
+                        className="w-full h-7.5 px-2 rounded-lg border border-border bg-main/30 dark:bg-main/50 text-textMain tabular-nums font-bold text-xs focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary/20 outline-hidden transition-all placeholder:text-textMuted/40 disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs"
                         value={(value as string | number) ?? ''}
                         onChange={handleChange}
                         placeholder="0"

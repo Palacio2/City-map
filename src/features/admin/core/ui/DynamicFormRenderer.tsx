@@ -30,10 +30,10 @@ export const DynamicFormRenderer: React.FC<DynamicFormRendererProps> = React.mem
                 return (
                     <div key={group} className="flex flex-col">
                         <div className="flex items-center gap-2.5 mb-2 pl-0.5">
-                            <span className="px-2.5 py-0.5 rounded-lg bg-primary-subtle text-primary border border-primary/25 text-[10px] font-bold uppercase tracking-wider shadow-2xs">
+                            <span className="px-2.5 py-0.5 rounded-lg bg-primary-subtle text-primary border border-primary/25 text-xs font-bold shadow-2xs">
                                 {groupDisplayName}
                             </span>
-                            <div className="flex-1 h-px bg-gradient-to-r from-[#d6ccbf] dark:from-[#4a3f37] to-transparent"></div>
+                            <div className="flex-1 h-px bg-gradient-to-r from-border to-transparent"></div>
                         </div>
 
                         <div className="flex flex-col gap-2">

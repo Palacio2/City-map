@@ -29,7 +29,7 @@ export default function AdminSidebar({
             {isMobileOpen && (
                 <div 
                     onClick={() => setIsMobileOpen?.(false)}
-                    className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-40 transition-opacity duration-200 animate-fadeIn"
+                    className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-[1090] transition-opacity duration-200 animate-fadeIn"
                     aria-hidden="true"
                 />
             )}
@@ -38,7 +38,7 @@ export default function AdminSidebar({
                 ref={menuRef}
                 className={`
                     w-72 h-full bg-surface border-r border-border flex flex-col justify-between select-none 
-                    transition-[transform,visibility] duration-300 ease-in-out shrink-0 overflow-hidden z-50
+                    transition-[transform,visibility] duration-300 ease-in-out shrink-0 overflow-hidden z-[1100] md:z-auto
                     fixed md:static md:relative inset-y-0 left-0
                     ${isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full invisible md:translate-x-0 md:visible shadow-none'}
                 `}
@@ -53,9 +53,9 @@ export default function AdminSidebar({
                         </div>
                         <div className="flex flex-col min-w-0">
                             <span className="font-serif font-bold text-lg text-textMain tracking-tight leading-none truncate">
-                                Kvartals
+                                KVARTAL
                             </span>
-                            <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-widest mt-1.5">
+                            <span className="text-xs font-mono font-bold text-primary uppercase tracking-widest mt-1.5">
                                 ADMIN CENTER
                             </span>
                         </div>

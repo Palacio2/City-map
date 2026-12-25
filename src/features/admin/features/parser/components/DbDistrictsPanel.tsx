@@ -27,16 +27,16 @@ export default function DbDistrictsPanel() {
     };
 
     return (
-        <div className="p-4 flex flex-col gap-3 bg-surface">
+        <div className="min-w-0 flex flex-col gap-3">
             <div className="flex justify-between items-center flex-wrap gap-2">
                 <div>
                     <h4 className="m-0 text-xs font-bold text-textMain flex items-center gap-1.5">
                         <span>{t('admin_parser.districts.in_db')}</span>
-                        <span className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">
+                        <span className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-xs tabular-nums font-bold px-1.5 py-0.5 rounded-md">
                             {dbDistricts.length}
                         </span>
                     </h4>
-                    <p className="text-[11px] text-textMuted m-0 mt-0.5 font-medium">
+                    <p className="text-xs text-textMuted m-0 mt-0.5 font-medium">
                         {t('admin_parser.districts.db_subtitle')}
                     </p>
                 </div>
@@ -46,20 +46,20 @@ export default function DbDistrictsPanel() {
                         <label
                             htmlFor="geojson-upload"
                             title={t('admin_parser.districts.import_geojson_tooltip')}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#d6ccbf] dark:border-[#4a3f37] text-xs font-semibold cursor-pointer transition-colors shadow-2xs ${
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-semibold cursor-pointer transition-colors shadow-2xs ${
                                 loading
                                     ? 'bg-main text-textMuted pointer-events-none'
                                     : 'bg-surface text-textMain hover:bg-hover hover:border-primary/40'
                             }`}
                         >
-                            <FaUpload className="text-[10px]" /> {t('admin_parser.districts.import_geojson')}
+                            <FaUpload className="text-xs" /> {t('admin_parser.districts.import_geojson')}
                         </label>
                     </div>
                 )}
             </div>
             <SearchInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('admin_parser.districts.search')} />
-            <div className="flex-1 min-h-[200px] max-h-[300px] overflow-y-auto border border-[#d6ccbf] dark:border-[#4a3f37] rounded-xl bg-surface scrollbar-thin p-1">
-                <div className="px-3 py-1.5 border-b border-[#d6ccbf] dark:border-[#4a3f37] mb-1 sticky top-0 bg-surface/90 backdrop-blur-xs z-10">
+            <div className="flex-1 min-h-[200px] max-h-[300px] overflow-y-auto border border-border rounded-xl bg-surface scrollbar-thin p-1">
+                <div className="px-3 py-1.5 border-b border-border mb-1 sticky top-0 bg-surface/90 backdrop-blur-xs z-10">
                     <button
                         type="button"
                         className="flex items-center gap-2 hover:opacity-80 transition-opacity text-xs font-bold text-textMain"
@@ -93,10 +93,10 @@ export default function DbDistrictsPanel() {
                                         <button
                                             onClick={(e) => { e.stopPropagation(); deleteDbDistrict(d.id); }}
                                             disabled={loading}
-                                            className="p-1 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-md transition-colors opacity-0 group-hover:opacity-100 shrink-0"
+                                            className="w-9 h-9 inline-flex items-center justify-center shrink-0 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-xl transition-colors [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 shrink-0"
                                             title={t('admin_parser.districts.delete_permanent')}
                                         >
-                                            <FaTrash className="text-[10px]" />
+                                            <FaTrash className="text-xs" />
                                         </button>
                                     )}
                                 </div>
@@ -104,7 +104,7 @@ export default function DbDistrictsPanel() {
                         })}
                     </div>
                 ) : (
-                    <div className="flex items-center justify-center h-20 text-textMuted text-xs italic p-4 text-center">
+                    <div className="flex items-center justify-center h-20 text-textMuted text-sm p-4 text-center">
                         {dbDistricts.length === 0 ? t('admin_parser.districts.empty_db') : t('admin_parser.districts.not_found')}
                     </div>
                 )}

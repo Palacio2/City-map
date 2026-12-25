@@ -20,27 +20,27 @@ export default function PromoCodeForm({
 
     return (
         <div className="flex flex-col gap-4 mb-2">
-            <div className="flex items-center gap-2 text-textMain font-bold text-xs sm:text-sm pl-1">
-                <FaPlus className="text-emerald-500 text-[10px]" />
+            <div className="flex items-center gap-2 text-textMain font-bold text-sm pl-1">
+                <FaPlus className="text-emerald-500 text-xs" />
                 <span>{t('admin_users.promo.new_code')}</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
                 <div className="sm:col-span-5 flex flex-col gap-1.5">
-                    <label htmlFor={`${id}-code`} className="text-[10px] font-extrabold text-textMuted uppercase tracking-widest pl-1">{t('admin_users.promo_modal.code_label')}</label>
+                    <label htmlFor={`${id}-code`} className="text-xs font-extrabold text-textMuted pl-1">{t('admin_users.promo_modal.code_label')}</label>
                     <Input
                         id={`${id}-code`}
                         type="text"
                         placeholder={t('admin_users.promo.placeholder')}
                         value={code}
                         onChange={e => changeCode(e.target.value)}
-                        className="uppercase font-mono font-bold h-10 text-xs sm:text-sm bg-surface"
+                        className="uppercase tabular-nums font-bold h-10 text-sm bg-surface"
                         disabled={isCreating}
                     />
                 </div>
 
                 <div className="sm:col-span-3 flex flex-col gap-1.5 relative">
-                    <label htmlFor={`${id}-off`} className="text-[10px] font-extrabold text-textMuted uppercase tracking-widest pl-1">{t('admin_users.promo_modal.off_label')}</label>
+                    <label htmlFor={`${id}-off`} className="text-xs font-extrabold text-textMuted pl-1">{t('admin_users.promo_modal.off_label')}</label>
                     <div className="relative">
                         <Input
                             id={`${id}-off`}
@@ -49,15 +49,15 @@ export default function PromoCodeForm({
                             max="100" 
                             value={percentOff}
                             onChange={e => changePercentOff(Number(e.target.value))}
-                            className="font-mono font-bold h-10 text-xs sm:text-sm bg-surface pl-8"
+                            className="tabular-nums font-bold h-10 text-sm bg-surface pl-8"
                             disabled={isCreating}
                         />
-                        <FaPercent className="absolute left-3 top-1/2 -translate-y-1/2 text-textMuted text-[10px]" />
+                        <FaPercent className="absolute left-3 top-1/2 -translate-y-1/2 text-textMuted text-xs" />
                     </div>
                 </div>
 
                 <div className="sm:col-span-4 flex flex-col gap-1.5">
-                    <label className="text-[10px] font-extrabold text-textMuted uppercase tracking-widest pl-1">{t('admin_users.promo_modal.duration_label')}</label>
+                    <label className="text-xs font-extrabold text-textMuted pl-1">{t('admin_users.promo_modal.duration_label')}</label>
                     <CustomSelect
                         options={durationOptions}
                         value={duration}

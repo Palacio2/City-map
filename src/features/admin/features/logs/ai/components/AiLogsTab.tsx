@@ -1,5 +1,7 @@
-import { FaRobot, FaPowerOff, FaSyncAlt } from 'react-icons/fa';
+import { FaRobot, FaPowerOff } from 'react-icons/fa';
 import { useTranslation } from 'react-i18next';
+import { PageHeader } from '@/features/admin/core/ui/PageHeader';
+import { RefreshButton } from '@/features/admin/core/ui/RefreshButton';
 import DataTable from '@/features/admin/core/ui/DataTable';
 import { Button } from '@/features/admin/core/ui/Button';
 import { Badge } from '@/features/admin/core/ui/Badge';
@@ -25,57 +27,31 @@ export default function AiLogsTab() {
     }
 
     return (
-        <div className="flex flex-col gap-5 w-full">
-            
-            <div className="bg-surface p-4 rounded-xl border border-border shadow-subtle flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 bg-main text-primary rounded-lg border border-border flex items-center justify-center text-sm">
-                        <FaRobot />
-                    </div>
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h2 className="m-0 text-base font-semibold text-textMain tracking-tight">
-                                {t('admin_ai.tab.global_status')}
-                            </h2>
-                            {!isError && (
-                                <Badge variant={aiEnabled ? 'success' : 'danger'}>
-                                    {aiEnabled ? t('admin_ai.tab.status_active') : t('admin_ai.tab.status_disabled')}
-                                </Badge>
-                            )}
-                        </div>
-                        <p className="m-0 text-textMuted text-xs mt-0.5">
-                            {t('admin_ai.tab.global_desc')}
-                        </p>
-                    </div>
-                </div>
-
-                {canManageAi && (
-                    <Button
-                        variant={aiEnabled ? 'danger' : 'primary'}
-                        size="sm"
-                        onClick={toggleAi}
-                        disabled={saving || isError}
-                    >
+        <div className="flex flex-col gap-4 sm:gap-5 w-full">
+            <PageHeader
+                icon={FaRobot}
+                title={t('admin_ai.tab.global_status')}
+                subtitle={t('admin_ai.tab.global_desc')}
+                badge={!isError && (
+                    <Badge variant={aiEnabled ? 'success' : 'danger'}>
+                        {aiEnabled ? t('admin_ai.tab.status_active') : t('admin_ai.tab.status_disabled')}
+                    </Badge>
+                )}
+                actions={canManageAi && (
+                    <Button variant={aiEnabled ? 'danger' : 'primary'} onClick={toggleAi} disabled={saving || isError}>
                         <FaPowerOff className="text-xs" />
                         <span>
                             {saving ? t('admin_ai.tab.processing') : (aiEnabled ? t('admin_ai.tab.turn_off') : t('admin_ai.tab.turn_on'))}
                         </span>
                     </Button>
                 )}
-            </div>
+            />
 
-            
-            <div className="bg-surface rounded-xl border border-border shadow-subtle overflow-hidden flex flex-col">
-                <div className="p-3 border-b border-border bg-main/40 flex justify-between items-center gap-3">
-                    <h3 className="m-0 text-sm font-semibold text-textMain">{t('admin_ai.tab.history_title')}</h3>
+            <div className="bg-surface rounded-2xl border border-border shadow-2xs overflow-hidden">
+                <div className="px-4 py-3 border-b border-border flex justify-between items-center gap-3">
+                    <h3 className="m-0 text-base font-bold text-textMain">{t('admin_ai.tab.history_title')}</h3>
 
-                    <button
-                        onClick={() => fetchData()}
-                        className="p-2 text-textMuted hover:text-textMain bg-surface border border-border rounded-lg transition-colors flex items-center justify-center gap-1 text-xs"
-                        title={t('common.refresh')}
-                    >
-                        <FaSyncAlt className="text-xs" />
-                    </button>
+                    <RefreshButton onClick={() => fetchData()} />
                 </div>
 
                 <DataTable

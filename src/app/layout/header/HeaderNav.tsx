@@ -25,7 +25,7 @@ const HeaderNav = ({ isAuthenticated, user, onLinkClick }: HeaderNavProps) => {
   ];
 
   return (
-    <nav className="flex flex-col lg:flex-row w-full lg:w-auto lg:mx-auto lg:items-center px-4 lg:px-0 py-6 lg:py-0 gap-3 lg:gap-8 overflow-y-auto lg:overflow-visible relative z-10 custom-scrollbar">
+    <nav className="flex flex-col lg:flex-row w-full lg:w-auto lg:mx-auto lg:items-center px-4 lg:px-0 py-6 lg:py-0 gap-3 lg:gap-1 xl:gap-8 overflow-y-auto lg:overflow-visible relative z-10 custom-scrollbar">
       {links.map((link) => (
         <Link
           key={link.path}
@@ -33,7 +33,7 @@ const HeaderNav = ({ isAuthenticated, user, onLinkClick }: HeaderNavProps) => {
           onClick={onLinkClick}
           aria-current={isActive(link.path) ? 'page' : undefined}
           className={`
-            flex items-center justify-between w-full lg:w-auto p-4 lg:py-2 lg:px-2 rounded-[1.25rem] lg:rounded-none transition-all group border lg:border-none
+            flex items-center justify-between w-full lg:w-auto p-4 lg:py-2 lg:px-1 xl:px-2 rounded-[1.25rem] lg:rounded-none transition-all group border lg:border-none
             ${isActive(link.path) 
               ? 'bg-accent/10 text-textMain border-accent/20 shadow-xs lg:shadow-none lg:bg-transparent lg:text-textMain' 
               : 'bg-transparent text-textSecondary border-transparent hover:bg-body lg:hover:bg-transparent lg:hover:text-textMain'}

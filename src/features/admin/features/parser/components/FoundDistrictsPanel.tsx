@@ -15,62 +15,62 @@ export default function FoundDistrictsPanel() {
     const visibleDistricts = filterByName(foundDistricts, search);
 
     return (
-        <div className="p-4 flex flex-col gap-3 bg-main/20">
+        <div className="min-w-0 flex flex-col gap-3">
             <div className="flex justify-between items-center flex-wrap gap-2">
                 <div>
                     <h4 className="m-0 text-xs font-bold text-textMain flex items-center gap-1.5">
                         <span>{t('admin_parser.districts.found_osm')}</span>
-                        <span className="bg-primary-subtle text-primary border border-primary/20 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md">
+                        <span className="bg-primary-subtle text-primary border border-primary/20 text-xs tabular-nums font-bold px-1.5 py-0.5 rounded-md">
                             {foundDistricts.length}
                         </span>
                     </h4>
-                    <p className="text-[11px] text-textMuted m-0 mt-0.5 font-medium">
+                    <p className="text-xs text-textMuted m-0 mt-0.5 font-medium">
                         {t('admin_parser.districts.found_subtitle')}
                     </p>
                 </div>
                 {canDo('parser.scan_osm') && (
                     <Button variant="primary" size="sm" onClick={scanOSM} disabled={loading}>
                         {loading ? (
-                            <FaSearch className="text-[10px] animate-spin" />
+                            <FaSearch className="text-xs animate-spin" />
                         ) : (
-                            <FaSearch className="text-[10px]" />
+                            <FaSearch className="text-xs" />
                         )}
                         {loading ? t('common.loading') : t('admin_parser.districts.scan_osm')}
                     </Button>
                 )}
             </div>
             <SearchInput value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('admin_parser.districts.search')} />
-            <div className="flex-1 min-h-[200px] max-h-[300px] overflow-y-auto border border-[#d6ccbf] dark:border-[#4a3f37] rounded-xl bg-surface scrollbar-thin p-1">
+            <div className="flex-1 min-h-[200px] max-h-[300px] overflow-y-auto border border-border rounded-xl bg-surface scrollbar-thin p-1">
                 {visibleDistricts.length > 0 ? (
                     <div className="flex flex-col gap-0.5">
                         {visibleDistricts.map(d => (
                             <div key={d.name} className="flex justify-between items-center px-3 py-1.5 hover:bg-hover rounded-lg group transition-colors text-xs text-textMain">
                                 <span className="font-semibold truncate">{d.name}</span>
-                                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                                <div className="flex items-center gap-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity shrink-0">
                                     {canDo('parser.create_districts') && (
                                         <button
                                             onClick={() => createDistrictsInDb([d])}
                                             disabled={loading}
-                                            className="p-1 text-emerald-600 hover:bg-emerald-500/10 rounded-md transition-colors"
+                                            className="w-9 h-9 inline-flex items-center justify-center shrink-0 text-emerald-600 hover:bg-emerald-500/10 rounded-xl transition-colors"
                                             title={t('admin_parser.districts.add_to_db')}
                                         >
-                                            <FaPlus className="text-[10px]" />
+                                            <FaPlus className="text-xs" />
                                         </button>
                                     )}
                                     <button
                                         onClick={() => hideFoundDistricts([d.name])}
                                         disabled={loading}
-                                        className="p-1 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-md transition-colors"
+                                        className="w-9 h-9 inline-flex items-center justify-center shrink-0 text-textMuted hover:text-rose-600 hover:bg-rose-500/10 rounded-xl transition-colors"
                                         title={t('admin_parser.districts.hide')}
                                     >
-                                        <FaTrash className="text-[10px]" />
+                                        <FaTrash className="text-xs" />
                                     </button>
                                 </div>
                             </div>
                         ))}
                     </div>
                 ) : (
-                    <div className="h-full flex items-center justify-center text-textMuted text-xs italic p-4 text-center">
+                    <div className="h-full flex items-center justify-center text-textMuted text-sm p-4 text-center">
                         {foundDistricts.length === 0 ? t('admin_parser.districts.scan_prompt') : t('admin_parser.districts.not_found')}
                     </div>
                 )}

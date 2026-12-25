@@ -20,7 +20,7 @@ export default function EarlyAccessModal({ isOpen, onClose, canDelete, t }: Earl
     const columns: Column<EarlyAccessRow>[] = [
         { header: t('admin_users.signups.col_email'), accessor: 'email' },
         { header: t('admin_users.signups.col_plan'), render: row => row.plan ? t(`subscription.plans.${row.plan}.name`) : '—' },
-        { header: t('admin_users.signups.col_note'), render: row => <span className="whitespace-pre-wrap break-words">{row.note ?? '—'}</span> },
+        { header: t('admin_users.signups.col_note'), wide: true, render: row => <span className="whitespace-pre-wrap break-words">{row.note ?? '—'}</span> },
         { header: t('admin_users.signups.col_date'), render: row => new Date(row.created_at).toLocaleDateString() },
         ...(canDelete ? [{
             header: '',
@@ -32,7 +32,7 @@ export default function EarlyAccessModal({ isOpen, onClose, canDelete, t }: Earl
                     aria-label={`${t('admin_users.promo_modal.delete_btn')}: ${row.email}`}
                     className="w-8 h-8 flex items-center justify-center text-textMuted hover:text-rose-600 rounded-xl disabled:opacity-30"
                 >
-                    <FaTrash className="text-[11px]" />
+                    <FaTrash className="text-xs" />
                 </button>
             )
         }] : [])

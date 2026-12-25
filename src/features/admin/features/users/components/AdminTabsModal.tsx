@@ -42,17 +42,17 @@ export default function AdminTabsModal({
     return (
         <BaseModal isOpen={isOpen} onClose={onClose} title={modalTitle} maxWidth="600px" actions={modalActions}>
             <div className="flex flex-col gap-4">
-                <div className="bg-main/50 px-3.5 py-2.5 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] text-xs text-textMuted flex items-center justify-between shadow-2xs">
+                <div className="bg-main/50 px-3.5 py-2.5 rounded-2xl border border-border text-xs text-textMuted flex items-center justify-between shadow-2xs">
                     <span className="font-medium">{t('admin_users.tabs_modal.access_settings')}</span>
-                    <span className="font-mono text-primary font-bold bg-primary-subtle px-2.5 py-0.5 rounded-md border border-primary/20">
+                    <span className="tabular-nums text-primary font-bold bg-primary-subtle px-2.5 py-0.5 rounded-md border border-primary/20">
                         {selectedAdmin.email}
                     </span>
                 </div>
 
                 <div className="flex flex-col gap-4 max-h-[55vh] overflow-y-auto pr-1 scrollbar-thin">
                     {PERMISSION_SECTIONS.map(group => (
-                        <div key={group.id} className="flex flex-col gap-2 bg-main/30 p-3 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37]">
-                            <h4 className="text-[10px] font-extrabold text-textMuted uppercase tracking-wider px-1">
+                        <div key={group.id} className="flex flex-col gap-2 bg-main/30 p-3 rounded-2xl border border-border">
+                            <h4 className="text-xs font-extrabold text-textMuted px-1">
                                 {t(`admin_panel.sections.${group.id}`)}
                             </h4>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -65,7 +65,7 @@ export default function AdminTabsModal({
                                             className={`flex flex-col rounded-xl border transition-all overflow-hidden ${
                                                 isSelected 
                                                     ? 'bg-primary-subtle border-primary/30 shadow-2xs' 
-                                                    : 'bg-surface border-[#d6ccbf] dark:border-[#4a3f37] hover:bg-hover'
+                                                    : 'bg-surface border-border hover:bg-hover'
                                             }`}
                                         >
                                             <button
@@ -79,13 +79,13 @@ export default function AdminTabsModal({
                                                         <span className={`text-xs font-bold truncate ${isSelected ? 'text-primary' : 'text-textMain'}`}>
                                                             {t(`admin_panel.tabs.${tab.id}`)}
                                                         </span>
-                                                        <div className={`w-4 h-4 rounded-md border flex items-center justify-center text-[8px] shrink-0 transition-colors ${
-                                                            isSelected ? 'bg-primary border-primary text-onAccent' : 'bg-main border-[#d6ccbf] dark:border-[#4a3f37] text-transparent'
+                                                        <div className={`w-4 h-4 rounded-md border flex items-center justify-center text-xs shrink-0 transition-colors ${
+                                                            isSelected ? 'bg-primary border-primary text-onAccent' : 'bg-main border-border text-transparent'
                                                         }`}>
                                                             <FaCheck />
                                                         </div>
                                                     </div>
-                                                    <span className={`text-[10px] font-medium mt-1 leading-snug ${isSelected ? 'text-primary/80' : 'text-textMuted'}`}>
+                                                    <span className={`text-xs font-medium mt-1 leading-snug ${isSelected ? 'text-primary/80' : 'text-textMuted'}`}>
                                                         {t(`admin_roles.desc.${tab.id}`)}
                                                     </span>
                                                 </div>
@@ -107,11 +107,11 @@ export default function AdminTabsModal({
                                                                 className="flex items-center gap-2 text-left group cursor-pointer"
                                                             >
                                                                 <div className={`w-3.5 h-3.5 rounded-sm border flex items-center justify-center text-[7px] shrink-0 transition-colors ${
-                                                                    isActionSelected ? 'bg-primary border-primary text-onAccent' : 'bg-surface border-[#d6ccbf] dark:border-[#4a3f37] text-transparent group-hover:border-primary/50'
+                                                                    isActionSelected ? 'bg-primary border-primary text-onAccent' : 'bg-surface border-border text-transparent group-hover:border-primary/50'
                                                                 }`}>
                                                                     <FaCheck />
                                                                 </div>
-                                                                <span className={`text-[11px] ${isActionSelected ? 'text-textMain font-bold' : 'text-textMuted'}`}>
+                                                                <span className={`text-xs ${isActionSelected ? 'text-textMain font-bold' : 'text-textMuted'}`}>
                                                                     {t(`admin_roles.actions.${action.replaceAll('.', '_')}`)}
                                                                 </span>
                                                             </button>

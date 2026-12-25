@@ -20,7 +20,7 @@ const PromoCodesModal = ({ isOpen, onClose, adminUsersAPI, t }: PromoCodesModalP
                 <h2 className="text-base sm:text-lg font-extrabold text-textMain tracking-tight m-0">
                     {t('admin_users.promo_modal.title')}
                 </h2>
-                <p className="text-[11px] sm:text-xs font-semibold text-textMuted m-0 mt-0.5">
+                <p className="text-xs font-semibold text-textMuted m-0 mt-0.5">
                     {t('admin_users.promo_modal.subtitle')}
                 </p>
             </div>
@@ -36,11 +36,11 @@ const PromoCodesModal = ({ isOpen, onClose, adminUsersAPI, t }: PromoCodesModalP
                 {/* Список активних кодів */}
                 <div className="flex flex-col gap-3">
                     <div className="flex items-center gap-2 pl-1">
-                        <FaTag className="text-textMuted text-[10px]" />
-                        <h4 className="m-0 text-[11px] font-extrabold text-textMuted uppercase tracking-widest">
+                        <FaTag className="text-textMuted text-xs" />
+                        <h4 className="m-0 text-xs font-extrabold text-textMuted">
                             {t('admin_users.promo_modal.active_title')}
                         </h4>
-                        <span className="bg-main border border-border text-textMain px-2 py-0.5 rounded-full text-[9px] font-mono font-bold">
+                        <span className="bg-main border border-border text-textMain px-2 py-0.5 rounded-full text-xs font-mono font-bold">
                             {list.codes.length}
                         </span>
                     </div>

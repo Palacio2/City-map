@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FaMapMarkedAlt } from 'react-icons/fa';
+import { FaEdit, FaMapMarkedAlt } from 'react-icons/fa';
 import { useDynamicFields } from '@/features/admin/core/hooks/useDynamicFields';
 import { useActionGuard } from '@/features/admin/core/hooks/useActionGuard';
 import { DynamicFormRenderer } from '@/features/admin/core/ui/DynamicFormRenderer';
@@ -25,9 +25,9 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
 
     if (!selectedDistrict) {
         return (
-            <div className="h-full flex flex-col items-center justify-center text-textMuted bg-surface rounded-3xl border border-[#d6ccbf] dark:border-[#4a3f37] p-8 text-center shadow-xs">
-                <div className="w-14 h-14 bg-main rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] flex items-center justify-center text-2xl mb-3 shadow-2xs">
-                    📝
+            <div className="hidden lg:flex h-full flex-col items-center justify-center text-textMuted bg-surface rounded-2xl border border-border p-8 text-center shadow-xs">
+                <div className="w-14 h-14 bg-main rounded-2xl border border-border flex items-center justify-center text-2xl text-primary mb-3 shadow-2xs">
+                    <FaEdit />
                 </div>
                 <h3 className="text-sm font-bold text-textMain m-0 mb-1">
                     {t('admin_manual.editor.no_district')}
@@ -65,7 +65,7 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <CompletenessCard completeness={completeness} />
 
-                <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] shadow-xs flex flex-col items-center justify-center text-center gap-2">
+                <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-border shadow-xs flex flex-col items-center justify-center text-center gap-2">
                     <div className="w-11 h-11 bg-primary-subtle text-primary rounded-2xl border border-primary/20 flex items-center justify-center text-lg shadow-2xs">
                         <FaMapMarkedAlt />
                     </div>
@@ -83,7 +83,7 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
 
             <DistrictPhotoCard districtName={selectedDistrict.name} photoPreview={photoPreview} onFileChange={handleFileChange} />
 
-            <div className="bg-surface p-5 sm:p-6 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] shadow-xs">
+            <div className="bg-surface p-5 sm:p-6 rounded-2xl border border-border shadow-xs">
                 <DynamicFormRenderer
                     fieldsConfig={fieldsConfig}
                     formData={formData}

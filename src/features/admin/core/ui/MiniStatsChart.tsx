@@ -17,6 +17,9 @@ const MiniStatsChart: React.FC<MiniStatsChartProps> = ({ data, title, currentFil
         return Math.max(...data.map(item => item.value), 1);
     }, [data]);
 
+    // A narrow screen, or a month on any screen, has no room for the date under every column.
+    const labelStep = Math.ceil(data.length / 7);
+
     const filterOptions = [
         { label: t('admin.ui.mini_stats_chart.filter_7_days'), value: 7 },
         { label: t('admin.ui.mini_stats_chart.filter_14_days'), value: 14 },
@@ -26,7 +29,7 @@ const MiniStatsChart: React.FC<MiniStatsChartProps> = ({ data, title, currentFil
     const currentLabel = filterOptions.find(opt => opt.value === currentFilter)?.label || t('admin.ui.mini_stats_chart.filter');
 
     return (
-        <div className="bg-surface p-5 sm:p-6 rounded-2xl sm:rounded-3xl flex flex-col gap-4 shadow-xs">
+        <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-border flex flex-col gap-4 shadow-2xs">
             <div className="flex items-center justify-between">
                 <h3 className="m-0 text-sm sm:text-base font-semibold text-textMain tracking-tight">
                     {title}
@@ -38,7 +41,7 @@ const MiniStatsChart: React.FC<MiniStatsChartProps> = ({ data, title, currentFil
                         onClick={() => setIsOpen(!isOpen)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-primary/70 hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
                     >
-                        <FaFilter className="text-[10px]" />
+                        <FaFilter className="text-xs" />
                         <span>{currentLabel}</span>
                     </button>
                     {isOpen && (
@@ -67,26 +70,26 @@ const MiniStatsChart: React.FC<MiniStatsChartProps> = ({ data, title, currentFil
                     <div className="border-b border-dashed border-primary/20 w-full"></div>
                     <div className="border-b border-primary/20 w-full"></div>
                 </div>
-                <div className="flex items-end justify-between gap-1.5 sm:gap-4 h-full relative z-10 px-2">
+                <div className="flex items-end justify-between gap-1 sm:gap-4 h-full relative z-10 px-2">
                     {data.map((item, index) => {
                         const heightPct = item.value > 0 ? Math.max((item.value / maxValue) * 100, 6) : 0;
                         const opacityClass = index > data.length - 3
                             ? 'bg-primary shadow-md shadow-primary/40'
                             : 'bg-primary/20 hover:bg-primary/50';
                         return (
-                            <div key={index} className="flex-1 flex flex-col items-center h-full justify-end group">
+                            <div key={index} className="flex-1 min-w-0 flex flex-col items-center h-full justify-end group">
                                 <div className="w-full flex items-end justify-center h-full relative">
                                     <div
                                         className={`w-full max-w-[44px] rounded-t-lg transition-all duration-500 ease-out cursor-pointer ${opacityClass}`}
                                         style={{ height: `${heightPct}%` }}
                                     >
-                                        <span aria-hidden="true" className="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] sm:text-xs font-semibold py-0.5 px-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md z-20 whitespace-nowrap">
+                                        <span aria-hidden="true" className="absolute -top-7 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold py-0.5 px-2 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md z-20 whitespace-nowrap">
                                             {item.value}
                                         </span>
                                     </div>
                                 </div>
-                                <span className="text-[10px] sm:text-xs font-semibold text-primary/60 mt-2 truncate text-center w-full">
-                                    {item.label}<span className="sr-only">: {item.value}</span>
+                                <span className="text-xs text-textMuted mt-2 h-4 leading-4 w-full flex justify-center whitespace-nowrap">
+                                    <span className={index % labelStep ? (data.length > 14 ? 'sr-only' : 'max-lg:sr-only') : ''}>{item.label}</span><span className="sr-only">: {item.value}</span>
                                 </span>
                             </div>
                         );

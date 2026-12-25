@@ -21,14 +21,14 @@ export default function EditorHeader({ cityName, districtName, isPublished, load
     const { canDo } = useActionGuard();
 
     return (
-        <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] shadow-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sticky top-0 z-20 backdrop-blur-md">
+        <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-border shadow-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sticky lg:top-0 z-20">
             <div>
                 <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-primary bg-primary-subtle px-2 py-0.5 rounded-md border border-primary/20">
+                    <span className="text-xs tabular-nums font-bold text-primary bg-primary-subtle px-2 py-0.5 rounded-md border border-primary/20">
                         {cityName}
                     </span>
                     {!isPublished && (
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-600 bg-rose-500/10 px-2 py-0.5 rounded-md border border-rose-500/20">
+                        <span className="text-xs tabular-nums font-bold text-rose-600 bg-rose-500/10 px-2 py-0.5 rounded-md border border-rose-500/20">
                             {t('admin_manual.editor.hidden')}
                         </span>
                     )}
@@ -45,7 +45,7 @@ export default function EditorHeader({ cityName, districtName, isPublished, load
                     </p>
                 )}
             </div>
-            <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 {canDo('manual.save') && (
                     <>
                         <Button

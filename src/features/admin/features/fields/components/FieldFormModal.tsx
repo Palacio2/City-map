@@ -25,14 +25,14 @@ export default function FieldFormModal({ logic }: { logic: ReturnType<typeof use
             <form id="fieldForm" onSubmit={logic.handleSubmit} className="flex flex-col gap-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <FormGroup label={t('admin_fields.modal.field_code')} className="mb-0">
-                        <Input required type="text" name="field_code" pattern="[a-z][a-z0-9_]*" title={t('admin_fields.modal.code_hint')} value={logic.formData.field_code} onChange={logic.handleInputChange} disabled={logic.isEditing} className="font-mono text-xs h-9 font-bold" />
+                        <Input required type="text" name="field_code" pattern="[a-z][a-z0-9_]*" title={t('admin_fields.modal.code_hint')} value={logic.formData.field_code} onChange={logic.handleInputChange} disabled={logic.isEditing} className="tabular-nums text-xs h-9 font-bold" />
                     </FormGroup>
                     <FormGroup label={t('admin_fields.modal.admin_label')} className="mb-0">
                         <Input required type="text" name="admin_label" value={logic.formData.admin_label} onChange={logic.handleInputChange} className="h-9 text-xs font-semibold" />
                     </FormGroup>
                 </div>
 
-                <fieldset className="m-0 p-3 border border-[#d6ccbf] dark:border-[#4a3f37] rounded-xl">
+                <fieldset className="m-0 p-3 border border-border rounded-xl">
                     <legend className="px-1 text-xs font-bold text-textMain">{t('admin_fields.modal.site_names')}</legend>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {LANGUAGES.map(language => (
@@ -41,7 +41,7 @@ export default function FieldFormModal({ logic }: { logic: ReturnType<typeof use
                             </FormGroup>
                         ))}
                     </div>
-                    <p className="m-0 mt-2 text-[11px] text-textMuted">{t('admin_fields.modal.site_names_hint')}</p>
+                    <p className="m-0 mt-2 text-xs text-textMuted">{t('admin_fields.modal.site_names_hint')}</p>
                 </fieldset>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -55,7 +55,7 @@ export default function FieldFormModal({ logic }: { logic: ReturnType<typeof use
                             onChange={(val) => logic.handleSelectChange('ui_group', val)}
                             size="sm"
                         />
-                        {logic.groupError && <p role="alert" className="m-0 mt-1 text-rose-600 text-[11px] font-bold">{logic.groupError}</p>}
+                        {logic.groupError && <p role="alert" className="m-0 mt-1 text-rose-600 text-xs font-bold">{logic.groupError}</p>}
                     </FormGroup>
                 </div>
 
@@ -82,7 +82,7 @@ export default function FieldFormModal({ logic }: { logic: ReturnType<typeof use
                     </FormGroup>
                 </div>
 
-                <div className="flex flex-wrap gap-4 p-3 bg-main/50 rounded-xl border border-[#d6ccbf] dark:border-[#4a3f37] text-xs">
+                <div className="flex flex-wrap gap-4 p-3 bg-main/50 rounded-xl border border-border text-xs">
                     <label className="flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="is_active" checked={logic.formData.is_active} onChange={logic.handleInputChange} className="accent-primary w-4 h-4 rounded-sm cursor-pointer" />
                         <span className="font-bold text-textMain">{t('admin_fields.modal.is_active')}</span>
@@ -112,7 +112,7 @@ export default function FieldFormModal({ logic }: { logic: ReturnType<typeof use
                                 <FaCode className="text-primary text-xs"/>
                                 {t('admin_fields.modal.parser_config')}
                             </span>
-                            {logic.jsonError && <span className="text-rose-600 font-mono text-[10px] font-bold">{logic.jsonError}</span>}
+                            {logic.jsonError && <span className="text-rose-600 tabular-nums text-xs font-bold">{logic.jsonError}</span>}
                         </span>
                     }
                     className="mb-0"
@@ -122,7 +122,7 @@ export default function FieldFormModal({ logic }: { logic: ReturnType<typeof use
                         value={logic.formData.parser_config}
                         onChange={logic.handleInputChange}
                         rows={6}
-                        className={`w-full border rounded-xl p-3 font-mono text-xs outline-hidden bg-main/40 dark:bg-main/60 text-textMain focus:bg-surface focus:border-primary transition-colors shadow-2xs ${logic.jsonError ? 'border-rose-500' : 'border-[#d6ccbf] dark:border-[#4a3f37]'}`}
+                        className={`w-full border rounded-xl p-3 tabular-nums text-xs outline-hidden bg-main/40 dark:bg-main/60 text-textMain focus:bg-surface focus:border-primary transition-colors shadow-2xs ${logic.jsonError ? 'border-rose-500' : 'border-border'}`}
                         spellCheck="false"
                     />
                 </FormGroup>

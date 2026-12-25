@@ -40,7 +40,7 @@ export function useUsersColumns(logic: ReturnType<typeof useUsersManager>): Colu
         {
             header: t('admin_users.tab.col_reg'),
             render: row => (
-                <span className="text-textMuted font-mono font-semibold text-xs whitespace-nowrap">
+                <span className="text-textMuted tabular-nums font-semibold text-sm whitespace-nowrap">
                     {formatDay(row.created_at, i18n.language)}
                 </span>
             )

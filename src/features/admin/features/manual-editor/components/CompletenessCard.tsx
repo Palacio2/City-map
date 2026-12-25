@@ -8,17 +8,17 @@ export default function CompletenessCard({ completeness }: { completeness: Compl
     const healthPercent = Math.round((statuses.filter(status => status === 'green').length / statuses.length) * 100);
 
     return (
-        <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-[#d6ccbf] dark:border-[#4a3f37] shadow-xs flex flex-col justify-between">
+        <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-border shadow-xs flex flex-col justify-between">
             <div>
                 <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold text-textMuted uppercase tracking-wider">
+                    <span className="text-xs font-bold text-textMuted">
                         {t('admin_manual.editor.completeness')}
                     </span>
-                    <span className={`text-base font-bold font-mono ${healthPercent === 100 ? 'text-emerald-600' : healthPercent > 50 ? 'text-amber-500' : 'text-rose-600'}`}>
+                    <span className={`text-base font-bold tabular-nums ${healthPercent === 100 ? 'text-emerald-600' : healthPercent > 50 ? 'text-amber-500' : 'text-rose-600'}`}>
                         {healthPercent}%
                     </span>
                 </div>
-                <div className="w-full bg-main h-2.5 rounded-full overflow-hidden mb-4 border border-[#d6ccbf] dark:border-[#4a3f37]">
+                <div className="w-full bg-main h-2.5 rounded-full overflow-hidden mb-4 border border-border">
                     <div className={`h-full transition-all duration-300 ${healthPercent === 100 ? 'bg-emerald-500' : healthPercent > 50 ? 'bg-amber-500' : 'bg-rose-500'}`} style={{ width: `${healthPercent}%` }}></div>
                 </div>
             </div>
