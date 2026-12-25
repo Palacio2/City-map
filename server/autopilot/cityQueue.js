@@ -19,7 +19,7 @@ export function cityName(unitName) {
 }
 
 /** BDL unit 071412865011 → { powiat: '1465', terc: '1465011' }. */
-export function terytOf(unitId) {
+function terytOf(unitId) {
     const powiat = unitId.slice(2, 4) + unitId.slice(7, 9);
     return { powiat, terc: powiat + unitId.slice(9, 12) };
 }

@@ -21,7 +21,7 @@ export const scraperAdapter = {
         const adapter = getCountryAdapter(config.countryCode);
         if (config.cityRentUrl) {
             try {
-                const rents = await adapter.getCityRents(config.cityRentUrl, config.districts.map(({ name }) => name));
+                const rents = await adapter.getCityRents(config.cityRentUrl, config.districts.map(({ name }) => name), config.districtAliases);
                 for (const { id, name } of config.districts) results[id] = { rent: { avgPrice: rents.get(name) ?? null } };
                 const known = [...rents.values()].filter(Boolean).length;
                 logger.log(`[SCRAPER] Оренда є для ${known} з ${config.districts.length} районів`, known > 0 ? 'SUCCESS' : 'WARNING');

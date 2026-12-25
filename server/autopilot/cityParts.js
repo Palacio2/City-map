@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { inflateRawSync } from 'node:zlib';
+import * as turf from '@turf/turf';
 import proj4 from 'proj4';
 
 // Official parts of cities with their outlines: the topographic database BDOT10k, one archive per powiat.
@@ -65,6 +66,17 @@ export function readGeometry(blob) {
     };
     const polygons = polygon();
     return polygons.length === 1 ? { type: 'Polygon', coordinates: polygons[0] } : { type: 'MultiPolygon', coordinates: polygons };
+}
+
+/** Which of the official parts lie inside each district: Otodom and other sources often use these names. */
+export function partsInside(districts, parts) {
+    const aliases = {};
+    for (const part of parts) {
+        const point = turf.pointOnFeature(part.geojson);
+        const district = districts.find(({ geojson }) => turf.booleanPointInPolygon(point, geojson));
+        if (district) (aliases[district.name] ??= []).push(part.name);
+    }
+    return aliases;
 }
 
 /** Parts of the city as [{ name, residents, geojson }]; residents are the figure of the city hall, or null. */

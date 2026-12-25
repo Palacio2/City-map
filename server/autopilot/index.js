@@ -29,7 +29,7 @@ const warsawTime = (now) => Object.fromEntries(new Intl.DateTimeFormat('en-CA', 
 }).formatToParts(now).map(({ type, value }) => [type, value]));
 
 /** The night the moment belongs to, or null in the daytime. */
-export function nightOf(now) {
+function nightOf(now) {
     const { year, month, day, hour } = warsawTime(now);
     return Number(hour) >= NIGHT.from && Number(hour) < NIGHT.to ? `${year}-${month}-${day}` : null;
 }
@@ -37,7 +37,7 @@ export function nightOf(now) {
 const withoutGaps = (metrics) => Object.fromEntries(Object.entries(metrics).filter(([, value]) => value != null));
 
 /** Results of collectCity → rows for save_collected_city: metrics apart from the geometry. */
-export const toCityRows = ({ rows, geojson }) => rows.map(({ district_id, district_name, is_available, poi_data, ...metrics }, index) => ({
+const toCityRows = ({ rows, geojson }) => rows.map(({ district_id, district_name, is_available, poi_data, ...metrics }, index) => ({
     name: district_name, metrics: withoutGaps(metrics), geo: { geojson: geojson[index], poi_data: poi_data ?? [] },
 }));
 

@@ -135,6 +135,10 @@ test('listings are matched to districts by name, on the level of Otodom that fit
     const listing = (rent, district, residential) => ({ rent, locations: [{ locationLevel: 'district', name: district }, ...(residential ? [{ locationLevel: 'residential', name: residential }] : [])] });
     const wroclaw = [...[2000, 2100, 2100, 2100, 2200].map(rent => listing(rent, 'Fabryczna', 'Gądów')), ...[3000, 3100, 3100, 3100, 3200].map(rent => listing(rent, 'Śródmieście', 'Ołbin')), listing(9000, 'Stare Miasto')];
     assert.deepEqual([...rentsByDistrict(wroclaw, ['Gądów-Popowice Południowe', 'Ołbin', 'Gaj'])], [['Gądów-Popowice Południowe', 2100], ['Ołbin', 3100], ['Gaj', null]]);
+    const poznan = [2000, 2100, 2100, 2100, 2200].map(rent => listing(rent, 'Nowe Miasto', 'Żegrze'));
+    assert.deepEqual([...rentsByDistrict(poznan, ['Rataje'], { Rataje: ['Żegrze', 'Chartowo'] })], [['Rataje', 2100]]);
+    const gdansk = [2000, 2100, 2100, 2100, 2200].map(rent => listing(rent, 'Ujeścisko-Łostowice'));
+    assert.deepEqual([...rentsByDistrict(gdansk, ['Ujeścisko - Łostowice'])], [['Ujeścisko - Łostowice', 2100]]);
     const warszawa = [2000, 2100, 2100, 2100, 2200].map(rent => listing(rent, 'Mokotów', 'Stegny')).concat([4000, 4100, 4100, 4100, 4200].map(rent => listing(rent, 'Wola')));
     assert.deepEqual([...rentsByDistrict(warszawa, ['Mokotów', 'Wola'])], [['Mokotów', 2100], ['Wola', 4100]]);
 });

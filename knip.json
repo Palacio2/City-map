@@ -24,7 +24,8 @@
     },
     "server": {
       "entry": [
-        "**/*.test.js"
+        "**/*.test.js",
+        "scripts/*.mjs"
       ],
       "project": [
         "**/*.{js,mjs}"
