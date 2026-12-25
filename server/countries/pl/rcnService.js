@@ -24,11 +24,11 @@ function readFlat(xml) {
     return {
         id: text('gid'), transaction: text('TRAN_LOKALNY_ID_IIP'), kind: text('TRAN_RODZAJ_TRANS'),
         use: text('LOK_FUNKCJA'), share: text('NIER_UDZIAL'), area: number('LOK_POW_UZYT'),
-        price: number('LOK_CENA_BRUTTO'), transactionPrice: number('TRAN_CENA_BRUTTO'), northing, easting
+        date: text('DOK_DATA') || (xml.match(/<ms:DOK_DATA[^>]*>\s*<gml:timePosition>([^<]*)/)?.[1] ?? ''), price: number('LOK_CENA_BRUTTO'), transactionPrice: number('TRAN_CENA_BRUTTO'), northing, easting
     };
 }
 
-/** Market sales of whole flats as { coord: [lon, lat], sqmPrice }. */
+/** Market sales of whole flats as { coord: [lon, lat], sqmPrice, date }. */
 function flatSales(records) {
     const rowsPerTransaction = new Map();
     for (const { transaction } of records) rowsPerTransaction.set(transaction, (rowsPerTransaction.get(transaction) ?? 0) + 1);
@@ -40,7 +40,7 @@ function flatSales(records) {
         const price = flat.price || (rowsPerTransaction.get(flat.transaction) === 1 ? flat.transactionPrice : 0);
         const sqmPrice = price / flat.area;
         if (sqmPrice < SQM_PRICE.min || sqmPrice > SQM_PRICE.max) return [];
-        return [{ coord: proj4(PL_1992, 'WGS84', [flat.easting, flat.northing]), sqmPrice }];
+        return [{ coord: proj4(PL_1992, 'WGS84', [flat.easting, flat.northing]), sqmPrice, date: flat.date }];
     });
 }
 

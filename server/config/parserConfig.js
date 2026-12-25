@@ -21,6 +21,10 @@ export const PARSER_CONFIG = {
         RCN_FLATS_URL: (filter, count, startIndex) => `https://mapy.geoportal.gov.pl/wss/service/rcn?${new URLSearchParams({
             service: 'WFS', version: '2.0.0', request: 'GetFeature', typeNames: 'ms:lokale', count, startIndex, filter
         })}`,
+        PRG_UNITS_URL: (code) => `https://mapy.geoportal.gov.pl/wss/service/PZGIK/PRG/WFS/AdministrativeBoundaries?${new URLSearchParams({
+            service: 'WFS', version: '2.0.0', request: 'GetFeature', typeNames: 'ms:A06_Granice_obrebow_ewidencyjnych', count: 1000,
+            filter: `<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:PropertyIsLike wildCard="*" singleChar="." escapeChar="!"><fes:ValueReference>JPT_KOD_JE</fes:ValueReference><fes:Literal>${code}*</fes:Literal></fes:PropertyIsLike></fes:Filter>`
+        })}`,
         RCN_COUNT_URL: (filter) => `https://mapy.geoportal.gov.pl/wss/service/rcn?${new URLSearchParams({
             service: 'WFS', version: '2.0.0', request: 'GetFeature', typeNames: 'ms:lokale', resultType: 'hits', filter
         })}`,
