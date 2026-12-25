@@ -43,6 +43,12 @@ test('a cut answer is marked, a refusal is explained and silence is an error', a
   replies = [text('', 'MAX_TOKENS')];
   await assert.rejects(chat(), /no answer/);
 });
+test('a foreign request and any program code become a refusal, even when the answer is cut', async () => {
+  for (const reply of [text('OFF_TOPIC'), text('**OFF_TOPIC**.'), text('Here you go:\n```python\nprint(1)\n```'), text('```python\nprint(', 'MAX_TOKENS')]) {
+    replies = [reply];
+    assert.deepEqual(await chat(), { status: 'off_topic' });
+  }
+});
 test('a database failure is not handed to the model', async () => {
   replies = [call({ city: 'Warsaw' })];
   await assert.rejects(chat({ callTool: async () => { throw new Error('database down'); } }), /database down/);

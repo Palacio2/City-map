@@ -1,5 +1,6 @@
 import type { AiChatRequest } from '../../../shared/aiContract.ts';
 import { AI_LIMITS } from '../../../shared/aiContract.ts';
+import { OFF_TOPIC } from './instruction.ts';
 
 // Plain HTTP on purpose: one request format, no SDK to keep up to date.
 // Before changing the model check its shutdown date: https://aistudio.google.com/docs/deprecations
@@ -22,7 +23,7 @@ export interface ChatOptions {
   readonly callTool: (args: Record<string, unknown>) => Promise<Record<string, unknown>>;
   readonly timeoutMs?: number;
 }
-export type ChatResult = { status: 'complete' | 'truncated'; text: string } | { status: 'blocked' };
+export type ChatResult = { status: 'complete' | 'truncated'; text: string } | { status: 'blocked' } | { status: 'off_topic' };
 
 async function generate(options: ChatOptions, contents: Content[], allowTools: boolean, signal: AbortSignal): Promise<Answer> {
   const response = await fetch(ENDPOINT, {
@@ -67,6 +68,8 @@ export async function runChat(options: ChatOptions): Promise<ChatResult> {
     }
     const text = parts.filter(part => !part.thought).map(part => part.text ?? '').join('').trim();
     const reason = candidate?.finishReason;
+    // The assistant has no reason to write code, so a code block means it was talked into a foreign task.
+    if (text.includes(OFF_TOPIC) || text.includes('```')) return { status: 'off_topic' };
     if (text && reason === 'MAX_TOKENS') return { status: 'truncated', text };
     if (text && (!reason || reason === 'STOP')) return { status: 'complete', text };
     if (answer.promptFeedback?.blockReason || ['SAFETY', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII', 'RECITATION'].includes(reason ?? '')) {
