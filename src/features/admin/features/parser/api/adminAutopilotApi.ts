@@ -7,13 +7,21 @@ export interface AutopilotProblem {
     details?: Record<string, number>;
 }
 
+export interface CityToCheck {
+    id: string;
+    name: string;
+    country_id: string;
+    data_state: 'collected' | 'suspicious';
+    problems: AutopilotProblem[];
+}
+
 export interface AutopilotOverview {
     enabled: boolean;
     canSwitch: boolean;
     waiting: number;
     running: string | null;
     failed: { name: string; error: string | null }[];
-    cities: { id: string; name: string; country_id: string; data_state: 'collected' | 'suspicious'; problems: AutopilotProblem[] }[];
+    cities: CityToCheck[];
 }
 
 export const adminAutopilotApi = {

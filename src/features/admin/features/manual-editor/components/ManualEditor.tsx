@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaEdit, FaMapMarkedAlt } from 'react-icons/fa';
 import { useDynamicFields } from '@/features/admin/core/hooks/useDynamicFields';
@@ -11,9 +12,14 @@ import CompletenessCard from './CompletenessCard';
 import DistrictPhotoCard from './DistrictPhotoCard';
 import EditorHeader from './EditorHeader';
 
-type ManualEditorProps = Pick<ManualSelection, 'selectedCity' | 'selectedDistrict' | 'setSelectedDistrict'>;
+interface ManualEditorProps extends Pick<ManualSelection, 'selectedCity' | 'selectedDistrict' | 'setSelectedDistrict'> {
+    /** Called when unsaved edits appear or are gone. */
+    onDraftChange?: () => void;
+    /** Puts the figures above the map and the photo: for checking what was collected. */
+    figuresFirst?: boolean;
+}
 
-export default function ManualEditor({ selectedCity, selectedDistrict, setSelectedDistrict }: ManualEditorProps) {
+export default function ManualEditor({ selectedCity, selectedDistrict, setSelectedDistrict, onDraftChange, figuresFirst = false }: ManualEditorProps) {
     const { t } = useTranslation('db');
     const { canDo } = useActionGuard();
     const { fieldsConfig } = useDynamicFields();
@@ -22,6 +28,10 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
         completeness, handleFileChange, handleSave, handleFieldChange,
         handleSaveMapData, handleCancel, handleDiscard, hasChanges, isRestored
     } = useManualEditor(selectedDistrict, setSelectedDistrict);
+
+    // Only a change of the state matters, not a new function from the parent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => { onDraftChange?.(); }, [hasChanges]);
 
     if (!selectedDistrict) {
         return (
@@ -62,7 +72,7 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
 
             {/* Edits made while saving would be lost, because saving clears the draft. */}
             <fieldset disabled={loading} className="contents">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className={`grid grid-cols-1 md:grid-cols-2 gap-4 ${figuresFirst ? 'order-last' : ''}`}>
                 <CompletenessCard completeness={completeness} />
 
                 <div className="bg-surface p-4 sm:p-5 rounded-2xl border border-border shadow-xs flex flex-col items-center justify-center text-center gap-2">
@@ -81,7 +91,9 @@ export default function ManualEditor({ selectedCity, selectedDistrict, setSelect
                 </div>
             </div>
 
-            <DistrictPhotoCard districtName={selectedDistrict.name} photoPreview={photoPreview} onFileChange={handleFileChange} />
+            <div className={figuresFirst ? 'order-last' : undefined}>
+                <DistrictPhotoCard districtName={selectedDistrict.name} photoPreview={photoPreview} onFileChange={handleFileChange} />
+            </div>
 
             <div className="bg-surface p-5 sm:p-6 rounded-2xl border border-border shadow-xs">
                 <DynamicFormRenderer

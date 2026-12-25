@@ -28,6 +28,8 @@ const photoDrafts = new Map<string, File>();
 export const readPhotoDraft = (districtId: string) => photoDrafts.get(districtId) ?? null;
 export const savePhotoDraft = (districtId: string, photo: File) => { photoDrafts.set(districtId, photo); };
 
+export const hasDistrictDraft = (districtId: string) => photoDrafts.has(districtId) || Object.keys(readDistrictDraft(districtId)).length > 0;
+
 export const clearDistrictDraft = (districtId: string) => {
     photoDrafts.delete(districtId);
     localStorage.removeItem(draftKey(districtId));
