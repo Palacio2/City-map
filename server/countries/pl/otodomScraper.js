@@ -4,6 +4,8 @@ import { parserHttp } from '../../services/parserHttp.js';
 import { typicalPrice } from '../../services/priceStats.js';
 
 const MIN_LISTINGS = 3;
+// Listings matched by name are less certain: three expensive ones made a quiet district look like the centre.
+const MIN_MATCHED_LISTINGS = 5;
 const PAGE_DELAY_MS = 1500;
 const RESULTS_PATH = /^\/pl\/wyniki\/(?:sprzedaz|wynajem)\/mieszkanie\/(.+?)\/?$/;
 
@@ -45,7 +47,7 @@ async function loadRents(location, maxPages) {
     return [...rents.values()];
 }
 
-const typicalRent = (rents) => rents.length >= MIN_LISTINGS ? typicalPrice(rents) : null;
+const typicalRent = (rents, enough = MIN_LISTINGS) => rents.length >= enough ? typicalPrice(rents) : null;
 
 function locationOf(url) {
     const location = new URL(assertPropertyUrl(url)).pathname.match(RESULTS_PATH)?.[1];
@@ -78,7 +80,7 @@ export function rentsByDistrict(listings, districts) {
         }
         return { found, matched: [...found.values()].filter(rents => rents.length > 0).length };
     }).sort((a, b) => b.matched - a.matched);
-    return new Map([...best.found].map(([district, rents]) => [district, typicalRent(rents)]));
+    return new Map([...best.found].map(([district, rents]) => [district, typicalRent(rents, MIN_MATCHED_LISTINGS)]));
 }
 
 /** Rents of all districts from the listings of the whole city: fewer requests than a search per district. */

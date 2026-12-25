@@ -133,8 +133,8 @@ test('listings are matched to districts by name, on the level of Otodom that fit
         } }] });
     const { rentsByDistrict } = await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].text).toString('base64'));
     const listing = (rent, district, residential) => ({ rent, locations: [{ locationLevel: 'district', name: district }, ...(residential ? [{ locationLevel: 'residential', name: residential }] : [])] });
-    const wroclaw = [...[2000, 2100, 2200].map(rent => listing(rent, 'Fabryczna', 'Gądów')), ...[3000, 3100, 3200].map(rent => listing(rent, 'Śródmieście', 'Ołbin')), listing(9000, 'Stare Miasto')];
+    const wroclaw = [...[2000, 2100, 2100, 2100, 2200].map(rent => listing(rent, 'Fabryczna', 'Gądów')), ...[3000, 3100, 3100, 3100, 3200].map(rent => listing(rent, 'Śródmieście', 'Ołbin')), listing(9000, 'Stare Miasto')];
     assert.deepEqual([...rentsByDistrict(wroclaw, ['Gądów-Popowice Południowe', 'Ołbin', 'Gaj'])], [['Gądów-Popowice Południowe', 2100], ['Ołbin', 3100], ['Gaj', null]]);
-    const warszawa = [2000, 2100, 2200].map(rent => listing(rent, 'Mokotów', 'Stegny')).concat([4000, 4100, 4200].map(rent => listing(rent, 'Wola')));
+    const warszawa = [2000, 2100, 2100, 2100, 2200].map(rent => listing(rent, 'Mokotów', 'Stegny')).concat([4000, 4100, 4100, 4100, 4200].map(rent => listing(rent, 'Wola')));
     assert.deepEqual([...rentsByDistrict(warszawa, ['Mokotów', 'Wola'])], [['Mokotów', 2100], ['Wola', 4100]]);
 });

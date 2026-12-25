@@ -21,6 +21,9 @@ export const PARSER_CONFIG = {
         RCN_FLATS_URL: (filter, count, startIndex) => `https://mapy.geoportal.gov.pl/wss/service/rcn?${new URLSearchParams({
             service: 'WFS', version: '2.0.0', request: 'GetFeature', typeNames: 'ms:lokale', count, startIndex, filter
         })}`,
+        RCN_COUNT_URL: (filter) => `https://mapy.geoportal.gov.pl/wss/service/rcn?${new URLSearchParams({
+            service: 'WFS', version: '2.0.0', request: 'GetFeature', typeNames: 'ms:lokale', resultType: 'hits', filter
+        })}`,
         BDL_VARIABLE_URL: (variable, level, year, page, pageSize) => `https://bdl.stat.gov.pl/api/v1/data/by-variable/${variable}?unit-level=${level}&year=${year}&page=${page}&page-size=${pageSize}&format=json`,
         BDL_DATA_URL: (unitId, varId) => `https://bdl.stat.gov.pl/api/v1/data/by-unit/${unitId}?var-id=${varId}&format=json`
     },

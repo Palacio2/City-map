@@ -97,11 +97,13 @@ const flat = (id, price, area, extra = {}) => {
 test('RCN prices come from market sales of whole flats inside the district', async () => {
     const requests = [];
     const sales = Array.from({ length: 10 }, (_, i) => flat(`s${i}`, 1000000, 50));
+    let total;
     let rows = [...sales, flat(6, 9000000, 50, { TRAN_RODZAJ_TRANS: 'sprzedazZBonifikata' }), flat(7, 9000000, 50, { NIER_UDZIAL: '1/2' }),
         flat(8, 2000000, 50, { TRAN_LOKALNY_ID_IIP: 'pair' }), flat(9, 2000000, 50, { TRAN_LOKALNY_ID_IIP: 'pair', LOK_FUNKCJA: 'garaz' })];
     io.get = async url => {
         requests.push(url);
         if (url.includes('units/search')) return { data: { results: [{ id: '011212161011', name: 'Kraków', kind: '1', level: 6, parentId: 'p' }] } };
+        if (url.includes('resultType=hits')) return { data: `<wfs:FeatureCollection numberMatched="${total ?? rows.length}">` };
         return { data: '<wfs:FeatureCollection>' + rows.join('') };
     };
     const config = box => ({ cityName: 'Kraków', districtsData: [{ district_id: 'd', name: 'D', geojson: { type: 'Polygon', coordinates: [box] } }] });
@@ -113,6 +115,12 @@ test('RCN prices come from market sales of whole flats inside the district', asy
     assert.deepEqual(await rcnAdapter.fetchData(config(krakow.map(([lon, lat]) => [lon + 1, lat])), [], logger), {});
     rows = sales.slice(0, 9);
     assert.deepEqual(await rcnAdapter.fetchData(config(krakow), [], logger), {});
+
+    // Contracts without a location are counted but not returned: a short page is not the last one.
+    requests.length = 0;
+    [rows, total] = [sales, 1500];
+    await rcnAdapter.fetchData(config(krakow), [], logger);
+    assert.equal(requests.filter(url => url.includes('startIndex')).length, 2);
 });
 
 test('Overpass runtime errors and non-JSON answers fall through to the next mirror', async () => {
