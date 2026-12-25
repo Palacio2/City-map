@@ -1,6 +1,6 @@
 /**
  * Проба автоматичного збору без запису в базу: з бази лише читаються правила полів, результат іде у файл.
- * node --env-file=.env scripts/trial-city.mjs Місто карта.osm.pbf сітка.csv результат.json [osm,gus,rcn,scraper]
+ * node --env-file=.env scripts/trial-city.mjs Місто карта.osm.pbf сітка.csv результат.json [osm,rcn,scraper]
  */
 import fs from 'node:fs/promises';
 import { loadCities } from '../autopilot/cityQueue.js';
@@ -9,7 +9,7 @@ import { loadPopulationGrid } from '../autopilot/populationGrid.js';
 import { PARSER_CONFIG } from '../config/parserConfig.js';
 import { supabase } from '../utils/supabase.js';
 
-const [name, pbfFileName, gridFile, target, sources = 'osm,gus,rcn,scraper'] = process.argv.slice(2);
+const [name, pbfFileName, gridFile, target, sources = 'osm,rcn,scraper'] = process.argv.slice(2);
 if (!target) throw new Error('Вкажіть місто, карту, сітку мешканців і файл результату');
 
 const logger = { log: (message, status = 'INFO') => console.log(`[${status}] ${message}`) };

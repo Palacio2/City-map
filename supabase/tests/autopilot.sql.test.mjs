@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fullSchema } from './lib/full-schema.mjs';
 
+const later = await readFile(new URL('../migrations/20261225120000_missing_figures_are_empty.sql', import.meta.url), 'utf8');
 const migration = await readFile(new URL('../migrations/20261225100000_autopilot.sql', import.meta.url), 'utf8');
 const ADMIN = '11111111-1111-4111-8111-111111111111';
 const ring = [[19, 52], [19.1, 52], [19.1, 52.1], [19, 52.1], [19, 52]];
@@ -17,6 +18,7 @@ before(async () => {
   db = await fullSchema();
   await db.exec(migration);
   await db.exec(migration);
+  await db.exec(later);
   await db.query("insert into countries(name) values ('Polska') on conflict do nothing");
   await db.query("insert into cities(name, country_id) select 'Kraków', id from countries where name = 'Polska'");
   await db.query('insert into auth.users(id, email) values ($1, $2) on conflict do nothing', [ADMIN, 'a@example.test']);
@@ -43,6 +45,7 @@ test('a collected city opens with a mark, a suspicious one stays hidden until an
   assert.deepEqual(await city(plock), { is_available: true, data_state: 'verified' });
   const population = (await db.query('select f.population::int p from district_filter_data f join districts d on d.id = f.district_id where d.city_id = $1 order by d.name', [torun])).rows;
   assert.deepEqual(population.map(({ p }) => p), [750, 250]);
+  assert.equal(await one('select count(*)::int from district_filter_data where average_salary is not null or average_rent_price is not null'), 0);
 });
 
 test('a city that is on the site is never overwritten and only a person verifies', async () => {

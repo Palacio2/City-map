@@ -1,7 +1,7 @@
 import { parserHttp } from '../../services/parserHttp.js';
 import { PARSER_CONFIG } from '../../config/parserConfig.js';
 
-const BDL_VARS = {
+export const BDL_VARS = {
     SALARY: 64428,
     UNEMPLOYMENT: 60270,
     POPULATION: 1645341

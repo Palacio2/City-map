@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { PARSER_CONFIG } from '../config/parserConfig.js';
+import { BDL_VARS } from '../countries/pl/gusService.js';
 import { parserHttp } from '../services/parserHttp.js';
 
 const PAGE_SIZE = 100;
@@ -45,36 +46,53 @@ export function citiesFromUnits(units, minPopulation) {
     return cities;
 }
 
-async function requestUnits(year) {
+const VARIABLES = {
+    cities: { variable: BDL_VARS.POPULATION, level: 6 },
+    salary: { variable: BDL_VARS.SALARY, level: 5 },
+    unemployment: { variable: BDL_VARS.UNEMPLOYMENT, level: 5 },
+};
+
+async function requestUnits(table, year) {
+    const { variable, level } = VARIABLES[table];
     const units = [];
     for (let page = 0; ; page++) {
-        if (page > 0) await pause(PAGE_DELAY_MS);
-        const { data } = await parserHttp.get(PARSER_CONFIG.API.BDL_POPULATION_URL(year, page, PAGE_SIZE), { timeout: 20000 });
-        if (!Array.isArray(data?.results)) throw new Error('GUS не повернув список міст');
+        await pause(PAGE_DELAY_MS);
+        const { data } = await parserHttp.get(PARSER_CONFIG.API.BDL_VARIABLE_URL(variable, level, year, page, PAGE_SIZE), { timeout: 20000 });
+        if (!Array.isArray(data?.results)) throw new Error('GUS не повернув дані міст');
         units.push(...data.results);
         if (units.length >= data.totalRecords || data.results.length === 0) return units;
     }
 }
 
 /**
- * The list takes about forty requests and GUS allows a hundred per quarter of an hour without a key,
- * so it is asked for once a year and kept next to the maps.
+ * Whole tables of GUS, kept next to the maps: without a key it allows about a hundred requests per quarter of an hour,
+ * and asking city by city left Warsaw without salary. Figures of a year appear during the next one, until then the previous are used.
  */
-export async function loadCities(dataDirectory, year, minPopulation, request = requestUnits) {
-    const file = path.join(dataDirectory, `gus-units-${year}.json`);
-    let units;
-    try {
-        units = JSON.parse(await fs.readFile(file, 'utf8'));
-    } catch {
-        units = await request(year);
-        // Figures of a year appear in the spring of the next one, until then the previous list is used.
-        if (units.length === 0) return loadPrevious(dataDirectory, year, minPopulation, request);
-        await fs.writeFile(file, JSON.stringify(units));
+async function loadTable(dataDirectory, table, year, request) {
+    for (const candidate of [year, year - 1]) {
+        const file = path.join(dataDirectory, `gus-${table}-${candidate}.json`);
+        try {
+            return JSON.parse(await fs.readFile(file, 'utf8'));
+        } catch {
+            const units = await request(table, candidate);
+            if (units.length === 0) continue;
+            await fs.writeFile(file, JSON.stringify(units));
+            return units;
+        }
     }
-    return citiesFromUnits(units, minPopulation);
+    throw new Error(`GUS не має свіжих даних (${table})`);
 }
 
-const loadPrevious = (dataDirectory, year, minPopulation, request) => {
-    if (year < new Date().getFullYear() - 1) throw new Error('GUS не має свіжого списку міст');
-    return loadCities(dataDirectory, year - 1, minPopulation, request);
-};
+const valuesByUnit = (units) => new Map(units.map(unit => [unit.id, Number(unit.values?.at(-1)?.val) || null]));
+
+/** Cities with their population, average salary and unemployment. */
+export async function loadCities(dataDirectory, year, minPopulation, request = requestUnits) {
+    const cities = citiesFromUnits(await loadTable(dataDirectory, 'cities', year, request), minPopulation);
+    const salary = valuesByUnit(await loadTable(dataDirectory, 'salary', year, request));
+    const unemployment = valuesByUnit(await loadTable(dataDirectory, 'unemployment', year, request));
+    return cities.map(city => ({
+        ...city,
+        salary: salary.has(city.parentId) ? Math.round(salary.get(city.parentId)) || null : null,
+        unemployment: unemployment.get(city.parentId) ?? null,
+    }));
+}

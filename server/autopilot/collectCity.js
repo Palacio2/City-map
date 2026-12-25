@@ -61,10 +61,11 @@ export async function collectCity({ city, fields, grid, pbfFileName, sources }, 
         // Only a published figure goes here, the site marks all the others as an estimate.
         if (official || !divided) row.registered_population = row.population_estimate;
         row.city_population = city.population;
+        row.average_salary = city.salary;
+        row.unemployment_rate = city.unemployment;
     });
 
     const coverage = { level: chosen.level, share: chosen.coverage };
-    const [first = {}] = rows;
-    const problems = findProblems({ city: { salary: first.average_salary, unemployment: first.unemployment_rate }, rows, coverage });
+    const problems = findProblems({ city, rows, coverage });
     return { city, coverage, rows, geojson: parts.map(part => part.geojson), problems, state: cityState(problems) };
 }

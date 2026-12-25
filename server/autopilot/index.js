@@ -15,7 +15,7 @@ const CITIES_PER_NIGHT = 15;
 const NIGHT = { from: 1, to: 6 };
 const CHECK_EVERY_MS = 10 * 60_000;
 const HEARTBEAT_MS = 30_000;
-const SOURCES = ['osm', 'gus', 'rcn', 'scraper'];
+const SOURCES = ['osm', 'rcn', 'scraper'];
 const GRID_FILE = 'population-grid-2021.csv';
 
 const rpc = async (name, args) => {
@@ -34,9 +34,11 @@ export function nightOf(now) {
     return Number(hour) >= NIGHT.from && Number(hour) < NIGHT.to ? `${year}-${month}-${day}` : null;
 }
 
+const withoutGaps = (metrics) => Object.fromEntries(Object.entries(metrics).filter(([, value]) => value != null));
+
 /** Results of collectCity → rows for save_collected_city: metrics apart from the geometry. */
 export const toCityRows = ({ rows, geojson }) => rows.map(({ district_id, district_name, is_available, poi_data, ...metrics }, index) => ({
-    name: district_name, metrics, geo: { geojson: geojson[index], poi_data: poi_data ?? [] },
+    name: district_name, metrics: withoutGaps(metrics), geo: { geojson: geojson[index], poi_data: poi_data ?? [] },
 }));
 
 async function collectNext(cities, grid) {

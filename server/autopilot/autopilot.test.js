@@ -87,15 +87,18 @@ test('wrong looking figures hide the city, missing ones are only listed', () => 
     }
 });
 
-test('in winter the list of the year before is used, and a stored list is not asked for again', async () => {
+test('in winter the tables of the year before are used, and stored tables are not asked for again', async () => {
     const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'autopilot-test-'));
-    const newest = new Date().getFullYear() - 1;
     const asked = [];
-    const request = async year => { asked.push(year); return year === newest ? [] : [unit('030210564011', 'Wrocław', 672.6)]; };
+    const tables = { cities: [unit('030210564011', 'Wrocław', 672.6)], salary: [unit('030210564000', 'Powiat m. Wrocław', 9800.4)], unemployment: [] };
+    const request = async (table, year) => { asked.push(`${table} ${year}`); return year === 2026 ? [] : tables[table]; };
     try {
-        for (let run = 0; run < 2; run++) assert.equal((await loadCities(directory, newest, 1000, request))[0].name, 'Wrocław');
-        assert.deepEqual(asked, [newest, newest - 1, newest]);
-        await assert.rejects(loadCities(path.join(directory, 'empty'), newest, 1000, async () => []), /GUS/);
+        await assert.rejects(loadCities(directory, 2026, 1000, request), /unemployment/);
+        tables.unemployment = [unit('030210564000', 'Powiat m. Wrocław', 1.9)];
+        asked.length = 0;
+        const [city] = await loadCities(directory, 2025, 1000, request);
+        assert.deepEqual([city.name, city.salary, city.unemployment], ['Wrocław', 9800, 1.9]);
+        assert.deepEqual(asked, ['unemployment 2025']);
     } finally {
         await fs.rm(directory, { recursive: true });
     }
