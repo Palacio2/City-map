@@ -1,6 +1,6 @@
 import { invokeAdminApi } from '@/features/admin/core/api/adminApiClient';
 
-interface AutopilotProblem {
+export interface AutopilotProblem {
     code: string;
     hide: boolean;
     district?: string;
