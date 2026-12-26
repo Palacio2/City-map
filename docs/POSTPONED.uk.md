@@ -23,7 +23,7 @@
 
 - **Supabase:** підтвердити, що другий фактор увімкнено; другий супер-адмін або записана процедура скидання коду; строк токена сесії; оновлення Postgres.
 - **Вхід через Google:** створити ключі в Google Cloud, увімкнути Google у Supabase, потім `GOOGLE_LOGIN_ENABLED = true` у `shared/siteConfig.ts`.
-- **Cloudflare Turnstile:** `VITE_CONTACT_TURNSTILE_SITE_KEY`, `CONTACT_TURNSTILE_SECRET_KEY`, `CONTACT_TURNSTILE_HOSTNAMES` (точні домени через кому). До того форма контактів для гостей закрита, вони бачать email і телефон.
+- **Cloudflare Turnstile:** `VITE_CONTACT_TURNSTILE_SITE_KEY`, `CONTACT_TURNSTILE_SECRET_KEY`, `CONTACT_TURNSTILE_HOSTNAMES` (точні домени через кому). Потім `CONTACT_CAPTCHA_ENABLED = true` у `shared/siteConfig.ts`. До того форму контактів захищають прихована пастка для ботів і ліміти в базі.
 - **Google AI:** бюджет і сповіщення про витрати.
 - **GitHub:** захист гілки `master` з обов'язковими перевірками.
 - **Домен:** після купівлі змінити `SITE_URL`, `public/sitemap.xml`, `public/robots.txt`, адреси входу в Supabase та Google, `APP_URL` і домени Turnstile.

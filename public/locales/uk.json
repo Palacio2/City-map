@@ -853,6 +853,7 @@
   "common.warning": "Увага",
   "contacts.buttons.send_another": "Надіслати ще",
   "contacts.buttons.submit": "Надіслати повідомлення",
+  "contacts.errors.check_failed": "Не вдалося завантажити перевірку від спаму. Напишіть нам на email.",
   "contacts.errors.generic": "Сталася помилка при відправці. Спробуйте пізніше.",
   "contacts.form.consent": "Я приймаю <0>політику конфіденційності</0> та погоджуюся на обробку даних для відповіді.",
   "contacts.form.email.label": "Email адреса",

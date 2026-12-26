@@ -27,13 +27,15 @@ it('shows an area without fractions of a metre', () => {
   expect(screen.getByText(/^180.310 common\.units\.sqm$/)).toBeInTheDocument();
 });
 
-it('a hidden rating leaves no badge, while its counts and other missing ratings are shown', () => {
-  const category = (key: string, field: string, value: number) => ({ key, rating: 0, icon: '', fields: { [field]: { key: field, value, type: 'number' } } });
+it('a hidden or missing rating leaves no badge, while the counts are shown', () => {
+  const category = (key: string, field: string, value: number, rating = 0) => ({ key, rating, icon: '', fields: { [field]: { key: field, value, type: 'number' } } });
   const show = (data: object) => render(<StatsGrid filterData={data as TransformedFilterData} />);
-  const { unmount } = show({ security: category('security', 'cctv_count', 30) });
+  const { unmount } = show({ security: category('security', 'cctv_count', 30, 2.7) });
   expect(screen.getByText('30')).toBeInTheDocument();
-  expect(screen.queryByText('district.status.na')).not.toBeInTheDocument();
+  expect(screen.queryByText('2.7')).not.toBeInTheDocument();
   unmount();
-  show({ transport: category('transport', 'bus_stops_count', 12) });
-  expect(screen.getByText('district.status.na')).toBeInTheDocument();
+  show({ economics: category('economics', 'average_salary', 12), transport: category('transport', 'bus_stops_count', 5, 7.5) });
+  expect(screen.getByText('7.5')).toBeInTheDocument();
+  expect(screen.queryByText('0.0')).not.toBeInTheDocument();
+  expect(screen.queryByText('district.status.na')).not.toBeInTheDocument();
 });

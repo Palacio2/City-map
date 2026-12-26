@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import { CONTACT_CAPTCHA_ENABLED } from '@shared/siteConfig';
 import { isTooManyRequests } from '@/shared/api/edgeClient';
 import { contactsAPI } from '../api/contactsAPI';
 import type { ContactFormState, ContactFormStatus } from '../types';
@@ -10,6 +11,7 @@ export const useContactForm = () => {
   const [form, setForm] = useState<ContactFormState>(EMPTY_FORM);
   const [consent, setConsent] = useState(false);
   const [status, setStatus] = useState<ContactFormStatus>('idle');
+  const [website, setWebsite] = useState('');
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaFailed, setCaptchaFailed] = useState(false);
   const [captchaAttempt, setCaptchaAttempt] = useState(0);
@@ -25,7 +27,7 @@ export const useContactForm = () => {
     setForm(prev => ({ ...prev, [name]: value }));
   };
 
-  const canSubmit = consent && Boolean(captchaToken) && status !== 'loading';
+  const canSubmit = consent && (!CONTACT_CAPTCHA_ENABLED || Boolean(captchaToken)) && status !== 'loading';
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -35,7 +37,8 @@ export const useContactForm = () => {
       await contactsAPI.submitMessage({
         ...form,
         consent_accepted: true,
-        captcha_token: captchaToken,
+        website,
+        ...(CONTACT_CAPTCHA_ENABLED && { captcha_token: captchaToken }),
       });
       setStatus('success');
       setForm(EMPTY_FORM);
@@ -51,9 +54,11 @@ export const useContactForm = () => {
 
   return {
     form, consent, setConsent, status, canSubmit, captchaAttempt,
-    // Without a token the button stays disabled, so a failed check must be visible too.
+    website, setWebsite,
+    // Without a token the button stays disabled. The reason is shown once the form is ready, not on an untouched page.
     errorKey: status === 'limited' ? 'common.too_many_requests'
-      : status === 'error' || captchaFailed ? 'contacts.errors.generic' : null,
+      : status === 'error' ? 'contacts.errors.generic'
+        : captchaFailed && consent ? 'contacts.errors.check_failed' : null,
     handleChange, handleSubmit, handleCaptchaToken, handleCaptchaError,
     startNewMessage: () => setStatus('idle')
   };
