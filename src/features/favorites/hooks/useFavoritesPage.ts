@@ -13,7 +13,6 @@ export const useFavoritesPage = () => {
   const { toggleFavorite } = useFavorites();
   const { favorites, isLoading, hasError, reload } = useFavoriteDistricts();
   const [selectedDistrict, setSelectedDistrict] = useState<TransformedDistrict | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [columns, setColumns] = useState(() => getColumnsCount(window.innerWidth));
 
   useEffect(() => {
@@ -24,12 +23,6 @@ export const useFavoritesPage = () => {
 
   const handleDistrictClick = useCallback((district: TransformedDistrict) => {
     setSelectedDistrict(district);
-    setSelectedCategory(null);
-  }, []);
-
-  const handleCategoryClick = useCallback((district: TransformedDistrict, categoryKey: string) => {
-    setSelectedDistrict(district);
-    setSelectedCategory(categoryKey);
   }, []);
 
   const handleRemove = useCallback((id: string | number) => {
@@ -39,7 +32,6 @@ export const useFavoritesPage = () => {
 
   const closeModal = useCallback(() => {
     setSelectedDistrict(null);
-    setSelectedCategory(null);
   }, []);
 
   const rows = useMemo(() => {
@@ -57,9 +49,7 @@ export const useFavoritesPage = () => {
     reload,
     rows,
     selectedDistrict,
-    selectedCategory,
     handleDistrictClick,
-    handleCategoryClick,
     handleRemove,
     closeModal,
   };

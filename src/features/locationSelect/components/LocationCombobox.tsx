@@ -70,6 +70,11 @@ export const LocationCombobox = ({
           id={id}
           ref={inputRef}
           type="text"
+          // The browser would cover the list with its own remembered answers; "search" keeps it from taking the field for an address.
+          name={`search-${listId}`}
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
           role="combobox"
           aria-expanded={isOpen}
           aria-autocomplete="list"

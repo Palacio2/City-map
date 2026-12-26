@@ -34,7 +34,6 @@ export interface PopularCityItem {
   districtsCount?: number;
   visits?: number;
   is_available?: boolean;
-  iconType?: 'capital' | 'tech' | 'culture' | 'sea' | 'hub';
 }
 
 export interface LocationComboboxProps {

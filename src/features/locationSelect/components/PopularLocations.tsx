@@ -47,10 +47,10 @@ export const PopularLocations = ({
           {[1, 2, 3].map((idx) => (
             <div
               key={idx}
-              className="h-28 rounded-2xl bg-surface border border-borderClient animate-pulse p-4 flex flex-col justify-between"
+              className="h-36 rounded-2xl bg-surface border border-borderClient animate-pulse p-4 flex flex-col justify-between"
             >
               <div className="flex justify-between items-center">
-                <div className="w-10 h-10 rounded-xl bg-black/10 dark:bg-white/10" />
+                <div className="w-14 h-14 rounded-xl bg-black/10 dark:bg-white/10" />
                 <div className="w-16 h-5 rounded-full bg-black/10 dark:bg-white/10" />
               </div>
               <div className="space-y-2">

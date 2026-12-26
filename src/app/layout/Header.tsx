@@ -21,7 +21,7 @@ const Header = () => {
   const menuRef = useDialog<HTMLDivElement>(isMenuOpen, closeMenu);
   const assistant = useAiAssistant();
   const actions = {
-    theme, toggleTheme, isAuthenticated, isPremium, canUseAi, handleAiClick: assistant.open, handleAuthClick
+    theme, toggleTheme, isPremium, canUseAi, handleAiClick: assistant.open, handleAuthClick
   };
 
   if (isLoading) {
@@ -32,7 +32,8 @@ const Header = () => {
 
   return (
     <>
-      <header className="sticky top-0 left-0 w-full z-[1000] flex flex-col pt-[env(safe-area-inset-top)] border-b border-borderClient transition-colors duration-300 bg-surface">
+      {/* With the menu open the header rises over the idea button, which otherwise covers the way out. */}
+      <header className={`sticky top-0 left-0 w-full ${isMenuOpen ? 'z-[1100]' : 'z-[1000]'} flex flex-col pt-[env(safe-area-inset-top)] border-b border-borderClient transition-colors duration-300 bg-surface`}>
         <GlobalBanner />
         <div className="w-full h-[var(--header-height,70px)]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
@@ -55,6 +56,11 @@ const Header = () => {
               </button>
             </div>
 
+            <div className="hidden lg:flex flex-1 items-center">
+              <HeaderNav user={user} />
+              <HeaderDesktop {...actions} isAuthenticated={isAuthenticated} />
+            </div>
+
             {/* MOBILE OVERLAY */}
             <button
               type="button"
@@ -64,22 +70,19 @@ const Header = () => {
               tabIndex={-1}
             />
 
-            {/* MAIN SIDEBAR/NAV CONTAINER: a closed menu is invisible, or Tab would walk through it */}
+            {/* MOBILE MENU: a closed one is invisible, or Tab would walk through it */}
             <div ref={menuRef} role={isMenuOpen ? 'dialog' : undefined} aria-modal={isMenuOpen || undefined} aria-label={isMenuOpen ? t('header.toggle_menu') : undefined} className={`
-              fixed lg:static top-0 right-0 h-[100dvh] lg:h-auto w-[320px] sm:w-[380px] lg:w-auto bg-surface lg:bg-transparent
-              border-l border-borderClient lg:border-none shadow-2xl lg:shadow-none z-[1100] lg:z-auto
-              flex flex-col lg:flex-row flex-1 transition-[transform,visibility] duration-300 ease-out overflow-hidden lg:overflow-visible
-              ${isMenuOpen ? 'translate-x-0' : 'translate-x-full invisible lg:translate-x-0 lg:visible'}
+              fixed top-0 right-0 h-[100dvh] w-[320px] max-w-[calc(100vw-2.5rem)] sm:w-[380px] bg-surface border-l border-borderClient shadow-2xl z-[1100]
+              flex flex-col lg:hidden pt-[env(safe-area-inset-top)] transition-[transform,visibility] duration-300 ease-out overflow-hidden
+              ${isMenuOpen ? 'translate-x-0' : 'translate-x-full invisible'}
             `}>
-
-              {/* MOBILE SIDEBAR HEADER */}
-              <div className="flex lg:hidden items-center justify-between px-6 h-[70px] border-b border-borderClient relative z-10 shrink-0 bg-surface">
+              <div className="flex items-center justify-between pl-6 pr-4 h-[var(--header-height,70px)] border-b border-borderClient shrink-0">
                 <span className="font-heading text-xl font-bold text-textMain uppercase tracking-wider">
                   KVARTAL<span className="text-accent">.</span>
                 </span>
                 <button
                   type="button"
-                  className="flex items-center justify-center w-10 h-10 rounded-full bg-body border border-borderClient text-textSecondary hover:text-textMain hover:bg-borderClient transition-colors cursor-pointer"
+                  className="flex items-center justify-center w-11 h-11 rounded-full text-lg text-textSecondary hover:text-textMain hover:bg-body transition-colors cursor-pointer"
                   onClick={closeMenu}
                   aria-label={t('header.close_menu')}
                 >
@@ -87,15 +90,7 @@ const Header = () => {
                 </button>
               </div>
 
-              <HeaderNav
-                isAuthenticated={isAuthenticated}
-                user={user}
-                onLinkClick={closeMenu}
-              />
-
-              <HeaderDesktop {...actions} />
               <HeaderMobile {...actions} user={user} onClose={closeMenu} />
-
             </div>
           </div>
         </div>

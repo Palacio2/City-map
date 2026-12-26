@@ -102,7 +102,7 @@ export const LeafletGeoViewer: React.FC<LeafletGeoViewerProps> = ({
             zoomControl={!isAddingMode}
             ref={mapRef as React.Ref<LeafletMap>}
         >
-            <BaseTileLayer variant={isDarkMode ? 'dark_all' : 'voyager'} />
+            <BaseTileLayer variant={isDarkMode ? 'dark_all' : 'light_all'} />
             {renderPolygons}
             
             <MarkerClusterGroup chunkedLoading={true} maxClusterRadius={50} showCoverageOnHover={false}>

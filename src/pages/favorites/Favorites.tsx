@@ -6,7 +6,7 @@ import { useWindowVirtualizer } from '@tanstack/react-virtual';
 import type { VirtualItem } from '@tanstack/react-virtual';
 import Loader from '@/shared/ui/Loader';
 import { useFavoritesPage } from '@/features/favorites/hooks/useFavoritesPage';
-import { FavoriteDistrictCard } from '@/features/favorites/components/FavoriteDistrictCard';
+import { DistrictCard } from '@/features/districtMap/components/DistrictCard';
 
 const DistrictDetailsModal = React.lazy(() => import('@/features/districtDetails/components/DistrictDetailsModal'));
 
@@ -21,16 +21,14 @@ export default function FavoritesPage() {
     reload,
     rows,
     selectedDistrict,
-    selectedCategory,
     handleDistrictClick,
-    handleCategoryClick,
     handleRemove,
     closeModal,
   } = useFavoritesPage();
 
   const virtualizer = useWindowVirtualizer({
     count: rows.length,
-    estimateSize: () => 380,
+    estimateSize: () => 320,
     overscan: 2,
   });
 
@@ -97,11 +95,10 @@ export default function FavoritesPage() {
               >
                 <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 pb-6">
                   {rowItems.map((district) => (
-                    <FavoriteDistrictCard
+                    <DistrictCard
                       key={district.id}
                       district={district}
                       onClick={handleDistrictClick}
-                      onCategoryClick={handleCategoryClick}
                       onRemove={handleRemove}
                     />
                   ))}
@@ -115,7 +112,7 @@ export default function FavoritesPage() {
       <Suspense fallback={null}>
         <DistrictDetailsModal
           district={selectedDistrict}
-          selectedCategory={selectedCategory}
+          selectedCategory={null}
           isOpen={!!selectedDistrict}
           onClose={closeModal}
         />

@@ -1,11 +1,12 @@
 import { useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FaTrashAlt } from 'react-icons/fa';
 import type { DistrictCardProps } from '../types';
 import { getAverageRating, getDistrictStats, getRatingTextClass } from '@/shared/utils/districtRatings';
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
 import { DistrictPhoto } from '@/shared/ui/DistrictPhoto';
 
-export const DistrictCard = memo(({ district, onClick, isPriority = false, order = 0 }: DistrictCardProps) => {
+export const DistrictCard = memo(({ district, onClick, onRemove, isPriority = false, order = 0 }: DistrictCardProps) => {
   const { t } = useTranslation('db');
 
   const stats = useMemo(() => getDistrictStats(district), [district]);
@@ -30,6 +31,8 @@ export const DistrictCard = memo(({ district, onClick, isPriority = false, order
       tabIndex={0}
       role="button"
       onKeyDown={(e) => {
+        // Keys pressed on the nested button belong to that button.
+        if (e.target !== e.currentTarget) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           onClick(district);
@@ -40,6 +43,20 @@ export const DistrictCard = memo(({ district, onClick, isPriority = false, order
       {/* Медіа блок */}
       <div className="relative aspect-[16/10] w-full overflow-hidden shrink-0">
         <DistrictPhoto name={district.name} url={district.photo_url} isPriority={isPriority} />
+
+        {onRemove && (
+          <button
+            type="button"
+            className="absolute top-2 left-2 w-9 h-9 rounded-full border-none bg-black/50 backdrop-blur-xs text-white cursor-pointer z-10 transition-colors flex items-center justify-center hover:bg-danger"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (district.id !== undefined) onRemove(district.id);
+            }}
+            title={t('favorites.actions.remove')}
+          >
+            <FaTrashAlt className="text-[13px]" />
+          </button>
+        )}
 
         {/* Бейдж рейтингу на фото */}
         {avgScore && (

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import type { TransformedDistrict } from '@/shared/types/district.types';
 import { DistrictCard } from './DistrictCard';
@@ -24,4 +24,19 @@ it('ignores missing ratings in the average score and in the top features', () =>
 it('uses the coins icon, not the ecology one, for economics', () => {
   render(<DistrictCard district={makeDistrict(category('economics', 7))} onClick={vi.fn()} />);
   expect(screen.getByTestId('coins')).toBeInTheDocument();
+});
+
+it('leaves the remove button of a personal list to itself', () => {
+  const onClick = vi.fn();
+  const onRemove = vi.fn();
+  const district = makeDistrict(category('transport', 8));
+  const { rerender } = render(<DistrictCard district={district} onClick={onClick} onRemove={onRemove} />);
+  const remove = screen.getByTitle('favorites.actions.remove');
+  // fireEvent returns false when the default action (the button click) was prevented.
+  expect(fireEvent.keyDown(remove, { key: 'Enter' })).toBe(true);
+  fireEvent.click(remove);
+  expect(onRemove).toHaveBeenCalledExactlyOnceWith('1');
+  expect(onClick).not.toHaveBeenCalled();
+  rerender(<DistrictCard district={district} onClick={onClick} />);
+  expect(screen.queryByTitle('favorites.actions.remove')).toBeNull();
 });
