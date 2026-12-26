@@ -23,8 +23,6 @@ export interface StatsGridProps {
   readonly country?: string;
   readonly filterData?: TransformedFilterData | null;
   readonly selectedCategory?: string | null;
-  /** The scores are shown above, so the cards keep only their figures. */
-  readonly hasScores?: boolean;
 }
 
 export type RatingVariant = 'high' | 'medium' | 'low' | 'default';

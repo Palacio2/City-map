@@ -19,7 +19,7 @@ const getRatingVariant = (rating: number): RatingVariant => {
 
 const CRIME_STYLE = { low: 'text-success font-bold', medium: 'text-warning font-bold', high: 'text-danger font-bold' };
 
-export const StatsGrid = ({ filterData, selectedCategory, country, hasScores = false }: StatsGridProps) => {
+export const StatsGrid = ({ filterData, selectedCategory, country }: StatsGridProps) => {
   const { t } = useTranslation('db');
   const { formatNumber, formatPrice, getCurrencyInfo } = useFormat();
 
@@ -45,7 +45,7 @@ export const StatsGrid = ({ filterData, selectedCategory, country, hasScores = f
             <StatCard
               title={t(`groups.${category.key}`, { defaultValue: category.key })}
               icon={<CategoryIcon categoryKey={category.key} fallbackIcon={category.icon} />}
-              ratingValue={hasScores || HIDDEN_RATINGS.includes(category.key) ? undefined : category.rating ? category.rating.toFixed(1) : t('district.status.na')}
+              ratingValue={HIDDEN_RATINGS.includes(category.key) ? undefined : category.rating ? category.rating.toFixed(1) : t('district.status.na')}
               ratingVariant={getRatingVariant(category.rating)}
             >
               {Object.values(category.fields).map((fieldData) => {

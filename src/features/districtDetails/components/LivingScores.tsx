@@ -36,9 +36,8 @@ export const LivingScores = ({ scores, country }: LivingScoresProps) => {
   const price = (value: number) => formatPrice(value, currency);
 
   return (
-    <section className="mb-6 md:mb-8" aria-labelledby="living-scores-title">
-      <h3 id="living-scores-title" className="m-0 font-heading text-lg sm:text-xl font-semibold text-textMain">{t('district.scores.title')}</h3>
-      <ul className="list-none m-0 mt-3 p-0 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+    <section aria-label={t('district.views.scores')}>
+      <ul className="list-none m-0 p-0 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
         {scores.map(item => (
           <li key={item.key} className="bg-surface dark:bg-white/5 border border-borderClient dark:border-white/10 rounded-xl p-3 sm:p-4">
             <div className="flex items-center gap-2.5">

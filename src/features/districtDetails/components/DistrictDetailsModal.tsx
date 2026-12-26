@@ -7,10 +7,9 @@ import SeoMeta from '@/shared/seo/SeoMeta';
 import { PDF_CONTAINER_ID, useDistrictDetailsModal } from '../hooks/useDistrictDetailsModal';
 import type { DistrictDetailsModalProps } from '../types';
 import { DistrictComments } from '@/features/comments/components/DistrictComments';
+import { DistrictOverview } from './DistrictOverview';
 import { HeaderSection } from './HeaderSection';
-import { LivingScores } from './LivingScores';
 import { ModalFooter } from './ModalFooter';
-import { StatsGrid } from './StatsGrid';
 
 const DistrictGeoMapModal = lazy(() => import('./DistrictGeoMapModal'));
 const DistrictPdfTemplate = lazy(() => import('./DistrictPdfTemplate'));
@@ -111,15 +110,7 @@ export default function DistrictDetailsModal({
               </>
             ) : currentDistrict.filterData ? (
               <>
-                {!selectedCategory && Boolean(currentDistrict.scores?.length) && (
-                  <LivingScores scores={currentDistrict.scores ?? []} country={currentDistrict.country} />
-                )}
-                <StatsGrid
-                  hasScores={Boolean(currentDistrict.scores?.length)}
-                  country={currentDistrict.country}
-                  filterData={currentDistrict.filterData}
-                  selectedCategory={selectedCategory}
-                />
+                <DistrictOverview key={currentDistrict.id} district={currentDistrict} selectedCategory={selectedCategory} />
                 {(currentDistrict.verified === false || currentDistrict.populationEstimated) && (
                   <p className="m-0 mt-4 text-xs text-textSecondary">
                     {currentDistrict.verified === false && `${t('district.status.unverified')} `}
