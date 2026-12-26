@@ -8,7 +8,7 @@ import { usePdfExport } from '@/shared/hooks/usePdfExport';
 import type { TransformedDistrict } from '@/shared/types/district.types';
 import { readAsDataUrl } from '@/shared/utils/readAsDataUrl';
 import { MODAL_ANIMATION_MS } from '../config/modalStyles';
-import type { DistrictDetailsModalProps } from '../types';
+import type { DistrictDetailsModalProps, DistrictView } from '../types';
 
 export const PDF_CONTAINER_ID = 'district-pdf-container';
 
@@ -24,6 +24,7 @@ export const useDistrictDetailsModal = ({
   const [cachedDistrict, setCachedDistrict] = useState(district);
   const [isMapOpen, setIsMapOpen] = useState(false);
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
+  const [view, setView] = useState<DistrictView>('scores');
 
   useEffect(() => {
     if (isOpen) {
@@ -45,7 +46,9 @@ export const useDistrictDetailsModal = ({
   // The component outlives a single district, so each opening starts from the stats view.
   useEffect(() => {
     setIsMapOpen(false);
-    if (isOpen) setIsCommentsOpen(false);
+    if (!isOpen) return;
+    setIsCommentsOpen(false);
+    setView('scores');
   }, [isOpen, districtId]);
 
   useEffect(() => {
@@ -88,6 +91,8 @@ export const useDistrictDetailsModal = ({
     setIsMapOpen,
     isCommentsOpen,
     setIsCommentsOpen,
+    view,
+    setView,
     isDownloading: isDownloading || pdf !== null,
     startPdf,
     isPdfMounted: pdf?.photo !== undefined,

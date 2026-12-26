@@ -34,3 +34,15 @@ it('moves the cards that would cover the footer to the next page', () => {
   expect(pages[1]).toHaveTextContent('groups.e');
   expect(pages[1]).toHaveTextContent('district.enums.no');
 });
+
+it('prints the view it was made from: scores with explanations or figures', () => {
+  const scored = { ...district, scores: [{ key: 'transport', score: 8.8, place: 4, of: 29, facts: { stop: 96, weekday: 15.3, saturday: 12.1 } }] } as TransformedDistrict;
+  const { container, rerender } = render(<DistrictPdfTemplate district={scored} view="scores" />);
+  expect(container).toHaveTextContent('district.scores.why.transport district.scores.place');
+  expect(container).not.toHaveTextContent('groups.a');
+  rerender(<DistrictPdfTemplate district={scored} view="figures" />);
+  expect(container).toHaveTextContent('groups.a');
+  expect(container).not.toHaveTextContent('district.scores.why.transport');
+  rerender(<DistrictPdfTemplate district={district} view="scores" />);
+  expect(container).toHaveTextContent('groups.a');
+});

@@ -928,6 +928,7 @@
   "district.scores.why.rent": "Najem {{price}}, typowo w dzielnicach miasta {{typical}}.",
   "district.scores.why.sale": "Sprzedaż {{price}} za m², typowo {{typical}}.",
   "district.scores.why.shops": "Sklep spożywczy do 5 minut: {{food}}% mieszkańców. Supermarket do 10 minut: {{supermarket}}%. Paczkomat do 5 minut: {{locker}}%. Poczta lub bank do 15 minut: {{post}}%.",
+  "district.scores.why.stops": "Przystanek do 400 m: {{stop}}% mieszkańców. Otwartego rozkładu jazdy tego miasta jeszcze nie mamy.",
   "district.scores.why.transport": "Przystanek do 400 m: {{stop}}% mieszkańców. Kursów na godzinę w jedną stronę: {{weekday}} w dzień roboczy, {{saturday}} w sobotę.",
   "district.seo.description": "{{district}}, {{city}}: ceny, bezpieczeństwo, edukacja, transport i infrastruktura.",
   "district.status.city_empty_text": "Dla tego miasta nie ma jeszcze dzielnic. Wybierz inne miasto.",

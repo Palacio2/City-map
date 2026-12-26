@@ -44,6 +44,8 @@ export default function DistrictDetailsModal({
     setIsMapOpen,
     isCommentsOpen,
     setIsCommentsOpen,
+    view,
+    setView,
     isDownloading,
     startPdf,
     isPdfMounted,
@@ -110,7 +112,7 @@ export default function DistrictDetailsModal({
               </>
             ) : currentDistrict.filterData ? (
               <>
-                <DistrictOverview key={currentDistrict.id} district={currentDistrict} selectedCategory={selectedCategory} />
+                <DistrictOverview district={currentDistrict} selectedCategory={selectedCategory} view={view} onViewChange={setView} />
                 {(currentDistrict.verified === false || currentDistrict.populationEstimated) && (
                   <p className="m-0 mt-4 text-xs text-textSecondary">
                     {currentDistrict.verified === false && `${t('district.status.unverified')} `}
@@ -144,7 +146,7 @@ export default function DistrictDetailsModal({
       {!isFree && isPdfMounted && (
         <Suspense fallback={null}>
           <div id={PDF_CONTAINER_ID} className="fixed -left-[10000px] top-0 -z-10 w-[794px]">
-            <DistrictPdfTemplate district={district} photoOverride={pdfPhoto} />
+            <DistrictPdfTemplate district={district} photoOverride={pdfPhoto} view={selectedCategory ? 'figures' : view} />
           </div>
           <WhenShown onShown={handlePdfReady} />
         </Suspense>

@@ -1,19 +1,33 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormat } from '@/shared/hooks/useFormat';
+import type { DistrictScore, TransformedCategory } from '@/shared/types/district.types';
 import type { DistrictPdfTemplateProps } from '../types';
 import { usePdfPages } from '../hooks/usePdfPages';
-import { findDistrictNumber, PDF_COLUMNS, PDF_GAP_PX } from '../utils/pdfReport';
+import { findDistrictNumber, getReportCategories, PDF_COLUMNS, PDF_GAP_PX, PDF_SCORES_GAP_PX } from '../utils/pdfReport';
 import { PdfCategoryCard } from './PdfCategoryCard';
 import { PdfPage } from './PdfPage';
+import { PdfScoreCard } from './PdfScoreCard';
 
 const FONT = '"Inter", system-ui, sans-serif';
-const CARDS_STYLE = { display: 'grid', gridTemplateColumns: `repeat(${PDF_COLUMNS}, 1fr)`, gap: `${PDF_GAP_PX}px` };
+const cardsStyle = (gap: number) => ({ display: 'grid', gridTemplateColumns: `repeat(${PDF_COLUMNS}, 1fr)`, gap: `${gap}px` });
 
-export default function DistrictPdfTemplate({ district, photoOverride }: DistrictPdfTemplateProps) {
+type ReportCard = { key: string; score: DistrictScore } | { key: string; category: TransformedCategory };
+
+export default function DistrictPdfTemplate({ district, photoOverride, view = 'figures' }: DistrictPdfTemplateProps) {
   const { t } = useTranslation('db');
   const { formatNumber, formatPrice, formatDate, getCurrencyInfo } = useFormat();
 
-  const { reportRef, pages: [firstPage, ...extraPages] } = usePdfPages(district);
+  // A district without the new scores has only the figures.
+  const isScores = view === 'scores' && Boolean(district?.scores?.length);
+  const gap = isScores ? PDF_SCORES_GAP_PX : PDF_GAP_PX;
+  const cards = useMemo((): ReportCard[] => {
+    if (!district) return [];
+    return isScores
+      ? (district.scores ?? []).map(score => ({ key: score.key, score }))
+      : getReportCategories(district).map(category => ({ key: category.key, category }));
+  }, [district, isScores]);
+  const { reportRef, pages: [firstPage, ...extraPages] } = usePdfPages(cards, gap);
 
   if (!district) return null;
 
@@ -21,6 +35,9 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
   const currency = getCurrencyInfo(district.country);
   const formatters = { t, formatNumber, formatPrice, currency };
   const photo = photoOverride ?? photo_url;
+  const drawCard = (card: ReportCard) => 'score' in card
+    ? <PdfScoreCard key={card.key} item={card.score} formatters={formatters} />
+    : <PdfCategoryCard key={card.key} category={card.category} formatters={formatters} />;
 
   const population = findDistrictNumber(district, 'population');
   const salary = findDistrictNumber(district, 'averageSalary', 'average_salary');
@@ -87,12 +104,18 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
           </div>
         </div>
 
-        <div data-pdf-cards style={CARDS_STYLE}>
-          {firstPage.map(category => <PdfCategoryCard key={category.key} category={category} formatters={formatters} />)}
+        {isScores && (
+          <div style={{ marginBottom: '14px', flexShrink: 0 }}>
+            <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: '#1a202c', fontFamily: FONT }}>{t('district.views.scores')}</h2>
+            <p style={{ margin: '4px 0 0 0', fontSize: '10px', lineHeight: 1.4, color: '#718096', fontFamily: FONT }}>{t('district.scores.sources')}</p>
+          </div>
+        )}
+        <div data-pdf-cards style={cardsStyle(gap)}>
+          {firstPage.map(drawCard)}
         </div>
       </PdfPage>
 
-      {extraPages.map((categories, index) => (
+      {extraPages.map((pageCards, index) => (
         <PdfPage key={index} pageNumber={index + 2}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '3px solid #c5a47e', paddingBottom: '16px', marginBottom: '24px' }}>
              <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, textTransform: 'uppercase', color: '#1a202c', fontFamily: FONT }}>
@@ -100,8 +123,8 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
              </h2>
           </div>
 
-          <div data-pdf-cards style={CARDS_STYLE}>
-            {categories.map(category => <PdfCategoryCard key={category.key} category={category} formatters={formatters} />)}
+          <div data-pdf-cards style={cardsStyle(gap)}>
+            {pageCards.map(drawCard)}
           </div>
         </PdfPage>
       ))}

@@ -8,6 +8,9 @@ export interface DistrictDetailsModalProps {
   readonly onClose: () => void;
 }
 
+/** The scores with explanations or the plain figures. */
+export type DistrictView = 'scores' | 'figures';
+
 export interface HeaderSectionProps {
   readonly district: TransformedDistrict;
   readonly onClose: () => void;
@@ -39,4 +42,6 @@ export interface DistrictPdfTemplateProps {
   readonly district?: TransformedDistrict | null;
   /** Data URL of the photo; without it the address of the photo is used. */
   readonly photoOverride?: string | null;
+  /** The report shows the same as the window it was made from. */
+  readonly view?: DistrictView;
 }
