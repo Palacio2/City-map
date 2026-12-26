@@ -1,9 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import path from 'node:path';
+import { PARSER_CONFIG } from '../config/parserConfig.js';
 import { collectDistrictRows } from '../services/parserCore.js';
 import { loadBoundaries } from './boundaries.js';
 import { loadCityParts, partsInside } from './cityParts.js';
 import { divideCity } from './divideCity.js';
 import { residentsIn, scaleToCity } from './populationGrid.js';
+import { residentsByHomes } from './residents.js';
 import { rentLink } from './otodomLinks.js';
 import { cityState, findProblems } from './checks.js';
 
@@ -39,7 +42,9 @@ export async function collectCity({ city, fields, grid, pbfFileName, sources }, 
         ...(divided ? { cityRentUrl: rentLink(city), districtAliases: partsInside(parts, officialParts) } : { propertyUrls: { [districts[0].id]: rentLink(city) ?? '' } }),
     }, fields, logger);
 
-    const estimates = scaleToCity(residentsIn(grid, parts.map(part => part.geojson)), city.population);
+    const estimates = divided
+        ? scaleToCity(await residentsByHomes(path.join(PARSER_CONFIG.PATHS.DATA_DIR, pbfFileName), parts.map(part => part.geojson), grid), city.population)
+        : [city.population];
     rows.forEach((row, index) => {
         const official = city.districts.find(({ name }) => name === row.district_name)?.population;
         row.population_estimate = divided ? official ?? estimates[index] : city.population;

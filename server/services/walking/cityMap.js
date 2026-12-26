@@ -3,7 +3,7 @@ import { pipeline } from 'node:stream/promises';
 import OsmPbfParser from 'osm-pbf-parser';
 import through from 'through2';
 import { assembleRings } from '../osm/geometry.js';
-import { boxOf, createPlane, ringArea, ringCenter } from './geometry.js';
+import { boxOf, createInversePlane, createPlane, ringArea, ringCenter } from './geometry.js';
 
 // Places just outside the city serve its residents too.
 const MARGIN_DEGREES = 0.03;
@@ -62,7 +62,8 @@ export async function readCityMap(filePath, polygons, isNeeded) {
     const corners = polygons.flatMap(polygon => polygon.flatMap(rings => rings[0]));
     const [west, south, east, north] = boxOf(corners);
     const bounds = [west - MARGIN_DEGREES, south - MARGIN_DEGREES, east + MARGIN_DEGREES, north + MARGIN_DEGREES];
-    const plane = createPlane([(west + east) / 2, (south + north) / 2]);
+    const center = [(west + east) / 2, (south + north) / 2];
+    const plane = createPlane(center);
     const [nodes, ways] = [createIndex('точки'), createIndex('лінії')];
     const [lons, lats] = [createList(Float64Array), createList(Float64Array)];
     const refs = createList(Int32Array);
@@ -108,5 +109,5 @@ export async function readCityMap(filePath, polygons, isNeeded) {
         const rings = assembleRings(outer.map(way => Array.from(refsOf(way)))).map(ring => ring.map(pointAt)).filter(ring => ring.length > 3);
         if (rings.length > 0) objects.push({ tags, point: ringCenter(rings[0]), rings, area: rings.reduce((sum, ring) => sum + ringArea(ring), 0) });
     }
-    return { objects, plane, pointAt };
+    return { objects, plane, unplane: createInversePlane(center), pointAt };
 }
