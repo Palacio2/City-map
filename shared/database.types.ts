@@ -589,6 +589,7 @@ export type Database = {
           population: number | null
           population_density: number | null
           post_offices_count: number | null
+          rating_details: Json | null
           registered_population: number | null
           residential_area_sqm: number | null
           safety_rating: number | null
@@ -672,6 +673,7 @@ export type Database = {
           population?: number | null
           population_density?: number | null
           post_offices_count?: number | null
+          rating_details?: Json | null
           registered_population?: number | null
           residential_area_sqm?: number | null
           safety_rating?: number | null
@@ -755,6 +757,7 @@ export type Database = {
           population?: number | null
           population_density?: number | null
           post_offices_count?: number | null
+          rating_details?: Json | null
           registered_population?: number | null
           residential_area_sqm?: number | null
           safety_rating?: number | null
@@ -824,30 +827,42 @@ export type Database = {
       }
       district_photos: {
         Row: {
+          author: string | null
           created_at: string
           description: string | null
           district_id: string
           id: string
           is_main: boolean
+          license: string | null
+          license_url: string | null
           photo_url: string
+          source_url: string | null
           updated_at: string
         }
         Insert: {
+          author?: string | null
           created_at?: string
           description?: string | null
           district_id: string
           id?: string
           is_main?: boolean
+          license?: string | null
+          license_url?: string | null
           photo_url: string
+          source_url?: string | null
           updated_at?: string
         }
         Update: {
+          author?: string | null
           created_at?: string
           description?: string | null
           district_id?: string
           id?: string
           is_main?: boolean
+          license?: string | null
+          license_url?: string | null
           photo_url?: string
+          source_url?: string | null
           updated_at?: string
         }
         Relationships: [

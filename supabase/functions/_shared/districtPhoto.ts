@@ -29,7 +29,12 @@ export async function signDistrictPhoto(db: { storage: { from: (bucket: string) 
   return data.signedUrl;
 }
 
-interface PhotoRow { photo_url?: string | null; description?: string | null; is_main?: boolean | null }
+interface PhotoRow {
+  photo_url?: string | null; description?: string | null; is_main?: boolean | null;
+  author?: string | null; license?: string | null; license_url?: string | null; source_url?: string | null;
+}
+
+const webAddress = (value?: string | null) => value && /^https?:\/\//i.test(value) ? value : null;
 
 /** PostgREST returns an embedded relation as an object or as an array, depending on its constraints. */
 export const firstRow = <T>(value: T | T[] | null | undefined): T | null =>
@@ -40,6 +45,9 @@ export function districtPhotoFields(district: { id: string; name: string; distri
   const main = (Array.isArray(photos) ? photos.find(photo => photo.is_main) : null) ?? firstRow(photos);
   return {
     photo_url: main?.photo_url ? districtPhotoUrl(district.id, main.photo_url) : null,
+    photo_credit: main?.photo_url && main.author
+      ? { author: main.author, license: main.license ?? null, licenseUrl: webAddress(main.license_url), sourceUrl: webAddress(main.source_url) }
+      : null,
     photo_description: main?.description || district.name,
   };
 }

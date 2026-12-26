@@ -1,19 +1,20 @@
 import { useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DistrictCardProps } from '../types';
-import { getAverageRating, getCardStats, getRatingTextClass } from '@/shared/utils/districtRatings';
+import { getAverageRating, getDistrictStats, getRatingTextClass } from '@/shared/utils/districtRatings';
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
 import { DistrictPhoto } from '@/shared/ui/DistrictPhoto';
 
 export const DistrictCard = memo(({ district, onClick, isPriority = false, order = 0 }: DistrictCardProps) => {
   const { t } = useTranslation('db');
 
-  const stats = useMemo(() => getCardStats(district.filterData), [district.filterData]);
+  const stats = useMemo(() => getDistrictStats(district), [district]);
   const avgScore = getAverageRating(stats);
   const topStats = useMemo(() => [...stats].sort((a, b) => b.rating - a.rating).slice(0, 2), [stats]);
 
   const getTranslatedLabel = (key: string) => {
     return t([
+      `district.scores.names.${key}`,
       `district.categories.${key}`,
       `groups.${key}`,
       `common.fields.${key}`,

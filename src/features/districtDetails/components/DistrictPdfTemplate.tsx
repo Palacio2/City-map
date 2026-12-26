@@ -43,6 +43,11 @@ export default function DistrictPdfTemplate({ district, photoOverride }: Distric
             <p style={{ fontSize: '13px', color: '#718096', margin: '8px 0 0 0', fontWeight: 500, fontFamily: FONT }}>
               {t('district.pdf.report_date')}: {formatDate(new Date())}
             </p>
+            {photo && district.photo_credit && (
+              <p style={{ fontSize: '10px', color: '#718096', margin: '4px 0 0 0', fontFamily: FONT }}>
+                {t('district.photo.author')}: {[district.photo_credit.author, district.photo_credit.license].filter(Boolean).join(', ')}
+              </p>
+            )}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: 800, padding: '10px 20px', border: '2px solid #1a202c', borderRadius: '8px', textTransform: 'uppercase', letterSpacing: '2px', backgroundColor: '#f8fafc', fontFamily: FONT }}>
             <span style={{ lineHeight: 1 }}>Kvartal</span>

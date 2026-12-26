@@ -29,12 +29,32 @@ export type TransformedFilterData = {
   general: GeneralStats;
 } & Record<string, TransformedCategory | GeneralStats>;
 
+export const SCORE_KEYS = ['transport', 'kids', 'health', 'shops', 'green', 'leisure', 'quiet', 'price'] as const;
+type ScoreKey = typeof SCORE_KEYS[number];
+
+/** A score by what residents reach on foot. null: there is not enough data. */
+export interface DistrictScore {
+  key: ScoreKey;
+  score: number | null;
+  place: number | null;
+  of: number | null;
+  facts: Record<string, number>;
+}
+
+export interface PhotoCredit {
+  author: string;
+  license: string | null;
+  licenseUrl: string | null;
+  sourceUrl: string | null;
+}
+
 export interface DistrictData {
   id?: string | number;
   name?: string;
   city?: string;
   country?: string;
   photo_url?: string;
+  photo_credit?: PhotoCredit | null;
   updated_at?: string | null;
   /** false: collected automatically and not checked by a person yet. */
   verified?: boolean;
@@ -49,5 +69,7 @@ export interface DistrictData {
 
 export interface TransformedDistrict extends DistrictData {
   filterData: TransformedFilterData;
+  /** Empty where only the old ratings exist. */
+  scores?: DistrictScore[];
   updated_at: string | null;
 }

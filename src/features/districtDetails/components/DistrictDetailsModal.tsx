@@ -8,6 +8,7 @@ import { PDF_CONTAINER_ID, useDistrictDetailsModal } from '../hooks/useDistrictD
 import type { DistrictDetailsModalProps } from '../types';
 import { DistrictComments } from '@/features/comments/components/DistrictComments';
 import { HeaderSection } from './HeaderSection';
+import { LivingScores } from './LivingScores';
 import { ModalFooter } from './ModalFooter';
 import { StatsGrid } from './StatsGrid';
 
@@ -110,7 +111,11 @@ export default function DistrictDetailsModal({
               </>
             ) : currentDistrict.filterData ? (
               <>
+                {!selectedCategory && Boolean(currentDistrict.scores?.length) && (
+                  <LivingScores scores={currentDistrict.scores ?? []} country={currentDistrict.country} />
+                )}
                 <StatsGrid
+                  hasScores={Boolean(currentDistrict.scores?.length)}
                   country={currentDistrict.country}
                   filterData={currentDistrict.filterData}
                   selectedCategory={selectedCategory}

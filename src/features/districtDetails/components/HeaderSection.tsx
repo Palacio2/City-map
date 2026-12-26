@@ -8,6 +8,7 @@ import { CloseButton } from './CloseButton';
 import { CommentButton } from './CommentButton';
 import { DistrictMosaic } from '@/shared/ui/DistrictMosaic';
 import { DistrictPhoto } from '@/shared/ui/DistrictPhoto';
+import { PhotoCredit } from '@/shared/ui/PhotoCredit';
 import { FavoriteButton } from './FavoriteButton';
 import { HeaderQuickStats } from './HeaderQuickStats';
 
@@ -91,6 +92,7 @@ export const HeaderSection = ({
               <h2 id="district-modal-title" className="font-heading text-[1.75rem] md:text-[3rem] font-semibold m-0 leading-tight tracking-tight text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.5)]">
                 {name}
               </h2>
+              {photo_url && <PhotoCredit credit={district.photo_credit} className="mt-1 text-white/75" />}
               {formattedDate && (
                 <div className="md:hidden mt-1.5 inline-flex items-center gap-1.5 bg-black/40 px-2 py-0.5 rounded-full font-body text-xs text-white/80 border border-white/10">
                   <span className="w-1.5 h-1.5 bg-success rounded-full" />

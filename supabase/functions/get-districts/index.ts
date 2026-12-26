@@ -41,7 +41,7 @@ serveJson(async req => {
   const [order, districts] = await Promise.all([loadOrder(), collectPages(async (offset, size) => {
     const query = supabase.from('districts').select(`
       id, name, is_available, updated_at,
-      district_photos(photo_url, is_main, description),
+      district_photos(photo_url, is_main, description, author, license, license_url, source_url),
       cities!inner(name, is_available, data_state, countries!inner(name)),
       district_filter_data(*)
     `).eq('is_available', true).eq('cities.is_available', true);

@@ -6,7 +6,7 @@ import { extractBaseVal } from '@/shared/utils/districtExtractors';
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
 import { DistrictPhoto } from '@/shared/ui/DistrictPhoto';
 import type { FavoriteDistrictCardProps } from '../types';
-import { getAllCategoryStats, getAverageRating, getCardStats, getRatingTextClass } from '@/shared/utils/districtRatings';
+import { getAllCategoryStats, getAverageRating, getDistrictStats, getRatingTextClass } from '@/shared/utils/districtRatings';
 
 export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryClick, onRemove }: FavoriteDistrictCardProps) => {
   const { t } = useTranslation('db');
@@ -19,7 +19,7 @@ export const FavoriteDistrictCard = React.memo(({ district, onClick, onCategoryC
 
   const price = extractBaseVal(district, 'average_sale_price_sqm');
 
-  const avgScore = useMemo(() => getAverageRating(getCardStats(district.filterData)), [district.filterData]);
+  const avgScore = useMemo(() => getAverageRating(getDistrictStats(district)), [district]);
   const stats = useMemo(() => getAllCategoryStats(district.filterData), [district.filterData]);
 
   const getTranslatedLabel = (key: string) => {

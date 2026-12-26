@@ -2,6 +2,7 @@ import { HIDDEN_RATINGS } from '@shared/siteConfig';
 import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 import type { UserAccess } from '@/shared/types/access.types';
 import { getVisibleConfig } from './accessPolicy';
+import { readScores } from './districtScores';
 import type {
   FieldValue, 
   TransformedCategory, TransformedFilterData,
@@ -83,7 +84,8 @@ const transformDistrictForDisplay = (
   return {
     ...district,
     updated_at: (filterData.data_updated_at as string) || (filterData.last_updated as string) || district.updated_at || null,
-    filterData: transformedFilterData
+    filterData: transformedFilterData,
+    scores: readScores(filterData.rating_details)
   };
 };
 

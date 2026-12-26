@@ -9,6 +9,12 @@ const ratingGroups: Record<string, string> = {
   economics_rating: 'economics', sports_rating: 'sports', culture_leisure_rating: 'culture_leisure',
   utilities_quality_rating: 'utilities', social_rating: 'social', street_lighting_rating: 'security',
 };
+/** Scores of rating_details that are made of the same figures as an old rating. The others use only open data. */
+const scoreRatings: Record<string, string> = {
+  transport: 'transport_rating', kids: 'education_rating', health: 'medicine_rating', shops: 'commerce_rating',
+  leisure: 'sports_rating', price: 'economics_rating',
+};
+const openScores = new Set(['green', 'quiet']);
 const metadata = new Set(['data_updated_at', 'last_updated', 'updated_at']);
 export function canReadField(field: FieldRule, access: UserAccess) {
   return field.is_active === true && (!field.is_premium || access.isPremium)
@@ -16,7 +22,7 @@ export function canReadField(field: FieldRule, access: UserAccess) {
 }
 export function visibleFields(data: Record<string, unknown>, fields: FieldRule[], access: UserAccess) {
   const rules = new Map(fields.map(field => [field.field_code, field]));
-  return Object.fromEntries(Object.entries(data).filter(([key]) => {
+  const visible = Object.fromEntries(Object.entries(data).filter(([key]) => {
     const field = rules.get(key);
     if (field) return canReadField(field, access);
     if (Object.hasOwn(ratingGroups, key)) {
@@ -27,6 +33,12 @@ export function visibleFields(data: Record<string, unknown>, fields: FieldRule[]
     }
     return metadata.has(key);
   }));
+  const details = data.rating_details;
+  if (details && typeof details === 'object') {
+    visible.rating_details = Object.fromEntries(Object.entries(details)
+      .filter(([key]) => openScores.has(key) || (Object.hasOwn(scoreRatings, key) && Object.hasOwn(visibleFields({ [scoreRatings[key]]: 0 }, fields, access), scoreRatings[key]))));
+  }
+  return visible;
 }
 export function visiblePois(input: unknown, fields: FieldRule[], access: UserAccess) {
   let parsed = input;

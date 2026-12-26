@@ -1,5 +1,5 @@
 import { HIDDEN_RATINGS } from '@shared/siteConfig';
-import type { TransformedCategory, TransformedFilterData } from '@/shared/types/district.types';
+import type { DistrictScore, TransformedCategory, TransformedDistrict, TransformedFilterData } from '@/shared/types/district.types';
 
 export type CardStat = Pick<TransformedCategory, 'key' | 'icon' | 'rating'>;
 
@@ -19,7 +19,13 @@ export const getAllCategoryStats = (filterData?: TransformedFilterData | null): 
       : []
   ).sort((a, b) => b.rating - a.rating);
 
-export const getAverageRating = (stats: CardStat[]): string | null =>
+const knownScores = (scores: DistrictScore[]) => scores.filter((item): item is DistrictScore & { score: number } => item.score !== null);
+
+/** What a card shows: the new scores where they exist, otherwise the ratings of the categories. */
+export const getDistrictStats = ({ scores = [], filterData }: Pick<TransformedDistrict, 'scores' | 'filterData'>): CardStat[] =>
+  scores.length ? knownScores(scores).map(({ key, score }) => ({ key, icon: '', rating: score })) : getCardStats(filterData);
+
+export const getAverageRating = (stats: Pick<CardStat, 'rating'>[]): string | null =>
   stats.length ? (stats.reduce((sum, stat) => sum + stat.rating, 0) / stats.length).toFixed(1) : null;
 
 export const getRatingTextClass = (rating: number): string => {

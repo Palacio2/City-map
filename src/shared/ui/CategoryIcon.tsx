@@ -4,11 +4,13 @@ import {
   FaPlusSquare,
   FaShoppingCart,
   FaBus,
+  FaChild,
   FaLeaf,
   FaCoins,
   FaCity,
   FaFutbol,
-  FaTheaterMasks
+  FaTheaterMasks,
+  FaVolumeMute
 } from 'react-icons/fa';
 import type { IconType } from 'react-icons';
 
@@ -18,6 +20,8 @@ const ICON_RULES: ReadonlyArray<readonly [Icon: IconType, keywords: readonly str
   [FaGraduationCap, ['edu', 'school', 'освіт']],
   [FaPlusSquare, ['health', 'med', 'медиц']],
   [FaShoppingCart, ['shop', 'market', 'com', 'магаз', 'торг']],
+  [FaChild, ['kids']],
+  [FaVolumeMute, ['quiet']],
   [FaBus, ['trans', 'bus', 'транспорт']],
   [FaCoins, ['econ', 'price', 'цін', 'економ']],
   [FaLeaf, ['eco', 'nature', 'green', 'екол']],
