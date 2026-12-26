@@ -6,6 +6,7 @@ import path from 'node:path';
 import { citiesFromUnits, cityName, loadCities } from './cityQueue.js';
 import { chooseLevel, districtName, relationFeature } from './boundaries.js';
 import { residentsIn, scaleToCity } from './populationGrid.js';
+import { shareCells } from './residents.js';
 import { rentLink, slug } from './otodomLinks.js';
 import { cityState, findProblems } from './checks.js';
 import { findZipEntry, readGeometry } from './cityParts.js';
@@ -141,4 +142,12 @@ test('listings are matched to districts by name, on the level of Otodom that fit
     assert.deepEqual([...rentsByDistrict(gdansk, ['Ujeścisko - Łostowice'])], [['Ujeścisko - Łostowice', 2100]]);
     const warszawa = [2000, 2100, 2100, 2100, 2200].map(rent => listing(rent, 'Mokotów', 'Stegny')).concat([4000, 4100, 4100, 4100, 4200].map(rent => listing(rent, 'Wola')));
     assert.deepEqual([...rentsByDistrict(warszawa, ['Mokotów', 'Wola'])], [['Mokotów', 2100], ['Wola', 4100]]);
+});
+
+test('people of a census cell are shared between homes, neighbours beyond the border take theirs', () => {
+    const homes = [
+        { cell: 'a', weight: 30, district: '0' }, { cell: 'a', weight: 10, district: '1' }, { cell: 'a', weight: 60, district: 'outside' },
+        { cell: 'b', weight: 5, district: '1' }, { cell: 'unknown', weight: 7, district: '1' },
+    ];
+    assert.deepEqual([...shareCells(homes, new Map([['a', 1000], ['b', 50]]))], [['0', 300], ['1', 150], ['outside', 600]]);
 });

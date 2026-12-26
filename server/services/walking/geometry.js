@@ -7,6 +7,12 @@ export function createPlane([lon0, lat0]) {
     return ([lon, lat]) => [(lon - lon0) * scale, (lat - lat0) * METERS_PER_LAT];
 }
 
+/** Back from metres to [lon, lat]. */
+export function createInversePlane([lon0, lat0]) {
+    const scale = METERS_PER_LON * Math.cos(lat0 * Math.PI / 180);
+    return ([x, y]) => [lon0 + x / scale, lat0 + y / METERS_PER_LAT];
+}
+
 export const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 export function ringArea(ring) {

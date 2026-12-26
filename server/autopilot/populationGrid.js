@@ -17,6 +17,12 @@ export async function loadPopulationGrid(filePath) {
     return cells;
 }
 
+/** Key of the census cell at [lon, lat]. */
+export function gridCellOf(coord) {
+    const [east, north] = proj4('WGS84', ETRS_LAEA, coord);
+    return `${Math.floor(east / CELL)},${Math.floor(north / CELL)}`;
+}
+
 /** Residents inside every polygon; a cell on a border is divided by a 10 × 10 sample of its area. */
 export function residentsIn(cells, polygons) {
     const totals = polygons.map(() => 0);
