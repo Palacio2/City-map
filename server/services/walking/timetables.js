@@ -5,8 +5,10 @@ import { Readable } from 'node:stream';
 import { createInflateRaw } from 'node:zlib';
 
 const collected = (name) => [`https://mkuran.pl/gtfs/${name}.zip`];
-// Open timetables: those collected by Mikołaj Kuranowski (CC0; Kielce under the terms of the city) and the files of the carriers themselves.
-// Wrocław, Łódź, Olsztyn and Częstochowa publish them without a lasting address.
+const fromPixelOntime = (name) => [`https://files.girlc.at/gtfs/${name}.zip`];
+const fromZbiorkom = (name) => [`https://api.zbiorkom.live/api6-open/${name}/gtfs/default`];
+// Open timetables: the files of the cities and carriers themselves, and where these have no lasting address, those collected
+// by Mikołaj Kuranowski (CC0; Kielce under the terms of the city), files.girlc.at (CC0) and zbiorkom.live.
 const FEEDS = {
     bydgoszcz: { cities: ['Bydgoszcz'], urls: collected('bydgoszcz') },
     elblag: { cities: ['Elbląg'], urls: collected('elblag') },
@@ -27,18 +29,41 @@ const FEEDS = {
     poznan: { cities: ['Poznań'], urls: ['https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile'] },
     gdynia: { cities: ['Gdynia'], urls: ['https://api.zdiz.gdynia.pl/pt/gdynia-gtfs.zip'] },
     gdansk: { cities: ['Gdańsk'], urls: ['https://ckan.multimediagdansk.pl/dataset/c24aa637-3619-4dc2-a171-a23eec8f2172/resource/30e783e4-2bec-4a7d-bb22-ee3e3b26ca96/download/gtfsgoogle.zip'] },
+    wroclaw: { cities: ['Wrocław'], urls: ['https://open-data.cui.wroclaw.pl/hdb/download/175/'] },
+    olsztyn: { cities: ['Olsztyn'], urls: ['https://gtfs.olsztyn.eu/GTFS.zip'] },
+    zielona_gora: { cities: ['Zielona Góra'], urls: ['https://www.mzk.zgora.pl/dla-deweloperow'] },
+    opole: { cities: ['Opole'], urls: fromPixelOntime('opole') },
+    bielsko: { cities: ['Bielsko-Biała'], urls: fromPixelOntime('bielsko_biala') },
+    lodz: { cities: ['Łódź'], urls: fromZbiorkom('lodz') },
+    czestochowa: { cities: ['Częstochowa'], urls: fromZbiorkom('czestochowa') },
+    rybnik: { cities: ['Rybnik'], urls: fromZbiorkom('rybnik') },
 };
 const MAX_AGE_MS = 7 * 86_400_000;
 const DAY = { from: 7, to: 19 };
+// Some files hold only a few days, and at Christmas all of them are holidays: the past weeks still show an ordinary day.
+const PAST_MS = 14 * 86_400_000;
 
 const feedOf = (city) => Object.keys(FEEDS).find(feed => FEEDS[feed].cities.includes(city)) ?? null;
+
+const download = async (name, url) => {
+    const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+    if (!response.ok) throw new Error(`розклад ${name}: сервер відповів ${response.status}`);
+    return response;
+};
+
+/** The address of the timetable on a page where it changes with every edition. */
+export function timetableLink(html, page) {
+    const link = html.match(/href="([^"]+\.zip)"(?:(?!href=)[^])*?GTFS/)?.[1];
+    if (!link) throw new Error(`на сторінці ${page} немає розкладу`);
+    return new URL(link, page).href;
+}
 
 async function feedFile(dataDirectory, name, url) {
     const file = path.join(dataDirectory, `gtfs-${name}.zip`);
     const age = await fs.stat(file).then(({ mtimeMs }) => Date.now() - mtimeMs, () => Infinity);
     if (age < MAX_AGE_MS) return file;
-    const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
-    if (!response.ok) throw new Error(`розклад ${name}: сервер відповів ${response.status}`);
+    let response = await download(name, url);
+    if (response.headers.get('content-type')?.startsWith('text/html')) response = await download(name, timetableLink(await response.text(), url));
     await fs.writeFile(file, Buffer.from(await response.arrayBuffer()));
     return file;
 }
@@ -88,7 +113,7 @@ const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'frida
 const toDate = (text) => new Date(Date.UTC(Number(text.slice(0, 4)), Number(text.slice(4, 6)) - 1, Number(text.slice(6, 8))));
 const toText = (date) => date.toISOString().slice(0, 10).replaceAll('-', '');
 
-/** Services of every date of the feed, at most two months ahead of its first day. */
+/** Services of every date of the feed, from two weeks ago to two months ahead. */
 async function servicesByDate(files) {
     const dates = new Map();
     const at = (date) => dates.get(date) ?? dates.set(date, new Set()).get(date);
@@ -96,7 +121,7 @@ async function servicesByDate(files) {
         const last = toDate(get('end_date'));
         const day = toDate(get('start_date'));
         const horizon = new Date(Math.max(day, Date.now()) + 60 * 86_400_000);
-        if (day < Date.now() - 86_400_000) day.setTime(Date.now() - 86_400_000);
+        if (day < Date.now() - PAST_MS) day.setTime(Date.now() - PAST_MS);
         for (; day <= last && day <= horizon; day.setUTCDate(day.getUTCDate() + 1)) {
             if (get(WEEKDAYS[day.getUTCDay()]) === '1') at(toText(day)).add(get('service_id'));
         }

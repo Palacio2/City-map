@@ -5,7 +5,7 @@ import { createNetwork } from './network.js';
 import { findHomes } from './homes.js';
 import { drawNoise, loudestSide } from './noiseMaps.js';
 import { priceScores, toDetails } from './scores.js';
-import { csvCells, mergeTimetables, readTimetable } from './timetables.js';
+import { csvCells, mergeTimetables, readTimetable, timetableLink } from './timetables.js';
 import { houseSales } from '../../countries/pl/rcnService.js';
 
 test('distance follows the streets, a separate yard is not an entrance', () => {
@@ -72,6 +72,27 @@ test('a timetable gives the trips of an ordinary weekday, not of a holiday', asy
     assert.deepEqual([stops[0].weekday.length, stops[0].saturday.length], [1, 1]);
     assert.equal(lineOf[stops[0].weekday[0]], '5');
     assert.deepEqual(csvCells('1,"a, ""b""",,2'), ['1', 'a, "b"', '', '2']);
+});
+
+test('a file of a few past days still gives an ordinary weekday', async () => {
+    const day = new Date(Date.now() - 4 * 86_400_000);
+    while ([0, 6].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() - 1);
+    const date = day.toISOString().slice(0, 10).replaceAll('-', '');
+    const { stops } = await readTimetable(zipOf({
+        'routes.txt': 'route_id,route_short_name\nr,5\n',
+        'trips.txt': 'route_id,service_id,trip_id\nr,work,a\n',
+        'calendar.txt': `service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nwork,1,1,1,1,1,0,0,${date},${date}\n`,
+        'stops.txt': 'stop_id,stop_name,stop_lat,stop_lon\n1,Rondo,53.1,18\n',
+        'stop_times.txt': 'trip_id,arrival_time,departure_time,stop_id,stop_sequence\na,08:00:00,08:00:00,1,1\n',
+    }));
+    assert.deepEqual([stops.length, stops[0].saturday.length], [1, 0]);
+});
+
+test('a page gives the address of its timetable, not of the other files', () => {
+    const page = 'https://carrier.pl/data';
+    const html = '<a href="/a.zip">Komunikaty</a><a href="/files/b.zip"><i></i>Rozkład w formacie GTFS</a><a href="/c.zip">Inne</a>';
+    assert.equal(timetableLink(html, page), 'https://carrier.pl/files/b.zip');
+    assert.throws(() => timetableLink('<a href="/a.zip">Komunikaty</a>', page));
 });
 
 test('files of buses and trams are joined without mixing their trips', () => {
