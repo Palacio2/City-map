@@ -39,5 +39,6 @@ export const fetchPopularCities = async (country?: string): Promise<PopularCityI
     is_available: item.is_available as boolean | undefined,
     districtsCount: item.districtsCount as number | undefined,
     visits: item.visits as number | undefined,
+    outline: typeof item.outline === 'string' ? item.outline : undefined,
   }));
 };

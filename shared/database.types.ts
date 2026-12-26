@@ -375,6 +375,29 @@ export type Database = {
           },
         ]
       }
+      city_outlines: {
+        Row: {
+          city_id: string
+          path: string
+        }
+        Insert: {
+          city_id: string
+          path: string
+        }
+        Update: {
+          city_id?: string
+          path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "city_outlines_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: true
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_request_limits: {
         Row: {
           created_at: string
@@ -1541,6 +1564,7 @@ export type Database = {
           country_name: string | null
           districts_count: number | null
           is_available: boolean | null
+          outline: string | null
           total_visits: number | null
         }
         Relationships: []

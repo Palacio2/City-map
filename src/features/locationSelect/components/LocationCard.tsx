@@ -1,22 +1,15 @@
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaLandmark, FaLaptopCode, FaPalette, FaWater, FaCity, FaArrowRight, FaMapMarkerAlt } from 'react-icons/fa';
-import type { LocationCardProps } from '../types';
+import { FaArrowRight, FaMapMarkerAlt } from 'react-icons/fa';
+import type { LocationCardProps, PopularCityItem } from '../types';
 
-const getIcon = (type?: string): ReactNode => {
-  switch (type) {
-    case 'capital':
-      return <FaLandmark className="text-base text-primary" />;
-    case 'tech':
-      return <FaLaptopCode className="text-base text-primary" />;
-    case 'culture':
-      return <FaPalette className="text-base text-primary" />;
-    case 'sea':
-      return <FaWater className="text-base text-primary" />;
-    case 'hub':
-    default:
-      return <FaCity className="text-base text-primary" />;
-  }
+/** The outline of the city itself; a city without one yet shows its first letter. */
+const CityMark = ({ city, outline }: Pick<PopularCityItem, 'city' | 'outline'>) => {
+  if (!outline) return <span aria-hidden="true" className="font-heading text-2xl font-bold text-primary">{city.charAt(0)}</span>;
+  return (
+    <svg aria-hidden="true" viewBox="-1 -1 50 50" className="w-full h-full text-primary">
+      <path d={outline} fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" />
+    </svg>
+  );
 };
 
 export const LocationCard = ({ item, onClick, onReach }: LocationCardProps) => {
@@ -35,8 +28,8 @@ export const LocationCard = ({ item, onClick, onReach }: LocationCardProps) => {
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
       <div className="relative z-10 flex items-start justify-between gap-2 mb-3">
-        <div className="w-10 h-10 rounded-xl bg-body border border-borderClient flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-          {getIcon(item.iconType)}
+        <div className="w-14 h-14 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+          <CityMark city={item.city} outline={item.outline} />
         </div>
 
         {displayTag && (

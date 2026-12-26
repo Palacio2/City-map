@@ -9,6 +9,8 @@ export interface DistrictCardProps {
   /** Place in the list: cards appear one after another. */
   readonly order?: number;
   readonly onClick: DistrictClickHandler;
+  /** Shows the button that takes the district out of a personal list. */
+  readonly onRemove?: (id: string | number) => void;
 }
 
 export interface DistrictsMapProps {

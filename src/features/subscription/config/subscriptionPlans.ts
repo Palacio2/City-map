@@ -12,7 +12,7 @@ export const subscriptionPlans: Record<PlanName, PlanConfig> = {
   weekly: {
     name: 'weekly',
     icon: FaCalendarWeek,
-    features: ['unlimited_districts', 'extended_filters', 'partial_analytics', 'personal_stats', 'save_favorites', 'pdf_download'],
+    features: ['unlimited_districts', 'full_filter_access', 'full_district_info', 'personal_stats', 'save_favorites', 'pdf_download'],
     disabledFeatures: [],
   },
   premium: {
@@ -26,7 +26,7 @@ export const subscriptionPlans: Record<PlanName, PlanConfig> = {
     icon: FaBriefcase,
     features: [
       'all_premium_features', 'roi_calculator', 'white_label_pdf', 'compare_4_districts',
-      'full_filter_access', 'full_district_info', 'popular_districts_monitor'
+      'ai_assistant'
     ],
     disabledFeatures: [],
   },
