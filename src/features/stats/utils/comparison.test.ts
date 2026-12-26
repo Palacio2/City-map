@@ -1,6 +1,8 @@
+import type { TFunction } from 'i18next';
 import { expect, it } from 'vitest';
+import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 import type { TransformedDistrict } from '@/shared/types/district.types';
-import { getBestValue } from './comparison';
+import { buildComparisonRows, getBestValue, getRowValue } from './comparison';
 
 const district = (fields: Record<string, unknown>, country = 'Poland') => ({
   country,
@@ -27,4 +29,22 @@ it('does not pick a cheapest district across different currencies', () => {
   const districts = [district({ average_sale_price_sqm: 12000, crime_level: 3 }), district({ average_sale_price_sqm: 50000, crime_level: 5 }, 'Ukraine')];
   expect(getBestValue('average_sale_price_sqm', districts)).toBeNull();
   expect(getBestValue(row('crime_level'), districts)).toBe(3);
+});
+
+it('compares by the new scores as soon as one district has them, and leaves the old ratings out', () => {
+  const t = ((key: string | string[]) => String(key)) as unknown as TFunction;
+  const config = { transport: { key: 'transport', ratingDbKey: 'transport_rating', labelKey: '', icon: '', isPremium: false, fields: [] } } as DynamicDistrictConfig;
+  const old = { country: 'Poland', filterData: { transport: { rating: 9, fields: {} } }, scores: [] } as unknown as TransformedDistrict;
+  const scored = { country: 'Ukraine', filterData: { transport: { rating: 0, fields: {} } }, scores: [{ key: 'price', score: 6.4 }, { key: 'quiet', score: null }] } as unknown as TransformedDistrict;
+  const keys = (districts: TransformedDistrict[]) => buildComparisonRows(config, districts, t).map(row => row.key);
+
+  expect(keys([old, old])).toContain('rating_transport');
+  expect(keys([old, old])).not.toContain('header-scores');
+  const mixed = buildComparisonRows(config, [old, scored], t);
+  expect(mixed.map(row => row.key).slice(-4)).toEqual(['header-scores', 'score_quiet', 'score_price', 'header-transport']);
+  const price = mixed.find(row => row.key === 'score_price');
+  expect([old, scored].map(item => price?.format?.(null, item))).toEqual(['-', '6.4']);
+  expect(getRowValue(scored, 'score_price')).toBe(6.4);
+  // A score has no currency.
+  expect(getBestValue('score_price', [old, scored])).toBe(6.4);
 });

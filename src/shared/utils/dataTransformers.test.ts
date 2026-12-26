@@ -14,3 +14,10 @@ describe('release regression: dynamic categories and numeric precision', () => {
     expect(district.filterData.general).toHaveProperty('fields.population_density.value',3.9);
   });
 });
+
+it('keeps the old rating only where the district has no new scores', () => {
+  const config = { transport: { key: 'transport', labelKey: '', icon: '', isPremium: false, ratingDbKey: 'transport_rating', fields: [{ key: 'bus_stops_count', dbKey: 'bus_stops_count', type: 'number' }] } } as DynamicDistrictConfig;
+  const ratings = [undefined, { transport: { score: 6.7 } }].map(rating_details =>
+    transformDistrictsForDisplay([{ filterData: { transport_rating: 9, rating_details } }], config, { isFree: false, isRealtor: true })[0].filterData.transport);
+  expect(ratings).toMatchObject([{ rating: 9 }, { rating: 0 }]);
+});

@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HIDDEN_RATINGS } from '@shared/siteConfig';
 import { getCrimeRisk } from '@shared/planRules';
 import { BooleanStatus } from '@/shared/ui/BooleanStatus';
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
@@ -45,7 +44,7 @@ export const StatsGrid = ({ filterData, selectedCategory, country }: StatsGridPr
             <StatCard
               title={t(`groups.${category.key}`, { defaultValue: category.key })}
               icon={<CategoryIcon categoryKey={category.key} fallbackIcon={category.icon} />}
-              ratingValue={category.rating && !HIDDEN_RATINGS.includes(category.key) ? category.rating.toFixed(1) : undefined}
+              ratingValue={category.rating ? category.rating.toFixed(1) : undefined}
               ratingVariant={getRatingVariant(category.rating)}
             >
               {Object.values(category.fields).map((fieldData) => {

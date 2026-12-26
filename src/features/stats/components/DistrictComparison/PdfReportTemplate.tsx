@@ -8,7 +8,7 @@ import { buildComparisonRows, getBestValue, getRowValue } from '../../utils/comp
 
 export default function PdfReportTemplate({ districts, customData, config }: PdfReportTemplateProps) {
   const { t, i18n } = useTranslation('db');
-  const rows = useMemo(() => buildComparisonRows(config, t), [config, t]);
+  const rows = useMemo(() => buildComparisonRows(config, districts, t), [config, districts, t]);
 
   if (!districts.length) return null;
 

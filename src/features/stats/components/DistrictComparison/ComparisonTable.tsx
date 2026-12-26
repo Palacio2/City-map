@@ -7,7 +7,7 @@ import FormattedRating from './FormattedRating';
 
 export default function ComparisonTable({ districts, config }: ComparisonTableProps) {
   const { t } = useTranslation('db');
-  const rows = useMemo(() => buildComparisonRows(config, t, val => <FormattedRating value={val} />), [config, t]);
+  const rows = useMemo(() => buildComparisonRows(config, districts, t, val => <FormattedRating value={val} />), [config, districts, t]);
 
   if (!districts.length) return null;
 
