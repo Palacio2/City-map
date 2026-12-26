@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fullSchema } from './lib/full-schema.mjs';
 import { districtPhotoFields } from '../functions/_shared/districtPhoto.ts';
-import { visibleFields } from '../functions/_shared/fieldAccess.ts';
+import { stripRestrictedFields } from '../functions/_shared/fieldAccess.ts';
 
 const migration = await readFile(new URL('../migrations/20261226120000_walking_scores_and_photo_credits.sql', import.meta.url), 'utf8');
 const DISTRICT = '33333333-3333-4333-8333-333333333333';
@@ -51,10 +51,16 @@ test('the site gets a credit only with an author, and only web addresses', () =>
   assert.deepEqual(credit({ author: 'Jan', license: 'CC0', license_url: 'javascript:alert(1)', source_url: 'https://commons.wikimedia.org/x' }),
     { author: 'Jan', license: 'CC0', licenseUrl: null, sourceUrl: 'https://commons.wikimedia.org/x' });
 });
-test('a score made of restricted figures is not disclosed', () => {
-  const field = (field_code, ui_group, is_premium) => ({ field_code, ui_group, is_premium, is_active: true, is_realtor_only: false });
-  const fields = [field('bus_stops_count', 'transport', false), field('average_rent_price', 'economics', true)];
-  const seen = isPremium => Object.keys(visibleFields({ rating_details: { ...details, unknown: { score: 1 } } }, fields, { isFree: !isPremium, isPremium, isRealtor: false }).rating_details).sort();
-  assert.deepEqual(seen(false), ['green', 'quiet', 'transport']);
-  assert.deepEqual(seen(true), ['green', 'price', 'quiet', 'transport']);
+test('a price score is not disclosed to a person who may not see the prices', () => {
+  const field = (field_code, is_premium) => ({ field_code, is_premium, is_active: true, is_realtor_only: false });
+  const fields = [field('average_rent_price', true), field('average_sale_price_sqm', true)];
+  const seen = isPremium => {
+    const data = { average_rent_price: 1650, rating_details: { ...details, unknown: { score: 1 } } };
+    stripRestrictedFields(data, fields, { isFree: !isPremium, isPremium, isRealtor: false });
+    return [Object.keys(data.rating_details).sort(), data.average_rent_price];
+  };
+  const open = ['green', 'health', 'kids', 'leisure', 'quiet', 'shops', 'transport'];
+  assert.deepEqual(seen(false), [open, undefined]);
+  assert.deepEqual(seen(true), [[...open, 'price'].sort(), 1650]);
+  assert.equal(details.price.score, null, 'the source is not changed');
 });

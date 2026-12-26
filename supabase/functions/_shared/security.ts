@@ -5,7 +5,8 @@ import { subscriptionState } from './subscriptionState.ts';
 import { RequestError } from './request.ts';
 import { HIDDEN_FIELDS, PAYMENTS_ENABLED } from '../../../shared/siteConfig.ts';
 import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
-import { visibleFields, type FieldRule, type UserAccess } from './fieldAccess.ts';
+import type { FieldRule, UserAccess } from './fieldAccess.ts';
+export { stripRestrictedFields } from './fieldAccess.ts';
 export { corsHeaders } from './http.ts';
 export { serverClient as getDistrictDataClient } from './db.ts';
 export type { UserAccess, FieldRule } from './fieldAccess.ts';
@@ -57,9 +58,4 @@ export async function getFieldsConfig(): Promise<FieldRule[]> {
     const { is_premium, is_realtor_only, is_active } = field;
     return { ...field, is_premium, is_realtor_only, is_active };
   });
-}
-export function stripRestrictedFields(data: Record<string, unknown> | null, fields: FieldRule[], access: UserAccess) {
-  if (!data || typeof data !== 'object') return;
-  const allowed = visibleFields(data, fields, access);
-  for (const key of Object.keys(data)) if (!Object.hasOwn(allowed, key)) delete data[key];
 }

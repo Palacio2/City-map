@@ -9,12 +9,11 @@ const ratingGroups: Record<string, string> = {
   economics_rating: 'economics', sports_rating: 'sports', culture_leisure_rating: 'culture_leisure',
   utilities_quality_rating: 'utilities', social_rating: 'social', street_lighting_rating: 'security',
 };
-/** Scores of rating_details that are made of the same figures as an old rating. The others use only open data. */
-const scoreRatings: Record<string, string> = {
-  transport: 'transport_rating', kids: 'education_rating', health: 'medicine_rating', shops: 'commerce_rating',
-  leisure: 'sports_rating', price: 'economics_rating',
+/** Scores of rating_details with the fields they would disclose. The others are shares of residents counted from open data. */
+const scoreInputs: Record<string, string[]> = {
+  transport: [], kids: [], health: [], shops: [], green: [], leisure: [], quiet: [],
+  price: ['average_rent_price', 'average_sale_price_sqm'],
 };
-const openScores = new Set(['green', 'quiet']);
 const metadata = new Set(['data_updated_at', 'last_updated', 'updated_at']);
 export function canReadField(field: FieldRule, access: UserAccess) {
   return field.is_active === true && (!field.is_premium || access.isPremium)
@@ -36,9 +35,19 @@ export function visibleFields(data: Record<string, unknown>, fields: FieldRule[]
   const details = data.rating_details;
   if (details && typeof details === 'object') {
     visible.rating_details = Object.fromEntries(Object.entries(details)
-      .filter(([key]) => openScores.has(key) || (Object.hasOwn(scoreRatings, key) && Object.hasOwn(visibleFields({ [scoreRatings[key]]: 0 }, fields, access), scoreRatings[key]))));
+      .filter(([key]) => Object.hasOwn(scoreInputs, key)
+        && scoreInputs[key].every(code => { const field = rules.get(code); return field !== undefined && canReadField(field, access); })));
   }
   return visible;
+}
+/** Leaves in place only what the person may read, nested scores included. */
+export function stripRestrictedFields(data: Record<string, unknown> | null, fields: FieldRule[], access: UserAccess) {
+  if (!data || typeof data !== 'object') return;
+  const allowed = visibleFields(data, fields, access);
+  for (const key of Object.keys(data)) {
+    if (Object.hasOwn(allowed, key)) data[key] = allowed[key];
+    else delete data[key];
+  }
 }
 export function visiblePois(input: unknown, fields: FieldRule[], access: UserAccess) {
   let parsed = input;
