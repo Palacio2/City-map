@@ -46,3 +46,11 @@ it('prints the view it was made from: scores with explanations or figures', () =
   rerender(<DistrictPdfTemplate district={district} view="scores" />);
   expect(container).toHaveTextContent('groups.a');
 });
+
+it('prints a rating only where there is one', () => {
+  const [rated, unrated] = [5, 0].map(rating => ({ ...district, filterData: { general: {}, a: { key: 'a', rating, icon: '', fields: {} } } }) as unknown as TransformedDistrict);
+  const { rerender } = render(<DistrictPdfTemplate district={rated} />);
+  expect(screen.getByText('5.0')).toBeInTheDocument();
+  rerender(<DistrictPdfTemplate district={unrated} />);
+  expect(screen.getByText('groups.a').parentElement?.nextElementSibling).toBeNull();
+});

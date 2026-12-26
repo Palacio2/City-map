@@ -19,7 +19,8 @@ export const buildCategoryRows = (
   catKey: string,
   categoryConfig: DistrictCategory,
   t: TFunction,
-  ratingRenderer?: (val: number | null) => ReactNode
+  ratingRenderer?: (val: number | null) => ReactNode,
+  hasRating = true
 ): RowDef[] => {
   const catName = t(`groups.${catKey}`, { defaultValue: catKey });
   const catHeader: RowDef = {
@@ -62,5 +63,5 @@ export const buildCategoryRows = (
     };
   });
 
-  return [catHeader, ...(HIDDEN_RATINGS.includes(catKey) ? [] : [ratingRow]), ...fieldRows];
+  return [catHeader, ...(hasRating && !HIDDEN_RATINGS.includes(catKey) ? [ratingRow] : []), ...fieldRows];
 };

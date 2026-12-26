@@ -47,6 +47,7 @@ const transformDistrictForDisplay = (
   else if (district.population !== undefined || district.average_salary !== undefined) rawData = district as Record<string, unknown>;
 
   const filterData = rawData || {};
+  const scores = readScores(filterData.rating_details);
   const transformedFilterData: TransformedFilterData = {
     general: {
       propertyPrice: safeParseFloat(filterData.average_sale_price_sqm),
@@ -62,7 +63,8 @@ const transformDistrictForDisplay = (
   Object.values(allowedConfig).forEach(category => {
     const transformedCategory: TransformedCategory = {
       key: category.key,
-      rating: HIDDEN_RATINGS.includes(category.key) ? 0 : safeParseFloat(filterData[category.ratingDbKey]) || 0,
+      // The new scores are counted differently, so the old ratings are never shown beside them.
+      rating: scores.length > 0 || HIDDEN_RATINGS.includes(category.key) ? 0 : safeParseFloat(filterData[category.ratingDbKey]) || 0,
       icon: category.icon || '📌',
       fields: {}
     };
@@ -85,7 +87,7 @@ const transformDistrictForDisplay = (
     ...district,
     updated_at: (filterData.data_updated_at as string) || (filterData.last_updated as string) || district.updated_at || null,
     filterData: transformedFilterData,
-    scores: readScores(filterData.rating_details)
+    scores
   };
 };
 
