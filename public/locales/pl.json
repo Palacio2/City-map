@@ -853,6 +853,7 @@
   "common.warning": "Uwaga",
   "contacts.buttons.send_another": "Wyślij kolejną",
   "contacts.buttons.submit": "Wyślij wiadomość",
+  "contacts.errors.check_failed": "Nie udało się wczytać ochrony przed spamem. Napisz do nas e-mail.",
   "contacts.errors.generic": "Wystąpił błąd podczas wysyłania. Spróbuj później.",
   "contacts.form.consent": "Akceptuję <0>politykę prywatności</0> i zgadzam się na przetwarzanie danych w celu udzielenia odpowiedzi.",
   "contacts.form.email.label": "Adres e-mail",

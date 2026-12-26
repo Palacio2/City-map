@@ -3,7 +3,9 @@ export interface ContactMessagePayload {
   email: string;
   message: string;
   consent_accepted: boolean;
-  captcha_token: string;
+  captcha_token?: string;
+  /** A hidden field that only bots fill in. */
+  website: string;
 }
 
 export interface ContactFormState {

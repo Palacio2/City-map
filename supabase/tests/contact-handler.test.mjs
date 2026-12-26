@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
+import { siteSwitch } from './lib/site-mode.mjs';
 
 let handler;
 let quota = true, quotaError = null;
@@ -32,12 +33,17 @@ globalThis.contactClient = (_url, key) => ({
     return { select: () => ({ single: async () => ({ data: { id: 'contact' }, error: null }) }) };
   } }),
 });
+async function load(captcha) {
 const bundle = await build({ entryPoints: ['supabase/functions/submit-contact-form/index.ts'], bundle: true,
-  write: false, platform: 'node', format: 'esm', plugins: [{ name: 'fixture', setup(b) {
+  write: false, platform: 'node', format: 'esm', plugins: [siteSwitch('CONTACT_CAPTCHA_ENABLED', captcha), { name: 'fixture', setup(b) {
     b.onResolve({ filter: /^npm:/ }, () => ({ path: 'supabase', namespace: 'fixture' }));
     b.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'export const createClient=globalThis.contactClient;' }));
   } }] });
 await import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+return handler;
+}
+const open = await load(false);
+await load(true);
 async function request(header,patch={}) {
   writes.length = 0;
   quotaCalls=0;
@@ -55,8 +61,8 @@ test('contact stays anonymous with no bearer, old anon or new publishable key du
 });
 test('missing or malformed captcha blocks anonymous contact and disguised feedback before quota',async()=>{
   for(const token of [null,'',42,'x'.repeat(2049)]) {
-    for(const type of ['contact','suggestion']) {
-      assert.equal((await request(null,{captcha_token:token,type})).status,400);
+    for(const [type,status] of [['contact',400],['suggestion',401]]) {
+      assert.equal((await request(null,{captcha_token:token,type})).status,status);
       assert.equal(quotaCalls,0);assert.equal(writes.length,0);
     }
   }
@@ -109,4 +115,21 @@ test('quota exhaustion and quota service failure prevent contact writes', async 
     assert.doesNotMatch(await response.text(), /private database detail/);
     assert.equal(writes.length, 0);
   } finally { quota = true; quotaError = null; }
+});
+test('without the captcha people can write, a filled trap saves nothing and quotas still apply', async () => {
+  const strict = handler;
+  handler = open;
+  try {
+    assert.equal((await request(null, { captcha_token: undefined, website: '' })).status, 200);
+    assert.equal(writes.length, 1);
+    assert.equal(quotaCalls, 1);
+    assert.equal((await request(null, { website: 'https://spam.invalid' })).status, 200);
+    assert.equal(writes.length, 0);
+    assert.equal(quotaCalls, 0);
+    assert.equal((await request(null, { type: 'suggestion' })).status, 401);
+    assert.equal((await request(null, { consent_accepted: false })).status, 400);
+    quota = false;
+    assert.equal((await request(null)).status, 429);
+    assert.equal(writes.length, 0);
+  } finally { quota = true; handler = strict; }
 });

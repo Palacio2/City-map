@@ -13,6 +13,14 @@ export const PAYMENTS_ENABLED: boolean = false;
 export const EMAIL_SIGNUP_ENABLED: boolean = true;
 
 /**
+ * Перевірка Cloudflare Turnstile у формі на сторінці контактів. false: від спаму захищають прихована пастка для ботів
+ * і ліміти в базі (3 листи на годину з однієї адреси, 200 на весь сайт).
+ * Перед true задати VITE_CONTACT_TURNSTILE_SITE_KEY для сайту, CONTACT_TURNSTILE_SECRET_KEY і CONTACT_TURNSTILE_HOSTNAMES
+ * для функцій, потім випустити сайт і функцію разом. Без ключів форма нічого не надсилає.
+ */
+export const CONTACT_CAPTCHA_ENABLED: boolean = false;
+
+/**
  * Ціни оренди з Otodom. false: парсер їх не збирає, а сайт, фільтри й AI не показують. Уже зібрані цифри лишаються в базі.
  * Правила Otodom забороняють показувати їхні дані на інших сайтах, тож на вимогу Otodom вимкнути й випустити сайт із функціями.
  */

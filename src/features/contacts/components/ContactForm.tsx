@@ -2,6 +2,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { FaArrowRight } from 'react-icons/fa';
 import { ROUTES } from '@shared/routes';
+import { CONTACT_CAPTCHA_ENABLED } from '@shared/siteConfig';
 import { ContactCaptcha } from './ContactCaptcha';
 import type { useContactForm } from '../hooks/useContactForm';
 
@@ -13,7 +14,7 @@ export function ContactForm({ contactForm }: ContactFormProps) {
   const { t } = useTranslation('db');
   const {
     form, consent, setConsent, status, canSubmit, captchaAttempt, errorKey,
-    handleChange, handleSubmit, handleCaptchaToken, handleCaptchaError
+    website, setWebsite, handleChange, handleSubmit, handleCaptchaToken, handleCaptchaError
   } = contactForm;
 
   const fields = [
@@ -97,12 +98,16 @@ export function ContactForm({ contactForm }: ContactFormProps) {
       </div>
 
       {errorKey && (
-        <div className="p-4 rounded-2xl bg-danger/10 text-danger border border-danger/20 font-medium text-center animate-popIn text-sm">
+        <div role="alert" className="p-4 rounded-2xl bg-danger/10 text-danger border border-danger/20 font-medium text-center animate-popIn text-sm">
           {t(errorKey)}
         </div>
       )}
 
-      <ContactCaptcha key={captchaAttempt} onToken={handleCaptchaToken} onError={handleCaptchaError} />
+      {/* Hidden from people and screen readers; automatic form fillers complete it. */}
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden"
+        value={website} onChange={event => setWebsite(event.target.value)} />
+
+      {CONTACT_CAPTCHA_ENABLED && <ContactCaptcha key={captchaAttempt} onToken={handleCaptchaToken} onError={handleCaptchaError} />}
       <button
         type="submit"
         className={`

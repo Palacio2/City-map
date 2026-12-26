@@ -45,7 +45,7 @@ export const StatsGrid = ({ filterData, selectedCategory, country }: StatsGridPr
             <StatCard
               title={t(`groups.${category.key}`, { defaultValue: category.key })}
               icon={<CategoryIcon categoryKey={category.key} fallbackIcon={category.icon} />}
-              ratingValue={HIDDEN_RATINGS.includes(category.key) ? undefined : category.rating ? category.rating.toFixed(1) : t('district.status.na')}
+              ratingValue={category.rating && !HIDDEN_RATINGS.includes(category.key) ? category.rating.toFixed(1) : undefined}
               ratingVariant={getRatingVariant(category.rating)}
             >
               {Object.values(category.fields).map((fieldData) => {

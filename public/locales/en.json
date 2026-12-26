@@ -853,6 +853,7 @@
   "common.warning": "Warning",
   "contacts.buttons.send_another": "Send another",
   "contacts.buttons.submit": "Send Message",
+  "contacts.errors.check_failed": "The spam check did not load. Please write to us by email.",
   "contacts.errors.generic": "Error occurred while sending. Try again later.",
   "contacts.form.consent": "I accept the <0>Privacy Policy</0> and agree to the processing of my data to receive an answer.",
   "contacts.form.email.label": "Email Address",
