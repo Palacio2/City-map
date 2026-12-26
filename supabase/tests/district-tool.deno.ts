@@ -32,7 +32,7 @@ Deno.test('AI tool only sends entitled fields to the model, for object and array
 });
 Deno.test('AI gets the best matches in a stable order, whatever the order of rows', () => {
   const rows = [['C', 900, 5], ['A', 700, 9], ['B', 700, 1]].map(([name, average_rent_price, safety_rating]) =>
-    ({ name, cities: null, district_filter_data: { average_rent_price, safety_rating } }));
+    ({ name, cities: null, scores: { transport: safety_rating }, district_filter_data: { average_rent_price, safety_rating } }));
   const names = (filters: { column: string; operator: string }[], input = rows) => rankDistricts(input as never, filters).districts.map(row => row.name).join('');
   const cheap = [{ column: 'average_rent_price', operator: 'lte' }];
   if (names(cheap) !== 'ABC' || names(cheap, rows.toReversed()) !== 'ABC') throw new Error('Unstable order');
@@ -48,10 +48,22 @@ Deno.test('AI is told the exact city names and a near spelling still finds the c
     if (findCity(written as string, cities) !== name) throw new Error(`Wrong city for ${written}`);
   }
 });
-Deno.test('AI can filter by a rating when the fields it is made of are readable', () => {
-  const stops: FieldRule = { field_code: 'bus_stops_count', ui_group: 'transport', is_active: true, is_premium: true, is_realtor_only: false };
-  if (districtToolFilters({ city: 'City', min_transport: 5 }, [stops], premium).filters[0]?.column !== 'transport_rating') throw new Error('Rating is refused');
-  rejects(() => districtToolFilters({ city: 'City', min_transport: 5 }, [stops], free));
+Deno.test('AI gets the new scores, never the old ratings, and a missing score is not a zero', () => {
+  const rows = [
+    { name: 'Old', district_filter_data: { transport_rating: 10, education_rating: 10, rating_details: null } },
+    { name: 'Loud', district_filter_data: { transport_rating: 9, rating_details: { transport: { score: 9 }, quiet: { score: 2 }, price: { score: 8 } } } },
+    { name: 'Calm', district_filter_data: { rating_details: { transport: { score: 6 }, quiet: { score: 9 }, price: { score: null } } } },
+  ];
+  const data = districtToolData(rows, fields, free);
+  if (JSON.stringify(data).includes('_rating')) throw new Error('Old rating reached the model');
+  if (JSON.stringify(data[1].scores) !== '{"transport":9,"quiet":2}') throw new Error('Price score leaked or a score is lost');
+  const names = (important?: ('transport' | 'quiet' | 'green')[]) => rankDistricts(data, [], important).districts.map(row => row.name).join();
+  if (names(['quiet']) !== 'Calm,Loud,Old' || names(['transport']) !== 'Loud,Calm,Old') throw new Error('Wrong order');
+  if (rankDistricts(data.slice(0, 1), []).sortedBy !== 'name, this city has no scores yet') throw new Error('Unscored city is presented as ranked');
+  const criteria = districtToolFilters({ city: 'City', min_transport: 5, important: ['quiet'] }, fields, free);
+  if (criteria.minTransport !== 5 || criteria.important.join() !== 'quiet') throw new Error('Bad criteria');
+  rejects(() => districtToolFilters({ city: 'City', important: ['crime'] }, fields, free));
+  rejects(() => districtToolFilters({ city: 'City', min_transport: '5' }, fields, free));
 });
 Deno.test('a hidden safety rating reaches neither the site nor the AI, but the counts do', () => {
   const cameras: FieldRule = { field_code: 'cctv_count', ui_group: 'security', is_active: true, is_premium: false, is_realtor_only: false };

@@ -59,7 +59,7 @@ serveJson(async req => {
         cities!inner(name, is_available),
         district_filter_data!inner(
           average_rent_price, average_sale_price_sqm,
-          safety_rating, transport_rating, education_rating,
+          safety_rating, rating_details,
           parks_count, metro_stations_count, crime_level, air_quality
         )
       `)
@@ -74,9 +74,10 @@ serveJson(async req => {
     // A city has far fewer districts; the best ones are chosen here, not by the order of rows in the table.
     const { data, error } = await query.limit(1000);
     if (error) throw error;
-    const matches = districtToolData(data ?? [], fields, access);
+    const matches = districtToolData(data ?? [], fields, access)
+      .filter(({ scores }) => !criteria.minTransport || (scores.transport ?? 0) >= criteria.minTransport);
     if (!matches.length) return { city, total_matches: 0, note: 'Місто є в базі, але районів за такими критеріями не знайдено.' };
-    const { sortedBy, districts } = rankDistricts(matches, criteria.filters);
+    const { sortedBy, districts } = rankDistricts(matches, criteria.filters, criteria.important);
     return { total_matches: matches.length, sorted_by: sortedBy, districts: districts.slice(0, criteria.limit) };
   };
 
