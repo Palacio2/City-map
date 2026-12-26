@@ -18,8 +18,9 @@ function priceSentences(facts: DistrictScore['facts'], t: TFunction, price: Form
 function reason({ key, facts }: DistrictScore, t: TFunction, price: FormatPrice) {
   if (Object.keys(facts).length === 0) return '';
   if (key === 'price') return priceSentences(facts, t, price);
-  // A city without a published timetable has only its stops.
+  // Not every city publishes a timetable, and some leave out Saturday.
   if (key === 'transport' && facts.weekday === undefined) return t('district.scores.why.stops', facts);
+  if (key === 'transport' && facts.saturday === undefined) return t('district.scores.why.transport_weekday', facts);
   return t(`district.scores.why.${key}`, facts);
 }
 

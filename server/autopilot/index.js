@@ -7,10 +7,13 @@ import { loadCities } from './cityQueue.js';
 import { collectCity } from './collectCity.js';
 import { loadPopulationGrid } from './populationGrid.js';
 import { ensureRegionMap } from './regionMaps.js';
+import { calculateScores } from './scoreNextCity.js';
 
 // Smaller towns have too few sales for a price.
 const MIN_POPULATION = 10_000;
 const CITIES_PER_NIGHT = 15;
+/** Far more than are ever due: it only stops an endless loop. */
+const SCORES_PER_NIGHT = 200;
 // Warsaw time: the bots on the same machine and the sources are the least busy.
 const NIGHT = { from: 1, to: 6 };
 const CHECK_EVERY_MS = 10 * 60_000;
@@ -72,6 +75,34 @@ async function collectNext(cities, grid) {
     return true;
 }
 
+/** Scores of the next city that has none or old ones; false when nothing is due. */
+async function scoreNext(cities) {
+    if (await queueService.isLocked()) return false;
+    const next = await rpc('next_city_to_score');
+    if (!next) return false;
+    const job = { cityName: next.name, autopilot: true };
+    let heartbeat;
+    try {
+        const city = cities.find(({ name }) => name === next.name);
+        if (!city) throw new Error('міста немає у списку GUS');
+        if (!await queueService.acquire(job)) throw new Error('парсер зайнятий ручним запуском');
+        heartbeat = setInterval(() => queueService.heartbeat(job).catch(error => serverLogger.error(error.message)), HEARTBEAT_MS);
+        const log = createJobLogger(job.jobId, job.leaseToken);
+        const rows = await calculateScores({ db: supabase, cityId: next.id, city }, message => log.info(message));
+        await rpc('save_city_scores', { p_city: next.id, p_rows: rows });
+        log.success(`Оцінки збережено: ${next.name}, районів ${rows.length}`);
+        await log.forceFlush();
+        await queueService.save({ ...job, status: 'completed' });
+    } catch (error) {
+        // The city is tried again the next night.
+        serverLogger.error(`[AUTOPILOT] Оцінки, ${next.name}: ${error.message}`);
+        if (job.leaseToken) await queueService.save({ ...job, status: 'failed', error: error.message });
+    } finally {
+        clearInterval(heartbeat);
+    }
+    return true;
+}
+
 /** Collects a few new cities every night while the switch in the admin panel is on. */
 export function startAutopilot() {
     let busy = false;
@@ -90,7 +121,13 @@ export function startAutopilot() {
             const cities = await loadCities(PARSER_CONFIG.PATHS.DATA_DIR, new Date().getFullYear() - 1, MIN_POPULATION);
             await rpc('sync_autopilot_queue', { p_cities: cities.map(({ terc, name, population }) => ({ terc, name, population })) });
             const grid = await loadPopulationGrid(path.join(PARSER_CONFIG.PATHS.DATA_DIR, GRID_FILE));
+            const scoreAll = async () => {
+                for (let done = 0; done < SCORES_PER_NIGHT && nightOf(new Date()) && await scoreNext(cities); done++);
+            };
+            await scoreAll();
             while (collected < CITIES_PER_NIGHT && nightOf(new Date()) && await collectNext(cities, grid)) collected++;
+            // The cities of this night should not wait for the next one.
+            await scoreAll();
         } catch (error) {
             serverLogger.error(`[AUTOPILOT] ${error.message}`);
         } finally {

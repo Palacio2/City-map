@@ -19,8 +19,9 @@ TimeoutStopSec=20
 Nice=15
 CPUWeight=20
 IOSchedulingClass=idle
-MemoryHigh=1000M
-MemoryMax=1300M
+Environment=NODE_OPTIONS=--max-old-space-size=1100
+MemoryHigh=1700M
+MemoryMax=2000M
 OOMScoreAdjust=800
 NoNewPrivileges=yes
 ProtectSystem=strict

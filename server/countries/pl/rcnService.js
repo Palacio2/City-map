@@ -66,3 +66,34 @@ export async function fetchFlatSales(cityName, { from, to }, knownCity) {
     }
     return flatSales([...records.values()]);
 }
+
+const HOUSE_PRICE = { min: 150_000, max: 4_000_000 };
+
+/** Whole houses sold on the market as { coord, price }. A contract with two homes says nothing about the price of one. */
+export function houseSales(xml) {
+    const contracts = new Map();
+    for (const row of xml.split('<ms:budynki ').slice(1)) {
+        const text = (tag) => row.match(new RegExp(`<ms:${tag}(?: [^>]*)?>([^<]*)`))?.[1].trim() ?? '';
+        const id = text('TRAN_LOKALNY_ID_IIP');
+        const [northing, easting] = (row.match(/<gml:lowerCorner>([^<]*)/)?.[1] ?? '').trim().split(/\s+/).map(Number);
+        if (text('BUD_RODZAJ') !== 'mieszkalny') continue;
+        const house = { easting, northing, price: Number(text('NIER_CENA_BRUTTO') || text('TRAN_CENA_BRUTTO')), isMarket: text('TRAN_RODZAJ_TRANS') === 'wolnyRynek' && text('NIER_UDZIAL') === '1/1' };
+        contracts.set(id, [...(contracts.get(id) ?? []), house]);
+    }
+    return [...contracts.values()].filter(houses => houses.length === 1).flat()
+        .filter(({ easting, northing, price, isMarket }) => isMarket && Number.isFinite(easting) && Number.isFinite(northing) && price >= HOUSE_PRICE.min && price <= HOUSE_PRICE.max)
+        .map(({ easting, northing, price }) => ({ coord: proj4(PL_1992, 'WGS84', [easting, northing]), price }));
+}
+
+export async function fetchHouseSales(cityName, { from, to }, knownCity) {
+    const teryt = powiatTeryt((knownCity ?? await findCity(cityName)).id);
+    const filter = `<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:And>${equals('TERYT', teryt)}${equals('NIER_RODZAJ', 'nieruchomoscGruntowaZabudowana')}${since('DOK_DATA', from)}${until('DOK_DATA', to)}</fes:And></fes:Filter>`;
+    let xml = '';
+    for (let page = 0; page < MAX_PAGES; page++) {
+        const { data } = await parserHttp.get(PARSER_CONFIG.API.RCN_HOUSES_URL(filter, PAGE_SIZE, page * PAGE_SIZE), { timeout: 60000, responseType: 'text' });
+        if (typeof data !== 'string' || !data.includes('FeatureCollection')) throw new Error('неочікувана відповідь реєстру RCN');
+        xml += data;
+        if (data.split('<ms:budynki ').length - 1 < PAGE_SIZE) break;
+    }
+    return houseSales(xml);
+}
