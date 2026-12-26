@@ -928,6 +928,7 @@
   "district.scores.why.rent": "Оренда {{price}}, типова в районах міста {{typical}}.",
   "district.scores.why.sale": "Продаж {{price}} за м², типова ціна {{typical}}.",
   "district.scores.why.shops": "Продукти до 5 хвилин: {{food}}% мешканців. Супермаркет до 10 хвилин: {{supermarket}}%. Поштомат до 5 хвилин: {{locker}}%. Пошта або банк до 15 хвилин: {{post}}%.",
+  "district.scores.why.stops": "Зупинка до 400 м: {{stop}}% мешканців. Розкладу цього міста у відкритому доступі ми ще не маємо.",
   "district.scores.why.transport": "Зупинка до 400 м: {{stop}}% мешканців. Рейсів на годину в один бік: {{weekday}} у будні вдень, {{saturday}} у суботу.",
   "district.seo.description": "Район {{district}}, {{city}}: ціни, безпека, освіта, транспорт та інфраструктура.",
   "district.status.city_empty_text": "Для цього міста ще немає районів. Оберіть інше місто.",

@@ -928,6 +928,7 @@
   "district.scores.why.rent": "Rent {{price}}, typical for the districts of the city {{typical}}.",
   "district.scores.why.sale": "Sale {{price}} per m², typical {{typical}}.",
   "district.scores.why.shops": "Groceries within 5 minutes: {{food}}% of residents. Supermarket within 10 minutes: {{supermarket}}%. Parcel locker within 5 minutes: {{locker}}%. Post office or bank within 15 minutes: {{post}}%.",
+  "district.scores.why.stops": "A stop within 400 m: {{stop}}% of residents. We do not have an open timetable for this city yet.",
   "district.scores.why.transport": "A stop within 400 m: {{stop}}% of residents. Departures per hour one way: {{weekday}} on weekdays, {{saturday}} on Saturdays.",
   "district.seo.description": "{{district}}, {{city}}: prices, safety, education, transport and infrastructure.",
   "district.status.city_empty_text": "There are no districts for this city yet. Choose another city.",

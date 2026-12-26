@@ -3,14 +3,9 @@ import { HIDDEN_RATINGS } from '@shared/siteConfig';
 import type { TransformedCategory } from '@/shared/types/district.types';
 import { formatFieldValue } from '@/shared/utils/fieldFormatting';
 import type { FieldFormatters } from '@/shared/utils/fieldFormatting';
+import { getRatingColors } from '../utils/pdfReport';
 
 const FONT = '"Inter", system-ui, sans-serif';
-
-const getRatingColors = (rating: number) => {
-  if (rating >= 8) return { color: '#15803d', backgroundColor: '#f0fdf4', borderColor: '#bbf7d0' };
-  if (rating >= 5) return { color: '#b45309', backgroundColor: '#fffbeb', borderColor: '#fde68a' };
-  return { color: '#b91c1c', backgroundColor: '#fef2f2', borderColor: '#fecaca' };
-};
 
 interface PdfCategoryCardProps {
   readonly category: TransformedCategory;

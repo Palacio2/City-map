@@ -1,31 +1,14 @@
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { useFormat } from '@/shared/hooks/useFormat';
 import type { CurrencyInfo } from '@/shared/hooks/useFormat';
 import type { DistrictScore } from '@/shared/types/district.types';
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
 import { getRatingTextClass } from '@/shared/utils/districtRatings';
+import { explainScore } from '../utils/scoreText';
 
 interface LivingScoresProps {
   readonly scores: DistrictScore[];
   readonly country?: string;
-}
-
-/** Every sentence appears only when its figure is known. */
-function priceSentences(facts: DistrictScore['facts'], t: TFunction, price: (value: number) => string) {
-  const { rent, rentTypical, sale, saleTypical, saleCount, house, houseTypical, houseCount } = facts;
-  return [
-    rent && t('district.scores.why.rent', { price: price(rent), typical: price(rentTypical) }),
-    sale && t('district.scores.why.sale', { price: price(sale), typical: price(saleTypical) }),
-    sale && saleCount && t('district.scores.why.few_sales', { count: saleCount }),
-    house && t('district.scores.why.house', { price: price(house), typical: price(houseTypical) }),
-    house && houseCount && t('district.scores.why.few_houses', { count: houseCount }),
-  ].filter(Boolean).join(' ');
-}
-
-function explain({ key, facts }: DistrictScore, t: TFunction, price: (value: number) => string) {
-  if (key === 'price') return priceSentences(facts, t, price);
-  return t(`district.scores.why.${key}`, facts);
 }
 
 /** How people live in the district: a score, its place in the city and the figures it is made of. */
@@ -53,8 +36,7 @@ export const LivingScores = ({ scores, country }: LivingScoresProps) => {
               </div>
             )}
             <p className="m-0 mt-2 text-xs sm:text-[13px] leading-relaxed text-textSecondary">
-              {explain(item, t, price)}
-              {item.place !== null && item.of !== null && ` ${t('district.scores.place', { place: item.place, total: item.of })}`}
+              {explainScore(item, t, price)}
             </p>
           </li>
         ))}

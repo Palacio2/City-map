@@ -1,20 +1,21 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TransformedDistrict } from '@/shared/types/district.types';
+import type { DistrictView } from '../types';
 import { LivingScores } from './LivingScores';
 import { StatsGrid } from './StatsGrid';
 
 interface DistrictOverviewProps {
   readonly district: TransformedDistrict;
   readonly selectedCategory: string | null;
+  readonly view: DistrictView;
+  readonly onViewChange: (view: DistrictView) => void;
 }
 
-const VIEWS = ['scores', 'figures'] as const;
+const VIEWS: DistrictView[] = ['scores', 'figures'];
 
 /** Scores with explanations or the plain figures. A district without the new scores has only the figures. */
-export const DistrictOverview = ({ district, selectedCategory }: DistrictOverviewProps) => {
+export const DistrictOverview = ({ district, selectedCategory, view, onViewChange }: DistrictOverviewProps) => {
   const { t } = useTranslation('db');
-  const [view, setView] = useState<typeof VIEWS[number]>('scores');
   const scores = district.scores ?? [];
   // A category opened from the favourites asks for its figures.
   const isSwitchable = scores.length > 0 && !selectedCategory;
@@ -28,7 +29,7 @@ export const DistrictOverview = ({ district, selectedCategory }: DistrictOvervie
               key={item}
               type="button"
               aria-pressed={view === item}
-              onClick={() => setView(item)}
+              onClick={() => onViewChange(item)}
               className={`flex-1 sm:flex-none min-h-[44px] px-5 rounded-lg border-none cursor-pointer font-body text-sm font-semibold transition-colors ${view === item ? 'bg-primary text-[var(--on-accent)] shadow-xs' : 'bg-transparent text-textSecondary hover:text-textMain'}`}
             >
               {t(`district.views.${item}`)}
