@@ -33,6 +33,8 @@ export interface PopularCityItem {
   country: string;
   districtsCount?: number;
   visits?: number;
+  /** The shape of the city as an SVG path in a 48×48 square. */
+  outline?: string;
   is_available?: boolean;
 }
 

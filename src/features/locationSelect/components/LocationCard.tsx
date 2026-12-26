@@ -1,15 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { FaArrowRight, FaMapMarkerAlt } from 'react-icons/fa';
-import { CITY_SHAPES } from '../data/cityShapes';
-import type { LocationCardProps } from '../types';
+import type { LocationCardProps, PopularCityItem } from '../types';
 
 /** The outline of the city itself; a city without one yet shows its first letter. */
-const CityMark = ({ city }: { readonly city: string }) => {
-  const shape = CITY_SHAPES[city];
-  if (!shape) return <span aria-hidden="true" className="font-heading text-2xl font-bold text-primary">{city.charAt(0)}</span>;
+const CityMark = ({ city, outline }: Pick<PopularCityItem, 'city' | 'outline'>) => {
+  if (!outline) return <span aria-hidden="true" className="font-heading text-2xl font-bold text-primary">{city.charAt(0)}</span>;
   return (
     <svg aria-hidden="true" viewBox="-1 -1 50 50" className="w-full h-full text-primary">
-      <path d={shape} fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" />
+      <path d={outline} fill="currentColor" fillOpacity={0.14} stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" />
     </svg>
   );
 };
@@ -31,7 +29,7 @@ export const LocationCard = ({ item, onClick, onReach }: LocationCardProps) => {
 
       <div className="relative z-10 flex items-start justify-between gap-2 mb-3">
         <div className="w-14 h-14 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-          <CityMark city={item.city} />
+          <CityMark city={item.city} outline={item.outline} />
         </div>
 
         {displayTag && (

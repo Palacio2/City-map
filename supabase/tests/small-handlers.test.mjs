@@ -55,18 +55,35 @@ test('notifications: reading and sending are separate rights, the author comes f
 
 test('locations: only public columns, decoded names, no error details', async () => {
   let failing = false;
-  const { log, db } = queryLog(name => failing ? { data: null, error: new Error('secret detail') } : { error: null, data: name === 'cities'
+  const { log, db } = queryLog(name => failing ? { data: null, error: new Error('secret detail') } : { error: null, data: name === 'district_geo_data' ? [{ geojson: 'borders' }] : name === 'cities'
     ? [{ name: 'Łódź', is_available: true, countries: { name: 'Poland' } }]
     : name === 'countries' ? [{ name: 'Poland', is_available: true }]
-      : [{ country_name: 'Poland', city_name: 'Łódź', is_available: true, districts_count: 2, total_visits: 7 }] });
+      : cities });
+  const row = { country_name: 'Poland', city_name: 'Łódź', is_available: true, districts_count: 2, total_visits: 7 };
+  let cities = [{ ...row, city_id: 'c1', outline: 'M0 0Z' }];
   globalThis.locationsDb = db;
   const call = await loadHandler('cityCountrySelect', {
     security: 'export const getPublicClient=()=>globalThis.locationsDb;export const getDistrictDataClient=getPublicClient;',
+    cityOutline: 'export const cityOutline=borders=>{if(globalThis.undrawable)throw new Error("no");return "M"+borders.join();};',
   });
   assert.deepEqual((await call('/countries')).body, [{ name: 'Poland', is_available: true }]);
   assert.deepEqual((await call(`/cities/${encodeURIComponent('Nowa Zelandia')}`)).body, [{ name: 'Łódź', is_available: true }]);
   assert.ok(log[1].steps.some(step => step[0] === 'eq' && step[2] === 'Nowa Zelandia'));
-  assert.deepEqual((await call('/popular-cities')).body, [{ id: 'Poland_Łódź', city: 'Łódź', country: 'Poland', is_available: true, districtsCount: 2, visits: 7 }]);
+  assert.deepEqual((await call('/popular-cities')).body, [{ id: 'Poland_Łódź', city: 'Łódź', country: 'Poland', is_available: true, districtsCount: 2, visits: 7, outline: 'M0 0Z' }]);
+  // Shapes of new cities are drawn once and kept, a few in one request.
+  cities = ['c1', 'c2', 'c3'].map(city_id => ({ ...row, city_id, outline: null }));
+  const saved = () => log.filter(({ name }) => name === 'city_outlines').map(({ steps }) => steps[0][1]);
+  assert.deepEqual((await call('/popular-cities')).body.map(({ outline }) => outline), ['Mborders', 'Mborders', null]);
+  assert.deepEqual(saved(), [{ city_id: 'c1', path: 'Mborders' }, { city_id: 'c2', path: 'Mborders' }]);
+  // Borders that cannot be drawn leave the list working and are not tried again.
+  globalThis.undrawable = true;
+  cities = cities.slice(0, 1);
+  assert.equal((await call('/popular-cities')).body[0].outline, null);
+  assert.equal(saved().at(-1).path, '');
+  const before = log.length;
+  cities = [{ ...row, city_id: 'c1', outline: '' }];
+  await call('/popular-cities');
+  assert.equal(log.length, before + 1);
   assert.equal((await call('/cities/%E0%A4%A')).status, 400);
   assert.equal((await call('/other')).status, 404);
   failing = true;
