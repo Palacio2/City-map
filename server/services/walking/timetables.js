@@ -8,7 +8,8 @@ const collected = (name) => [`https://mkuran.pl/gtfs/${name}.zip`];
 const fromPixelOntime = (name) => [`https://files.girlc.at/gtfs/${name}.zip`];
 const fromZbiorkom = (name) => [`https://api.zbiorkom.live/api6-open/${name}/gtfs/default`];
 // Open timetables: the files of the cities and carriers themselves, and where these have no lasting address, those collected
-// by Mikołaj Kuranowski (CC0; Kielce under the terms of the city), files.girlc.at (CC0) and zbiorkom.live.
+// by Mikołaj Kuranowski (CC0; Kielce under the terms of the city) and files.girlc.at (CC0). The licence of zbiorkom.live wants a link
+// next to the data, no paywall, and a permission for commercial use: https://api.zbiorkom.live/api6-open/license.
 const FEEDS = {
     bydgoszcz: { cities: ['Bydgoszcz'], urls: collected('bydgoszcz') },
     elblag: { cities: ['Elbląg'], urls: collected('elblag') },
@@ -34,7 +35,11 @@ const FEEDS = {
     zielona_gora: { cities: ['Zielona Góra'], urls: ['https://www.mzk.zgora.pl/dla-deweloperow'] },
     opole: { cities: ['Opole'], urls: fromPixelOntime('opole') },
     bielsko: { cities: ['Bielsko-Biała'], urls: fromPixelOntime('bielsko_biala') },
-    lodz: { cities: ['Łódź'], urls: fromZbiorkom('lodz') },
+    lodz: { cities: ['Łódź'], urls: ['https://otwarte.miasto.lodz.pl/wp-content/uploads/2025/06/GTFS.zip'] },
+    legnica: { cities: ['Legnica'], urls: ['https://gtfs.legnica.eu/static/GTFS.zip'] },
+    siedlce: { cities: ['Siedlce'], urls: ['https://ftp.mpk.siedlce.pl/GTFS-ST/GTFS.zip'] },
+    wloclawek: { cities: ['Włocławek'], urls: ['http://mzdiz.pl/gtfs/ITSWloclawek.zip'] },
+    koszalin: { cities: ['Koszalin'], urls: fromPixelOntime('koszalin') },
     czestochowa: { cities: ['Częstochowa'], urls: fromZbiorkom('czestochowa') },
     rybnik: { cities: ['Rybnik'], urls: fromZbiorkom('rybnik') },
 };

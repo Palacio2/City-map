@@ -6,9 +6,10 @@ import { divideWithRest, REST_NAME } from './divideCity.js';
 
 test('numbered pieces of the land register get the name of their area, bare numbers get none', () => {
     const names = [['138 Majków', 'Kalisz'], ['CIEPLICE - II', 'Jelenia Góra'], ['Kielce - obr.28', 'Kielce'], ['Olsztyn 81', 'Olsztyn'], ['OBRĘB 23', 'Piotrków Trybunalski'],
-        ['WŁOCŁAWEK KM 23', 'Włocławek'], ['1-Charzewice', 'Stalowa Wola'], ['EŁK 3', 'Ełk'], ['JASTRZĘBIE DOLNE', 'Jastrzębie-Zdrój'], ['Tychy', 'Tychy']];
+        ['WŁOCŁAWEK KM 23', 'Włocławek'], ['1-Charzewice', 'Stalowa Wola'], ['EŁK 3', 'Ełk'], ['JASTRZĘBIE DOLNE', 'Jastrzębie-Zdrój'], ['Tychy', 'Tychy'],
+        ['026A Tyniec', 'Kalisz'], ['081 Os.25-Lecia', 'Kalisz'], ['145 Majków Kol.', 'Kalisz'], ['147 Piwonice Kol.Wsch.', 'Kalisz']];
     assert.deepEqual(names.map(([unit, city]) => areaName(unit, city)),
-        ['Majków', 'Cieplice', null, null, null, null, 'Charzewice', null, 'Jastrzębie Dolne', null]);
+        ['Majków', 'Cieplice', null, null, null, null, 'Charzewice', null, 'Jastrzębie Dolne', null, 'Tyniec', '25-Lecia', 'Majków Kolonia', 'Piwonice Kolonia Wschodnia']);
 });
 
 test('outlines of the register are read with northing first', () => {
