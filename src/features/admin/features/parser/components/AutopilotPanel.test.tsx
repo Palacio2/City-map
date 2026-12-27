@@ -7,7 +7,7 @@ import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
 
 const modals = vi.hoisted(() => ({ showAlert: vi.fn(), showConfirm: vi.fn() }));
 const rights = vi.hoisted(() => ({ canDo: vi.fn((_permission: string) => true) }));
-vi.mock('../api/adminAutopilotApi', () => ({ adminAutopilotApi: { overview: vi.fn(), verify: vi.fn(), setEnabled: vi.fn() } }));
+vi.mock('../api/adminAutopilotApi', () => ({ adminAutopilotApi: { overview: vi.fn(), verify: vi.fn(), setEnabled: vi.fn(), photos: vi.fn(), decidePhotos: vi.fn() } }));
 vi.mock('@/features/admin/core/api/adminGeoApi', () => ({ adminGeoApi: { getDistricts: vi.fn(), getDistrictData: vi.fn(), manageDistrict: vi.fn() } }));
 vi.mock('@/shared/api/supabaseClient', () => ({ supabase: {} }));
 vi.mock('react-i18next', () => { const t = (key: string) => key; return { useTranslation: () => ({ t }) }; });
@@ -22,7 +22,7 @@ vi.mock('@/features/admin/core/ui/DynamicFormRenderer', () => ({
 }));
 
 const overview = {
-    enabled: false, canSwitch: true, waiting: 3, running: null, failed: [],
+    enabled: false, canSwitch: true, waiting: 3, running: null, failed: [], photos: 0,
     cities: [
         { id: 'c1', name: 'Toruń', country_id: 'pl', data_state: 'suspicious' as const, problems: [{ code: 'rent_unusual', hide: true, district: 'Rubinkowo', details: { rent: 3350, typical: 1645 } }] },
         { id: 'c2', name: 'Kielce', country_id: 'pl', data_state: 'collected' as const, problems: [] },
@@ -106,5 +106,35 @@ describe('AutopilotPanel', () => {
         renderPanel();
         await screen.findByRole('button', { name: 'admin_autopilot.open_list' });
         expect(screen.queryByRole('button', { name: 'admin_autopilot.switch_on' })).toBeNull();
+    });
+
+    describe('photos', () => {
+        const photo = (id: string, city: string) => ({ district_id: id, district: `Район ${id}`, city, url: `https://signed/${id}`, title: `${id}.jpg`, author: 'Jan', license: 'CC0', license_url: null, source_url: `https://commons.wikimedia.org/${id}` });
+        const openPhotos = async () => {
+            vi.mocked(adminAutopilotApi.overview).mockResolvedValue({ ...overview, photos: 3 });
+            vi.mocked(adminAutopilotApi.photos).mockResolvedValue([photo('a', 'Płock'), photo('b', 'Płock'), photo('c', 'Konin')]);
+            vi.mocked(adminAutopilotApi.decidePhotos).mockResolvedValue({});
+            renderPanel();
+            fireEvent.click(await screen.findByRole('button', { name: 'admin_autopilot.open_photos' }));
+            const dialog = within(await screen.findByRole('dialog'));
+            await dialog.findByText('Район a');
+            return dialog;
+        };
+        const decisions = () => vi.mocked(adminAutopilotApi.decidePhotos).mock.calls.map(([decision]) => decision);
+
+        it('rejects one photo and confirms the rest of the city, and they leave the list', async () => {
+            const dialog = await openPhotos();
+            fireEvent.click(dialog.getByRole('button', { name: 'admin_autopilot.reject: Район c' }));
+            await waitFor(() => expect(dialog.queryByText('Район c')).toBeNull());
+            fireEvent.click(dialog.getByRole('button', { name: 'admin_autopilot.approve_city: Płock' }));
+            expect(await dialog.findByText('admin_autopilot.no_photos')).toBeInTheDocument();
+            expect(decisions()).toEqual([{ districtIds: ['c'], approve: false }, { districtIds: ['a', 'b'], approve: true }]);
+        });
+
+        it('only shows the photos to an admin who may not save', async () => {
+            rights.canDo.mockReturnValue(false);
+            const dialog = await openPhotos();
+            expect(dialog.queryByRole('button', { name: /approve|reject/ })).toBeNull();
+        });
     });
 });

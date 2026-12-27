@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { FaListUl, FaRobot } from 'react-icons/fa';
+import { FaImages, FaListUl, FaRobot } from 'react-icons/fa';
 import { Button } from '@/features/admin/core/ui/Button';
 import { useAdminMutation } from '@/features/admin/core/hooks/useAdminMutation';
 import { adminAutopilotApi } from '../api/adminAutopilotApi';
 import CitiesToCheckModal from './CitiesToCheckModal';
+import PhotosToCheckModal from './PhotosToCheckModal';
 
 const QUERY_KEY = ['autopilot'];
 
@@ -14,6 +15,7 @@ export default function AutopilotPanel() {
     const { t } = useTranslation('db');
     const queryClient = useQueryClient();
     const [isListOpen, setIsListOpen] = useState(false);
+    const [isPhotosOpen, setIsPhotosOpen] = useState(false);
     const { data } = useQuery({ queryKey: QUERY_KEY, queryFn: adminAutopilotApi.overview });
     const refresh = () => queryClient.invalidateQueries({ queryKey: QUERY_KEY });
     const verify = useAdminMutation({ mutationFn: adminAutopilotApi.verify, onSuccess: refresh });
@@ -38,6 +40,11 @@ export default function AutopilotPanel() {
                             <FaListUl /> {t('admin_autopilot.open_list', { count: data.cities.length })}
                         </Button>
                     )}
+                    {data.photos > 0 && (
+                        <Button variant="primary" size="sm" onClick={() => setIsPhotosOpen(true)}>
+                            <FaImages /> {t('admin_autopilot.open_photos', { count: data.photos })}
+                        </Button>
+                    )}
                     {data.canSwitch && (
                         <Button variant="cancel" size="sm" disabled={setEnabled.isPending} onClick={() => setEnabled.mutate(!data.enabled)}>
                             {data.enabled ? t('admin_autopilot.switch_off') : t('admin_autopilot.switch_on')}
@@ -57,6 +64,7 @@ export default function AutopilotPanel() {
                 busy={verify.isPending}
                 onVerify={(cityId, onDone) => verify.mutate(cityId, { onSuccess: onDone })}
             />
+            <PhotosToCheckModal isOpen={isPhotosOpen} onClose={() => setIsPhotosOpen(false)} onDecided={refresh} />
         </section>
     );
 }

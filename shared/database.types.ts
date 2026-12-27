@@ -848,6 +848,14 @@ export type Database = {
           },
         ]
       }
+      district_photo_candidates: {
+        Row: { author: string; created_at: string; district_id: string; license: string; license_url: string | null; path: string | null; source_url: string; state: string; title: string }
+        Insert: { author: string; created_at?: string; district_id: string; license: string; license_url?: string | null; path?: string | null; source_url: string; state?: string; title: string }
+        Update: { author?: string; created_at?: string; district_id?: string; license?: string; license_url?: string | null; path?: string | null; source_url?: string; state?: string; title?: string }
+        Relationships: [
+          { foreignKeyName: "district_photo_candidates_district_id_fkey"; columns: ["district_id"]; isOneToOne: true; referencedRelation: "districts"; referencedColumns: ["id"] },
+        ]
+      }
       district_photos: {
         Row: {
           author: string | null
@@ -1572,6 +1580,7 @@ export type Database = {
     }
     Functions: {
       set_autopilot_enabled: { Args: { p_actor: string; p_enabled: boolean }; Returns: undefined }
+      decide_district_photos: { Args: { p_actor: string; p_approve: boolean; p_districts: string[] }; Returns: string[] }
       verify_city: { Args: { p_actor: string; p_city: string }; Returns: undefined }
       abandon_billing_account_deletion: {
         Args: { p_actor: string; p_target: string }
