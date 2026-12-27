@@ -121,6 +121,17 @@ test('RCN prices come from market sales of whole flats inside the district', asy
     [rows, total] = [sales, 1500];
     await rcnAdapter.fetchData(config(krakow), [], logger);
     assert.equal(requests.filter(url => url.includes('startIndex')).length, 2);
+
+    // The register often drops a connection: the request is repeated and no price is lost.
+    total = undefined;
+    const answer = io.get;
+    let dropped = 0;
+    io.get = async url => {
+        if (url.includes('rcn') && dropped++ === 0) throw Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' });
+        return answer(url);
+    };
+    assert.deepEqual(await rcnAdapter.fetchData(config(krakow), [], logger), { d: { average_sale_price_sqm: 20000 } });
+    assert.ok(dropped > 1);
 });
 
 test('Overpass runtime errors and non-JSON answers fall through to the next mirror', async () => {
