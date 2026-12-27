@@ -1,25 +1,28 @@
 import * as turf from '@turf/turf';
 import proj4 from 'proj4';
 import { PARSER_CONFIG } from '../config/parserConfig.js';
-import { parserHttp } from '../services/parserHttp.js';
+import { askGeoportal } from '../services/geoportal.js';
 
 const PL_1992 = '+proj=tmerc +lat_0=0 +lon_0=19 +k=0.9993 +x_0=500000 +y_0=-5300000 +ellps=GRS80 +units=m +no_defs';
 const COORD_DIGITS = 1e6;
 
 const capitalized = (text) => text.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (_, before, letter) => before + letter.toUpperCase());
 
+const FULL_WORDS = [[/\bkol\.\s*wsch\./i, 'Kolonia Wschodnia'], [/\bkol\.\s*zach\./i, 'Kolonia Zachodnia'], [/\bkol\./i, 'Kolonia']];
+
 /**
- * Units are often numbered pieces of one area: "138 Majków" and "CIEPLICE - II" become "Majków" and "Cieplice".
+ * Units are often numbered pieces of one area: "138 Majków", "026A Tyniec" and "CIEPLICE - II" become "Majków", "Tyniec" and "Cieplice".
+ * A number inside a name stays: "81 Os.25-Lecia" is "25-Lecia".
  * Null when nothing but a number or the name of the city is left.
  */
 export function areaName(unitName, cityName) {
-    const name = unitName
+    const name = FULL_WORDS.reduce((text, [short, full]) => text.replace(short, full), unitName)
         .replace(/^(?:obr[ęe]b|obr\.?)\s*/i, '')
         .replace(/\bos\.\s*/i, '')
         .replace(new RegExp(`^${cityName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[\\s\\d-]|$)`, 'i'), '')
         .replace(/\b(?:nr|km|obr)\b\.?/gi, ' ')
         .replace(/[-–\s]+[IVX]+\s*$/, '')
-        .replace(/\d+/g, ' ')
+        .replace(/\b\d+[A-Z]?\b(?!-lecia)/gi, ' ')
         .replace(/^[\s.,–-]+|[\s.,–-]+$/g, '').replace(/\s+/g, ' ');
     return /\p{L}{3}/u.test(name) ? capitalized(name) : null;
 }
@@ -44,8 +47,7 @@ export function readUnits(xml) {
 
 /** Named areas of the land register (PRG), numbered pieces with the same name joined; covers every city of Poland. */
 export async function loadCadastralAreas({ terc, name }) {
-    const { data } = await parserHttp.get(PARSER_CONFIG.API.PRG_UNITS_URL(`${terc.slice(0, 6)}_${terc.slice(6)}`), { timeout: 60000, responseType: 'text' });
-    if (typeof data !== 'string' || !data.includes('FeatureCollection')) throw new Error('неочікувана відповідь реєстру меж');
+    const data = await askGeoportal(PARSER_CONFIG.API.PRG_UNITS_URL(`${terc.slice(0, 6)}_${terc.slice(6)}`));
     const areas = new Map();
     for (const unit of readUnits(data)) {
         const area = areaName(unit.name, name);

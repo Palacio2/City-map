@@ -4,6 +4,7 @@ import { FaTrashAlt } from 'react-icons/fa';
 import type { DistrictCardProps } from '../types';
 import { getAverageRating, getDistrictStats, getRatingTextClass } from '@/shared/utils/districtRatings';
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
+import { TransitCredit } from '@/shared/ui/TransitCredit';
 import { DistrictPhoto } from '@/shared/ui/DistrictPhoto';
 
 export const DistrictCard = memo(({ district, onClick, onRemove, isPriority = false, order = 0 }: DistrictCardProps) => {
@@ -100,6 +101,7 @@ export const DistrictCard = memo(({ district, onClick, onRemove, isPriority = fa
               ))}
             </>
           )}
+          <TransitCredit scores={district.scores} className="text-textMuted" />
         </div>
       </div>
     </article>

@@ -72,7 +72,8 @@ export function districtToolData(rows: { name: string; cities?: unknown; distric
   return rows.map(row => {
     const raw = Array.isArray(row.district_filter_data) ? row.district_filter_data[0] : row.district_filter_data;
     const { rating_details: details, ...figures } = visibleFields(raw ?? {}, fields, access);
-    return { name: row.name, cities: row.cities, district_filter_data: figures, scores: readScores(details) };
+    const source = (details as { transport?: { source?: unknown } } | null | undefined)?.transport?.source;
+    return { name: row.name, cities: row.cities, district_filter_data: figures, scores: readScores(details), ...(typeof source === 'string' && { transport_source: source }) };
   });
 }
 

@@ -1,12 +1,10 @@
 import proj4 from 'proj4';
-import { parserHttp } from '../../services/parserHttp.js';
+import { askGeoportal } from '../../services/geoportal.js';
 import { PARSER_CONFIG } from '../../config/parserConfig.js';
 import { findCity } from './gusService.js';
 
 // State register of property prices (RCN): real sale contracts, free since February 2026.
 const PL_1992 = '+proj=tmerc +lat_0=0 +lon_0=19 +k=0.9993 +x_0=500000 +y_0=-5300000 +ellps=GRS80 +units=m +no_defs';
-const ATTEMPTS = 5;
-const RETRY_PAUSE_MS = 500;
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 60;
 const MIN_AREA_SQM = 10;
@@ -18,20 +16,6 @@ const until = (field, value) => `<fes:PropertyIsLessThanOrEqualTo><fes:ValueRefe
 
 /** BDL unit 0112121 61011 → TERYT powiat 1261: the voivodeship and powiat digits of the unit id. */
 const powiatTeryt = (unitId) => unitId.slice(2, 4) + unitId.slice(7, 9);
-
-/** The register drops about every tenth connection, and a city needs dozens of pages. A dropped one is asked again, a bad answer is not. */
-async function askRegister(url) {
-    for (let attempt = 1; ; attempt++) {
-        try {
-            const { data } = await parserHttp.get(url, { timeout: 60000, responseType: 'text' });
-            if (typeof data !== 'string' || !data.includes('FeatureCollection')) throw new Error('неочікувана відповідь реєстру RCN');
-            return data;
-        } catch (error) {
-            if (error.code !== 'ECONNRESET' || attempt === ATTEMPTS) throw error;
-            await new Promise(resolve => setTimeout(resolve, RETRY_PAUSE_MS * attempt));
-        }
-    }
-}
 
 function readFlat(xml) {
     const text = (tag) => xml.match(new RegExp(`<ms:${tag}(?: [^>]*)?>([^<]*)`))?.[1].trim() ?? '';
@@ -64,7 +48,7 @@ function flatSales(records) {
 export async function fetchFlatSales(cityName, { from, to }, knownCity) {
     const teryt = powiatTeryt((knownCity ?? await findCity(cityName)).id);
     const filter = `<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:And>${equals('TERYT', teryt)}${since('DOK_DATA', from)}${until('DOK_DATA', to)}</fes:And></fes:Filter>`;
-    const total = Number((await askRegister(PARSER_CONFIG.API.RCN_COUNT_URL(filter))).match(/numberMatched="(\d+)"/)?.[1]);
+    const total = Number((await askGeoportal(PARSER_CONFIG.API.RCN_COUNT_URL(filter))).match(/numberMatched="(\d+)"/)?.[1]);
     if (!Number.isFinite(total)) throw new Error('реєстр RCN не назвав кількість угод');
     if (total > MAX_PAGES * PAGE_SIZE) throw new Error('реєстр RCN повернув забагато записів');
 
@@ -72,7 +56,7 @@ export async function fetchFlatSales(cityName, { from, to }, knownCity) {
     // but leaves them out of the answer, so a page may be short or empty (Poznań) and is not a sign of the end.
     const records = new Map();
     for (let start = 0; start < total; start += PAGE_SIZE) {
-        const rows = (await askRegister(PARSER_CONFIG.API.RCN_FLATS_URL(filter, PAGE_SIZE, start))).split('<ms:lokale ').slice(1).map(readFlat);
+        const rows = (await askGeoportal(PARSER_CONFIG.API.RCN_FLATS_URL(filter, PAGE_SIZE, start))).split('<ms:lokale ').slice(1).map(readFlat);
         for (const row of rows) records.set(row.id, row);
     }
     return flatSales([...records.values()]);
@@ -101,7 +85,7 @@ export async function fetchHouseSales(cityName, { from, to }, knownCity) {
     const filter = `<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0"><fes:And>${equals('TERYT', teryt)}${equals('NIER_RODZAJ', 'nieruchomoscGruntowaZabudowana')}${since('DOK_DATA', from)}${until('DOK_DATA', to)}</fes:And></fes:Filter>`;
     let xml = '';
     for (let page = 0; page < MAX_PAGES; page++) {
-        const data = await askRegister(PARSER_CONFIG.API.RCN_HOUSES_URL(filter, PAGE_SIZE, page * PAGE_SIZE));
+        const data = await askGeoportal(PARSER_CONFIG.API.RCN_HOUSES_URL(filter, PAGE_SIZE, page * PAGE_SIZE));
         xml += data;
         if (data.split('<ms:budynki ').length - 1 < PAGE_SIZE) break;
     }

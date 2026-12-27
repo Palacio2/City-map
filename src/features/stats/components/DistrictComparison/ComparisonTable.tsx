@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { safeStringify } from '@/shared/utils/comparisonHelpers';
+import { TransitCredit } from '@/shared/ui/TransitCredit';
 import type { ComparisonTableProps } from '../../types/comparison';
 import { buildComparisonRows, getRowValue } from '../../utils/comparison';
 import FormattedRating from './FormattedRating';
@@ -59,6 +60,7 @@ export default function ComparisonTable({ districts, config }: ComparisonTablePr
           })}
         </tbody>
       </table>
+      <TransitCredit scores={districts.flatMap(({ scores = [] }) => scores)} className="sticky left-0 px-4 pt-3 text-textSecondary" />
     </div>
   );
 }
