@@ -1,9 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { deflateRawSync } from 'node:zlib';
 import { createNetwork } from './network.js';
+import { createPlane } from './geometry.js';
 import { findHomes } from './homes.js';
-import { drawNoise, loudestSide } from './noiseMaps.js';
+import { drawNoise, isOnNoiseMap, loadNoise, loudestSide } from './noiseMaps.js';
 import { priceScores, toDetails } from './scores.js';
 import { csvCells, mergeTimetables, readTimetable, timetableLink } from './timetables.js';
 import { houseSales } from '../../countries/pl/rcnService.js';
@@ -109,6 +113,24 @@ test('noise respects courtyards and the loudest side counts', () => {
     assert.equal(loudestSide({ ring: ring(98, 130), point: [114, 114] }, noiseAt), 65);
 });
 
+test('the state noise map is read in metres, and an unfinished one gives nothing', async (t) => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'noise-'));
+    t.after(() => fs.rm(directory, { recursive: true }));
+    // A square of 200 metres around 19° E, 52° N in the Polish grid.
+    const [x, y] = [500_000, 459_309];
+    const square = (level) => ({ properties: { db_low: level }, geometry: { type: 'MultiPolygon', coordinates: [[[[x - 100, y - 100, 0], [x + 100, y - 100, 0], [x + 100, y + 100, 0], [x - 100, y + 100, 0], [x - 100, y - 100, 0]]]] } });
+    let levels = [55, 60, 65, 70];
+    t.mock.method(globalThis, 'fetch', async (url) => Response.json({ features: String(url).includes('AggRoad') ? levels.map(square) : [] }));
+    const plane = createPlane([19, 52]);
+    const noiseAt = await loadNoise(directory, 'Kraków', plane, [-500, -500, 500, 500]);
+    assert.deepEqual([noiseAt([0, 0]), noiseAt([90, 0]), noiseAt([150, 0])], [70, 70, 0]);
+    levels = [60, 65, 70];
+    assert.equal(await loadNoise(directory, 'Wrocław', plane, [-500, -500, 500, 500]), null);
+    levels = [];
+    assert.equal(await loadNoise(directory, 'Kalisz', plane, [-500, -500, 500, 500]), null);
+    assert.deepEqual([isOnNoiseMap('Rzeszów', 'Matysówka'), isOnNoiseMap('Rzeszów', 'Zalesie')], [false, true]);
+});
+
 test('few flats give a marked price, few houses a price without a score, nothing gives no score', () => {
     const none = { rent: null, sale: null, flats: [], houses: [] };
     const [usual, few, houses, manyHouses, empty] = priceScores([
@@ -131,6 +153,8 @@ test('an unknown part leaves the score empty, and places compare only known scor
     assert.deepEqual(second.transport, { score: null, place: null, of: null, facts: { stop: 100 } });
     assert.deepEqual([first.green.place, second.green.place, second.green.of], [2, 1, 2]);
     assert.deepEqual(second.quiet, { score: null, place: null, of: null, facts: {} });
+    const [measured] = toDetails([{ calm: 0.5, quiet: 0.4, loud: 0.1, noiseYear: 2017 }], [price]);
+    assert.deepEqual(measured.quiet, { score: 5, place: null, of: null, facts: { quiet: 40, loud: 10, year: 2017 } });
 });
 
 test('house prices come from market contracts with one home', () => {

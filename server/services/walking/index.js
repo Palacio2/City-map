@@ -3,7 +3,7 @@ import { readCityMap } from './cityMap.js';
 import { createNetwork, isWalkable } from './network.js';
 import { findHomes, isHomeObject } from './homes.js';
 import { GREEN_LIMIT, isGreen, isStop, PLACES } from './places.js';
-import { loadNoise, loudestSide } from './noiseMaps.js';
+import { isOnNoiseMap, loadNoise, loudestSide, noiseYear } from './noiseMaps.js';
 import { loadTimetable } from './timetables.js';
 import { priceScores, toDetails } from './scores.js';
 
@@ -14,6 +14,7 @@ const STOP_SNAP = 150;
 const FULL_SERVICE = { trips: 12, lines: 6 };
 /** Decibels of the loudest side: silence of a house in the forest and a busy street. */
 const NOISE = { calm: 50, unbearable: 70, quiet: 55, loud: 65 };
+const NOISE_SHARES = new Set(['calm', 'quiet', 'loud']);
 // Fewer mapped homes say more about the map than about the district.
 const MIN_HOMES = 20;
 
@@ -157,8 +158,9 @@ export async function scoreCity({ city, districts, mapFile, dataDirectory, flats
             return {};
         }
         const total = own.reduce((sum, home) => sum + homes[home].weight, 0);
-        const summary = Object.fromEntries(Object.entries(shares).map(([key, values]) => [key, own.reduce((sum, home) => sum + values[home] * homes[home].weight, 0) / total]));
+        const summary = Object.fromEntries(Object.entries(shares).filter(([key]) => !NOISE_SHARES.has(key) || isOnNoiseMap(city, name)).map(([key, values]) => [key, own.reduce((sum, home) => sum + values[home] * homes[home].weight, 0) / total]));
         if (service) for (const day of ['weekday', 'saturday']) if (service[0]?.[day] != null) summary[day] = weightedMedian(own.map(home => ({ value: service[home][day], weight: homes[home].weight })));
+        if (summary.calm !== undefined) summary.noiseYear = noiseYear(city);
         return summary;
     });
 

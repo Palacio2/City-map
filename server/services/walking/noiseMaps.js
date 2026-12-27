@@ -1,11 +1,30 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import proj4 from 'proj4';
 
-// Every city publishes its strategic noise map in its own way, so they are added one by one.
+// Cities whose own, newer map is known. Every city publishes it in its own way, so they are added one by one.
 const MAPS = {
-    Bydgoszcz: { site: 'https://halas.mapy.bydgoszcz.pl', layers: { road: 'HDROG/layers/wskanikLDWNzasigimisja_5.js', rail: 'HSZYN/layers/wskanikLDWNzasigimisja_5.js', air: 'HLOTN/layers/wskanikLDWNzasigimisja_4.js' } },
+    Bydgoszcz: { year: 2021, site: 'https://halas.mapy.bydgoszcz.pl', layers: { road: 'HDROG/layers/wskanikLDWNzasigimisja_5.js', rail: 'HSZYN/layers/wskanikLDWNzasigimisja_5.js', air: 'HLOTN/layers/wskanikLDWNzasigimisja_4.js' } },
 };
 const CELL = 5;
+
+// The state collection of the maps of 2017: free of charge, without limits of use, cities from 100 thousand residents.
+const STATE_SERVICE = 'https://iip.ekoportal.gov.pl/geoserver';
+const STATE_LAYERS = {
+    road: 'DF4_8_AggRoad2017Lden:PL_a_AggRoad2017_Lden_polygon',
+    rail: 'DF4_8_AggRail2017Lden:PL_a_AggRail2017_Lden_Polygon',
+    air: 'DF4_8_AggAir2017Lden:PL_a_Aggair2017_Lden',
+};
+// Degrees come rounded to ten metres, so the coordinates are taken in metres of the Polish grid.
+const POLISH_GRID = '+proj=tmerc +lat_0=0 +lon_0=19 +k=0.9993 +x_0=500000 +y_0=-5300000 +ellps=GRS80 +units=m +no_defs';
+const toDegrees = proj4(POLISH_GRID, 'WGS84');
+// Without any of these levels the map is unfinished, and a loud street would look quiet: Wrocław has no 55, Kielce no 65.
+const REQUIRED_LEVELS = [55, 60, 65, 70];
+// Only a few main roads of the city were mapped.
+const UNFINISHED = new Set(['Wałbrzych']);
+const STATE_YEAR = 2017;
+/** Districts that joined the city after its map was drawn: silence there would only mean that nobody measured. */
+const JOINED_LATER = { Rzeszów: ['Matysówka', 'Pogwizdów Nowy', 'Miłocin - św. Huberta'] };
 
 async function layerOf(dataDirectory, city, name, url) {
     const file = path.join(dataDirectory, `noise-${city.toLowerCase()}-${name}.json`);
@@ -24,7 +43,7 @@ export function drawNoise(features, plane, [west, south, east, north]) {
     const [width, height] = [Math.ceil((east - west) / CELL), Math.ceil((north - south) / CELL)];
     const values = new Uint8Array(width * height);
     for (const { geometry, properties } of features) {
-        const level = properties.ISOV1 ?? parseFloat(properties.Value);
+        const level = properties.db_low ?? properties.ISOV1 ?? parseFloat(properties.Value);
         for (const polygon of geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.coordinates ?? []) {
             const rows = new Map();
             for (const ring of polygon) {
@@ -58,13 +77,48 @@ export function drawNoise(features, plane, [west, south, east, north]) {
     };
 }
 
-/** Decibels at a point, or null when the city has no map here yet. */
+async function stateFeatures(layer, city) {
+    const query = new URLSearchParams({
+        service: 'WFS', version: '2.0.0', request: 'GetFeature', outputFormat: 'application/json',
+        typeNames: layer, propertyName: 'geom,db_low', cql_filter: `agglomerat='${city.replaceAll("'", "''")}'`,
+    });
+    const response = await fetch(`${STATE_SERVICE}/${layer.split(':')[0]}/wfs?${query}`, { signal: AbortSignal.timeout(180_000) });
+    if (!response.ok) throw new Error(`карта шуму: сервер відповів ${response.status}`);
+    return (await response.json()).features;
+}
+
+/** Layers of the state map, or null for a city that is not on it or is mapped only in part. */
+async function loadStateMap(dataDirectory, city) {
+    if (UNFINISHED.has(city)) return null;
+    const file = path.join(dataDirectory, `noise-2017-${city.toLowerCase().replaceAll(' ', '-')}.json`);
+    try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { /* Not downloaded yet. */ }
+    const road = await stateFeatures(STATE_LAYERS.road, city);
+    const levels = new Set(road.filter(({ geometry }) => geometry).map(({ properties }) => properties.db_low));
+    if (!REQUIRED_LEVELS.every(level => levels.has(level))) return null;
+    const layers = [road, await stateFeatures(STATE_LAYERS.rail, city), await stateFeatures(STATE_LAYERS.air, city)];
+    await fs.writeFile(file, JSON.stringify(layers));
+    return layers;
+}
+
+const loudestOf = (layers) => (point) => Math.max(...layers.map(layer => layer(point)));
+
+/** Decibels at a point by the state map of 2017, or null when the city is not on it. */
+export async function loadStateNoise(dataDirectory, city, plane, box) {
+    const layers = await loadStateMap(dataDirectory, city);
+    return layers && loudestOf(layers.map(features => drawNoise(features, ([x, y]) => plane(toDegrees.forward([x, y])), box)));
+}
+
+/** The year of the map that loadNoise takes, and whether the district was on it. */
+export const noiseYear = (city) => MAPS[city]?.year ?? STATE_YEAR;
+export const isOnNoiseMap = (city, district) => Boolean(MAPS[city]) || !JOINED_LATER[city]?.includes(district);
+
+/** Decibels at a point, or null when there is no map of the city. */
 export async function loadNoise(dataDirectory, city, plane, box) {
     const map = MAPS[city];
-    if (!map) return null;
+    if (!map) return loadStateNoise(dataDirectory, city, plane, box);
     const layers = [];
     for (const [name, file] of Object.entries(map.layers)) layers.push(drawNoise((await layerOf(dataDirectory, city, name, `${map.site}/${file}`)).features, plane, box));
-    return (point) => Math.max(...layers.map(layer => layer(point)));
+    return loudestOf(layers);
 }
 
 /** The loudest side of a building: points every eight metres along the walls, four metres outside. */

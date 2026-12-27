@@ -926,6 +926,7 @@
   "district.scores.why.kids": "Початкова школа до 15 хвилин: {{school}}% мешканців. Садок до 10 хвилин: {{kindergarten}}%. Майданчик до 5 хвилин: {{playground}}%.",
   "district.scores.why.leisure": "Кафе до 10 хвилин: {{cafe}}% мешканців. Культура до 15 хвилин: {{culture}}%. Спортзал або басейн до 15 хвилин: {{gym}}%. Поле чи тренажери до 8 хвилин: {{pitch}}%.",
   "district.scores.why.quiet": "З найгучнішого боку будинку до 55 дБ у {{quiet}}% мешканців, від 65 дБ у {{loud}}%.",
+  "district.scores.why.quiet_year": "Карта шуму {{year}} року.",
   "district.scores.why.rent": "Оренда {{price}}, типова в районах міста {{typical}}.",
   "district.scores.why.sale": "Продаж {{price}} за м², типова ціна {{typical}}.",
   "district.scores.why.shops": "Продукти до 5 хвилин: {{food}}% мешканців. Супермаркет до 10 хвилин: {{supermarket}}%. Поштомат до 5 хвилин: {{locker}}%. Пошта або банк до 15 хвилин: {{post}}%.",

@@ -926,6 +926,7 @@
   "district.scores.why.kids": "Szkoła podstawowa do 15 minut: {{school}}% mieszkańców. Przedszkole do 10 minut: {{kindergarten}}%. Plac zabaw do 5 minut: {{playground}}%.",
   "district.scores.why.leisure": "Kawiarnia do 10 minut: {{cafe}}% mieszkańców. Kultura do 15 minut: {{culture}}%. Siłownia lub basen do 15 minut: {{gym}}%. Boisko do 8 minut: {{pitch}}%.",
   "district.scores.why.quiet": "Po najgłośniejszej stronie budynku do 55 dB ma {{quiet}}% mieszkańców, od 65 dB {{loud}}%.",
+  "district.scores.why.quiet_year": "Mapa hałasu z {{year}} roku.",
   "district.scores.why.rent": "Najem {{price}}, typowo w dzielnicach miasta {{typical}}.",
   "district.scores.why.sale": "Sprzedaż {{price}} za m², typowo {{typical}}.",
   "district.scores.why.shops": "Sklep spożywczy do 5 minut: {{food}}% mieszkańców. Supermarket do 10 minut: {{supermarket}}%. Paczkomat do 5 minut: {{locker}}%. Poczta lub bank do 15 minut: {{post}}%.",

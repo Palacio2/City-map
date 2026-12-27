@@ -21,7 +21,9 @@ function reason({ key, facts }: DistrictScore, t: TFunction, price: FormatPrice)
   // Not every city publishes a timetable, and some leave out Saturday.
   if (key === 'transport' && facts.weekday === undefined) return t('district.scores.why.stops', facts);
   if (key === 'transport' && facts.saturday === undefined) return t('district.scores.why.transport_weekday', facts);
-  return t(`district.scores.why.${key}`, facts);
+  const sentence = t(`district.scores.why.${key}`, facts);
+  // Maps of the cities were drawn in different years.
+  return key === 'quiet' && facts.year ? `${sentence} ${t('district.scores.why.quiet_year', facts)}` : sentence;
 }
 
 /** What the score is made of and its place in the city, the same on the page and in the PDF. */

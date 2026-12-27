@@ -74,6 +74,7 @@ export function toDetails(shares, prices) {
         const facts = key === 'price' ? prices[index].facts
             : Object.fromEntries((PERCENT_FACTS[key] ?? []).filter(fact => share[fact] != null).map(fact => [fact, Math.round(share[fact] * 100)]));
         if (key === 'transport' && share.weekday != null) Object.assign(facts, { weekday: round(share.weekday), ...(share.saturday != null && { saturday: round(share.saturday) }) });
+        if (key === 'quiet' && share.noiseYear) facts.year = share.noiseYear;
         const hasPlace = score !== null && others.length > 1;
         return [key, { score: score === null ? null : round(score), place: hasPlace ? others.filter(value => value > score + 1e-9).length + 1 : null, of: hasPlace ? others.length : null, facts }];
     })));

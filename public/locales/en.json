@@ -926,6 +926,7 @@
   "district.scores.why.kids": "Primary school within 15 minutes: {{school}}% of residents. Kindergarten within 10 minutes: {{kindergarten}}%. Playground within 5 minutes: {{playground}}%.",
   "district.scores.why.leisure": "Café within 10 minutes: {{cafe}}% of residents. Culture within 15 minutes: {{culture}}%. Gym or pool within 15 minutes: {{gym}}%. Sports pitch within 8 minutes: {{pitch}}%.",
   "district.scores.why.quiet": "On the loudest side of the building, {{quiet}}% of residents have under 55 dB and {{loud}}% have 65 dB or more.",
+  "district.scores.why.quiet_year": "Noise map of {{year}}.",
   "district.scores.why.rent": "Rent {{price}}, typical for the districts of the city {{typical}}.",
   "district.scores.why.sale": "Sale {{price}} per m², typical {{typical}}.",
   "district.scores.why.shops": "Groceries within 5 minutes: {{food}}% of residents. Supermarket within 10 minutes: {{supermarket}}%. Parcel locker within 5 minutes: {{locker}}%. Post office or bank within 15 minutes: {{post}}%.",
