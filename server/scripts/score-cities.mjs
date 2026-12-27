@@ -1,6 +1,7 @@
 /**
  * Рахує й записує оцінки «Як тут жити» всім містам, які їх ще не мають, не чекаючи ночі:
  * node --env-file=.env scripts/score-cities.mjs. Міста бере по одному з тієї самої черги, що й нічний робот.
+ * Щоб перерахувати вже оцінені міста, назвіть їх: scripts/score-cities.mjs Wrocław Łódź.
  */
 import { loadCities } from '../autopilot/cityQueue.js';
 import { calculateScores } from '../autopilot/scoreNextCity.js';
@@ -22,9 +23,18 @@ const isNightNear = () => {
 };
 
 const cities = await loadCities(PARSER_CONFIG.PATHS.DATA_DIR, new Date().getFullYear() - 1, 10_000);
+const names = process.argv.slice(2);
+const named = [];
+if (names.length) {
+    const { data, error } = await supabase.from('cities').select('id, name').in('name', names);
+    if (error) throw error;
+    const missing = names.filter(name => !data.some(city => city.name === name));
+    if (missing.length) throw new Error(`немає в базі: ${missing.join(', ')}`);
+    named.push(...data);
+}
 let failed = 0;
 while (!isNightNear()) {
-    const next = await rpc('next_city_to_score');
+    const next = names.length ? named.shift() : await rpc('next_city_to_score');
     if (!next) break;
     const startedAt = Date.now();
     try {
