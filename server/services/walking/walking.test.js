@@ -120,7 +120,7 @@ test('the state noise map is read in metres, and an unfinished one gives nothing
     const [x, y] = [500_000, 459_309];
     const square = (level) => ({ properties: { db_low: level }, geometry: { type: 'MultiPolygon', coordinates: [[[[x - 100, y - 100, 0], [x + 100, y - 100, 0], [x + 100, y + 100, 0], [x - 100, y + 100, 0], [x - 100, y - 100, 0]]]] } });
     let levels = [55, 60, 65, 70];
-    t.mock.method(globalThis, 'fetch', async (url) => Response.json({ features: String(url).includes('AggRoad') ? levels.map(square) : [] }));
+    t.mock.method(globalThis, 'fetch', async (url) => Response.json({ features: String(url).includes('AggRoad') ? levels.filter(level => new URL(url).searchParams.get('cql_filter').endsWith(`db_low=${level}`)).map(square) : [] }));
     const plane = createPlane([19, 52]);
     const noiseAt = await loadNoise(directory, 'Kraków', plane, [-500, -500, 500, 500]);
     assert.deepEqual([noiseAt([0, 0]), noiseAt([90, 0]), noiseAt([150, 0])], [70, 70, 0]);

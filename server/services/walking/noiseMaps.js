@@ -20,6 +20,10 @@ const POLISH_GRID = '+proj=tmerc +lat_0=0 +lon_0=19 +k=0.9993 +x_0=500000 +y_0=-
 const toDegrees = proj4(POLISH_GRID, 'WGS84');
 // Without any of these levels the map is unfinished, and a loud street would look quiet: Wrocław has no 55, Kielce no 65.
 const REQUIRED_LEVELS = [55, 60, 65, 70];
+// Everything under 55 counts as quiet.
+const LEVELS = [...REQUIRED_LEVELS, 75, 80, 85];
+// Contours have a point every few centimetres, too many for the memory of the server; the grid is much coarser.
+const POINT_STEP = 1.5;
 // Only a few main roads of the city were mapped.
 const UNFINISHED = new Set(['Wałbrzych']);
 const STATE_YEAR = 2017;
@@ -77,14 +81,35 @@ export function drawNoise(features, plane, [west, south, east, north]) {
     };
 }
 
-async function stateFeatures(layer, city) {
+function thinRing(ring) {
+    const kept = [];
+    for (const [x, y] of ring) {
+        const last = kept.at(-1);
+        if (!last || Math.hypot(x - last[0], y - last[1]) >= POINT_STEP) kept.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
+    }
+    kept.push(kept[0]);
+    return kept;
+}
+
+/** One level → one feature per polygon of the map, with fewer points. */
+async function stateLevel(layer, city, level) {
     const query = new URLSearchParams({
         service: 'WFS', version: '2.0.0', request: 'GetFeature', outputFormat: 'application/json',
-        typeNames: layer, propertyName: 'geom,db_low', cql_filter: `agglomerat='${city.replaceAll("'", "''")}'`,
+        typeNames: layer, propertyName: 'geom,db_low', cql_filter: `agglomerat='${city.replaceAll("'", "''")}' AND db_low=${level}`,
     });
     const response = await fetch(`${STATE_SERVICE}/${layer.split(':')[0]}/wfs?${query}`, { signal: AbortSignal.timeout(180_000) });
     if (!response.ok) throw new Error(`карта шуму: сервер відповів ${response.status}`);
-    return (await response.json()).features;
+    return (await response.json()).features.filter(({ geometry }) => geometry).map(({ geometry: { type, coordinates } }) => ({
+        properties: { db_low: level },
+        geometry: { type: 'MultiPolygon', coordinates: (type === 'Polygon' ? [coordinates] : coordinates).map(polygon => polygon.map(thinRing)) },
+    }));
+}
+
+/** Level by level: a whole city at once takes gigabytes. */
+async function stateFeatures(layer, city) {
+    const features = [];
+    for (const level of LEVELS) features.push(...await stateLevel(layer, city, level));
+    return features;
 }
 
 /** Layers of the state map, or null for a city that is not on it or is mapped only in part. */
@@ -93,7 +118,7 @@ async function loadStateMap(dataDirectory, city) {
     const file = path.join(dataDirectory, `noise-2017-${city.toLowerCase().replaceAll(' ', '-')}.json`);
     try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { /* Not downloaded yet. */ }
     const road = await stateFeatures(STATE_LAYERS.road, city);
-    const levels = new Set(road.filter(({ geometry }) => geometry).map(({ properties }) => properties.db_low));
+    const levels = new Set(road.map(({ properties }) => properties.db_low));
     if (!REQUIRED_LEVELS.every(level => levels.has(level))) return null;
     const layers = [road, await stateFeatures(STATE_LAYERS.rail, city), await stateFeatures(STATE_LAYERS.air, city)];
     await fs.writeFile(file, JSON.stringify(layers));
@@ -103,7 +128,7 @@ async function loadStateMap(dataDirectory, city) {
 const loudestOf = (layers) => (point) => Math.max(...layers.map(layer => layer(point)));
 
 /** Decibels at a point by the state map of 2017, or null when the city is not on it. */
-export async function loadStateNoise(dataDirectory, city, plane, box) {
+async function loadStateNoise(dataDirectory, city, plane, box) {
     const layers = await loadStateMap(dataDirectory, city);
     return layers && loudestOf(layers.map(features => drawNoise(features, ([x, y]) => plane(toDegrees.forward([x, y])), box)));
 }
