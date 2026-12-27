@@ -7,12 +7,15 @@ import { loadCities } from './cityQueue.js';
 import { collectCity } from './collectCity.js';
 import { collectPhotos } from './districtPhotos.js';
 import { loadPopulationGrid } from './populationGrid.js';
+import { refreshCity } from './refreshCity.js';
 import { ensureRegionMap } from './regionMaps.js';
 import { calculateScores } from './scoreNextCity.js';
 
 // Smaller towns have too few sales for a price.
 const MIN_POPULATION = 10_000;
 const CITIES_PER_NIGHT = 15;
+// Cities collected in one night become old together too.
+const REFRESHED_PER_NIGHT = 15;
 /** Far more than are ever due: it only stops an endless loop. */
 const TASKS_PER_NIGHT = 200;
 // Warsaw time: the bots on the same machine and the sources are the least busy.
@@ -27,6 +30,12 @@ const rpc = async (name, args) => {
     if (error) throw error;
     return data;
 };
+
+async function loadFields() {
+    const { data, error } = await supabase.from('fields_config').select('*').eq('is_active', true);
+    if (error) throw error;
+    return data;
+}
 
 const warsawTime = (now) => Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23',
@@ -58,8 +67,7 @@ async function collectNext(cities, grid) {
         if (!await queueService.acquire(job)) throw new Error('парсер зайнятий ручним запуском');
         heartbeat = setInterval(() => queueService.heartbeat(job).catch(error => serverLogger.error(error.message)), HEARTBEAT_MS);
         const log = createJobLogger(job.jobId, job.leaseToken);
-        const { data: fields, error } = await supabase.from('fields_config').select('*').eq('is_active', true);
-        if (error) throw error;
+        const fields = await loadFields();
         const pbfFileName = await ensureRegionMap(PARSER_CONFIG.PATHS.DATA_DIR, city.powiat, message => log.info(message));
         const result = await collectCity({ city, fields, grid, pbfFileName, sources: SOURCES }, log);
         await rpc('save_collected_city', { p_terc: city.terc, p_state: result.state, p_problems: result.problems, p_rows: toCityRows(result) });
@@ -87,7 +95,7 @@ async function processNext(queue, title, work) {
         if (!await queueService.acquire(job)) throw new Error('парсер зайнятий ручним запуском');
         heartbeat = setInterval(() => queueService.heartbeat(job).catch(error => serverLogger.error(error.message)), HEARTBEAT_MS);
         const log = createJobLogger(job.jobId, job.leaseToken);
-        log.success(await work(next, message => log.info(message)));
+        log.success(await work(next, message => log.info(message), log));
         await log.forceFlush();
         await queueService.save({ ...job, status: 'completed' });
     } catch (error) {
@@ -113,16 +121,26 @@ const findPhotosNext = () => processNext('next_city_for_photos', 'Фото', asy
     return `Фото на перевірку: ${next.name}, районів ${rows.length}`;
 });
 
-/** Collects a few new cities every night while the switch in the admin panel is on. */
+const refreshNext = (cities) => processNext('next_city_to_refresh', 'Оновлення', async (next, info, log) => {
+    const city = cities.find(({ name }) => name === next.name);
+    if (!city) throw new Error('міста немає у списку GUS');
+    const pbfFileName = await ensureRegionMap(PARSER_CONFIG.PATHS.DATA_DIR, city.powiat, info);
+    const { rows, problems, kept, isComplete } = await refreshCity({ db: supabase, cityId: next.id, city, fields: await loadFields(), pbfFileName, sources: SOURCES }, log);
+    const saved = await rpc('save_refreshed_city', { p_city: next.id, p_rows: rows, p_problems: problems, p_complete: isComplete });
+    return `Цифри оновлено: ${next.name}, районів ${saved}, зауважень ${problems.length}, виправлених людиною чисел збережено ${kept.length}${isComplete ? '' : ', одне з джерел не відповіло'}`;
+});
+
+/** Collects a few new cities every night and refreshes the old ones while the switch in the admin panel is on. */
 export function startAutopilot() {
     let busy = false;
     let night = null;
     let collected = 0;
+    let refreshed = 0;
     const check = async () => {
         const current = nightOf(new Date());
         if (busy || !current) return;
-        if (current !== night) [night, collected] = [current, 0];
-        if (collected >= CITIES_PER_NIGHT) return;
+        if (current !== night) [night, collected, refreshed] = [current, 0, 0];
+        if (collected >= CITIES_PER_NIGHT && refreshed >= REFRESHED_PER_NIGHT) return;
         busy = true;
         try {
             const { data: settings, error } = await supabase.from('autopilot_settings').select('enabled').single();
@@ -139,6 +157,9 @@ export function startAutopilot() {
             // The cities of this night should not wait for the next one.
             await repeat(() => scoreNext(cities));
             await repeat(findPhotosNext);
+            // New cities go first, the old figures use what is left of the night.
+            while (refreshed < REFRESHED_PER_NIGHT && nightOf(new Date()) && await refreshNext(cities)) refreshed++;
+            await repeat(() => scoreNext(cities));
         } catch (error) {
             serverLogger.error(`[AUTOPILOT] ${error.message}`);
         } finally {

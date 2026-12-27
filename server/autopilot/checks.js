@@ -7,12 +7,13 @@ const POPULATED = 5_000;
 // Everyday places: a district with thousands of residents and none of them means a wrong boundary or an empty map.
 const EVERYDAY = ['grocery_stores_count', 'bus_stops_count', 'playgrounds_count'];
 
-const median = (values) => {
+export const median = (values) => {
     const sorted = values.filter(value => value > 0).sort((a, b) => a - b);
     return sorted.length === 0 ? null : sorted[Math.floor(sorted.length / 2)];
 };
 
-const isFar = (value, typical, spread) => value != null && typical != null && (value > typical * spread || value < typical / spread);
+/** More than `spread` times above or below the typical value. */
+export const isFar = (value, typical, spread) => value != null && typical != null && (value > typical * spread || value < typical / spread);
 
 /**
  * What an admin should look at. `hide: true` marks figures that are probably wrong, so the city stays hidden;

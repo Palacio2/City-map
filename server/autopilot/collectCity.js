@@ -20,6 +20,21 @@ function withUniqueNames(districts) {
     });
 }
 
+/** Prices and places of the given districts, { id, name, geojson }, from all sources: one row per district in the same order. */
+export async function collectFigures({ city, districts, isWhole, fields, pbfFileName, sources }, logger) {
+    const officialParts = isWhole ? [] : await loadCityParts(city).catch(error => { logger.log(`BDOT10k: ${error.message}`, 'WARNING'); return []; });
+    return collectDistrictRows({
+        cityName: city.name,
+        countryCode: 'PL',
+        bdlUnit: { id: city.unitId, parentId: city.parentId },
+        pbfFileName,
+        enabledSources: sources,
+        districts: districts.map(({ id, name }) => ({ id, name })),
+        districtsData: districts.map(({ id, name, geojson }) => ({ district_id: id, name, geojson })),
+        ...(isWhole ? { propertyUrls: { [districts[0].id]: rentLink(city) ?? '' } } : { cityRentUrl: rentLink(city), districtAliases: partsInside(districts, officialParts) }),
+    }, fields, logger);
+}
+
 /** Collects one city from all sources and checks it. Stores nothing. */
 export async function collectCity({ city, fields, grid, pbfFileName, sources }, logger) {
     const boundaries = await loadBoundaries(city);
@@ -29,18 +44,8 @@ export async function collectCity({ city, fields, grid, pbfFileName, sources }, 
     const parts = divided ? withUniqueNames(chosen.districts) : [{ name: city.name, geojson: boundaries.city }];
     logger.log(divided ? `Районів: ${parts.length} (джерело меж: ${chosen.level}, відомі райони охоплюють ${Math.round(chosen.coverage * 100)} % мешканців)` : `Повного поділу на райони немає (${Math.round(chosen.coverage * 100)} % мешканців), місто зібрано цілим`, 'INFO');
 
-    const officialParts = divided ? await loadCityParts(city).catch(error => { logger.log(`BDOT10k: ${error.message}`, 'WARNING'); return []; }) : [];
-    const districts = parts.map(part => ({ id: randomUUID(), name: part.name }));
-    const rows = await collectDistrictRows({
-        cityName: city.name,
-        countryCode: 'PL',
-        bdlUnit: { id: city.unitId, parentId: city.parentId },
-        pbfFileName,
-        enabledSources: sources,
-        districts,
-        districtsData: districts.map(({ id, name }, index) => ({ district_id: id, name, geojson: parts[index].geojson })),
-        ...(divided ? { cityRentUrl: rentLink(city), districtAliases: partsInside(parts, officialParts) } : { propertyUrls: { [districts[0].id]: rentLink(city) ?? '' } }),
-    }, fields, logger);
+    const districts = parts.map(part => ({ id: randomUUID(), ...part }));
+    const rows = await collectFigures({ city, districts, isWhole: !divided, fields, pbfFileName, sources }, logger);
 
     const estimates = divided
         ? scaleToCity(await residentsByHomes(path.join(PARSER_CONFIG.PATHS.DATA_DIR, pbfFileName), parts.map(part => part.geojson), grid), city.population)

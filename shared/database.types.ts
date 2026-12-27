@@ -302,9 +302,9 @@ export type Database = {
         ]
       }
       autopilot_settings: {
-        Row: { enabled: boolean; id: boolean }
-        Insert: { enabled?: boolean; id?: boolean }
-        Update: { enabled?: boolean; id?: boolean }
+        Row: { enabled: boolean; id: boolean; refresh_verified: boolean }
+        Insert: { enabled?: boolean; id?: boolean; refresh_verified?: boolean }
+        Update: { enabled?: boolean; id?: boolean; refresh_verified?: boolean }
         Relationships: []
       }
       cities: {
