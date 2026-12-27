@@ -52,11 +52,12 @@ Deno.test('AI gets the new scores, never the old ratings, and a missing score is
   const rows = [
     { name: 'Old', district_filter_data: { transport_rating: 10, education_rating: 10, rating_details: null } },
     { name: 'Loud', district_filter_data: { transport_rating: 9, rating_details: { transport: { score: 9 }, quiet: { score: 2 }, price: { score: 8 } } } },
-    { name: 'Calm', district_filter_data: { rating_details: { transport: { score: 6 }, quiet: { score: 9 }, price: { score: null } } } },
+    { name: 'Calm', district_filter_data: { rating_details: { transport: { score: 6, source: 'zbiorkom.live' }, quiet: { score: 9 }, price: { score: null } } } },
   ];
   const data = districtToolData(rows, fields, free);
   if (JSON.stringify(data).includes('_rating')) throw new Error('Old rating reached the model');
   if (JSON.stringify(data[1].scores) !== '{"transport":9,"quiet":2}') throw new Error('Price score leaked or a score is lost');
+  if (data.map(row => row.transport_source).join() !== ',,zbiorkom.live') throw new Error('The source of the timetable is lost');
   const names = (important?: ('transport' | 'quiet' | 'green')[]) => rankDistricts(data, [], important).districts.map(row => row.name).join();
   if (names(['quiet']) !== 'Calm,Loud,Old' || names(['transport']) !== 'Loud,Calm,Old') throw new Error('Wrong order');
   if (rankDistricts(data.slice(0, 1), []).sortedBy !== 'name, this city has no scores yet') throw new Error('Unscored city is presented as ranked');

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { DistrictScore } from '@/shared/types/district.types';
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
+import { TransitCredit } from '@/shared/ui/TransitCredit';
 import type { FieldFormatters } from '@/shared/utils/fieldFormatting';
 import { getRatingColors } from '../utils/pdfReport';
 import { explainScore } from '../utils/scoreText';
@@ -35,6 +36,7 @@ export const PdfScoreCard = ({ item, formatters }: PdfScoreCardProps) => {
       <p style={{ margin: '6px 0 0 0', fontSize: '11.5px', lineHeight: 1.5, color: '#475569' }}>
         {explainScore(item, t, value => formatPrice(value, currency))}
       </p>
+      <TransitCredit scores={[item]} className="mt-1 text-[#475569]" />
     </div>
   );
 };

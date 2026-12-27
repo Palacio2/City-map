@@ -6,10 +6,10 @@ import { createInflateRaw } from 'node:zlib';
 
 const collected = (name) => [`https://mkuran.pl/gtfs/${name}.zip`];
 const fromPixelOntime = (name) => [`https://files.girlc.at/gtfs/${name}.zip`];
-const fromZbiorkom = (name) => [`https://api.zbiorkom.live/api6-open/${name}/gtfs/default`];
+const fromZbiorkom = (name, agency = 'default') => ({ urls: [`https://api.zbiorkom.live/api6-open/${name}/gtfs/${agency}`], source: 'zbiorkom.live' });
 // Open timetables: the files of the cities and carriers themselves, and where these have no lasting address, those collected
 // by Mikołaj Kuranowski (CC0; Kielce under the terms of the city) and files.girlc.at (CC0). The licence of zbiorkom.live wants a link
-// next to the data, no paywall, and a permission for commercial use: https://api.zbiorkom.live/api6-open/license.
+// next to the data (`source`), no ads or paywall there, and a permission before the site earns money: https://api.zbiorkom.live/api6-open/license.
 const FEEDS = {
     bydgoszcz: { cities: ['Bydgoszcz'], urls: collected('bydgoszcz') },
     elblag: { cities: ['Elbląg'], urls: collected('elblag') },
@@ -40,8 +40,15 @@ const FEEDS = {
     siedlce: { cities: ['Siedlce'], urls: ['https://ftp.mpk.siedlce.pl/GTFS-ST/GTFS.zip'] },
     wloclawek: { cities: ['Włocławek'], urls: ['http://mzdiz.pl/gtfs/ITSWloclawek.zip'] },
     koszalin: { cities: ['Koszalin'], urls: fromPixelOntime('koszalin') },
-    czestochowa: { cities: ['Częstochowa'], urls: fromZbiorkom('czestochowa') },
-    rybnik: { cities: ['Rybnik'], urls: fromZbiorkom('rybnik') },
+    czestochowa: { cities: ['Częstochowa'], ...fromZbiorkom('czestochowa') },
+    rybnik: { cities: ['Rybnik'], ...fromZbiorkom('rybnik') },
+    jastrzebie: { cities: ['Jastrzębie-Zdrój'], ...fromZbiorkom('rybnik', 'JASTRZEBIE') },
+    jelenia_gora: { cities: ['Jelenia Góra'], ...fromZbiorkom('jeleniaGora') },
+    kalisz: { cities: ['Kalisz'], ...fromZbiorkom('kalisz') },
+    plock: { cities: ['Płock'], ...fromZbiorkom('plock') },
+    slupsk: { cities: ['Słupsk'], ...fromZbiorkom('slupsk') },
+    tarnow: { cities: ['Tarnów'], ...fromZbiorkom('tarnow') },
+    walbrzych: { cities: ['Wałbrzych'], ...fromZbiorkom('walbrzych') },
 };
 const MAX_AGE_MS = 7 * 86_400_000;
 const DAY = { from: 7, to: 19 };
@@ -202,5 +209,5 @@ export async function loadTimetable(dataDirectory, city) {
     const merged = mergeTimetables(timetables);
     // An outdated file has no trips at all, and that says nothing about the city.
     if (merged.stops.length === 0) throw new Error(`розклад ${feed} порожній`);
-    return merged;
+    return { ...merged, source: FEEDS[feed].source };
 }

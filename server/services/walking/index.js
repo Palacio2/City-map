@@ -170,5 +170,6 @@ export async function scoreCity({ city, districts, mapFile, dataDirectory, flats
     const [flatSales, houseSales] = [salesOf(flats), salesOf(houses)];
     const prices = priceScores(districts.map(({ id, rent, sale }) => ({ rent, sale, flats: flatSales.get(id), houses: houseSales.get(id) })));
     const details = toDetails(summaries, prices);
+    if (timetable?.source) for (const { transport } of details) if (transport.score !== null) transport.source = timetable.source;
     return districts.map(({ id, name }, index) => ({ id, name, homes: byDistrict.get(id).length, residents: Math.round(byDistrict.get(id).reduce((sum, home) => sum + homes[home].weight, 0)), details: details[index] }));
 }

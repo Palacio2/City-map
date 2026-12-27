@@ -39,6 +39,8 @@ export interface DistrictScore {
   place: number | null;
   of: number | null;
   facts: Record<string, number>;
+  /** Whose data has to be named next to the score. */
+  source?: string;
 }
 
 export interface PhotoCredit {

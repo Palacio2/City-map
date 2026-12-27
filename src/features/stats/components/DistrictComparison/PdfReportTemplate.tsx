@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaPhone, FaGlobe } from 'react-icons/fa';
 import { safeStringify } from '@/shared/utils/comparisonHelpers';
+import { TransitCredit } from '@/shared/ui/TransitCredit';
 import { formatDate } from '@/shared/utils/formatters';
 import type { PdfReportTemplateProps } from '../../types/comparison';
 import { buildComparisonRows, getBestValue, getRowValue } from '../../utils/comparison';
@@ -91,6 +92,7 @@ export default function PdfReportTemplate({ districts, customData, config }: Pdf
             })}
           </tbody>
         </table>
+        <TransitCredit scores={districts.flatMap(({ scores = [] }) => scores)} className="mt-3 text-[#718096]" />
       </div>
 
       <div className="absolute bottom-8 left-[30px] right-[30px] pt-4 border-t border-[#cbd5e0] flex justify-between items-center text-[9px] text-[#718096]">

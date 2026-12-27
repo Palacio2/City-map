@@ -3,6 +3,7 @@ import { useFormat } from '@/shared/hooks/useFormat';
 import type { CurrencyInfo } from '@/shared/hooks/useFormat';
 import type { DistrictScore } from '@/shared/types/district.types';
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
+import { TransitCredit } from '@/shared/ui/TransitCredit';
 import { getRatingTextClass } from '@/shared/utils/districtRatings';
 import { explainScore } from '../utils/scoreText';
 
@@ -38,6 +39,7 @@ export const LivingScores = ({ scores, country }: LivingScoresProps) => {
             <p className="m-0 mt-2 text-xs sm:text-[13px] leading-relaxed text-textSecondary">
               {explainScore(item, t, price)}
             </p>
+            <TransitCredit scores={[item]} className="mt-1.5 text-textSecondary" />
           </li>
         ))}
       </ul>
