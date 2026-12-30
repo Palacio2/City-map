@@ -1,7 +1,7 @@
 import { requireAction, requireCity } from '../../../shared/authorization.ts';
 import { objectValue, requiredId, rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
 import type { JsonObject } from '../_shared/dbTypes.ts';
-import { districtPhotoPath, signDistrictPhoto } from '../_shared/districtPhoto.ts';
+import { districtPhotoPath, signDistrictPhoto, withSmallCopies } from '../_shared/districtPhoto.ts';
 import { RequestError } from '../_shared/request.ts';
 
 const PHOTO_SECONDS = 900;
@@ -36,7 +36,7 @@ async function removeOldPhotos(db: AdminAccess['supabaseAdmin'], districtId: str
   const bucket = db.storage.from('district-photos');
   const { data } = await bucket.list('', { search: districtId, limit: 100 });
   const old = (data ?? []).map(file => file.name).filter(name => name !== current && districtPhotoPath(name, districtId));
-  if (old.length) await bucket.remove(old);
+  if (old.length) await bucket.remove(withSmallCopies(old));
 }
 
 serveAdmin(async ({ access, body }) => {

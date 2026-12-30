@@ -8,7 +8,8 @@ const CACHED_FOR_SECONDS = 3000;
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'GET') return new Response(null, { status: 405, headers: corsHeaders });
-  const id = new URL(req.url).searchParams.get('id') ?? '';
+  const { searchParams } = new URL(req.url);
+  const id = searchParams.get('id') ?? '';
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return new Response(null, { status: 400, headers: corsHeaders });
   let stage = 'client';
   try {
@@ -21,7 +22,7 @@ Deno.serve(async req => {
     const photos = data?.district_photos;
     const photo = Array.isArray(photos) ? photos.find(item => item.is_main) ?? photos[0] : photos;
     stage = 'storage';
-    const signed = await signDistrictPhoto(db, photo?.photo_url, id, SIGNED_FOR_SECONDS);
+    const signed = await signDistrictPhoto(db, photo?.photo_url, id, SIGNED_FOR_SECONDS, searchParams.get('size') === 'small');
     if (!signed) return new Response(null, { status: 404, headers: corsHeaders });
     return new Response(null, { status: 302, headers: { ...corsHeaders, 'Cache-Control': `private, max-age=${CACHED_FOR_SECONDS}`, Location: signed } });
   } catch (error) {

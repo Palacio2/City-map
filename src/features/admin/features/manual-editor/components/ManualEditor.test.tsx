@@ -167,6 +167,8 @@ it('removes the uploaded photo when the district could not be saved', async () =
   backend.invoke.mockResolvedValue({ data: null, error: new Error('refused') });
   fireEvent.click(screen.getByText('admin_manual.editor.save_btn'));
   await waitFor(() => expect(modals.showAlert).toHaveBeenCalledWith('common.error', 'refused', 'error'));
-  expect(backend.remove).toHaveBeenCalledWith([backend.upload.mock.calls[0][0]]);
+  const [[photo], [small]] = backend.upload.mock.calls;
+  expect(small).toBe(`small/${photo}`);
+  expect(backend.remove).toHaveBeenCalledWith([photo, small]);
   expect(screen.getByRole('status')).toBeInTheDocument();
 });

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 import { PGlite } from '@electric-sql/pglite';
-import { districtPhotoFields, districtPhotoPath } from '../functions/_shared/districtPhoto.ts';
+import { districtPhotoFields, districtPhotoPath, withSmallCopies } from '../functions/_shared/districtPhoto.ts';
 
 const id='11111111-1111-4111-8111-111111111111';
 const filename=`${id}-123.webp`;
 const base='https://fixture.supabase.co';
-let handler, visible=true, failed=false, storageError=false, signs=0, singleton=false;
+let handler, visible=true, failed=false, storageError=false, signs=0, singleton=false, hasSmall=false;
 globalThis.Deno={env:{get:()=>base},serve:value=>{handler=value;}};
 const source=`${base}/storage/v1/object/public/district-photos/${filename}`;
 globalThis.photoDb={
@@ -21,6 +21,7 @@ globalThis.photoDb={
     }};return q;
   },
   storage:{from:bucket=>{assert.equal(bucket,'district-photos');return {createSignedUrl:async(path,ttl)=>{
+    if(path===`small/${filename}`)return hasSmall?{data:{signedUrl:`${base}/signed/small`},error:null}:{data:null,error:new Error('Object not found')};
     signs++;assert.equal(path,filename);assert.equal(ttl,3600);
     return {data:{signedUrl:`${base}/signed/fixture`},error:storageError?new Error('secret'):null};
   }}}}
@@ -57,6 +58,13 @@ test('visible photo gets a short-lived redirect; hidden districts/cities and fai
   visible=false;const hidden=await request();assert.equal(hidden.status,404);assert.equal(hidden.headers.get('cache-control'),'private, no-store');assert.equal(signs,1);
   visible=true;failed=true;assert.equal((await request()).status,503);assert.equal(signs,1);
   failed=false;storageError=true;assert.equal((await request()).status,503);storageError=false;
+});
+test('a card gets the small copy, or the photo itself when there is no copy',async()=>{
+  const before=signs;
+  hasSmall=true;assert.equal((await request(`${id}&size=small`)).headers.get('location'),`${base}/signed/small`);assert.equal(signs,before);
+  assert.equal((await request()).headers.get('location'),`${base}/signed/fixture`);
+  hasSmall=false;assert.equal((await request(`${id}&size=small`)).headers.get('location'),`${base}/signed/fixture`);
+  assert.deepEqual(withSmallCopies([filename]),[filename,`small/${filename}`]);
 });
 test('malformed IDs and unsupported methods never access storage',async()=>{
   const before=signs;

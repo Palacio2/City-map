@@ -7,6 +7,8 @@ const LONGEST_WAIT_S = 120;
 const TITLES_PER_REQUEST = 50;
 // Wikimedia gives quickly only the copies of these widths, and the originals very slowly.
 const WIDTHS = [1280, 960];
+/** For the copy that cards show; get-district-photo looks for it in small/. */
+const SMALL_WIDTH = 500;
 const MAX_BYTES = 3_000_000;
 const MAX_AUTHOR = 80;
 /** Maps, coats of arms and signs stand first in many articles. */
@@ -129,6 +131,11 @@ export async function collectPhotos({ db, cityId }, log) {
             const path = `${id}-${Date.now()}.jpg`;
             const { error: failure } = await db.storage.from('district-photos').upload(path, await download(photo), { contentType: 'image/jpeg', cacheControl: '31536000' });
             if (failure) throw failure;
+            // Without the copy cards show the photo itself, so a failure here stops nothing.
+            await download({ ...photo, width: SMALL_WIDTH })
+                .then(file => db.storage.from('district-photos').upload(`small/${path}`, file, { contentType: 'image/jpeg', cacheControl: '31536000' }))
+                .then(({ error: problem }) => { if (problem) throw problem; })
+                .catch(problem => log(`${name}, мала копія: ${problem.message}`));
             const { author, license, license_url, source_url, title } = photo;
             rows.push({ district_id: id, path, title, author, license, license_url, source_url });
         } catch (problem) {

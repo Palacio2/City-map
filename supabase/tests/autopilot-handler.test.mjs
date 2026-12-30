@@ -52,7 +52,7 @@ test('photos are shown by closed links, and a refused one is deleted', async () 
   assert.equal((await call('', { action: 'approve_photos', districtIds: ['d1'] })).status, 200);
   assert.equal((await call('', { action: 'reject_photos', districtIds: ['d1'] })).status, 200);
   assert.deepEqual(calls, [['decide_district_photos', { p_actor: 'actor', p_districts: ['d1'], p_approve: true }],
-    ['decide_district_photos', { p_actor: 'actor', p_districts: ['d1'], p_approve: false }], ['remove', ['d1-1.jpg']]]);
+    ['decide_district_photos', { p_actor: 'actor', p_districts: ['d1'], p_approve: false }], ['remove', ['d1-1.jpg', 'small/d1-1.jpg']]]);
   assert.equal((await call('', { action: 'approve_photos', districtIds: [] })).status, 400);
   as('admin', ['parser']);
   assert.equal((await call('', { action: 'approve_photos', districtIds: ['d1'] })).status, 403);

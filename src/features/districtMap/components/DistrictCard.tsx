@@ -6,6 +6,7 @@ import { getAverageRating, getDistrictStats, getRatingTextClass } from '@/shared
 import { CategoryIcon } from '@/shared/ui/CategoryIcon';
 import { TransitCredit } from '@/shared/ui/TransitCredit';
 import { DistrictPhoto } from '@/shared/ui/DistrictPhoto';
+import { smallPhoto } from '@/shared/utils/smallPhoto';
 
 export const DistrictCard = memo(({ district, onClick, onRemove, isPriority = false, order = 0 }: DistrictCardProps) => {
   const { t } = useTranslation('db');
@@ -43,7 +44,7 @@ export const DistrictCard = memo(({ district, onClick, onRemove, isPriority = fa
     >
       {/* Медіа блок */}
       <div className="relative aspect-[16/10] w-full overflow-hidden shrink-0">
-        <DistrictPhoto name={district.name} url={district.photo_url} isPriority={isPriority} />
+        <DistrictPhoto name={district.name} url={smallPhoto(district.photo_url)} isPriority={isPriority} />
 
         {onRemove && (
           <button

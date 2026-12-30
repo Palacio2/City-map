@@ -49,6 +49,14 @@ test('a photo can be added before publication, but only with the second factor a
   assert.equal(await allowed(hidden, { uid: open }), false);
   await assert.rejects(as('anon', `select can_upload_district_photo('${open}-1.webp')`), /permission denied/);
 });
+test('a small copy of a photo follows the same rules', async () => {
+  await db.exec(await migration('20261230200000_small_photo_copies'));
+  const allowed = async name => (await as('authenticated', `select can_upload_district_photo('${name}') ok`))[0].ok;
+  assert.equal(await allowed(`${open}-1.webp`), true);
+  assert.equal(await allowed(`small/${open}-1.webp`), true);
+  assert.equal(await allowed(`small/${foreign}-1.webp`), false);
+  for (const wrong of [`small/small/${open}-1.webp`, `other/${open}-1.webp`, `small/${open}-1.svg`]) assert.equal(await allowed(wrong), false, wrong);
+});
 test('impossible numbers are refused, whole percentages are kept', async () => {
   const set = changes => db.exec(`update district_filter_data set ${changes} where district_id='${open}'`);
   for (const changes of ['population=-1', 'green_spaces_percent=100.01', 'safety_rating=10.1', 'unemployment_rate=500']) {

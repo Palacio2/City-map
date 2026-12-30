@@ -1,5 +1,6 @@
 import { requireAction, requireCity, requireSuperAdmin } from '../../../shared/authorization.ts';
 import { requiredId, rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
+import { withSmallCopies } from '../_shared/districtPhoto.ts';
 import { RequestError } from '../_shared/request.ts';
 
 const PHOTO_URL_SECONDS = 3600;
@@ -23,7 +24,7 @@ async function decidePhotos({ supabaseAdmin, user }: AdminAccess, districtIds: u
   if (!Array.isArray(districtIds) || districtIds.length === 0 || districtIds.length > 1000) throw new RequestError('Invalid districtIds');
   const unused = await rows(supabaseAdmin.rpc('decide_district_photos', { p_actor: user.id, p_districts: districtIds.map(id => requiredId(id, 'districtId')), p_approve: approve }));
   // The decision is already stored; a file that stays behind is closed and harms nobody.
-  if (unused?.length) await supabaseAdmin.storage.from('district-photos').remove(unused);
+  if (unused?.length) await supabaseAdmin.storage.from('district-photos').remove(withSmallCopies(unused));
   return { success: true };
 }
 

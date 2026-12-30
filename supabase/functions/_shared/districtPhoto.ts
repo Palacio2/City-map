@@ -15,16 +15,27 @@ export function districtPhotoPath(value: unknown, districtId: string): string | 
   return new RegExp(`^${districtId}-[0-9]+\\.(?:webp|jpe?g|png)$`, 'i').test(path) ? path : null;
 }
 
+/** A copy for cards lies beside the photo under the same name. */
+export const smallPhotoPath = (path: string) => `small/${path}`;
+/** Files to remove together with the photos. */
+export const withSmallCopies = (paths: string[]) => paths.flatMap(path => [path, smallPhotoPath(path)]);
+
 /** The upload time in the file name makes a replaced photo a new address, so browsers may keep the old answer. */
 function districtPhotoUrl(districtId: string, stored: string): string {
   const version = /-(\d+)\.\w+$/.exec(stored)?.[1];
   return `${Deno.env.get('SUPABASE_URL')}/functions/v1/get-district-photo?id=${encodeURIComponent(districtId)}${version ? `&v=${version}` : ''}`;
 }
 
-export async function signDistrictPhoto(db: { storage: { from: (bucket: string) => { createSignedUrl: (path: string, seconds: number) => Promise<{ data: { signedUrl: string } | null; error: unknown }> } } }, value: unknown, districtId: string, seconds = 60) {
+export async function signDistrictPhoto(db: { storage: { from: (bucket: string) => { createSignedUrl: (path: string, seconds: number) => Promise<{ data: { signedUrl: string } | null; error: unknown }> } } }, value: unknown, districtId: string, seconds = 60, isSmall = false) {
   const path = districtPhotoPath(value, districtId);
   if (!path) return null;
-  const { data, error } = await db.storage.from('district-photos').createSignedUrl(path, seconds);
+  const bucket = db.storage.from('district-photos');
+  if (isSmall) {
+    const { data } = await bucket.createSignedUrl(smallPhotoPath(path), seconds);
+    if (data?.signedUrl) return data.signedUrl;
+    // No copy: the photo itself is shown.
+  }
+  const { data, error } = await bucket.createSignedUrl(path, seconds);
   if (error || !data?.signedUrl) throw new Error('Photo unavailable');
   return data.signedUrl;
 }
