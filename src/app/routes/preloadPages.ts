@@ -1,5 +1,6 @@
-/** Pages one press away from the first screen. */
+/** Pages one press away from the first screen, the likeliest first. */
 export const PAGES = {
+  districtDetails: () => import('@/features/districtDetails/components/DistrictDetailsModal'),
   about: () => import('@/pages/about/About'),
   contacts: () => import('@/features/contacts/pages/Contacts'),
   earlyAccess: () => import('@/features/earlyAccess/pages/EarlyAccess'),

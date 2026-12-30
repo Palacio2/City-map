@@ -1,5 +1,5 @@
 import { ownAvatar } from '@/shared/utils/accountProfile';
-import { supabase } from '@/shared/api/supabaseClient';
+import { loadSupabaseExtras, supabase } from '@/shared/api/supabaseClient';
 
 export const getSignedAvatarUrl = async (path: string, expiresIn: number = 3600): Promise<string> => {
   if (/^https:\/\//i.test(path)) {
@@ -7,19 +7,19 @@ export const getSignedAvatarUrl = async (path: string, expiresIn: number = 3600)
     if (url.username || url.password) throw new Error('Invalid avatar URL');
     return url.href;
   }
-  const { data, error } = await supabase.storage.from('avatars').createSignedUrl(path, expiresIn);
+  const { data, error } = await (await loadSupabaseExtras()).storage.from('avatars').createSignedUrl(path, expiresIn);
   if (error) throw new Error(error.message);
   return data.signedUrl;
 };
 
 export const uploadAvatarFile = async (path: string, file: File): Promise<string> => {
-  const { error } = await supabase.storage.from('avatars').upload(path, file);
+  const { error } = await (await loadSupabaseExtras()).storage.from('avatars').upload(path, file);
   if (error) throw new Error(error.message);
   return path;
 };
 
 export const removeAvatarFile = async (path: string): Promise<boolean> => {
-  const { error } = await supabase.storage.from('avatars').remove([path]);
+  const { error } = await (await loadSupabaseExtras()).storage.from('avatars').remove([path]);
   if (error) throw new Error(error.message);
   return true;
 };

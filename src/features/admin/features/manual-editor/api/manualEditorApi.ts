@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/api/supabaseClient';
+import { loadSupabaseExtras } from '@/shared/api/supabaseClient';
 import { adminGeoApi } from '@/features/admin/core/api/adminGeoApi';
 
 const PHOTO_BUCKET = 'district-photos';
@@ -10,7 +10,7 @@ export const manualEditorApi = {
             return;
         }
         const fileName = `${districtId}-${Date.now()}.webp`;
-        const bucket = supabase.storage.from(PHOTO_BUCKET);
+        const bucket = (await loadSupabaseExtras()).storage.from(PHOTO_BUCKET);
         const { error } = await bucket.upload(fileName, photo, { contentType: 'image/webp' });
         if (error) throw error;
         try {

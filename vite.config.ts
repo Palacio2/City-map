@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import tailwindcss from '@tailwindcss/vite';
 import { firstScreen } from './scripts/vite-first-screen.ts';
+import { singleIcons } from './scripts/vite-single-icons.ts';
 import { SITE_URL } from './shared/siteConfig.ts';
 
 const REQUIRED = [['VITE_SUPABASE_URL'], ['VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_SUPABASE_ANON_KEY']];
@@ -28,6 +29,7 @@ export default defineConfig(({ command, mode, isPreview }) => {
   const variables = command === 'build' ? checkVariables(mode) : loadEnv(mode, process.cwd(), 'VITE_');
   return {
     plugins: [
+      singleIcons(),
       tailwindcss(),
       react(),
       tsconfigPaths(),
@@ -56,13 +58,13 @@ export default defineConfig(({ command, mode, isPreview }) => {
       chunkSizeWarningLimit: 800,
       rollupOptions: {
         output: {
+          // Icons and small helpers join a neighbour instead of becoming dozens of tiny files.
+          experimentalMinChunkSize: 4000,
           manualChunks: {
             'react-vendor': ['react', 'react-dom', 'react-router-dom'],
             'i18n-vendor': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
-            'ui-vendor': ['react-icons'],
             'map-vendor': ['leaflet', 'react-leaflet', 'react-leaflet-cluster', '@turf/turf'],
-            'supabase-vendor': ['@supabase/supabase-js'],
-            'zod-vendor': ['zod'],
+            'supabase-vendor': ['@supabase/auth-js', '@supabase/functions-js', '@supabase/postgrest-js'],
             'form-vendor': ['react-hook-form', '@hookform/resolvers']
           }
         }

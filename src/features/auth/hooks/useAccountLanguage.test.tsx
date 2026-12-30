@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import type { User } from '@supabase/supabase-js';
+import type { User } from '@supabase/auth-js';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { useAccountLanguage } from './useAccountLanguage';
 

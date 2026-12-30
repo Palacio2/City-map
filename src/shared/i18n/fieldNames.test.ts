@@ -1,16 +1,12 @@
 import { expect, it, vi } from 'vitest';
 import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 
-const files = vi.hoisted(() => [] as string[]);
-vi.mock('i18next-http-backend', () => ({ default: class {
-  static type = 'backend';
-  type = 'backend' as const;
-  init() {}
-  read(language: string, _namespace: string, done: (error: null, data: object) => void) {
-    files.push(language);
-    done(null, { 'common.save': `save ${language}`, 'common.fields.parks_count': 'from the file' });
-  }
-} }));
+const files: string[] = [];
+vi.stubGlobal('fetch', async (address: string) => {
+  const language = address.slice('/locales/'.length, -'.json'.length);
+  files.push(language);
+  return Response.json({ 'common.save': `save ${language}`, 'common.fields.parks_count': 'from the file' });
+});
 
 const config = { leisure: { key: 'leisure', fields: [
   { key: 'museum_test', dbKey: 'museum_test', type: 'number', labels: { uk: 'Музеї', en: 'Museums', pl: 'Muzea' } },

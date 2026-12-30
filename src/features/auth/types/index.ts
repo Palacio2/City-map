@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes } from 'react';
 import type { IconType } from 'react-icons';
-import type { Session, User } from '@supabase/supabase-js';
+import type { Session, User } from '@supabase/auth-js';
 
 export interface AuthContextType {
   session: Session | null;

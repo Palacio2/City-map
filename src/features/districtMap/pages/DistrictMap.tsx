@@ -1,13 +1,16 @@
+import { lazy, Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LocationSelect from '@/features/locationSelect/components/LocationSelect';
 import FiltersPanel from '@/features/filters/components/FiltersPanel';
 import SeoMeta from '@/shared/seo/SeoMeta';
-import DistrictDetailsModal from '@/features/districtDetails/components/DistrictDetailsModal';
 import { DistrictsMap } from '../components/DistrictsMap';
 import { DistrictsSkeleton } from '../components/DistrictsSkeleton';
 import { LoadError } from '@/shared/ui/LoadError';
 import { usePrefetchDistricts } from '../hooks/useDistrictsQuery';
 import { useDistrictMap } from '../hooks/useDistrictMap';
+
+// Downloaded in advance by app/routes/preloadPages.ts, after the list itself.
+const DistrictDetailsModal = lazy(() => import('@/features/districtDetails/components/DistrictDetailsModal'));
 
 export default function DistrictMap() {
   const { t } = useTranslation('db');
@@ -31,6 +34,10 @@ export default function DistrictMap() {
     handleDistrictClick,
     handleCloseModal
   } = useDistrictMap();
+
+  // Stays afterwards, so that the window can slide away when it is closed.
+  const [wasOpened, setWasOpened] = useState(isModalOpen);
+  if (isModalOpen && !wasOpened) setWasOpened(true);
 
   const prefetchDistricts = usePrefetchDistricts();
 
@@ -63,12 +70,16 @@ export default function DistrictMap() {
           />
         )}
       </div>
-      <DistrictDetailsModal
-        district={selectedDistrict}
-        selectedCategory={selectedCategory}
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-      />
+      <Suspense fallback={null}>
+        {wasOpened && (
+          <DistrictDetailsModal
+            district={selectedDistrict}
+            selectedCategory={selectedCategory}
+            isOpen={isModalOpen}
+            onClose={handleCloseModal}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

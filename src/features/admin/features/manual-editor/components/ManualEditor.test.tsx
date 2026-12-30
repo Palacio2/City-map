@@ -12,8 +12,10 @@ vi.mock('browser-image-compression', () => ({ default: vi.fn() }));
 vi.mock('@/shared/api/supabaseClient', () => ({
   supabase: {
     functions: { invoke: backend.invoke },
-    storage: { from: () => ({ upload: backend.upload, remove: backend.remove, getPublicUrl: () => ({ data: { publicUrl: 'https://cdn/new.webp' } }) }) },
   },
+  loadSupabaseExtras: async () => ({
+    storage: { from: () => ({ upload: backend.upload, remove: backend.remove, getPublicUrl: () => ({ data: { publicUrl: 'https://cdn/new.webp' } }) }) },
+  }),
 }));
 vi.mock('@/features/admin/core/context/useModals', () => ({ useModals: () => modals }));
 vi.mock('@/features/admin/core/hooks/useActionGuard', () => ({ useActionGuard: () => ({ canDo: () => true }) }));

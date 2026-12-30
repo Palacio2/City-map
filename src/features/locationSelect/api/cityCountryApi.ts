@@ -1,10 +1,10 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { callEdge } from '@/shared/api/edgeClient';
 import type { Country, City, PopularCityItem } from '../types';
 
 const EDGE_FUNCTION_NAME = 'cityCountrySelect';
 
-const LocationsSchema = z.array(z.object({ name: z.string(), is_available: z.boolean().optional() }));
+const LocationsSchema = z.array(z.object({ name: z.string(), is_available: z.optional(z.boolean()) }));
 const readLocations = async (path: string) =>
   LocationsSchema.parse(await callEdge(`${EDGE_FUNCTION_NAME}/${path}`, { method: 'GET' }));
 

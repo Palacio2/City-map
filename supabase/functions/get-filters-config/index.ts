@@ -9,22 +9,13 @@ Deno.serve(async (req) => {
   let stage = 'client';
   try {
     const supabase = getPublicClient();
-    stage = 'groups';
-    const { data: groups, error: groupsError } = await supabase
-      .from('field_groups')
-      .select('*')
-      .order('sort_order', { ascending: true });
-
+    stage = 'queries';
+    const [{ data: groups, error: groupsError }, { data: fields, error: fieldsError }] = await Promise.all([
+      supabase.from('field_groups').select('*').order('sort_order', { ascending: true }),
+      supabase.from('fields_config').select('*').eq('is_active', true).eq('is_visible_form', true)
+        .order('sort_order', { ascending: true }),
+    ]);
     if (groupsError) throw groupsError;
-
-    stage = 'fields';
-    const { data: fields, error: fieldsError } = await supabase
-      .from('fields_config')
-      .select('*')
-      .eq('is_active', true)
-      .eq('is_visible_form', true)
-      .order('sort_order', { ascending: true });
-
     if (fieldsError) throw fieldsError;
 
     stage = 'mapping';

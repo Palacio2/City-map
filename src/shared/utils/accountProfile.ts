@@ -1,4 +1,4 @@
-import type { User } from '@supabase/supabase-js';
+import type { User } from '@supabase/auth-js';
 
 type Metadata = User['user_metadata'];
 const text = (value: unknown) => typeof value === 'string' ? value : '';

@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/api/supabaseClient';
+import { loadSupabaseExtras, supabase } from '@/shared/api/supabaseClient';
 import { accountAvatar, accountName } from '@/shared/utils/accountProfile';
 import type { ExportProfileData } from '../types/comparison';
 
@@ -13,7 +13,7 @@ export const fetchExportProfile = async (): Promise<ExportProfileData> => {
   const avatar = accountAvatar(meta);
   // A picture kept by Google cannot be drawn into the PDF: its server does not allow reading it.
   if (avatar && !avatar.startsWith('https:')) {
-    const { data } = await supabase.storage.from('avatars').createSignedUrl(avatar, LOGO_URL_TTL_SECONDS);
+    const { data } = await (await loadSupabaseExtras()).storage.from('avatars').createSignedUrl(avatar, LOGO_URL_TTL_SECONDS);
     logoUrl = data?.signedUrl || null;
   }
 

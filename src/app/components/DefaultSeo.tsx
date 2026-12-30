@@ -1,8 +1,9 @@
-import { Helmet } from 'react-helmet-async';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { ROUTES } from '@shared/routes';
 import { SITE_URL } from '@shared/siteConfig';
+import { setDefaultTexts, setTag } from '@/shared/seo/head';
 
 const PUBLIC_PAGES: readonly string[] = [ROUTES.home, ROUTES.about, ROUTES.contacts, ROUTES.faq, ROUTES.terms, ROUTES.privacy, ROUTES.subscription];
 const isPublic = (path: string) => PUBLIC_PAGES.includes(path) || path.startsWith(`${ROUTES.map}/`) || path.startsWith(`${ROUTES.city}/`);
@@ -13,15 +14,11 @@ export default function DefaultSeo() {
   const path = useLocation().pathname.replace(/(.)\/+$/, '$1');
   const title = t('seo.default.title');
   const description = t('seo.default.desc');
-  return (
-    <Helmet>
-      <title>{title}</title>
-      <meta name="description" content={description} />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={SITE_URL + path} />
-      <meta name="robots" content={isPublic(path) ? 'index, follow' : 'noindex'} />
-      {isPublic(path) && <link rel="canonical" href={SITE_URL + path} />}
-    </Helmet>
-  );
+  useEffect(() => setDefaultTexts({ title, description }), [title, description]);
+  useEffect(() => {
+    setTag('meta', ['property', 'og:url'], SITE_URL + path);
+    setTag('meta', ['name', 'robots'], isPublic(path) ? 'index, follow' : 'noindex');
+    setTag('link', ['rel', 'canonical'], isPublic(path) ? SITE_URL + path : null);
+  }, [path]);
+  return null;
 }

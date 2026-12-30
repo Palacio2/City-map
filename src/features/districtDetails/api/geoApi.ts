@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { callEdge } from '@/shared/api/edgeClient';
 import type { ProcessedGeoData } from '../types/geo';
 

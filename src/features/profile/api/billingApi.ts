@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { callEdge } from '@/shared/api/edgeClient';
 import type { BillingHistoryResponse } from '../types';
 
@@ -7,7 +7,7 @@ const BillingHistorySchema = z.object({
     id: z.string(), created_at: z.string(), amount: z.number(), amount_minor: z.number(), currency: z.string(),
   })),
   count: z.number(),
-  incomplete: z.boolean().default(false),
+  incomplete: z._default(z.boolean(), false),
 });
 const InvoiceSchema = z.object({ url: z.url({ protocol: /^https$/, hostname: /^invoice\.stripe\.com$/ }) });
 

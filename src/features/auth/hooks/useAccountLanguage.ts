@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { User } from '@supabase/supabase-js';
+import type { User } from '@supabase/auth-js';
 import { isLanguage } from '@shared/languages';
 import { saveAccountLanguage } from '../api/authApi';
 

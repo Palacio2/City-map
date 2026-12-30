@@ -9,7 +9,7 @@ import { fetchSubscriptionStatus, FREE_PLAN_DATA } from '../api/subscriptionApi'
 let user: { id: string } | null = { id: 'A' };
 vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => ({ user }) }));
 const realtime = vi.hoisted(() => ({ channel: vi.fn(), removeChannel: vi.fn() }));
-vi.mock('@/shared/api/supabaseClient', () => ({ supabase: realtime }));
+vi.mock('@/shared/api/supabaseClient', () => ({ loadSupabaseExtras: async () => realtime }));
 vi.mock('../api/subscriptionApi', () => ({
   FREE_PLAN_DATA: { plan: 'free', features: [], expiresAt: null, status: 'active', isExpired: false },
   fetchSubscriptionStatus: vi.fn(),

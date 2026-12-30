@@ -1,7 +1,7 @@
 import { StrictMode, useState } from 'react';
 import { render, screen, act, fireEvent, waitFor, cleanup } from '@testing-library/react';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Session, AuthChangeEvent } from '@supabase/supabase-js';
+import type { Session, AuthChangeEvent } from '@supabase/auth-js';
 import { vi, it, expect, beforeEach, afterEach } from 'vitest';
 import { AuthProvider } from './AuthProvider';
 import { useAuth } from './useAuth';

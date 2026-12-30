@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Plugin } from 'vite';
 
 const MAP_PAGE = '/src/features/districtMap/pages/DistrictMap.tsx';
@@ -9,6 +10,17 @@ const FONTS = {
   pl: ['manrope-latin-wght', 'manrope-latin-ext-wght', 'lora-latin-wght', 'lora-latin-ext-wght'],
   en: ['manrope-latin-wght', 'lora-latin-wght'],
 };
+
+/** Two fifths of the texts belong to the admin panel, and visitors must not download them. */
+function divideTexts(directory: string) {
+  for (const file of readdirSync('public/locales').filter(name => name.endsWith('.json'))) {
+    const texts = Object.entries(JSON.parse(readFileSync(`public/locales/${file}`, 'utf8')) as Record<string, string>);
+    const save = (name: string, isAdmin: boolean) =>
+      writeFileSync(join(directory, name), JSON.stringify(Object.fromEntries(texts.filter(([key]) => /^admin[._]/.test(key) === isAdmin))));
+    save(file, false);
+    save(`admin.${file}`, true);
+  }
+}
 
 /** Tells public/boot.js the built names of the files that the first screen needs. */
 export function firstScreen(): Plugin {
@@ -21,6 +33,8 @@ export function firstScreen(): Plugin {
     name: 'first-screen',
     apply: 'build',
     config: () => ({ define: { 'import.meta.env.VITE_LOCALES_VERSION': JSON.stringify(localesVersion) } }),
+    // The files of public/ are already copied by now.
+    writeBundle: ({ dir }) => { if (dir) divideTexts(join(dir, 'locales')); },
     transformIndexHtml: {
       order: 'post',
       handler(html, { bundle }) {

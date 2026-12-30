@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaHome, FaInfoCircle, FaEnvelope, FaUser, FaShieldAlt, FaCreditCard, FaGift } from 'react-icons/fa';
-import type { User } from '@supabase/supabase-js';
+import type { User } from '@supabase/auth-js';
 import { ROUTES } from '@shared/routes';
 import { isAdminRole } from '@shared/permissions';
 import { PAYMENTS_ENABLED } from '@shared/siteConfig';

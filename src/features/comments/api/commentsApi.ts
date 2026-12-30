@@ -1,14 +1,14 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { callEdge } from '@/shared/api/edgeClient';
 import { supabase } from '@/shared/api/supabaseClient';
 import i18n from '@/shared/i18n/i18n';
 import type { DistrictComment } from '../types';
 
 /** Known fields are checked; a broken row must not take the whole district card down. */
-const CommentsSchema = z.object({ hasMore: z.boolean().default(false), data: z.array(z.object({
+const CommentsSchema = z.object({ hasMore: z._default(z.boolean(), false), data: z.array(z.object({
   id: z.string(), district_id: z.string(), user_id: z.string(), content: z.string(),
-  rating: z.number().nullable(), is_hidden: z.boolean().nullable(), created_at: z.string().nullable(),
-  full_name: z.string().nullish(), avatar_url: z.string().nullish(),
+  rating: z.nullable(z.number()), is_hidden: z.nullable(z.boolean()), created_at: z.nullable(z.string()),
+  full_name: z.nullish(z.string()), avatar_url: z.nullish(z.string()),
 })) });
 
 export interface CommentsPage {

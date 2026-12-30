@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaChevronRight } from 'react-icons/fa';
-import type { User } from '@supabase/supabase-js';
+import type { User } from '@supabase/auth-js';
 import { ROUTES } from '@shared/routes';
 import { PAYMENTS_ENABLED } from '@shared/siteConfig';
 import { accountName } from '@/shared/utils/accountProfile';

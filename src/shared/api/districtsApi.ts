@@ -1,9 +1,9 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import type { DistrictData } from '@/shared/types/district.types';
 import { callEdge } from './edgeClient';
 
 const DistrictsSchema = z.array(z.looseObject({ id: z.union([z.string(), z.number()]) }));
-const SearchSchema = z.object({ districts: DistrictsSchema, total: z.int().nonnegative(), originalTotal: z.int().nonnegative() });
+const SearchSchema = z.object({ districts: DistrictsSchema, total: z.int().check(z.nonnegative()), originalTotal: z.int().check(z.nonnegative()) });
 
 export const fetchDistrictSearch = async (country: string, city: string, filters: Record<string, unknown>, signal?: AbortSignal): Promise<{ districts: DistrictData[]; total: number; originalTotal: number }> =>
   SearchSchema.parse(await callEdge('get-districts', {

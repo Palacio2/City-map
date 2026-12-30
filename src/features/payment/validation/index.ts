@@ -1,11 +1,11 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 export const PaymentResponseSchema = z.object({
-  sessionId: z.string().regex(/^cs_[A-Za-z0-9_]+$/),
+  sessionId: z.string().check(z.regex(/^cs_[A-Za-z0-9_]+$/)),
   completed: z.boolean(),
-  url: z.string().url().nullable(),
-}).refine((value) =>
+  url: z.nullable(z.url()),
+}).check(z.refine((value) =>
   value.completed ? value.url === null : value.url !== null && isStripeCheckoutUrl(value.url)
-);
+));
 function isStripeCheckoutUrl(value: string): boolean {
   try {
     const url = new URL(value);
@@ -20,5 +20,5 @@ export const CheckoutStatusSchema = z.object({
   status: z.enum(['open', 'complete', 'expired']),
   paymentStatus: z.enum(['paid', 'unpaid', 'no_payment_required']),
   confirmed: z.boolean(),
-  access: z.boolean().default(false),
+  access: z._default(z.boolean(), false),
 });

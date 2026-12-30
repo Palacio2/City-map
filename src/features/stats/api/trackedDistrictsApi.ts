@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { callEdge } from '@/shared/api/edgeClient';
 import { supabase } from '@/shared/api/supabaseClient';
 import i18n from '@/shared/i18n/i18n';

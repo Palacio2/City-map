@@ -1,4 +1,4 @@
-import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
+import type { AuthChangeEvent, Session } from '@supabase/auth-js';
 import { supabase } from '@/shared/api/supabaseClient';
 import { ownName } from '@/shared/utils/accountProfile';
 import type { Language } from '@shared/languages';

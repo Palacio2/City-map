@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { HelmetProvider } from 'react-helmet-async';
 import AppRoutes from './routes/Routes';
 import { AuthProvider } from '@/features/auth/context/AuthProvider';
 import { SubscriptionProvider } from '@/features/subscription/context/SubscriptionProvider';
@@ -15,7 +14,6 @@ import './styles/client.css';
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <HelmetProvider>
         <Suspense fallback={<PageLoader />}>
           <BrowserRouter>
             <DefaultSeo />
@@ -34,7 +32,6 @@ export default function App() {
             </AuthProvider>
           </BrowserRouter>
         </Suspense>
-      </HelmetProvider>
     </QueryClientProvider>
   );
 }

@@ -47,7 +47,8 @@ export const useSubscriptionState = (userId: string | undefined): SubscriptionCo
   }, [rawSubscription.expiresAt, now, updateSubscription]);
 
   useEffect(() => {
-    if (!userId) return;
+    // Without payments a plan changes nothing, so no connection is held open for every visitor.
+    if (!userId || !PAYMENTS_ENABLED) return;
     return subscribeToSubscriptionChanges(userId, () => { void updateSubscription(); });
   }, [userId, updateSubscription]);
 

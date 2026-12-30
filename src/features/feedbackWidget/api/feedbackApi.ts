@@ -1,12 +1,12 @@
 import { edgeRes } from '@/shared/api/edgeClient';
-import { supabase } from '@/shared/api/supabaseClient';
+import { loadSupabaseExtras } from '@/shared/api/supabaseClient';
 import type { FeedbackPayload } from '../types';
 
 export const feedbackApi = {
   /** Uploads to the user's private folder and returns the object path. */
   uploadScreenshot: async (userId: string, screenshot: File | Blob): Promise<string> => {
     const fileName = `${userId}/${crypto.randomUUID()}.jpg`;
-    const { error } = await supabase.storage
+    const { error } = await (await loadSupabaseExtras()).storage
       .from('feedback_images')
       .upload(fileName, screenshot);
 
