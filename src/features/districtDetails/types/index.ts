@@ -44,7 +44,7 @@ export interface DistrictPdfTemplateProps {
   readonly district?: TransformedDistrict | null;
   /** Data URL of the photo; without it the address of the photo is used. */
   readonly photoOverride?: string | null;
-  /** The realtor's agency instead of the Kvartal name. */
+  /** The realtor's agency instead of the name of the site. */
   readonly brand?: ExportCustomData | null;
   /** The report shows the same as the window it was made from. */
   readonly view?: DistrictView;

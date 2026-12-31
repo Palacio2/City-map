@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaPhone, FaGlobe } from 'react-icons/fa';
 import { safeStringify } from '@/shared/utils/comparisonHelpers';
+import { PdfSiteName } from '@/shared/ui/PdfSiteName';
 import { TransitCredit } from '@/shared/ui/TransitCredit';
 import { formatDate } from '@/shared/utils/formatters';
 import type { PdfReportTemplateProps } from '../../types/comparison';
@@ -101,7 +102,7 @@ export default function PdfReportTemplate({ districts, customData, config }: Pdf
           {phone && <span className="flex items-center gap-1"><FaPhone /> {phone}</span>}
         </div>
         <div className="uppercase tracking-widest">
-          {t('stats.labels.generated_auto')} <strong>Kvartal</strong>
+          {t('stats.labels.generated_auto')} <strong><PdfSiteName /></strong>
         </div>
       </div>
     </div>

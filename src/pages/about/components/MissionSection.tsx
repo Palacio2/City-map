@@ -15,7 +15,7 @@ export function MissionSection({ title, mission }: MissionSectionProps) {
         <h2 className="ui-heading-2 !mb-0">{title}</h2>
       </div>
       <div className="grid md:grid-cols-2 gap-6 sm:gap-8 lg:gap-16">
-        <p className="ui-text-muted font-medium text-textMain"><strong className="text-accent text-xl mr-1">Kvartal</strong> — {mission.text_1}</p>
+        <p className="ui-text-muted font-medium text-textMain"><strong className="text-accent text-xl mr-1">KVARTAL</strong> — {mission.text_1}</p>
         <p className="ui-text-body">{mission.text_2}</p>
       </div>
     </section>

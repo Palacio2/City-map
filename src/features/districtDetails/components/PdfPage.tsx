@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ExportCustomData } from '@/features/reportBrand/types';
+import { PdfSiteName } from '@/shared/ui/PdfSiteName';
 
 interface PdfPageProps {
   readonly pageNumber: number;
@@ -19,7 +20,7 @@ export const PdfPage = ({ pageNumber, brand, children }: PdfPageProps) => {
       {children}
       <div data-pdf-footer style={{ position: 'absolute', bottom: '30px', left: '40px', right: '40px', paddingTop: '15px', borderTop: '1px solid #e2e8f0', textAlign: 'center', fontSize: '10px', color: '#94a3b8', display: 'flex', justifyContent: 'space-between', gap: '16px', fontFamily: '"Inter", system-ui, sans-serif' }}>
         <span style={{ textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 600 }}>
-          {t('district.pdf.generated_auto', { defaultValue: 'WYGENEROWANO W' })} <strong style={{ color: '#1e293b' }}>Kvartal</strong>
+          {t('district.pdf.generated_auto', { defaultValue: 'WYGENEROWANO W' })} <strong style={{ color: '#1e293b' }}><PdfSiteName /></strong>
         </span>
         {contacts && <strong style={{ color: '#1e293b' }}>{contacts}</strong>}
         <span>{pageNumber}</span>

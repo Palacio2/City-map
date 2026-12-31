@@ -75,7 +75,7 @@ export default function Footer() {
 
         <div className="pt-6 sm:pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center sm:justify-between gap-4 sm:gap-0 text-xs sm:text-sm font-medium text-white/60 pb-[env(safe-area-inset-bottom)]">
           <p className="text-center sm:text-left">
-            © {year} Kvartal. {t('footer.rights')}.
+            © {year} KVARTAL. {t('footer.rights')}.
           </p>
           <div className="flex flex-wrap justify-center items-center gap-x-5 gap-y-2">
             <Link to={ROUTES.terms} className="hover:text-white transition-colors">{t('footer.terms')}</Link>
