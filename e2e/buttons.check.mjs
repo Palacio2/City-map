@@ -25,7 +25,7 @@ const translations = Object.entries(JSON.parse(readFileSync(new URL('../public/l
 
 const ADMIN = {
   'admin-users-manage:get_all': { users: [person, { ...person, id: USER.id, email: USER.email, role: 'super_admin' }] },
-  'admin-users-manage:list_signups': { signups: [{ id: 's1', email: 'visitor@example.invalid', plan: 'premium', note: 'x', language: 'uk', created_at: now }] },
+  'admin-users-manage:list_signups': { signups: [{ id: 's1', email: 'visitor@example.invalid', plan: 'realtor', note: 'x', language: 'uk', created_at: now }] },
   'admin-stripe-manage': { codes: [{ id: 'promo1', code: 'FIXTURE', active: true, percent_off: 10, times_redeemed: 0, max_redemptions: 5, coupon: { percent_off: 10 } }] },
   'admin-logs-manage:get_ai_logs': { enabled: true, logs: [{ id: 'l1', created_at: now, user_email: USER.email, system_action: 'enabled_ai' }] },
   'admin-logs-manage:get_audit_logs': [{ id: 'a1', created_at: now, admin_id: USER.id, action: 'UPDATE', target_table: 'districts', new_data: { name: 'x' }, old_data: { name: 'y' } }],

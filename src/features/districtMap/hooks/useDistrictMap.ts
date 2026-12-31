@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
 import { useDistrictsQuery } from './useDistrictsQuery';
-import { FREE_LIMITS } from '@shared/planRules';
+import { GUEST_LIMITS } from '@shared/planRules';
 import { STORAGE_KEYS } from '@/shared/config/constants';
 import type { Filters } from '@/features/filters/types';
 import type { TransformedDistrict } from '@/shared/types/district.types';
@@ -19,7 +19,7 @@ export const useDistrictMap = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isFree, isRealtor } = useSubscription();
+  const { isGuest, isRealtor } = useSubscription();
   const { config } = useFiltersConfig();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const isClosing = useRef(false);
@@ -37,8 +37,8 @@ export const useDistrictMap = () => {
   }, [country, city]);
 
   const selectedFilters = useMemo(
-    () => allowedFilters(readFilters(searchParams), config, { isFree, isRealtor }),
-    [searchParams, config, isFree, isRealtor],
+    () => allowedFilters(readFilters(searchParams), config, { isGuest, isRealtor }),
+    [searchParams, config, isGuest, isRealtor],
   );
   const { data: search, isLoading, error, refetch } = useDistrictsQuery(country, city, selectedFilters);
   const allDistricts = search?.districts ?? NO_DISTRICTS;
@@ -88,15 +88,14 @@ export const useDistrictMap = () => {
   }, [setSearchParams]);
 
   const allowedCategories = useMemo(() => {
-    if (!isFree || !config) return null;
+    if (!isGuest || !config) return null;
     return Object.values(config)
-      .filter(cat => !cat.isPremium)
       .map(cat => cat.key);
-  }, [isFree, config]);
+  }, [isGuest, config]);
 
   const districtsToDisplay = useMemo(
-    () => isFree ? allDistricts.slice(0, FREE_LIMITS.districts) : allDistricts,
-    [allDistricts, isFree]
+    () => isGuest ? allDistricts.slice(0, GUEST_LIMITS.districts) : allDistricts,
+    [allDistricts, isGuest]
   );
 
   return {

@@ -33,23 +33,23 @@ async function load(entry) {
   return import('data:text/javascript;base64,' + Buffer.from(bundle.outputFiles[0].text).toString('base64'));
 }
 env = { SUPABASE_URL: 'https://fixture.invalid', SUPABASE_SECRET_KEY: 'sb_secret_fixture', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture', STRIPE_SECRET_KEY: 'sk_test_fixture',
-  STRIPE_PRICE_WEEKLY: 'price_week', STRIPE_PRICE_PREMIUM: 'price_new', STRIPE_PRICE_REALTOR: 'price_agent' };
+  STRIPE_PRICE_REALTOR_MONTH: 'price_new', STRIPE_PRICE_REALTOR_YEAR: 'price_year' };
 await load('supabase/functions/get-subscription-status/index.ts');
 const status = async () => (await handler(new Request('https://fixture.invalid', { headers: { Authorization: 'Bearer token' } }))).json();
 const { endRefundedSubscription } = await load('supabase/functions/stripe-webhook-City-map/refund.ts');
 const { plansByPrice } = await load('supabase/functions/_shared/planPrices.ts');
 const day = 86400;
 beforeEach(() => {
-  calls = []; stripeDown = false; delete env.STRIPE_PREVIOUS_PRICES_PREMIUM;
+  calls = []; stripeDown = false; delete env.STRIPE_PREVIOUS_PRICES_REALTOR;
   const now = Math.floor(Date.now() / 1000);
   stripeSub = { id: 'sub_one', livemode: false, status: 'active', latest_invoice: 'in_last', metadata: { app: 'city-map', user_id: user },
     items: { data: [{ price: { id: 'price_new' }, current_period_start: now - day, current_period_end: now + 29 * day }] } };
-  rows = [{ id: 'row', plan_name: 'premium', status: 'active', payment_id: 'SUB_sub_one', starts_at: '2026-01-01', ends_at: '2026-02-01' }];
+  rows = [{ id: 'row', plan_name: 'realtor', status: 'active', payment_id: 'SUB_sub_one', starts_at: '2026-01-01', ends_at: '2026-02-01' }];
 });
 
 test('a lost renewal event is made good when the person opens the site', async () => {
   const result = await status();
-  assert.equal(result.plan, 'premium');
+  assert.equal(result.plan, 'realtor');
   assert.ok(Date.parse(result.expiresAt) > Date.now());
   calls = [];
   await status();
@@ -63,14 +63,14 @@ test('without Stripe nothing is opened and the page still works', async t => {
 test('an earlier price still belongs to its plan, an unknown one does not', async () => {
   stripeSub.items.data[0].price.id = 'price_old';
   assert.equal(Object.hasOwn(plansByPrice(), 'price_old'), false);
-  env.STRIPE_PREVIOUS_PRICES_PREMIUM = ' price_old ';
-  assert.equal(plansByPrice().price_old, 'premium');
-  assert.equal((await status()).plan, 'premium');
-  env.STRIPE_PREVIOUS_PRICES_PREMIUM = 'price_agent';
+  env.STRIPE_PREVIOUS_PRICES_REALTOR = ' price_old ';
+  assert.equal(plansByPrice().price_old, 'realtor');
+  assert.equal((await status()).plan, 'realtor');
+  env.STRIPE_PREVIOUS_PRICES_REALTOR = 'price_new';
   assert.throws(() => plansByPrice(), /Invalid Stripe price/);
 });
 test('a full refund cancels only a City-map subscription and only for its latest payment', async () => {
-  const end = () => endRefundedSubscription(new globalThis.syncFixture.Stripe(), { prices: { price_new: 'premium' }, owner: async () => null }, 'pi_one');
+  const end = () => endRefundedSubscription(new globalThis.syncFixture.Stripe(), { prices: { price_new: 'realtor' }, owner: async () => null }, 'pi_one');
   assert.equal(await end(), 'sub_one');
   assert.deepEqual(calls.at(-1), ['cancel', 'sub_one']);
   calls = []; stripeSub.latest_invoice = 'in_newer';

@@ -6,13 +6,13 @@ const GenericCategoryFilter = memo(({
   categoryConfig,
   values,
   onChange,
-  isFree,
+  isGuest,
   isRealtor
 }: GenericCategoryFilterProps) => {
   const filtersForSection = useMemo(() => categoryConfig.fields.map(f => {
-    const isLocked = Boolean((isFree && f.isPremiumField) || (f.isRealtorOnly && !isRealtor));
-    return { name: f.key, dbKey: f.dbKey, type: f.type, disabled: isLocked, locked: isLocked };
-  }), [categoryConfig, isFree, isRealtor]);
+    const locked = isGuest && (f.isPremiumField || f.isRealtorOnly) ? 'account' as const : f.isRealtorOnly && !isRealtor ? 'plan' as const : undefined;
+    return { name: f.key, dbKey: f.dbKey, type: f.type, disabled: Boolean(locked), locked };
+  }), [categoryConfig, isGuest, isRealtor]);
 
   return (
     <FilterSection

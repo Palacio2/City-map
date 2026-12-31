@@ -33,7 +33,7 @@ it('does not pick a cheapest district across different currencies', () => {
 
 it('compares by the new scores as soon as one district has them, and leaves the old ratings out', () => {
   const t = ((key: string | string[]) => String(key)) as unknown as TFunction;
-  const config = { transport: { key: 'transport', ratingDbKey: 'transport_rating', labelKey: '', icon: '', isPremium: false, fields: [] } } as DynamicDistrictConfig;
+  const config = { transport: { key: 'transport', ratingDbKey: 'transport_rating', labelKey: '', icon: '', fields: [] } } as DynamicDistrictConfig;
   const old = { country: 'Poland', filterData: { transport: { rating: 9, fields: {} } }, scores: [] } as unknown as TransformedDistrict;
   const scored = { country: 'Ukraine', filterData: { transport: { rating: 0, fields: {} } }, scores: [{ key: 'price', score: 6.4 }, { key: 'quiet', score: null }] } as unknown as TransformedDistrict;
   const keys = (districts: TransformedDistrict[]) => buildComparisonRows(config, districts, t).map(row => row.key);

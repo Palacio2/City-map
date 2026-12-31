@@ -8,7 +8,7 @@ import { useDistrictMap } from './useDistrictMap';
 
 const makeConfig = (isPremiumField: boolean): DynamicDistrictConfig => ({
   education: {
-    key: 'education', labelKey: '', icon: '', isPremium: false, ratingDbKey: 'education_rating',
+    key: 'education', labelKey: '', icon: '', ratingDbKey: 'education_rating',
     fields: [
       { key: 'schools_count', dbKey: 'schools_count', type: 'boolean' },
       { key: 'price', dbKey: 'price', type: 'price', isPremiumField },
@@ -17,7 +17,7 @@ const makeConfig = (isPremiumField: boolean): DynamicDistrictConfig => ({
 });
 const fixture = vi.hoisted(() => ({
   search: vi.fn(),
-  access: { isFree: true, isRealtor: false },
+  access: { isGuest: true, isRealtor: false },
   config: { config: null as unknown, error: null as Error | null },
 }));
 vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => fixture.access }));
@@ -25,7 +25,7 @@ vi.mock('@/shared/hooks/useFiltersConfig', () => ({ useFiltersConfig: () => fixt
 vi.mock('@/shared/api/districtsApi', () => ({ fetchDistrictSearch: fixture.search }));
 
 beforeEach(() => {
-  fixture.access = { isFree: true, isRealtor: false };
+  fixture.access = { isGuest: true, isRealtor: false };
   fixture.config = { config: makeConfig(false), error: null };
   fixture.search.mockReset().mockImplementation(async (_country: string, city: string) => ({
     districts: [1, 2].map(n => ({ id: `${city}-${n}`, name: `${city} ${n}`, filterData: { schools_count: 2, price: 9 } })),
@@ -95,7 +95,7 @@ it('re-applies changed field permissions to cached districts without a refetch',
 });
 
 it('sends only active filters', async () => {
-  fixture.access = { isFree: false, isRealtor: false };
+  fixture.access = { isGuest: false, isRealtor: false };
   const { result } = setup();
   await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
   act(() => result.current.handleFiltersChange({ education: { price: '0', schools_count: undefined } }));
@@ -116,7 +116,7 @@ it('closes the district with "Back" and never leaves the map on a double click',
 });
 
 it('keeps filters and the page in the address, and a new filter starts from the first page', async () => {
-  fixture.access = { isFree: false, isRealtor: false };
+  fixture.access = { isGuest: false, isRealtor: false };
   const { result } = setup('/map/UA/Kyiv?education.schools_count=true&page=3');
   await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
   expect(fixture.search.mock.calls[0][2]).toEqual({ schools_count: true });
@@ -136,14 +136,14 @@ it('waits for the plan, so a paying user loads the city once', async () => {
   Object.assign(fixture.access, { isLoading: true });
   const { result, rerender } = setup();
   expect(result.current.isLoading).toBe(true);
-  fixture.access = { isFree: false, isRealtor: true };
+  fixture.access = { isGuest: false, isRealtor: true };
   rerender();
   await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
   expect(fixture.search).toHaveBeenCalledTimes(1);
 });
 
 it('keeps the former list while a filter is applied, but never that of another city', async () => {
-  fixture.access = { isFree: false, isRealtor: false };
+  fixture.access = { isGuest: false, isRealtor: false };
   const { result } = setup();
   await waitFor(() => expect(result.current.districtsToDisplay).toHaveLength(2));
   fixture.search.mockReturnValue(new Promise(() => {}));

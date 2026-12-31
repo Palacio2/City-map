@@ -13,14 +13,14 @@ const ICON = 'text-lg shrink-0 text-textSecondary';
 
 /** The menu on phones: who is signed in, the pages, the settings and the way out. */
 export default function HeaderMobile({
-  user, isPremium, canUseAi, theme, toggleTheme, handleAiClick, handleAuthClick, onClose,
+  user, canUseAi, theme, toggleTheme, handleAiClick, handleAuthClick, onClose,
 }: HeaderMobileProps) {
   const { t } = useTranslation('db');
   const { pathname } = useLocation();
   const links = useHeaderLinks(user);
   const pages = [
     ...links.slice(0, 1),
-    ...(user && isPremium ? [{ path: ROUTES.favorites, label: t('header.favorites_title'), icon: FaHeart, isActive: pathname === ROUTES.favorites }] : []),
+    ...(user ? [{ path: ROUTES.favorites, label: t('header.favorites_title'), icon: FaHeart, isActive: pathname === ROUTES.favorites }] : []),
     // The account at the top leads to the profile.
     ...links.slice(1).filter(link => link.path !== ROUTES.profile),
   ];

@@ -10,10 +10,8 @@ export const getVisibleConfig = (
   const visibleConfig: DynamicDistrictConfig = {};
 
   Object.values(config).forEach(category => {
-    if (access.isFree && category.isPremium) return;
-
     const visibleFields = category.fields.filter(field => {
-      if (access.isFree && field.isPremiumField) return false;
+      if (access.isGuest && field.isPremiumField) return false;
       if (field.isRealtorOnly && !access.isRealtor) return false;
       return true;
     });

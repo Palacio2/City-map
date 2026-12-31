@@ -17,7 +17,7 @@ export function session(user, aal = 'aal1') {
 }
 
 const field = (key, type, extra = {}) => ({ key, dbKey: key, type, icon: null, isPremiumField: false, isRealtorOnly: false, ...extra });
-const category = (key, icon, fields) => ({ key, labelKey: `common.categories.${key}`, icon, ratingDbKey: `${key}_rating`, isPremium: false, fields });
+const category = (key, icon, fields) => ({ key, labelKey: `common.categories.${key}`, icon, ratingDbKey: `${key}_rating`, fields });
 export const FILTERS = {
   medicine: category('medicine', '🏥', [field('hospitals_count', 'boolean'), field('clinics_count', 'boolean'), field('pharmacies_count', 'boolean')]),
   transport: category('transport', '🚌', [field('bus_stops_count', 'boolean')]),
@@ -45,6 +45,7 @@ const FUNCTIONS = {
   'cityCountrySelect/popular-cities': () => [{ id: '1', city: 'Warszawa', country: 'Poland', is_available: true, districtsCount: 3, visits: 1 }],
   'get-subscription-status': () => ({ plan: 'free', status: 'active' }),
   'get-district-comments': () => ({ comments: [], total: 0 }),
+  'get-plan-prices': () => ({ month: { amount: 49, currency: 'PLN' }, year: { amount: 490, currency: 'PLN' } }),
   'join-early-access': () => ({ success: true }),
   'admin-dashboard-stats': () => ({ data: DASHBOARD }),
   'admin-logs-manage': () => ({ data: { success: true } }),

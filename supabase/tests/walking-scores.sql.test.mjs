@@ -54,13 +54,13 @@ test('the site gets a credit only with an author, and only web addresses', () =>
 test('a price score is not disclosed to a person who may not see the prices', () => {
   const field = (field_code, is_premium) => ({ field_code, is_premium, is_active: true, is_realtor_only: false });
   const fields = [field('average_rent_price', true), field('average_sale_price_sqm', true)];
-  const seen = isPremium => {
+  const seen = isGuest => {
     const data = { average_rent_price: 1650, rating_details: { ...details, unknown: { score: 1 } } };
-    stripRestrictedFields(data, fields, { isFree: !isPremium, isPremium, isRealtor: false });
+    stripRestrictedFields(data, fields, { isGuest, isRealtor: false });
     return [Object.keys(data.rating_details).sort(), data.average_rent_price];
   };
   const open = ['green', 'health', 'kids', 'leisure', 'quiet', 'shops', 'transport'];
-  assert.deepEqual(seen(false), [open, undefined]);
-  assert.deepEqual(seen(true), [[...open, 'price'].sort(), 1650]);
+  assert.deepEqual(seen(true), [open, undefined]);
+  assert.deepEqual(seen(false), [[...open, 'price'].sort(), 1650]);
   assert.equal(details.price.score, null, 'the source is not changed');
 });

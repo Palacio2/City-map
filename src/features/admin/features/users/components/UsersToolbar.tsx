@@ -23,8 +23,7 @@ export default function UsersToolbar({ counts, filterTab, searchTerm, loading, o
         { id: 'super_admin', label: t('admin_users.tab.filter_super'), count: counts.super_admin },
         { id: 'admin', label: t('admin_users.tab.filter_admins'), count: counts.admin },
         { id: 'user', label: t('admin_users.tab.filter_users'), count: counts.user },
-        { id: 'realtor', label: t('admin_users.tab.filter_realtor'), count: counts.realtor },
-        { id: 'premium', label: t('admin_users.tab.filter_premium'), count: counts.premium }
+        { id: 'realtor', label: t('admin_users.tab.filter_realtor'), count: counts.realtor }
     ];
 
     return (

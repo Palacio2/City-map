@@ -1,15 +1,15 @@
 import { useCallback, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '@shared/routes';
-import { isPaidPlan } from '@shared/planRules';
+import { isBillingInterval } from '@shared/planRules';
 import type { PaymentLocationState, PaymentResponse } from '../types';
 import { useCheckout } from './useCheckout';
 
 export const usePaymentPage = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
-  const requestedPlan = (state as PaymentLocationState | null)?.planKey;
-  const planKey = isPaidPlan(requestedPlan) ? requestedPlan : undefined;
+  const requested = (state as PaymentLocationState | null)?.interval;
+  const interval = isBillingInterval(requested) ? requested : undefined;
   const [promoCode, setPromoCode] = useState('');
 
   const openCheckout = useCallback((result: PaymentResponse) => {
@@ -18,10 +18,10 @@ export const usePaymentPage = () => {
     } else if (result.url) window.location.assign(result.url);
   }, [navigate]);
 
-  const { start, isLoading, error } = useCheckout(planKey, openCheckout, promoCode);
+  const { start, isLoading, error } = useCheckout(interval, openCheckout, promoCode);
 
   return {
-    planKey,
+    interval,
     promoCode,
     changePromoCode: (value: string) => setPromoCode(value.toUpperCase()),
     start,

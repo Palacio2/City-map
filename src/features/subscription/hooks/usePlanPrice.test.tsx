@@ -10,18 +10,18 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 
 const wrapper = ({ children }: { children: ReactNode }) =>
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{children}</QueryClientProvider>;
-const price = (amount: number, interval = 'month') => ({ amount, currency: 'EUR', interval });
+const price = (amount: number) => ({ amount, currency: 'PLN' });
 
 it('shows the amount and the period that Stripe charges', async () => {
-  invoke.mockResolvedValue({ data: { weekly: price(2.99, 'week'), premium: price(8.99), realtor: price(29) }, error: null });
-  const { result } = renderHook(() => [usePlanPrice('weekly'), usePlanPrice('realtor'), usePlanPrice('free')], { wrapper });
+  invoke.mockResolvedValue({ data: { month: price(49), year: price(490) }, error: null });
+  const { result } = renderHook(() => [usePlanPrice('month'), usePlanPrice('year'), usePlanPrice('free')], { wrapper });
   expect(result.current).toEqual(['', '', '']);
-  await waitFor(() => expect(result.current).toEqual(['€2.99 / subscription.interval.week', '€29 / subscription.interval.month', '€0']));
+  await waitFor(() => expect(result.current).toEqual(['zł 49 / subscription.interval.month', 'zł 490 / subscription.interval.year', 'zł 0'].map(text => text.replace('zł ', 'zł\u00a0'))));
 });
 
 it('shows no price instead of a wrong one when the answer is incomplete', async () => {
-  invoke.mockResolvedValue({ data: { premium: price(8.99) }, error: null });
-  const { result } = renderHook(() => usePlanPrice('premium'), { wrapper });
+  invoke.mockResolvedValue({ data: { month: price(49) }, error: null });
+  const { result } = renderHook(() => usePlanPrice('month'), { wrapper });
   await waitFor(() => expect(invoke).toHaveBeenCalledTimes(2));
   expect(result.current).toBe('');
 });

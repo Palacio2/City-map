@@ -6,7 +6,7 @@ import { useBillingHistory } from './useBillingHistory';
 const fixture = vi.hoisted(() => ({
   cancel: vi.fn(), refresh: vi.fn(),
   subscription: { id: 'gift-id', plan: 'realtor', paidSubscriptions: [
-    { id: 'paid-id', plan: 'premium', status: 'active', cancel_at: null as string | null, expiresAt: null },
+    { id: 'paid-id', plan: 'realtor', status: 'active', cancel_at: null as string | null, expiresAt: null },
   ] },
 }));
 vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ subscription: fixture.subscription,

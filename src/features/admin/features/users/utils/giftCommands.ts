@@ -1,8 +1,10 @@
+import type { PaidPlan } from '@shared/planRules';
 import { STORAGE_PREFIXES } from '@/shared/config/constants';
 
 type GiftAction = 'grant_subscription' | 'revoke_gift';
 type Send = (action: GiftAction, payload: Record<string, unknown>) => Promise<unknown>;
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem' | 'removeItem'>;
+const GIFT_PLAN: PaidPlan = 'realtor';
 const keyPrefix = STORAGE_PREFIXES.GIFT_REQUEST;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
@@ -26,10 +28,10 @@ export function createGiftCommands(actorId: string | undefined, send: Send, stor
       Object.keys(storage ?? {}).filter(isRetired).forEach(key => storage?.removeItem(key));
     } catch { /* Storage can be disabled. */ }
   };
-  return (action: GiftAction, userId: string, plan?: string, days?: number): Promise<unknown> => {
+  return (action: GiftAction, userId: string, days?: number): Promise<unknown> => {
     if (!actorId) return Promise.reject(new Error('Admin identity unavailable'));
     const target = userId.toLowerCase();
-    const key = keyPrefix + JSON.stringify([actorId, action, target, plan ?? null, days ?? null]);
+    const key = keyPrefix + JSON.stringify([actorId, action, target, days ?? null]);
     const active = running.get(target);
     if (active) return active.key === key ? active.promise : Promise.reject(new Error('Gift operation in progress'));
     let requestId = requestIds.get(key);
@@ -42,7 +44,7 @@ export function createGiftCommands(actorId: string | undefined, send: Send, stor
       requestIds.set(key, requestId);
       try { storage?.setItem(key, requestId); } catch { /* Storage can be disabled. */ }
     }
-    const payload = { userId: target, requestId, ...(action === 'grant_subscription' ? { plan_name: plan, days } : {}) };
+    const payload = { userId: target, requestId, ...(action === 'grant_subscription' ? { plan_name: GIFT_PLAN, days } : {}) };
     const promise = Promise.resolve().then(() => send(action, payload)).then(result => {
       retireRequests(target);
       return result;

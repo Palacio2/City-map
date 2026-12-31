@@ -1,4 +1,4 @@
-import { ACTIVE_STATUSES, isPaidPlan, planRank, RENEWABLE_STATUSES, type PlanName } from '../../../shared/planRules.ts';
+import { ACTIVE_STATUSES, isPaidPlan, RENEWABLE_STATUSES, type PlanName } from '../../../shared/planRules.ts';
 
 export interface SubscriptionRow {
   id: string;
@@ -17,9 +17,8 @@ export function subscriptionState(rows: SubscriptionRow[], now = Date.now()) {
   const access = recognized.filter(row => ACTIVE_STATUSES.includes(row.status)
     && Date.parse(row.ends_at ?? '') > now
     && (!row.starts_at || Date.parse(row.starts_at) <= now))
-    .sort((a, b) => planRank(b.plan_name) - planRank(a.plan_name)
-      || Date.parse(b.ends_at!) - Date.parse(a.ends_at!) || a.id.localeCompare(b.id))[0];
-  // Billing survives loss of entitlement and is independent of the strongest gift/plan.
+    .sort((a, b) => Date.parse(b.ends_at!) - Date.parse(a.ends_at!) || a.id.localeCompare(b.id))[0];
+  // Billing survives loss of entitlement and is independent of the longest gift/plan.
   const paidSubscriptions = recognized.filter(row => source(row) === 'paid' && RENEWABLE_STATUSES.includes(row.status))
     .sort((a, b) => a.id.localeCompare(b.id))
     .map(row => ({ id: row.id, plan: row.plan_name, status: row.status, expiresAt: row.ends_at,

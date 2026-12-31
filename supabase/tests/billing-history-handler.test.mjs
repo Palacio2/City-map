@@ -5,7 +5,7 @@ let handler, validAuth, links, sub, invoiceRows, reads, invoiceCalls, dbError;
 const user='11111111-1111-4111-8111-111111111111';
 const invoice = i => ({ id:`in_${i}`, status:'paid', currency:'pln', amount_paid:12345+i, created:1700000000+i,
   customer:'cus_owned', parent:{subscription_details:{subscription:'sub_owned'}},
-  lines:{data:[{pricing:{price_details:{price:'price_premium'}}}],has_more:false} });
+  lines:{data:[{pricing:{price_details:{price:'price_realtormonth'}}}],has_more:false} });
 globalThis.billingFixture = {
   db: { auth:{getUser:async()=>({data:{user:validAuth?{id:user}:null},error:null})}, from:table=> {
     assert.equal(table,'user_subscriptions');
@@ -18,7 +18,7 @@ globalThis.billingFixture = {
     return {data:invoiceRows.slice(start,start+100),has_more:start+100<invoiceRows.length};
   }} },
 };
-globalThis.Deno={serve:value=>{handler=value;},env:{get:key=>key.startsWith('STRIPE_PREVIOUS')?undefined:key==='SUPABASE_SECRET_KEY'?'sb_secret_fixture':key.startsWith('STRIPE_PRICE_')?'price_'+key.slice(13).toLowerCase():'fixture'}};
+globalThis.Deno={serve:value=>{handler=value;},env:{get:key=>key.startsWith('STRIPE_PREVIOUS')?undefined:key==='SUPABASE_SECRET_KEY'?'sb_secret_fixture':key.startsWith('STRIPE_PRICE_')?'price_'+key.slice(13).replace('_','').toLowerCase():'fixture'}};
 const bundle=await build({entryPoints:['supabase/functions/get-billing-history/index.ts'],bundle:true,write:false,format:'esm',platform:'node',
   plugins:[{name:'fixture',setup(b){
     b.onResolve({filter:/^npm:/},args=>({path:args.path.includes('stripe@')?'stripe':'db',namespace:'fixture'}));
@@ -30,7 +30,7 @@ await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].te
 beforeEach(()=>{
   validAuth=true;links=[{payment_id:'SUB_sub_owned'}];reads=invoiceCalls=0;dbError=null;
   sub={id:'sub_owned',customer:'cus_owned',status:'active',metadata:{app:'city-map',user_id:user},
-    items:{has_more:false,data:[{price:{id:'price_premium'},current_period_start:1700000000,current_period_end:1800000000}]}};
+    items:{has_more:false,data:[{price:{id:'price_realtormonth'},current_period_start:1700000000,current_period_end:1800000000}]}};
   invoiceRows=[invoice(1),invoice(2)];
 });
 const request=(body={},token='Bearer fixture')=>handler(new Request('https://fixture.invalid',{method:'POST',headers:{Authorization:token},body:JSON.stringify(body)}));

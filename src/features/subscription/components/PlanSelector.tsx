@@ -8,7 +8,7 @@ export const PlanSelector = memo(({ selectedPlan, onSelectPlan }: PlanSelectorPr
   const { t } = useTranslation('db');
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 w-full px-2 sm:px-0">
+    <div className="grid grid-cols-2 gap-3 sm:gap-6 w-full max-w-2xl px-2 sm:px-0">
       {(Object.keys(subscriptionPlans) as PlanName[]).map((key) => {
         const PlanIcon = subscriptionPlans[key].icon;
         const isActive = selectedPlan === key;

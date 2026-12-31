@@ -25,7 +25,7 @@ export function useGiftSubscription(actorId: string | undefined, t: TranslateFn)
     };
 
     const grantMutation = useAdminMutation({
-        mutationFn: ({ userId, planName, days }: { userId: string; planName: string; days: number }) => giftCommand('grant_subscription', userId, planName, days),
+        mutationFn: ({ userId, days }: { userId: string; days: number }) => giftCommand('grant_subscription', userId, days),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: adminQueryKeys.users });
             setGiftModalOpen(false);
@@ -46,7 +46,7 @@ export function useGiftSubscription(actorId: string | undefined, t: TranslateFn)
         if (!gift) return;
         showConfirm(
             t('admin_users.confirm.revoke_gift_title'),
-            t('admin_users.confirm.revoke_gift_desc', { email, plan: t(`admin_users.plans.${gift.plan}`), date: formatDay(gift.ends_at, i18n.language) }),
+            t('admin_users.confirm.revoke_gift_desc', { email, date: formatDay(gift.ends_at, i18n.language) }),
             () => revokeMutation.mutate(id),
             { confirmText: t('admin_users.gift_modal.revoke_gift'), confirmVariant: 'danger' }
         );
@@ -54,7 +54,7 @@ export function useGiftSubscription(actorId: string | undefined, t: TranslateFn)
 
     return {
         giftModalOpen, setGiftModalOpen, selectedUserForGift, openGiftModal,
-        handleGrantSubscription: (userId: string, planName: string, days: number) => grantMutation.mutateAsync({ userId, planName, days }),
+        handleGrantSubscription: (userId: string, days: number) => grantMutation.mutateAsync({ userId, days }),
         handleRevokeSubscription: confirmRevoke
     };
 }

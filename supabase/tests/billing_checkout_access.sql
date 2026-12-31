@@ -15,10 +15,10 @@ set local role service_role;
 do $$
 declare uid uuid:='faab1411-822d-4100-9f34-7a31a2511e13'; a jsonb; b jsonb; saved jsonb;
 begin
- a:=public.claim_billing_checkout(uid,'weekly','price_week','promo_city');
+ a:=public.claim_billing_checkout(uid,'realtor','price_month','promo_city');
  if a->>'promotion_id'<>'promo_city' then raise exception 'Promotion not saved'; end if;
  if a->>'lease_token' is null then raise exception 'Missing lease'; end if;
- b:=public.claim_billing_checkout(uid,'realtor','price_agent');
+ b:=public.claim_billing_checkout(uid,'realtor','price_year');
  if b->>'busy'<>'true' then raise exception 'Parallel claim accepted'; end if;
  saved:=public.save_billing_checkout(uid,(a->>'lease_token')::uuid,'cus_Test',null,null,null);
  if saved->>'customer_id'<>'cus_Test' then raise exception 'Customer not saved'; end if;
@@ -27,7 +27,7 @@ begin
   raise exception 'Customer reassigned';
  exception when raise_exception then if sqlerrm<>'Customer mismatch' then raise; end if; end;
  perform public.release_billing_checkout(uid,(a->>'lease_token')::uuid);
- b:=public.claim_billing_checkout(uid,'weekly','price_week');
+ b:=public.claim_billing_checkout(uid,'realtor','price_month');
  if b->>'promotion_id'<>'promo_city' then raise exception 'Retry changed promotion'; end if;
  if b->>'attempt_id'<>a->>'attempt_id' then raise exception 'Retry changed idempotency key'; end if;
  begin
@@ -35,10 +35,10 @@ begin
   raise exception 'Old worker accepted';
  exception when raise_exception then if sqlerrm<>'Checkout lease lost' then raise; end if; end;
  perform public.release_billing_checkout(uid,(a->>'lease_token')::uuid);
- if public.claim_billing_checkout(uid,'weekly','price_week')->>'busy'<>'true' then raise exception 'Old worker released new lease'; end if;
+ if public.claim_billing_checkout(uid,'realtor','price_month')->>'busy'<>'true' then raise exception 'Old worker released new lease'; end if;
  saved:=public.save_billing_checkout(uid,(b->>'lease_token')::uuid,null,'cs_test_saved',null,null);
  if saved->>'session_id'<>'cs_test_saved' then raise exception 'Session not saved'; end if;
- saved:=public.save_billing_checkout(uid,(b->>'lease_token')::uuid,null,null,'realtor','price_agent');
+ saved:=public.save_billing_checkout(uid,(b->>'lease_token')::uuid,null,null,'realtor','price_year');
  if saved->>'promotion_id' is not null then raise exception 'Reset retained old promotion'; end if;
  if saved->>'attempt_id'=b->>'attempt_id' or saved->>'customer_id'<>'cus_Test' or saved->>'session_id' is not null then raise exception 'Invalid replacement'; end if;
  update public.billing_checkout_state set lease_until=clock_timestamp()-interval '1 second' where user_id=uid;

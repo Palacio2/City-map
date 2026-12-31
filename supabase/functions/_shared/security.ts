@@ -27,19 +27,18 @@ export async function requireUser(req: Request) {
   if (error || !user) throw new RequestError('Unauthorized', 401);
   return { user, db };
 }
-const free: UserAccess = { isFree: true, isPremium: false, isRealtor: false };
+const guest: UserAccess = { isGuest: true, isRealtor: false };
 export async function getUserAccess(req: Request): Promise<UserAccess> {
   const header = req.headers.get('Authorization');
-  if (!header || isAnonymousAuthorization(header)) return { ...free };
+  if (!header || isAnonymousAuthorization(header)) return { ...guest };
   // An expired session is reported, so the site renews it instead of quietly showing the guest preview.
   const { user, db } = await requireUser(req);
-  if (!PAYMENTS_ENABLED) return { isFree: false, isPremium: true, isRealtor: true };
+  if (!PAYMENTS_ENABLED) return { isGuest: false, isRealtor: true };
   const { data, error } = await db.from('user_subscriptions')
     .select('id, plan_name, status, payment_id, starts_at, ends_at, cancel_at')
     .eq('user_id', user.id).in('status', ACTIVE_STATUSES).limit(501);
   if (error || !data || data.length > 500) throw new Error('Subscription verification unavailable');
-  const { plan } = subscriptionState(data);
-  return { isFree: plan === 'free', isPremium: plan !== 'free', isRealtor: plan === 'realtor' };
+  return { isGuest: false, isRealtor: subscriptionState(data).plan === 'realtor' };
 }
 // Read access rules per request so revoked fields do not remain public in a warm worker.
 export async function getFieldsConfig(): Promise<FieldRule[]> {

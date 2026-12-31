@@ -1,6 +1,5 @@
-import type { ReactNode } from 'react';
 import type { IconType } from 'react-icons';
-import type { PaidPlan, PlanName } from '@shared/planRules';
+import type { BillingInterval, PaidPlan, PlanName } from '@shared/planRules';
 
 export interface PlanConfig {
   name: string;
@@ -19,7 +18,6 @@ export interface SubscriptionData {
   expiresAt?: string | null;
   cancel_at?: string | null;
   status?: string;
-  features?: string[];
   [key: string]: unknown;
 }
 
@@ -34,12 +32,10 @@ export interface PaidSubscription {
 export interface SubscriptionContextType {
   subscription: SubscriptionData;
   isLoading: boolean;
-  hasFeature: (feature: string) => boolean;
-  isPremium: boolean;
   isRealtor: boolean;
-  isFree: boolean;
+  /** Not signed in: sees a preview of the districts and filters. */
+  isGuest: boolean;
   updateSubscription: () => Promise<void>;
-  getFeatureKeys: () => string[];
 }
 
 export interface PlanSelectorProps {
@@ -49,15 +45,9 @@ export interface PlanSelectorProps {
 
 export interface PlanDetailsCardProps {
   readonly selectedPlan: PlanName;
+  readonly interval: BillingInterval;
+  readonly onIntervalChange: (interval: BillingInterval) => void;
   readonly isThisPlanActive: boolean;
   readonly hasActivePaidSubscription: boolean;
   readonly onPlanSelection: () => void;
-}
-
-export interface RequireSubscriptionProps {
-  readonly allowedPlans?: PlanName[];
-  readonly requirePremium?: boolean; // if true, any paid plan works
-  readonly children: ReactNode;
-  readonly fallback?: ReactNode;
-  readonly showLockFallback?: boolean;
 }

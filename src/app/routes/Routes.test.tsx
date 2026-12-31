@@ -1,12 +1,12 @@
 import { Suspense } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Link, MemoryRouter, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import AppRoutes from './Routes';
 
 const state = vi.hoisted(() => ({
   auth: { isAuthenticated: false, isLoading: false, user: null },
-  subscription: { isLoading: false, isPremium: false, isRealtor: false, subscription: { billingUnavailable: false }, updateSubscription: vi.fn() },
+  subscription: { isLoading: false, isRealtor: false, subscription: { billingUnavailable: false }, updateSubscription: vi.fn() },
 }));
 vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => state.auth }));
 vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => state.subscription }));
@@ -41,7 +41,6 @@ beforeEach(() => {
   state.auth.isLoading = false;
   state.subscription.isLoading = false;
   state.subscription.subscription.billingUnavailable = false;
-  state.subscription.isPremium = false;
   state.subscription.isRealtor = false;
 });
 
@@ -61,7 +60,7 @@ describe('application routes on React Router 7', () => {
   it('offers a retry instead of the price list when the plan could not be read', async () => {
     state.auth.isAuthenticated = true;
     state.subscription.subscription.billingUnavailable = true;
-    visit('/favorites');
+    visit('/profile/stats/compare');
     fireEvent.click(await screen.findByText('district.actions.retry'));
     expect(state.subscription.updateSubscription).toHaveBeenCalledOnce();
     expect(screen.queryByText('Subscription content')).toBeNull();
@@ -71,21 +70,16 @@ describe('application routes on React Router 7', () => {
     visit('/profile');
     expect(await screen.findByText('Profile content')).toBeInTheDocument();
   });
-  it('keeps free users out of Premium favorites', async () => {
-    state.auth.isAuthenticated = true;
+  it('opens favorites with a free account and asks a guest to sign in', async () => {
     visit('/favorites');
-    expect(await screen.findByText('Subscription content')).toBeInTheDocument();
-    expect(screen.queryByText('Favorites content')).not.toBeInTheDocument();
-  });
-  it('allows Premium favorites', async () => {
+    expect(await screen.findByText('Login from /favorites')).toBeInTheDocument();
+    cleanup();
     state.auth.isAuthenticated = true;
-    state.subscription.isPremium = true;
     visit('/favorites');
     expect(await screen.findByText('Favorites content')).toBeInTheDocument();
   });
   it.each([false, true])('enforces the Realtor guard on nested comparison (Realtor: %s)', async realtor => {
     state.auth.isAuthenticated = true;
-    state.subscription.isPremium = true;
     state.subscription.isRealtor = realtor;
     visit('/profile/stats/compare');
     expect(await screen.findByText(realtor ? 'Comparison content' : 'Subscription content')).toBeInTheDocument();

@@ -1,17 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import type { PlanName } from '@shared/planRules';
+import type { BillingInterval } from '@shared/planRules';
 import { fetchPlanPrices } from '../api/planPricesApi';
 
-/** Price text of a plan, for example "8,99 € / міс", or an empty string until it is known. */
-export const usePlanPrice = (plan: PlanName | undefined): string => {
+/** Price text of the realtor plan, for example "49 zł / міс", or an empty string until it is known. */
+export const usePlanPrice = (interval: BillingInterval | 'free' | undefined): string => {
   const { t, i18n } = useTranslation('db');
   const { data } = useQuery({ queryKey: ['planPrices'], queryFn: fetchPlanPrices, staleTime: 10 * 60 * 1000 });
-  if (!data || !plan) return '';
+  if (!data || !interval) return '';
 
   const format = (amount: number, currency: string) =>
     new Intl.NumberFormat(i18n.resolvedLanguage, { style: 'currency', currency, currencyDisplay: 'narrowSymbol', minimumFractionDigits: amount % 1 ? 2 : 0 }).format(amount);
-  if (plan === 'free') return format(0, data.premium.currency);
-  const { amount, currency, interval } = data[plan];
+  if (interval === 'free') return format(0, data.month.currency);
+  const { amount, currency } = data[interval];
   return `${format(amount, currency)} / ${t(`subscription.interval.${interval}`)}`;
 };

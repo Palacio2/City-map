@@ -12,7 +12,7 @@ function fixture(){
   const page=data=>({data,has_more:false});
   const stripe={customers:{retrieve:async()=>({id:'cus_fixture',metadata})},subscriptions:{retrieve:async()=>sub,list:async()=>page([sub]),cancel:async(id,options)=>{writes.push(['cancel',id,options]);return {...sub,status:'canceled'};}},subscriptionSchedules:{list:async()=>page([])},checkout:{sessions:{retrieve:async()=>session,list:async()=>page([session]),expire:async id=>{writes.push(['expire',id]);return {...session,status:'expired'};}}},invoices:{list:async()=>page([])}};
   const snapshot={user_id:user,checkout_snapshot:{customer_id:'cus_fixture',session_id:'cs_fixture'},subscription_snapshot:[{payment_id:'SUB_sub_fixture'}]};
-  return {stripe,sub,session,writes,snapshot,run:()=>cancelBillingForDeletion(stripe,snapshot,{price_fixture:'premium'})};
+  return {stripe,sub,session,writes,snapshot,run:()=>cancelBillingForDeletion(stripe,snapshot,{price_fixture:'realtor'})};
 }
 test('expires checkout then cancels immediately without new invoice or proration',async()=>{
   const f=fixture();const result=await f.run();

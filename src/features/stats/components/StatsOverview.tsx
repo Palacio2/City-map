@@ -5,7 +5,7 @@ import { FaChartBar, FaMapMarkerAlt, FaHistory, FaBookmark, FaCalculator } from 
 import { ROUTES } from '@shared/routes';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import StatsCards from './StatsCards/StatsCards';
-import { RequireSubscription } from '@/features/subscription/components/RequireSubscription';
+import { RealtorOnly } from '@/features/subscription/components/RealtorOnly';
 import WeeklyChart from './WeeklyChart/WeeklyChart';
 import PopularDistricts from './PopularDistricts/PopularDistricts';
 import TrackedDistricts from './TrackedDistricts/TrackedDistricts';
@@ -43,7 +43,7 @@ export default function StatsOverview({ stats, weeklyActivity, trackedDistricts 
         />
       </div>
 
-      <RequireSubscription allowedPlans={['realtor']} showLockFallback={true}>
+      <RealtorOnly>
         <CollapsibleSection 
           id="investment_calculator"
           title={t('stats.sections.investment_calculator')}
@@ -53,9 +53,9 @@ export default function StatsOverview({ stats, weeklyActivity, trackedDistricts 
         >
           <InvestmentCalculator />
         </CollapsibleSection>
-      </RequireSubscription>
+      </RealtorOnly>
 
-      <RequireSubscription allowedPlans={['realtor']} showLockFallback={true}>
+      <RealtorOnly>
         <CollapsibleSection 
           id="saved_districts"
           title={t('stats.sections.saved_districts')} 
@@ -65,7 +65,7 @@ export default function StatsOverview({ stats, weeklyActivity, trackedDistricts 
         >
           <TrackedDistricts districts={trackedDistricts || []} />
         </CollapsibleSection>
-      </RequireSubscription>
+      </RealtorOnly>
 
       <CollapsibleSection 
         id="weekly_activity"
@@ -77,7 +77,7 @@ export default function StatsOverview({ stats, weeklyActivity, trackedDistricts 
         <WeeklyChart data={weeklyActivity || []} />
       </CollapsibleSection>
 
-      <RequireSubscription allowedPlans={['realtor']} showLockFallback={true}>
+      <RealtorOnly>
         <CollapsibleSection 
           id="popular_districts"
           title={t('stats.sections.popular_districts')} 
@@ -87,7 +87,7 @@ export default function StatsOverview({ stats, weeklyActivity, trackedDistricts 
         >
           <PopularDistricts /> 
         </CollapsibleSection>
-      </RequireSubscription>
+      </RealtorOnly>
 
       <CollapsibleSection 
         id="last_activity"

@@ -1,4 +1,4 @@
-import { FREE_LIMITS } from '../../../shared/planRules.ts';
+import { GUEST_LIMITS } from '../../../shared/planRules.ts';
 import { districtPhotoFields, firstRow } from '../_shared/districtPhoto.ts';
 import { matchesDistrictFilters, prepareDistrictFilters } from '../_shared/districtSearch.ts';
 import { serveJson } from '../_shared/http.ts';
@@ -73,6 +73,6 @@ serveJson(async req => {
   const rank = (id: string) => position.get(id) ?? order.length;
   result.sort((a, b) => rank(a.id) - rank(b.id) || a.name.localeCompare(b.name));
 
-  const visible = access.isFree ? result.slice(0, FREE_LIMITS.districts) : result;
+  const visible = access.isGuest ? result.slice(0, GUEST_LIMITS.districts) : result;
   return includeTotals ? { districts: visible, total: result.length, originalTotal: districts.length } : visible;
 }, { methods: ['GET', 'POST'], unavailable: 'District search unavailable' });

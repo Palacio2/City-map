@@ -7,19 +7,18 @@ import { usePaymentPage } from '../hooks/usePaymentPage';
 
 export default function Payment() {
   const { t } = useTranslation('db');
-  const { planKey, promoCode, changePromoCode, start, goBack, isLoading, error } = usePaymentPage();
-  const price = usePlanPrice(planKey);
-  if (!planKey) return <Navigate to={ROUTES.subscription} replace />;
-  const plan = subscriptionPlans[planKey];
+  const { interval, promoCode, changePromoCode, start, goBack, isLoading, error } = usePaymentPage();
+  const price = usePlanPrice(interval);
+  if (!interval) return <Navigate to={ROUTES.subscription} replace />;
   return (
     <main className='min-h-screen pt-28 pb-16 px-4 bg-body flex justify-center'>
       <section className='ui-glass-panel p-8 max-w-xl w-full h-fit'>
         <h1 className='ui-heading-1'>
-          {t('payment.page_title', { plan: t(`subscription.plans.${planKey}.name`) })}
+          {t('payment.page_title', { plan: t('subscription.plans.realtor.name') })}
         </h1>
         {price && <p className='text-accent text-2xl mb-6'>{price}</p>}
         <ul className='space-y-3 mb-6'>
-          {plan.features.map((feature) => (
+          {subscriptionPlans.realtor.features.map((feature) => (
             <li key={feature}>{t(`subscription.features.${feature}`)}</li>
           ))}
         </ul>

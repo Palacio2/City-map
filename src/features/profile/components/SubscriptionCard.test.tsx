@@ -6,7 +6,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({
   t: (key: string, options?: { date?: string }) => options?.date ? `${key} ${options.date}` : key,
   i18n: { resolvedLanguage: 'uk' },
 }) }));
-const paid: PaidSubscription = { id: 'paid-id', plan: 'premium', status: 'active', expiresAt: '2027-01-01', cancel_at: null };
+const paid: PaidSubscription = { id: 'paid-id', plan: 'realtor', status: 'active', expiresAt: '2027-01-01', cancel_at: null };
 
 describe('subscription access and paid billing', () => {
   it('shows gift expiry without a payment amount or cancellation action', () => {
@@ -43,7 +43,7 @@ describe('subscription access and paid billing', () => {
   });
   it('opens billing management from the profile instead of presenting an immediate cancel action', () => {
     const manage = vi.fn();
-    render(<SubscriptionCard subscription={{ plan: 'premium', paidSubscriptions: [paid] }} onManage={manage} isCancelling={false} />);
+    render(<SubscriptionCard subscription={{ plan: 'realtor', paidSubscriptions: [paid] }} onManage={manage} isCancelling={false} />);
     fireEvent.click(screen.getByRole('button', { name: 'billing.manage_billing' }));
     expect(manage).toHaveBeenCalledOnce();
     expect(screen.queryByRole('button', { name: 'billing.cancel_sub' })).not.toBeInTheDocument();

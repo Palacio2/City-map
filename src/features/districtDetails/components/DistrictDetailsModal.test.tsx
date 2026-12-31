@@ -8,7 +8,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => pdf.plan }));
 vi.mock('@/features/favorites/context/useFavorites', () => ({ useFavorites: () => ({ isFavorite: () => false, toggleFavorite: vi.fn() }) }));
 vi.mock('@/shared/api/activityApi', () => ({ trackDistrictVisit: vi.fn().mockResolvedValue(undefined) }));
-const pdf = vi.hoisted(() => ({ downloadPdf: vi.fn(), readAsDataUrl: vi.fn(), plan: { isFree: false, isRealtor: false } }));
+const pdf = vi.hoisted(() => ({ downloadPdf: vi.fn(), readAsDataUrl: vi.fn(), plan: { isGuest: false, isRealtor: false } }));
 vi.mock('@/shared/hooks/usePdfExport', () => ({ usePdfExport: () => ({ isDownloading: false, downloadPdf: pdf.downloadPdf }) }));
 vi.mock('@/shared/utils/readAsDataUrl', () => ({ readAsDataUrl: pdf.readAsDataUrl }));
 vi.mock('@/shared/seo/SeoMeta', () => ({ default: ({ title }: { title: string }) => <div data-testid="seo">{title}</div> }));
@@ -56,7 +56,7 @@ it('takes the city from the district on pages without a city in the URL', () => 
 });
 
 it('loads the photo and builds the report only when a PDF is requested, once', async () => {
-  pdf.plan = { isFree: false, isRealtor: true };
+  pdf.plan = { isGuest: false, isRealtor: true };
   let finish = () => {};
   pdf.downloadPdf.mockReturnValue(new Promise<void>(resolve => { finish = resolve; }));
   pdf.readAsDataUrl.mockResolvedValue('data:photo');

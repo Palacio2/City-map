@@ -6,6 +6,7 @@ interface DistrictField {
   key: string;
   dbKey: string;
   type: DistrictFieldType;
+  /** Hidden from visitors without an account (is_premium in the database). */
   isPremiumField?: boolean;
   isRealtorOnly?: boolean;
   icon?: string;
@@ -17,7 +18,6 @@ export interface DistrictCategory {
   key: string;
   labelKey: string;
   icon: string;
-  isPremium: boolean;
   ratingDbKey: string;
   fields: DistrictField[];
 }

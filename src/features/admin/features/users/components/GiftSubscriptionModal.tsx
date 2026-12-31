@@ -1,43 +1,25 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FaGift, FaCrown, FaUserShield, FaTrash } from 'react-icons/fa';
-import { GIFT_PLANS } from '@shared/planRules';
+import { FaGift, FaTrash } from 'react-icons/fa';
 import { formatDay } from '@/features/admin/core/utils/formatDate';
 import BaseModal from '@/features/admin/core/ui/BaseModal';
 import { Button } from '@/features/admin/core/ui/Button';
 import { Input, FormGroup } from '@/features/admin/core/ui/Input';
-import { CustomSelect, SelectOption } from '@/shared/ui/CustomSelect';
 import type { GiftSubscriptionModalProps } from '../types/modals.types';
-
-const PLAN_ICONS = {
-    premium: <FaCrown className="text-primary text-xs" />,
-    realtor: <FaUserShield className="text-emerald-600 text-xs" />,
-} satisfies Record<typeof GIFT_PLANS[number], ReactNode>;
 
 const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevoke, t }: GiftSubscriptionModalProps) => {
     const { i18n } = useTranslation('db');
-    const [planName, setPlanName] = useState<string>(GIFT_PLANS[0]);
     const [days, setDays] = useState<number | string>(30);
     const [loading, setLoading] = useState(false);
 
     if (!isOpen || !selectedUser) return null;
-
-    const planOptions: SelectOption[] = GIFT_PLANS.map(plan => ({
-        value: plan,
-        label: t(`admin_users.plans.${plan}`),
-        icon: PLAN_ICONS[plan],
-        description: t(`admin_users.plans.${plan}_desc`),
-    }));
-
-    // One gift per account: the same plan adds days, another plan replaces the rest of the current gift.
-    const replaced = selectedUser.gift && selectedUser.gift.plan !== planName ? selectedUser.gift : null;
 
     const presetDays = [7, 30, 90, 365];
 
     const handleSubmit = async () => {
         setLoading(true);
         try {
-            await onGrant(selectedUser.id, planName, Number(days));
+            await onGrant(selectedUser.id, Number(days));
         } catch (error) {
             console.error(error);
         } finally {
@@ -65,7 +47,7 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
                 {t('admin_users.gift_modal.cancel')}
             </Button>
             <Button variant="success" size="sm" onClick={handleSubmit} disabled={loading || !Number.isInteger(Number(days)) || Number(days) < 1 || Number(days) > 365}>
-                {loading ? t('admin_users.gift_modal.granting') : <><FaGift /> {t(replaced ? 'admin_users.gift_modal.replace_btn' : 'admin_users.gift_modal.grant_btn')}</>}
+                {loading ? t('admin_users.gift_modal.granting') : <><FaGift /> {t('admin_users.gift_modal.grant_btn')}</>}
             </Button>
         </>
     );
@@ -77,20 +59,9 @@ const GiftSubscriptionModal = ({ isOpen, onClose, selectedUser, onGrant, onRevok
                     {t('admin_users.gift_modal.desc')} <strong className="text-emerald-600 font-bold">{selectedUser.email}</strong>.
                 </div>
 
-                <FormGroup label={t('admin_users.gift_modal.plan_label')} className="mb-0">
-                    <CustomSelect
-                        options={planOptions}
-                        value={planName}
-                        onChange={(val) => setPlanName(String(val))}
-                    />
-                </FormGroup>
-
-                {replaced && (
-                    <p role="alert" className="m-0 p-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-xs text-textMain leading-relaxed">
-                        {t('admin_users.gift_modal.replace_warning', {
-                            plan: t(`admin_users.plans.${replaced.plan}`),
-                            date: formatDay(replaced.ends_at, i18n.language)
-                        })}
+                {selectedUser.gift && (
+                    <p className="m-0 p-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-xs text-textMain leading-relaxed">
+                        {t('admin_users.gift_modal.extend_note', { date: formatDay(selectedUser.gift.ends_at, i18n.language) })}
                     </p>
                 )}
 

@@ -20,7 +20,7 @@ export const HeaderSection = ({
   isRealtor,
   onDownloadPdf,
   isDownloading,
-  isFree,
+  isGuest,
   onOpenMap,
   onOpenComments
 }: HeaderSectionProps) => {
@@ -66,7 +66,7 @@ export const HeaderSection = ({
               >
                 <FiMap />
               </button>
-              {!isFree && (
+              {!isGuest && (
                 <>
                   <button
                     type="button"

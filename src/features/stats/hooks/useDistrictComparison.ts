@@ -17,7 +17,7 @@ export const PDF_CONTAINER_ID = 'pdf-export-container';
 export function useDistrictComparison() {
   const { isDownloading, downloadPdf } = usePdfExport('comparison_report');
   const { config, error: configError } = useFiltersConfig();
-  const { isFree, isRealtor } = useSubscription();
+  const { isGuest, isRealtor } = useSubscription();
   const [stored, setSelectedDistricts] = useStorageState<DistrictSelection[]>(STORAGE_KEYS.COMPARISON_DISTRICTS, []);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
@@ -30,16 +30,16 @@ export function useDistrictComparison() {
   );
 
   const { data: rawDistricts, isLoading, error, refetch } = useQuery({
-    queryKey: ['comparisonDistricts', ids, isFree, isRealtor],
+    queryKey: ['comparisonDistricts', ids, isGuest, isRealtor],
     queryFn: () => fetchDistrictsByIds(ids),
     enabled: ids.length > 0,
   });
 
   const displayDistricts = useMemo(() => {
     if (!rawDistricts || !config) return [];
-    const transformed = transformDistrictsForDisplay(rawDistricts, config, { isFree, isRealtor });
+    const transformed = transformDistrictsForDisplay(rawDistricts, config, { isGuest, isRealtor });
     return ids.map(id => transformed.find(d => d.id === id)).filter((d): d is TransformedDistrict => d !== undefined);
-  }, [rawDistricts, config, isFree, isRealtor, ids]);
+  }, [rawDistricts, config, isGuest, isRealtor, ids]);
 
   const registeredKey = useRef('');
   useEffect(() => {

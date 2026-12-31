@@ -69,7 +69,7 @@ it('shows whose role changes before it is changed', async () => {
 });
 
 it('revokes a gift only after a confirmation and offers it only for a gifted plan', async () => {
-  api.getUsers.mockResolvedValue([{ ...admin, role: 'user', gift: { plan: 'premium', ends_at: '2027-01-01T00:00:00Z' } }]);
+  api.getUsers.mockResolvedValue([{ ...admin, role: 'user', gift: { plan: 'realtor', ends_at: '2027-01-01T00:00:00Z' } }]);
   api.manageFinance.mockResolvedValue({ success: true });
   mount();
   fireEvent.click(await screen.findByTitle('admin_users.tab.gift_title'));

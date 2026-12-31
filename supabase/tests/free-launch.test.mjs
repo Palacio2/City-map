@@ -16,7 +16,7 @@ globalThis.freeLaunch = {
 };
 globalThis.Deno = { serve: value => { handler = value; }, env: { get: name => ({
   SUPABASE_URL: 'https://fixture.invalid', SUPABASE_SECRET_KEY: 'sb_secret_fixture', SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_fixture',
-  STRIPE_SECRET_KEY: 'fixture', APP_URL: 'https://fixture.invalid' })[name] ?? (name.startsWith('STRIPE_PRICE_') ? 'price_' + name.slice(13) : undefined) } };
+  STRIPE_SECRET_KEY: 'fixture', APP_URL: 'https://fixture.invalid' })[name] ?? (name.startsWith('STRIPE_PRICE_') ? 'price_' + name.slice(13).replace('_', '') : undefined) } };
 
 async function load(entry) {
   const bundle = await build({ entryPoints: [entry], bundle: true, write: false, platform: 'node', format: 'esm', plugins: [paymentsMode(false), {
@@ -40,15 +40,15 @@ const signup = { email: ' Reader@Example.PL ', plan: 'realtor', note: ' Біль
 
 test('the free launch opens every feature to signed-in users only', async () => {
   const request = header => new Request('https://fixture.invalid', { headers: header ? { Authorization: header } : {} });
-  assert.deepEqual(await getUserAccess(request('Bearer token')), { isFree: false, isPremium: true, isRealtor: true });
-  assert.equal((await getUserAccess(request())).isPremium, false);
+  assert.deepEqual(await getUserAccess(request('Bearer token')), { isGuest: false, isRealtor: true });
+  assert.equal((await getUserAccess(request())).isGuest, true);
   globalThis.freeLaunch.user = null;
   await assert.rejects(getUserAccess(request('Bearer forged')), { status: 401 });
-  assert.equal((await getUserAccess(request('Bearer sb_publishable_fixture'))).isPremium, false);
+  assert.equal((await getUserAccess(request('Bearer sb_publishable_fixture'))).isGuest, true);
   assert.deepEqual(calls, []);
 });
 test('checkout is refused on the server before any Stripe or database call', async () => {
-  const response = await post(payment, { action: 'checkout', planKey: 'weekly' }, 'token');
+  const response = await post(payment, { action: 'checkout', interval: 'month' }, 'token');
   assert.equal(response.status, 403);
   assert.deepEqual(await response.json(), { error: 'payment.errors.payments_disabled' });
   assert.deepEqual(calls, []);
@@ -62,7 +62,7 @@ test('an email is saved with normalized values and the verified account only', a
   assert.equal(calls[0][2].p_user, null);
 });
 test('invalid sign-ups and automatic form fillers store nothing', async () => {
-  for (const patch of [{ email: 'nope' }, { email: 'a'.repeat(250) + '@b.pl' }, { consent_accepted: false }, { plan: 'free' }, { note: 'x'.repeat(1001) }]) {
+  for (const patch of [{ email: 'nope' }, { email: 'a'.repeat(250) + '@b.pl' }, { consent_accepted: false }, { plan: 'free' }, { plan: 'premium' }, { note: 'x'.repeat(1001) }]) {
     assert.equal((await post(join, { ...signup, ...patch })).status, 400);
   }
   assert.equal((await post(join, { ...signup, website: 'https://spam.invalid' })).status, 200);

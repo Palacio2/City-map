@@ -8,7 +8,6 @@ export interface HeaderActionsProps {
   theme: string;
   toggleTheme: () => void;
   isAuthenticated: boolean;
-  isPremium: boolean;
   canUseAi: boolean;
   handleAiClick: () => void;
 }

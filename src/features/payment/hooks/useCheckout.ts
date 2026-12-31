@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { isPaidPlan } from '@shared/planRules';
+import { isBillingInterval } from '@shared/planRules';
 import { processPayment } from '../api/paymentApi';
 import type { PaymentResponse } from '../types';
 export function useCheckout(
-  planKey: string | undefined,
+  interval: string | undefined,
   onReady: (result: PaymentResponse) => void,
   promoCode = '',
 ) {
@@ -19,9 +19,9 @@ export function useCheckout(
       lifecycle.value++;
       pending.current = false;
     };
-  }, [planKey, promoCode]);
+  }, [interval, promoCode]);
   const start = useCallback(async () => {
-    if (pending.current || !isPaidPlan(planKey)) return;
+    if (pending.current || !isBillingInterval(interval)) return;
     const code = promoCode.trim().toUpperCase();
     if (code && !/^[A-Z0-9]{1,64}$/.test(code)) { setError('payment.errors.invalid_promo'); return; }
     const current = generation.current.value;
@@ -29,7 +29,7 @@ export function useCheckout(
     setLoading(true);
     setError(null);
     try {
-      const response = await processPayment({ action: 'checkout', planKey, ...(code ? { promoCode: code } : {}) });
+      const response = await processPayment({ action: 'checkout', interval, ...(code ? { promoCode: code } : {}) });
       if (current === generation.current.value) onReady(response);
     } catch (err) {
       if (current === generation.current.value) {
@@ -41,6 +41,6 @@ export function useCheckout(
         setLoading(false);
       }
     }
-  }, [planKey, onReady, promoCode]);
+  }, [interval, onReady, promoCode]);
   return { start, isLoading, error };
 }

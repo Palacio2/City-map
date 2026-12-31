@@ -17,7 +17,7 @@ do $$
 declare first_claim jsonb; next_claim jsonb; record jsonb;
 begin
   record := jsonb_build_object('user_id','f7019bba-10d2-4a45-8be0-6c09bdb34b6c','payment_id','SUB_sub_Regression',
-    'plan_name','weekly','status','active','starts_at','2026-10-01T00:00:00Z','ends_at','2026-10-08T00:00:00Z');
+    'plan_name','realtor','status','active','starts_at','2026-10-01T00:00:00Z','ends_at','2026-10-08T00:00:00Z');
   first_claim := public.claim_stripe_webhook('evt_Regression1','sub_Regression');
   if first_claim->>'state' <> 'claimed' then raise exception 'Claim failed'; end if;
   if public.claim_stripe_webhook('evt_Regression2','sub_Regression')->>'state' <> 'busy' then raise exception 'Lease not exclusive'; end if;

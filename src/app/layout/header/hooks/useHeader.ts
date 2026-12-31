@@ -11,7 +11,7 @@ export const useHeader = () => {
   const { t } = useTranslation('db');
   const location = useLocation();
   const navigate = useNavigate();
-  const { isPremium, isRealtor } = useSubscription();
+  const { isRealtor } = useSubscription();
   const { theme, toggleTheme } = useTheme();
   const { isAuthenticated, user, isLoading, signOut } = useAuth();
   const { hasConsent } = useUserConsent();
@@ -41,7 +41,7 @@ export const useHeader = () => {
   }, [isAuthenticated, signOut, navigate, t]);
 
   return {
-    theme, toggleTheme, isAuthenticated, user, isLoading, isPremium,
+    theme, toggleTheme, isAuthenticated, user, isLoading,
     canUseAi: isAuthenticated && isRealtor && hasConsent,
     isMenuOpen, openMenu, closeMenu, handleAuthClick
   };

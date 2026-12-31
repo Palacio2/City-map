@@ -8,7 +8,7 @@ import type { HeaderActionsProps } from './types';
 
 /** Theme, favorites, language and AI buttons on wide screens. */
 export default function HeaderActions({
-  theme, toggleTheme, isAuthenticated, isPremium, canUseAi, handleAiClick,
+  theme, toggleTheme, isAuthenticated, canUseAi, handleAiClick,
 }: HeaderActionsProps) {
   const { t, showLanguageDropdown, setShowLanguageDropdown, langRef, changeLanguage } = useLanguageDropdown();
   const navigate = useNavigate();
@@ -19,7 +19,7 @@ export default function HeaderActions({
         {theme === 'dark' ? <FaSun className="text-lg" /> : <FaMoon className="text-lg" />}
       </button>
 
-      {isAuthenticated && isPremium && (
+      {isAuthenticated && (
         <button type="button" className={ICON_BUTTON_CLASS} onClick={() => navigate(ROUTES.favorites)} title={t('header.favorites_title')}>
           <FaHeart className="text-lg hover:text-danger" />
         </button>

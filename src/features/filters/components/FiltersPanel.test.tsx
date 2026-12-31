@@ -5,14 +5,14 @@ import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 import FiltersPanel from './FiltersPanel';
 import type { Filters } from '../types';
 
-const access = vi.hoisted(() => ({ isFree: false, isRealtor: false }));
+const access = vi.hoisted(() => ({ isGuest: false, isRealtor: false }));
 const config = vi.hoisted((): DynamicDistrictConfig => ({
   transport: {
-    key: 'transport', labelKey: 'transport', icon: 'T', isPremium: false, ratingDbKey: 'transport_rating',
+    key: 'transport', labelKey: 'transport', icon: 'T', ratingDbKey: 'transport_rating',
     fields: ['a', 'b', 'c', 'd'].map(key => ({ key, dbKey: key, type: 'boolean' as const })),
   },
   security: {
-    key: 'security', labelKey: 'security', icon: 'S', isPremium: false, ratingDbKey: 'security_rating',
+    key: 'security', labelKey: 'security', icon: 'S', ratingDbKey: 'security_rating',
     fields: [{ key: 'crime_level', dbKey: 'crime_level', type: 'crimeLevel' }],
   },
 }));
@@ -28,7 +28,7 @@ function Harness({ initial }: { initial: Filters }) {
 }
 
 beforeEach(() => {
-  access.isFree = false;
+  access.isGuest = false;
   onChange.mockReset();
 });
 
@@ -42,8 +42,8 @@ it('does not count the "any" crime level as an active filter', () => {
   expect(toggle.textContent).toBe('filter.panel.title');
 });
 
-it('lets a free user over the limit remove filters but not add them', () => {
-  access.isFree = true;
+it('lets a guest over the limit remove filters but not add them', () => {
+  access.isGuest = true;
   render(<Harness initial={{ transport: { a: true, b: true, c: true, d: true } }} />);
   fireEvent.click(screen.getByRole('switch', { name: 'common.fields.a' }));
   expect(onChange).toHaveBeenCalledTimes(1);

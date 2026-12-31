@@ -30,7 +30,7 @@ export interface CityAssignmentModalProps extends ModalProps {
 
 export interface GiftSubscriptionModalProps extends ModalProps {
     selectedUser: SelectedAccount | null;
-    onGrant: (userId: string, planName: string, days: number) => Promise<unknown>;
+    onGrant: (userId: string, days: number) => Promise<unknown>;
     onRevoke: (user: SelectedAccount) => void;
 }
 

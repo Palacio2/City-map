@@ -80,7 +80,7 @@ beforeEach(() => {
   ];
 });
 test('city lookup includes districts beyond the API page cap', async () => {
-  plan = 'premium';
+  plan = 'free';
   districtRows = Array.from({length: 1201}, (_, i) => ({...district, id: `district-${i}`}));
   const response = await handlers['get-districts'](new Request('https://fixture.invalid/get-districts?country=Country&city=City', {headers:{Authorization:'Bearer fixture'}}));
   assert.equal(response.status, 200);
@@ -89,7 +89,7 @@ test('city lookup includes districts beyond the API page cap', async () => {
   assert.equal(new Set(rows.map(row => row.id)).size, 1201);
 });
 
-test('free search filters the entire city before returning at most five matches', async () => {
+test('guest search filters the entire city before returning at most five matches', async () => {
   fields[0].ui_component='input_number';
   districtRows=Array.from({length:20},(_,i)=>({...district,id:`district-${i}`,name:`District ${String(i).padStart(2,'0')}`,
     district_filter_data:[{...row,schools_count:i>=10?2:0}]}));
@@ -99,7 +99,7 @@ test('free search filters the entire city before returning at most five matches'
   const data=await response.json();assert.equal(data.total,10);assert.equal(data.originalTotal,20);
   assert.deepEqual(data.districts.map(item=>item.id),['district-10','district-11','district-12','district-13','district-14']);
 });
-test('free ID searches and legacy filters=true cannot return an unlimited batch',async()=>{
+test('guest ID searches and legacy filters=true cannot return an unlimited batch',async()=>{
   districtRows=Array.from({length:12},(_,i)=>({...district,id:`district-${i}`}));
   for(const params of ['ids=district&filters=true','country=Country&city=City&filters=true']) {
     const response=await handlers['get-districts'](new Request(`https://fixture.invalid/get-districts?${params}`));
@@ -115,19 +115,19 @@ test('server rejects more than two filters and inaccessible or nested filter exp
   }
 });
 test('price filters use authoritative field configuration and ignore missing values',async()=>{
-  plan='premium';fields[1].ui_component='input_number';
+  plan = 'free';fields[1].ui_component='input_number';
   districtRows=[null,0,500,900].map((price,i)=>({...district,id:`district-${i}`,district_filter_data:[{...row,average_rent_price:price}]}));
   const response=await handlers['get-districts'](new Request('https://fixture.invalid/get-districts',{method:'POST',headers:{Authorization:'Bearer fixture'},
     body:JSON.stringify({country:'Country',city:'City',filters:JSON.stringify({average_rent_price:700})})}));
   assert.equal(response.status,200);assert.deepEqual((await response.json()).map(item=>item.id),['district-2']);
 });
 test('crime categories remain valid for numeric configuration and missing scores do not match',async()=>{
-  plan='premium';
+  plan = 'free';
   fields.push({field_code:'crime_level',ui_group:'security',is_active:true,is_premium:false,is_realtor_only:false,ui_component:'input_number'});
   districtRows=[null,2,5,9].map((score,i)=>({...district,id:`district-${i}`,district_filter_data:[{crime_level:score}]}));
   const search=headers=>handlers['get-districts'](new Request('https://fixture.invalid/get-districts',{method:'POST',headers,
     body:JSON.stringify({country:'Country',city:'City',filters:JSON.stringify({crime_level:'low'})})}));
-  assert.equal((await search({})).status,403,'a guest filters only by the categories of the free plan');
+  assert.equal((await search({})).status,403,'a guest filters only by the categories open without an account');
   const response=await search({Authorization:'Bearer fixture'});
   assert.equal(response.status,200);assert.deepEqual((await response.json()).map(item=>item.id),['district-1']);
 });
@@ -161,7 +161,7 @@ test('AI rejects malformed history before the paid provider', async () => {
 });
 for (const name of Object.keys(handlers)) {
   test(`${name} filters paid data and forbids public caching despite UNLOCK environment flags`, async () => {
-    for (const tier of ['free', 'weekly', 'premium', 'realtor']) {
+    for (const tier of ['free', 'realtor']) {
       plan = tier;
       const response = await request(name);
       if (name === 'gemini-chat' && tier !== 'realtor') {
@@ -171,7 +171,7 @@ for (const name of Object.keys(handlers)) {
       assert.equal(response.status, 200);
       assert.equal(response.headers.get('cache-control'), 'private, no-store');
       const body = await response.text();
-      assert.equal(body.includes('777'), tier !== 'free');
+      assert.equal(body.includes('777'), true);
       if (name !== 'get-tracked-districts') assert.equal(body.includes('888'), tier === 'realtor');
       assert.equal(body.includes('999'), false);
     }
@@ -185,7 +185,7 @@ for (const name of Object.keys(handlers)) {
     assert.notEqual((await request(name)).status, 200);
   });
 }
-test('guest district reads do not inherit global Premium overrides', async () => {
+test('guest district reads never get account-only fields', async () => {
   for (const name of ['get-districts', 'get-district-geo']) {
     plan = 'realtor';
     const response = await request(name, false);
@@ -194,10 +194,10 @@ test('guest district reads do not inherit global Premium overrides', async () =>
   }
 });
 test('field revocation is visible on the next request without a stale access cache', async () => {
-  const initial = await (await request('get-districts')).text();
+  const initial = await (await request('get-districts', false)).text();
   assert.match(initial, /schools_count/);
   fields[0].is_premium = true;
-  assert.doesNotMatch(await (await request('get-districts')).text(), /schools_count/);
+  assert.doesNotMatch(await (await request('get-districts', false)).text(), /schools_count/);
 });
 
 test('private lists reject invalid sessions before privileged reads', async () => {

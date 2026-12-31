@@ -17,7 +17,7 @@ export interface HeaderSectionProps {
   readonly isRealtor?: boolean;
   readonly onDownloadPdf: () => void;
   readonly isDownloading?: boolean;
-  readonly isFree?: boolean;
+  readonly isGuest?: boolean;
   readonly onOpenMap: () => void;
   readonly onOpenComments: () => void;
 }

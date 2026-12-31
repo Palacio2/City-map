@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { FaCheckCircle, FaTimesCircle } from 'react-icons/fa';
+import { isPaidPlan } from '@shared/planRules';
 import { formatDate } from '@/shared/utils/formatters';
 import type { BillingItem } from '../types';
 import { formatBillingAmount } from '../utils/billingAmount';
@@ -14,8 +15,7 @@ const TONE_CLASSES: Record<BillingTone, string> = {
 export const BillingRow = ({ item }: { readonly item: BillingItem }) => {
   const { t, i18n } = useTranslation('db');
 
-  const planKey = item.plan_name === 'pro' ? 'premium' : item.plan_name;
-  const planName = planKey ? t(`billing.plans.${planKey}.name`) : (item.invoice_number || item.id);
+  const planName = isPaidPlan(item.plan_name) ? t(`billing.plans.${item.plan_name}.name`) : (item.invoice_number || item.id);
   const isScheduledForCancel = item.cancel_at && new Date(item.cancel_at) > new Date();
   const dateStr = formatDate(item.created_at, i18n.resolvedLanguage);
   const amountStr = formatBillingAmount(item.amount_minor, item.currency, i18n.resolvedLanguage);

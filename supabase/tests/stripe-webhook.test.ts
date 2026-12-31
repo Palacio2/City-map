@@ -3,20 +3,20 @@ import assert from 'node:assert/strict';
 import { eventSubscriptionId, subscriptionRecord } from '../functions/_shared/stripeSubscription.ts';
 import { createWebhookHandler, type WebhookDependencies } from '../functions/stripe-webhook-City-map/handler.ts';
 const owner = '11111111-1111-4111-8111-111111111111';
-const prices = { price_week: 'weekly', price_pro: 'premium', price_agent: 'realtor' };
+const prices = { price_week: 'realtor', price_pro: 'realtor' };
 const item = { price: { id: 'price_week' }, current_period_start: 1780000000, current_period_end: 1780604800 };
-const subscription = () => ({ id: 'sub_city', livemode: true, status: 'active', metadata: { user_id: owner, plan_key: 'realtor' }, items: { data: [item] } });
+const subscription = () => ({ id: 'sub_city', livemode: true, status: 'active', metadata: { user_id: owner, plan_key: 'premium' }, items: { data: [item] } });
 const event = (type = 'customer.subscription.updated') => ({ id: 'evt_city', livemode: true, type, data: { object: { id: 'sub_city' } } });
 
 test('uses recognized price and exact item period, never metadata plan or thirty-day fallback', () => {
   const record = subscriptionRecord(subscription(), prices, null)!;
-  assert.equal(record.plan_name, 'weekly');
+  assert.equal(record.plan_name, 'realtor');
   assert.equal(Date.parse(record.ends_at) - Date.parse(record.starts_at), 7 * 86400000);
   assert.equal(record.user_id, owner);
 });
 test('accepts legacy periods and current expanded invoice subscription references', () => {
   const old = { ...subscription(), items: { data: [{ price: 'price_pro' }] }, current_period_start: item.current_period_start, current_period_end: item.current_period_end };
-  assert.equal(subscriptionRecord(old, prices, null)?.plan_name, 'premium');
+  assert.equal(subscriptionRecord(old, prices, null)?.plan_name, 'realtor');
   assert.equal(eventSubscriptionId('invoice.paid', { parent: { subscription_details: { subscription: { id: 'sub_city' } } } }), 'sub_city');
   assert.equal(eventSubscriptionId('invoice.payment_succeeded', { subscription: 'sub_city' }), 'sub_city');
 });

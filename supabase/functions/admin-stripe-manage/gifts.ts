@@ -2,7 +2,7 @@ import { RequestError } from '../_shared/request.ts';
 import type { AdminAccess } from '../_shared/admin.ts';
 import { nullable } from '../_shared/dbTypes.ts';
 import { canManageAccount, isUserRole } from '../../../shared/permissions.ts';
-import { GIFT_PLANS } from '../../../shared/planRules.ts';
+import { PAID_PLANS } from '../../../shared/planRules.ts';
 
 export class GiftError extends RequestError {}
 
@@ -20,7 +20,7 @@ export async function manageGift(
   const target = ids[0];
   if (typeof target !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(target)
     || ids.some(value => value !== target)) throw new GiftError('Invalid user');
-  const plan = GIFT_PLANS.find(item => item === (payload.planName ?? payload.plan_name));
+  const plan = PAID_PLANS.find(item => item === (payload.planName ?? payload.plan_name));
   const days = payload.days;
   if (action === 'grant_subscription' && (
     !plan || typeof days !== 'number'

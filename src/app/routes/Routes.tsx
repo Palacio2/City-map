@@ -4,7 +4,7 @@ import { PAYMENTS_ENABLED } from '@shared/siteConfig';
 import { ROUTES } from '@shared/routes';
 import MainLayout from '../layout/MainLayout';
 import PrivateRoute from './PrivateRoute';
-import ProtectedRoute from './ProtectedRoute';
+import RealtorRoute from './RealtorRoute';
 import AdminRoute from './AdminRoute';
 import { PAGES } from './preloadPages';
 import { useGoogleAnalytics } from '@/shared/hooks/useGoogleAnalytics';
@@ -58,31 +58,23 @@ export default function AppRoutes() {
         <Route
           path={ROUTES.favorites}
           element={
-            <PrivateRoute>
-              <ProtectedRoute requiredPlan="premium">
-                <FavoritesPage />
-              </ProtectedRoute>
-            </PrivateRoute>
+            <PrivateRoute><FavoritesPage /></PrivateRoute>
           }
         />
         <Route path={ROUTES.stats}>
           <Route
             index
             element={
-              <PrivateRoute>
-                <ProtectedRoute requiredPlan="premium">
-                  <StatsPage />
-                </ProtectedRoute>
-              </PrivateRoute>
+              <PrivateRoute><StatsPage /></PrivateRoute>
             }
           />
           <Route
             path={ROUTES.comparison}
             element={
               <PrivateRoute>
-                <ProtectedRoute requiredPlan="realtor">
+                <RealtorRoute>
                   <Comparison />
-                </ProtectedRoute>
+                </RealtorRoute>
               </PrivateRoute>
             }
           />

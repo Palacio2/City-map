@@ -15,13 +15,13 @@ import { useHeader } from './header/hooks/useHeader';
 const Header = () => {
   const { t } = useTranslation('db');
   const {
-    theme, toggleTheme, isAuthenticated, user, isLoading, isPremium, canUseAi,
+    theme, toggleTheme, isAuthenticated, user, isLoading, canUseAi,
     isMenuOpen, openMenu, closeMenu, handleAuthClick
   } = useHeader();
   const menuRef = useDialog<HTMLDivElement>(isMenuOpen, closeMenu);
   const assistant = useAiAssistant();
   const actions = {
-    theme, toggleTheme, isPremium, canUseAi, handleAiClick: assistant.open, handleAuthClick
+    theme, toggleTheme, canUseAi, handleAiClick: assistant.open, handleAuthClick
   };
 
   if (isLoading) {

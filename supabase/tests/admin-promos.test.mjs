@@ -45,7 +45,7 @@ globalThis.promoFixture = {
       return {error:auditError};
     } } }),
 };
-globalThis.Deno = { env: { get: key => /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$/.test(key) ? undefined : key.startsWith('STRIPE_PRICE_') ? (pricesConfigured ? 'price_' + key.slice(13) : undefined) : 'fixture' },
+globalThis.Deno = { env: { get: key => /^SUPABASE_(SECRET|PUBLISHABLE)_KEYS?$/.test(key) ? undefined : key.startsWith('STRIPE_PRICE_') ? (pricesConfigured ? 'price_' + key.slice(13).replace('_', '') : undefined) : 'fixture' },
   serve: fn => { handler = fn; } };
 const bundle = await build({ entryPoints: ['supabase/functions/admin-stripe-manage/index.ts'],
   bundle: true, write: false, platform: 'node', format: 'esm', plugins: [{ name: 'fixture', setup(b) {

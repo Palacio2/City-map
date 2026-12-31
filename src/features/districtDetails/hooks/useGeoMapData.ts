@@ -7,10 +7,10 @@ import { geoApi } from '../api/geoApi';
 import type { PoiData, ProcessedGeoData } from '../types/geo';
 import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
 
-const getFilteredPois = (pois: PoiData[], isRealtor: boolean, isFree: boolean, config: DynamicDistrictConfig | null): PoiData[] => {
+const getFilteredPois = (pois: PoiData[], isRealtor: boolean, isGuest: boolean, config: DynamicDistrictConfig | null): PoiData[] => {
   if (!config) return [];
   return pois.filter(poi => {
-    let isPremiumPoi = false;
+    let needsAccount = false;
     let isRealtorPoi = false;
     let found = false;
     for (const cat of Object.values(config)) {
@@ -18,25 +18,25 @@ const getFilteredPois = (pois: PoiData[], isRealtor: boolean, isFree: boolean, c
       if (field) {
         found = true;
         if (field.isRealtorOnly) isRealtorPoi = true;
-        else if (cat.isPremium || field.isPremiumField) isPremiumPoi = true;
+        else if (field.isPremiumField) needsAccount = true;
         break;
       }
     }
     if (!found) return false;
     if (isRealtor) return true;
-    return isFree ? (!isPremiumPoi && !isRealtorPoi) : !isRealtorPoi;
+    return !isRealtorPoi && !(isGuest && needsAccount);
   });
 };
 
 export const useGeoMapData = (districtId: string | number | undefined, isOpen: boolean) => {
-  const { isFree, isRealtor } = useSubscription();
+  const { isGuest, isRealtor } = useSubscription();
   const queryClient = useQueryClient();
   const { config, error: configError } = useFiltersConfig();
   const [selection, setSelection] = useState<{ key: string; values: string[] } | null>(null);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState<boolean>(false);
 
   const { data: rawGeoData, isPending, error, refetch: refetchGeoData } = useQuery<ProcessedGeoData | null>({
-    queryKey: ['geoData', districtId, isFree, isRealtor],
+    queryKey: ['geoData', districtId, isGuest, isRealtor],
     queryFn: async ({ signal }) => {
       if (!districtId) return null;
       const data = await geoApi.getDistrictGeoData(String(districtId), signal);
@@ -65,14 +65,14 @@ export const useGeoMapData = (districtId: string | number | undefined, isOpen: b
     : refetchGeoData();
 
   const geoData = useMemo(() => rawGeoData ? {
-    ...rawGeoData, poi_data: getFilteredPois(rawGeoData.poi_data, isRealtor, isFree, config),
-  } : null, [rawGeoData, isRealtor, isFree, config]);
+    ...rawGeoData, poi_data: getFilteredPois(rawGeoData.poi_data, isRealtor, isGuest, config),
+  } : null, [rawGeoData, isRealtor, isGuest, config]);
 
   const availableTypes = useMemo(() => {
     return [...new Set(geoData?.poi_data?.map(p => p.type) || [])].sort((a, b) => a.localeCompare(b));
   }, [geoData]);
 
-  const selectionKey = JSON.stringify([districtId, isFree, isRealtor, availableTypes]);
+  const selectionKey = JSON.stringify([districtId, isGuest, isRealtor, availableTypes]);
   const activeFilters = selection?.key === selectionKey ? selection.values : availableTypes;
 
   const filteredPois = useMemo(() => {

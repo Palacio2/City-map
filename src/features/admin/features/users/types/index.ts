@@ -26,7 +26,7 @@ export interface CityData {
 /** The account a modal acts on: only its identity is needed. */
 export type SelectedAccount = Pick<AdminUser, 'id' | 'email'> & Pick<UserRow, 'gift'>;
 
-export type UserFilterId = 'all' | UserRole | 'realtor' | 'premium';
+export type UserFilterId = 'all' | UserRole | 'realtor';
 export type UserCounts = Record<UserFilterId, number>;
 
 export interface PromoCode {

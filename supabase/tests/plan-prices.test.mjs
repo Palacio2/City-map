@@ -8,7 +8,7 @@ globalThis.StripeFixture = class {
   prices = { retrieve: async id => { reads.push(id); return stripePrices[id]; } };
 };
 globalThis.Deno = {
-  env: { get: name => name.startsWith('STRIPE_PRICE_') ? `price_${name.slice(13)}` : 'fixture' },
+  env: { get: name => name.startsWith('STRIPE_PRICE_') ? `price_${name.slice(13).replace('_', '')}` : 'fixture' },
   serve: value => { handler = value; },
 };
 const bundle = await build({ entryPoints: ['supabase/functions/get-plan-prices/index.ts'], bundle: true, write: false, format: 'esm', platform: 'node',
@@ -18,29 +18,30 @@ const bundle = await build({ entryPoints: ['supabase/functions/get-plan-prices/i
   } }] });
 const code = Buffer.from(bundle.outputFiles[0].text).toString('base64');
 let copy = 0;
-const price = (unit_amount, interval) => ({ active: true, unit_amount, currency: 'eur', recurring: { interval, interval_count: 1 }, product: 'prod_city' });
+const price = (unit_amount, interval) => ({ active: true, unit_amount, currency: 'pln', recurring: { interval, interval_count: 1 }, product: 'prod_city' });
 beforeEach(async () => {
   reads = [];
-  stripePrices = Object.fromEntries(['WEEKLY', 'PREMIUM', 'REALTOR'].map((name, i) => [`price_${name}`, price([299, 899, 2900][i], i ? 'month' : 'week')]));
+  stripePrices = { price_REALTORMONTH: price(4900, 'month'), price_REALTORYEAR: price(49000, 'year') };
   await import(`data:text/javascript;base64,${code}#${copy++}`); // a fresh worker without cached prices
 });
 const get = () => handler(new Request('https://fixture.invalid', { method: 'GET' }));
 
-test('returns the amounts charged by Stripe and asks Stripe once per plan', async () => {
+test('returns the amounts charged by Stripe and asks Stripe once per period', async () => {
   const response = await get();
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    weekly: { amount: 2.99, currency: 'EUR', interval: 'week' },
-    premium: { amount: 8.99, currency: 'EUR', interval: 'month' },
-    realtor: { amount: 29, currency: 'EUR', interval: 'month' },
+    month: { amount: 49, currency: 'PLN' },
+    year: { amount: 490, currency: 'PLN' },
   });
   await get();
-  assert.equal(reads.length, 3);
+  assert.equal(reads.length, 2);
 });
 test('an unusable price gives an error instead of a wrong amount, and is not remembered', async t => {
   t.mock.method(console, 'error', () => {});
-  stripePrices.price_REALTOR = { ...price(null, 'month') };
-  assert.equal((await get()).status, 503);
-  stripePrices.price_REALTOR = price(2900, 'month');
+  for (const wrong of [price(null, 'month'), price(4900, 'year')]) {
+    stripePrices.price_REALTORMONTH = wrong;
+    assert.equal((await get()).status, 503);
+  }
+  stripePrices.price_REALTORMONTH = price(4900, 'month');
   assert.equal((await get()).status, 200);
 });

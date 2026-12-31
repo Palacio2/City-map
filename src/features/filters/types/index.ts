@@ -13,7 +13,8 @@ interface FilterFieldDef {
   dbKey?: string;
   type: string;
   disabled?: boolean;
-  locked?: boolean;
+  /** Why the filter is closed: the visitor has no account, or the field needs the realtor plan. */
+  locked?: 'account' | 'plan';
 }
 
 export interface FilterInputProps {
@@ -34,7 +35,7 @@ export interface GenericCategoryFilterProps {
   readonly categoryConfig: DistrictCategory;
   readonly values: Record<string, FilterValue>;
   readonly onChange: FilterChangeHandler;
-  readonly isFree: boolean;
+  readonly isGuest: boolean;
   readonly isRealtor: boolean;
 }
 

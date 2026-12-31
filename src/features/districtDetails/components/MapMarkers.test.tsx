@@ -18,7 +18,7 @@ describe('public map content', () => {
         const icon = '<svg onload=alert(1)></svg>';
         const config: DynamicDistrictConfig = {
             education: {
-                key: 'education', labelKey: 'education', icon: '🏫', isPremium: false,
+                key: 'education', labelKey: 'education', icon: '🏫',
                 ratingDbKey: 'education_rating',
                 fields: [{ key: 'schools', dbKey: 'schools', type: 'number', icon }],
             },
@@ -40,7 +40,7 @@ describe('public map content', () => {
     it('shows the configured icon when the POI type has no _count suffix', () => {
         const config: DynamicDistrictConfig = {
             education: {
-                key: 'education', labelKey: 'education', icon: 'E', isPremium: false,
+                key: 'education', labelKey: 'education', icon: 'E',
                 ratingDbKey: 'education_rating',
                 fields: [{ key: 'schools_count', dbKey: 'schools_count', type: 'boolean', icon: 'school-icon' }],
             },

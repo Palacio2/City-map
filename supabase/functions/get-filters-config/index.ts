@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
 
     stage = 'mapping';
     const dynamicCategories: Record<string, {
-      key: string; labelKey: string; icon: string; ratingDbKey: string; isPremium: boolean;
+      key: string; labelKey: string; icon: string; ratingDbKey: string;
       fields: { key: string; dbKey: string; type: string; icon: string | null; isPremiumField: boolean; isRealtorOnly: boolean; labels: Record<Language, string> }[];
     }> = {};
 
@@ -37,7 +37,6 @@ Deno.serve(async (req) => {
         labelKey: group.label_key, 
         icon: group.icon || '📌',
         ratingDbKey: ratingDbKey, 
-        isPremium: false, 
         fields: groupFields.map(f => {
 
           let fieldType = 'text';

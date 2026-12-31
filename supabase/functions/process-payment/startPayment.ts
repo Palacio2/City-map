@@ -1,12 +1,14 @@
 import { ROUTES } from '../../../shared/routes.ts';
 import { PAYMENTS_ENABLED } from '../../../shared/siteConfig.ts';
-import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
+import { ACTIVE_STATUSES, isBillingInterval, type PaidPlan } from '../../../shared/planRules.ts';
 import { nullable } from '../_shared/dbTypes.ts';
 import { RequestError } from '../_shared/request.ts';
 import { type Attempt, type CheckoutDependencies, CheckoutError, isOverdue, isTerminal, startCheckout } from './checkout.ts';
 import { db, origin, prices, stripe } from './context.ts';
 import { resolvePromotion } from './promotion.ts';
 import { session } from './session.ts';
+
+const PLAN: PaidPlan = 'realtor';
 
 async function saved<T>(query: PromiseLike<{ data: T; error: { code?: string } | null }>) {
   const { data, error } = await query;
@@ -102,10 +104,10 @@ const deps: CheckoutDependencies = {
 };
 
 export async function startPayment(userId: string, body: Record<string, unknown>) {
-  if (typeof body.planKey !== 'string' || !Object.hasOwn(prices, body.planKey)) throw new RequestError('payment.errors.invalid_request');
+  if (!isBillingInterval(body.interval)) throw new RequestError('payment.errors.invalid_request');
   if (!PAYMENTS_ENABLED) throw new RequestError('payment.errors.payments_disabled', 403);
   if ('promotionId' in body || 'discounts' in body || 'coupon' in body) throw new RequestError('payment.errors.invalid_request');
-  const price = prices[body.planKey];
+  const price = prices[body.interval];
   const promotion = await resolvePromotion(stripe, body.promoCode, price, Object.values(prices));
-  return startCheckout(deps, userId, body.planKey, price, promotion);
+  return startCheckout(deps, userId, PLAN, price, promotion);
 }

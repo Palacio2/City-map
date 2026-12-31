@@ -1,6 +1,8 @@
 import { HIDDEN_RATINGS } from '../../../shared/siteConfig.ts';
 
-export interface UserAccess { isFree: boolean; isPremium: boolean; isRealtor: boolean }
+/** A guest has no account. A free account reads everything except realtor-only fields. */
+export interface UserAccess { isGuest: boolean; isRealtor: boolean }
+/** is_premium closes a field to guests; is_realtor_only opens it only with the paid plan. */
 export interface FieldRule { field_code: string; is_premium: boolean; is_realtor_only: boolean; is_active: boolean; ui_group?: string; data_type?: string; ui_component?: string | null }
 // security_rating is an abandoned column with old values; the database calculates safety_rating.
 const ratingGroups: Record<string, string> = {
@@ -16,7 +18,7 @@ const scoreInputs: Record<string, string[]> = {
 };
 const metadata = new Set(['data_updated_at', 'last_updated', 'updated_at']);
 export function canReadField(field: FieldRule, access: UserAccess) {
-  return field.is_active === true && (!field.is_premium || access.isPremium)
+  return field.is_active === true && (!field.is_premium || !access.isGuest)
     && (!field.is_realtor_only || access.isRealtor);
 }
 export function visibleFields(data: Record<string, unknown>, fields: FieldRule[], access: UserAccess) {

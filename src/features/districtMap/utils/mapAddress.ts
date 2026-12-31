@@ -1,4 +1,4 @@
-import { FREE_LIMITS, isFilterActive } from '@shared/planRules';
+import { GUEST_LIMITS, isFilterActive } from '@shared/planRules';
 import { countActiveFilters } from '@/features/filters/utils/filterLogic';
 import type { Filters, FilterValue } from '@/features/filters/types';
 import type { DynamicDistrictConfig } from '@/shared/config/districtFields';
@@ -30,16 +30,16 @@ export function writeFilters(params: URLSearchParams, filters: Filters): URLSear
 
 /** A link can come from a person with a wider access: keeps only what the server accepts from this one. */
 export function allowedFilters(
-  filters: Filters, config: DynamicDistrictConfig | null, { isFree, isRealtor }: { isFree: boolean; isRealtor: boolean },
+  filters: Filters, config: DynamicDistrictConfig | null, { isGuest, isRealtor }: { isGuest: boolean; isRealtor: boolean },
 ): Filters {
   if (!config) return filters;
   const allowed: Filters = {};
   for (const [category, fields] of Object.entries(filters)) {
-    if (isFree && !FREE_LIMITS.categories.some(open => open === category)) continue;
+    if (isGuest && !GUEST_LIMITS.categories.some(open => open === category)) continue;
     for (const [key, value] of Object.entries(fields)) {
       const field = config[category]?.fields.find(item => item.key === key);
-      if (!field || (isFree && field.isPremiumField) || (field.isRealtorOnly && !isRealtor)) continue;
-      if (isFree && countActiveFilters(allowed) >= FREE_LIMITS.filters) return allowed;
+      if (!field || (isGuest && field.isPremiumField) || (field.isRealtorOnly && !isRealtor)) continue;
+      if (isGuest && countActiveFilters(allowed) >= GUEST_LIMITS.filters) return allowed;
       (allowed[category] ??= {})[key] = value;
     }
   }

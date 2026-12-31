@@ -36,7 +36,7 @@ export default function DistrictDetailsModal({
     dialogRef,
     currentDistrict,
     cityName,
-    isFree,
+    isGuest,
     isRealtor,
     shouldRender,
     isAnimatingOut,
@@ -88,7 +88,7 @@ export default function DistrictDetailsModal({
             district={currentDistrict}
             onClose={onClose}
             isRealtor={isRealtor}
-            isFree={isFree}
+            isGuest={isGuest}
             onDownloadPdf={startPdf}
             isDownloading={isDownloading}
             onOpenMap={() => setIsMapOpen(true)}
@@ -143,7 +143,7 @@ export default function DistrictDetailsModal({
         )}
       </Suspense>
 
-      {!isFree && isPdfMounted && (
+      {!isGuest && isPdfMounted && (
         <Suspense fallback={null}>
           <div id={PDF_CONTAINER_ID} className="fixed -left-[10000px] top-0 -z-10 w-[794px]">
             <DistrictPdfTemplate district={district} photoOverride={pdfPhoto} view={selectedCategory ? 'figures' : view} />

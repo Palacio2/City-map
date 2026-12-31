@@ -14,8 +14,8 @@ function fixture(patch: Partial<Attempt> = {}, changes: Partial<CheckoutDependen
     customer_id: null,
     attempt_id: 'attempt',
     attempt_created_at: new Date(now).toISOString(),
-    plan_key: 'weekly',
-    price_id: 'price_week',
+    plan_key: 'realtor',
+    price_id: 'price_month',
     promotion_id: null,
     session_id: null,
     lease_token: 'lease',
@@ -88,7 +88,7 @@ function fixture(patch: Partial<Attempt> = {}, changes: Partial<CheckoutDependen
     calls,
     session,
     row: () => row,
-    run: (plan = 'weekly', price = 'price_week', promotion: string | null = null) => startCheckout(deps, 'user', plan, price, promotion),
+    run: (plan = 'realtor', price = 'price_month', promotion: string | null = null) => startCheckout(deps, 'user', plan, price, promotion),
   };
 }
 test('persists customer and session and reuses them on subsequent calls', async () => {
@@ -140,9 +140,9 @@ const hoursAgo = (hours: number) => new Date(now - hours * 3600_000).toISOString
 test('an old attempt that created nothing at Stripe is replaced instead of blocking payment', async () => {
   for (const customer_id of [null, 'cus_one']) {
     const f = fixture({ customer_id, attempt_created_at: hoursAgo(25) });
-    assert.equal((await f.run('realtor', 'price_agent')).completed, false);
+    assert.equal((await f.run('realtor', 'price_year')).completed, false);
     assert.deepEqual(f.calls.filter((x) => x.startsWith('create:')), ['create:new']);
-    assert.equal(f.row().plan_key, 'realtor');
+    assert.equal(f.row().price_id, 'price_year');
   }
 });
 test('a session created by a lost request is adopted, so there is never a second one', async () => {
@@ -154,10 +154,10 @@ test('a session created by a lost request is adopted, so there is never a second
     assert.equal(f.calls.some((x) => x.startsWith('create:')), false);
   }
 });
-test('an attempt stopped before the customer was created does not lock the plan', async () => {
+test('an attempt stopped before the customer was created does not lock the billing period', async () => {
   const f = fixture();
-  await f.run('realtor', 'price_agent');
-  assert.equal(f.row().plan_key, 'realtor');
+  await f.run('realtor', 'price_year');
+  assert.equal(f.row().price_id, 'price_year');
 });
 test('a definite refusal by Stripe starts a new attempt; an unknown failure keeps the old key', async () => {
   for (const [refused, attempt] of [[true, 'new'], [false, 'attempt']] as const) {
@@ -168,14 +168,14 @@ test('a definite refusal by Stripe starts a new attempt; an unknown failure keep
 });
 test('configuration cannot change while a creation request may still be running', async () => {
   const f = fixture({ customer_id: 'cus_one' });
-  await assert.rejects(f.run('realtor', 'price_agent'), /resume_original/);
+  await assert.rejects(f.run('realtor', 'price_year'), /resume_original/);
   assert.deepEqual(f.calls, ['claim', 'release']);
 });
-test('switching plan expires the old session before replacing the attempt', async () => {
+test('switching the billing period expires the old session before replacing the attempt', async () => {
   const f = fixture({ session_id: 'cs_test_one', customer_id: 'cus_one' });
-  await f.run('realtor', 'price_agent');
+  await f.run('realtor', 'price_year');
   assert.ok(f.calls.indexOf('expire') < f.calls.indexOf('create:new'));
-  assert.equal(f.row().plan_key, 'realtor');
+  assert.equal(f.row().price_id, 'price_year');
 });
 test('checkout completion racing expiration prevents a second session', async () => {
   const f = fixture({ session_id: 'cs_test_one', customer_id: 'cus_one' }, {
@@ -183,7 +183,7 @@ test('checkout completion racing expiration prevents a second session', async ()
       throw new Error('already completed');
     },
   });
-  await assert.rejects(f.run('realtor', 'price_agent'));
+  await assert.rejects(f.run('realtor', 'price_year'));
   assert.equal(f.calls.some((x) => x.startsWith('create:')), false);
 });
 test('completed paid or awaiting-payment checkout is returned without creating another subscription', async () => {
@@ -253,7 +253,7 @@ test('session ownership and application must match; external checkout URLs are r
 test('changing or removing a promo expires an open session before rotating the attempt', async () => {
   for (const next of ['promo_new', null]) {
     const f = fixture({ promotion_id: 'promo_old', session_id: 'cs_test_one', customer_id: 'cus_one' });
-    await f.run('weekly', 'price_week', next);
+    await f.run('realtor', 'price_month', next);
     assert.equal(f.row().promotion_id, next);
     assert.ok(f.calls.indexOf('expire') < f.calls.indexOf('create:new'));
   }
@@ -262,10 +262,10 @@ test('a lost discounted session response cannot silently change or remove the di
   const f = fixture({ promotion_id: 'promo_city', customer_id: 'cus_one' });
   const attempts: Attempt[] = [];
   f.deps.createSession = async a => { attempts.push({ ...a }); throw new Error('lost response'); };
-  await assert.rejects(f.run('weekly', 'price_week', 'promo_city'), /lost response/);
+  await assert.rejects(f.run('realtor', 'price_month', 'promo_city'), /lost response/);
   await assert.rejects(f.run(), /resume_original/);
-  await assert.rejects(f.run('weekly', 'price_week', 'promo_other'), /resume_original/);
-  await assert.rejects(f.run('weekly', 'price_week', 'promo_city'), /lost response/);
+  await assert.rejects(f.run('realtor', 'price_month', 'promo_other'), /resume_original/);
+  await assert.rejects(f.run('realtor', 'price_month', 'promo_city'), /lost response/);
   assert.equal(attempts.length, 2);
   assert.equal(attempts[0].attempt_id, attempts[1].attempt_id);
   assert.equal(attempts[1].promotion_id, 'promo_city');

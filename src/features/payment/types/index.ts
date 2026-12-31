@@ -1,6 +1,8 @@
+import type { BillingInterval } from '@shared/planRules';
+
 export interface PaymentRequest {
   action: 'checkout';
-  planKey: string;
+  interval: BillingInterval;
   promoCode?: string;
 }
 export interface PaymentResponse {
@@ -9,6 +11,6 @@ export interface PaymentResponse {
   url: string | null;
 }
 export interface PaymentLocationState {
-  planKey?: string;
+  interval?: BillingInterval;
 }
 export type PaymentResult = 'login' | 'unverified' | 'loading' | 'ready' | 'confirmed' | 'pending';

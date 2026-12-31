@@ -12,7 +12,7 @@ const config = vi.hoisted(() => ({}));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/shared/api/districtsApi', () => ({ fetchDistrictsWithFilters: vi.fn() }));
 vi.mock('@/shared/hooks/useFiltersConfig', () => ({ useFiltersConfig: () => ({ config, error: null }) }));
-vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isFree: false, isRealtor: true }) }));
+vi.mock('@/features/subscription/context/useSubscription', () => ({ useSubscription: () => ({ isGuest: false, isRealtor: true }) }));
 vi.mock('../api/statsApi', () => ({ fetchDashboardData: vi.fn() }));
 
 function createWrapper() {
@@ -26,10 +26,10 @@ const dashboard = (saved: number) => ({
 it('refreshes the counters when the statistics page is opened again', async () => {
   vi.mocked(fetchDashboardData).mockResolvedValueOnce(dashboard(1)).mockResolvedValueOnce(dashboard(2));
   const wrapper = createWrapper();
-  const first = renderHook(() => useStatsData(true, true), { wrapper });
+  const first = renderHook(() => useStatsData(true), { wrapper });
   await waitFor(() => expect(first.result.current.stats?.savedDistricts).toBe(1));
   first.unmount();
-  const second = renderHook(() => useStatsData(true, true), { wrapper });
+  const second = renderHook(() => useStatsData(true), { wrapper });
   await waitFor(() => expect(second.result.current.stats?.savedDistricts).toBe(2));
 });
 

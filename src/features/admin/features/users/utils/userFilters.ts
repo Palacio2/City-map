@@ -6,7 +6,6 @@ const FILTERS: Record<UserFilterId, (user: UserRow) => boolean> = {
     admin: user => user.role === 'admin',
     user: user => user.role === 'user',
     realtor: user => user.plan === 'realtor',
-    premium: user => user.plan === 'premium',
 };
 
 const isFilterId = (value: string): value is UserFilterId => Object.hasOwn(FILTERS, value);
@@ -19,7 +18,6 @@ export function countUsers(users: UserRow[]): UserCounts {
         admin: count('admin'),
         user: count('user'),
         realtor: count('realtor'),
-        premium: count('premium'),
     };
 }
 

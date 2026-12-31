@@ -1,19 +1,19 @@
-/** Plans, their limits and what each of them opens. The site and the Edge Functions import this file. */
-export const PAID_PLANS = ['weekly', 'premium', 'realtor'] as const;
+/** The plans: a free account opens all district data, the paid realtor plan adds the work tools. The site and the Edge Functions import this file. */
+export const PAID_PLANS = ['realtor'] as const;
 export type PaidPlan = typeof PAID_PLANS[number];
 export type PlanName = 'free' | PaidPlan;
 
-/** Plans an administrator can give as a gift; manage_manual_gift in the database accepts the same ones. */
-export const GIFT_PLANS = ['premium', 'realtor'] as const satisfies readonly PaidPlan[];
+/** How often the realtor plan is paid; the names are the ones Stripe uses. */
+export const BILLING_INTERVALS = ['month', 'year'] as const;
+export type BillingInterval = typeof BILLING_INTERVALS[number];
+export const isBillingInterval = (value: unknown): value is BillingInterval => BILLING_INTERVALS.includes(value as BillingInterval);
 
-export const FREE_LIMITS = { districts: 5, filters: 2, categories: ['medicine', 'transport', 'commerce'] } as const;
+/** What a visitor without an account sees. A free account lifts all of it. */
+export const GUEST_LIMITS = { districts: 5, filters: 2, categories: ['medicine', 'transport', 'commerce'] } as const;
 
 export const MAX_COMPARED_DISTRICTS = 4;
 
 export const isPaidPlan = (plan: unknown): plan is PaidPlan => PAID_PLANS.includes(plan as PaidPlan);
-
-/** A higher number opens more: free 0, weekly 1, premium 2, realtor 3. */
-export const planRank = (plan: unknown): number => PAID_PLANS.indexOf(plan as PaidPlan) + 1;
 
 /** Subscription statuses that open paid content. */
 export const ACTIVE_STATUSES: readonly string[] = ['active', 'trialing'];
@@ -28,6 +28,6 @@ export const getCrimeRisk = (level: number): CrimeRisk => level < 4 ? 'low' : le
 /** For prices and distances a filter means "not more than", for other numbers "not less than". */
 export const isUpperLimitFilter = (field: string): boolean => ['price', 'cost', 'distance'].some(word => field.includes(word));
 
-/** Which filter values count towards FREE_LIMITS.filters. */
+/** Which filter values count towards GUEST_LIMITS.filters. */
 export const isFilterActive = (value: unknown): boolean =>
   value !== undefined && value !== null && value !== '' && value !== false && value !== 'any';

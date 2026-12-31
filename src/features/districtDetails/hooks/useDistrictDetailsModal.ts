@@ -18,7 +18,7 @@ export const useDistrictDetailsModal = ({
   onClose
 }: Pick<DistrictDetailsModalProps, 'district' | 'isOpen' | 'onClose'>) => {
   const { city: paramCity } = useParams<{ city: string }>();
-  const { isRealtor, isFree } = useSubscription();
+  const { isRealtor, isGuest } = useSubscription();
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
   const [cachedDistrict, setCachedDistrict] = useState(district);
@@ -83,7 +83,7 @@ export const useDistrictDetailsModal = ({
     dialogRef,
     currentDistrict,
     cityName,
-    isFree,
+    isGuest,
     isRealtor,
     shouldRender,
     isAnimatingOut,

@@ -11,7 +11,7 @@ vi.mock('@/features/auth/context/useAuth', () => ({ useAuth: () => ({ user }) })
 const realtime = vi.hoisted(() => ({ channel: vi.fn(), removeChannel: vi.fn() }));
 vi.mock('@/shared/api/supabaseClient', () => ({ loadSupabaseExtras: async () => realtime }));
 vi.mock('../api/subscriptionApi', () => ({
-  FREE_PLAN_DATA: { plan: 'free', features: [], expiresAt: null, status: 'active', isExpired: false },
+  FREE_PLAN_DATA: { plan: 'free', expiresAt: null, status: 'active', isExpired: false },
   fetchSubscriptionStatus: vi.fn(),
 }));
 
@@ -33,11 +33,9 @@ it('revokes access at expiry without a reload or realtime event', async () => {
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}><SubscriptionProvider>{children}</SubscriptionProvider></QueryClientProvider>;
   const { result, unmount } = renderHook(useSubscription, { wrapper });
   expect(result.current.isRealtor).toBe(true);
-  expect(result.current.hasFeature('save_favorites')).toBe(true);
   await act(async () => { vi.advanceTimersByTime(1001); });
-  expect(result.current.isFree).toBe(true);
-  expect(result.current.isPremium).toBe(false);
-  expect(result.current.hasFeature('save_favorites')).toBe(false);
+  expect(result.current.isRealtor).toBe(false);
+  expect(result.current.isGuest).toBe(false);
   unmount(); client.clear();
 });
 
@@ -93,7 +91,6 @@ it('grants nothing when the very first status request fails', async () => {
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}><SubscriptionProvider>{children}</SubscriptionProvider></QueryClientProvider>;
   const { result, unmount } = renderHook(useSubscription, { wrapper });
   await waitFor(() => expect(result.current.subscription.billingUnavailable).toBe(true));
-  expect(result.current.isFree).toBe(true);
-  expect(result.current.isPremium).toBe(false);
+  expect(result.current.isRealtor).toBe(false);
   unmount(); client.clear();
 });

@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { FaCheckCircle } from 'react-icons/fa';
-import { PAID_PLANS } from '@shared/planRules';
 import { ROUTES } from '@shared/routes';
 import { useEarlyAccessForm } from '../hooks/useEarlyAccessForm';
-import { PlanChoice } from './PlanChoice';
+import { RealtorPlanChoice } from './RealtorPlanChoice';
 
 const FIELD = 'w-full px-5 py-4 bg-body rounded-2xl text-textMain text-base ring-1 ring-borderClient focus:outline-hidden focus:ring-2 focus:ring-accent';
 
@@ -38,9 +37,7 @@ export function EarlyAccessForm() {
       <fieldset className="flex flex-col gap-2">
         <legend className="text-sm font-bold text-textMain mb-2">{t('early_access.plan')}</legend>
         <div className="flex flex-col gap-3">
-          {PAID_PLANS.map(plan => (
-            <PlanChoice key={plan} plan={plan} isChosen={form.plan === plan} onChoose={() => form.setPlan(plan)} />
-          ))}
+          <RealtorPlanChoice isChosen={form.plan === 'realtor'} onChange={isChosen => form.setPlan(isChosen ? 'realtor' : null)} />
         </div>
         <p className="m-0 mt-1 text-sm leading-relaxed text-textSecondary">{t('early_access.plans_may_change')}</p>
       </fieldset>

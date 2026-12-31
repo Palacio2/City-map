@@ -1,18 +1,21 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaCheck, FaTimes, FaLock } from 'react-icons/fa';
+import { BILLING_INTERVALS } from '@shared/planRules';
 import { subscriptionPlans } from '../config/subscriptionPlans';
 import { usePlanPrice } from '../hooks/usePlanPrice';
 import type { PlanDetailsCardProps } from '../types';
 
 export const PlanDetailsCard = memo(({
   selectedPlan,
+  interval,
+  onIntervalChange,
   isThisPlanActive,
   hasActivePaidSubscription,
   onPlanSelection
 }: PlanDetailsCardProps) => {
   const { t } = useTranslation('db');
-  const price = usePlanPrice(selectedPlan);
+  const price = usePlanPrice(selectedPlan === 'free' ? 'free' : interval);
   
   const currentPlanConfig = subscriptionPlans[selectedPlan];
   const IconComponent = currentPlanConfig.icon;
@@ -31,6 +34,21 @@ export const PlanDetailsCard = memo(({
         <div className="font-body text-2xl sm:text-3xl font-black text-accent">
           {isThisPlanActive ? t('subscription.actions.active') : price}
         </div>
+        {selectedPlan !== 'free' && !hasActivePaidSubscription && (
+          <div role="group" aria-label={t('subscription.period.label')} className="mt-6 inline-flex p-1 gap-1 rounded-xl bg-body border border-borderClient">
+            {BILLING_INTERVALS.map(option => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={interval === option}
+                onClick={() => onIntervalChange(option)}
+                className={`px-4 py-2 rounded-lg text-sm font-bold transition-colors cursor-pointer ${interval === option ? 'bg-accent text-onAccent' : 'text-textSecondary hover:text-textMain'}`}
+              >
+                {t(`subscription.period.${option}`)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       
       <div className="mb-8 relative z-10">

@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { useFiltersConfig } from '@/shared/hooks/useFiltersConfig';
-import { FREE_LIMITS } from '@shared/planRules';
+import { GUEST_LIMITS } from '@shared/planRules';
 import { countActiveFilters } from '../utils/filterLogic';
 import type { FilterChangeHandler, FiltersPanelProps } from '../types';
 
-const FREE_ALLOWED_CATEGORIES = new Set<string>(FREE_LIMITS.categories);
+const GUEST_CATEGORIES = new Set<string>(GUEST_LIMITS.categories);
 
 export const useFiltersPanel = ({ onFiltersChange, selectedFilters, allowedCategories = null }: FiltersPanelProps) => {
-  const { isFree, isRealtor, isLoading: isPlanLoading } = useSubscription();
+  const { isGuest, isRealtor, isLoading: isPlanLoading } = useSubscription();
   const { config, isLoading } = useFiltersConfig();
   const [isLimitReached, setIsLimitReached] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -20,8 +20,8 @@ export const useFiltersPanel = ({ onFiltersChange, selectedFilters, allowedCateg
   useEffect(() => { latestFilters.current = selectedFilters; }, [selectedFilters]);
 
   const visibleCategories = useMemo(() => Object.values(config ?? {}).filter(({ key }) =>
-    (!isFree || FREE_ALLOWED_CATEGORIES.has(key)) && (!allowedCategories || allowedCategories.includes(key))
-  ), [config, isFree, allowedCategories]);
+    (!isGuest || GUEST_CATEGORIES.has(key)) && (!allowedCategories || allowedCategories.includes(key))
+  ), [config, isGuest, allowedCategories]);
 
   const updateFilters = useCallback<FilterChangeHandler>((section, newSectionData) => {
     const current = latestFilters.current;
@@ -30,13 +30,13 @@ export const useFiltersPanel = ({ onFiltersChange, selectedFilters, allowedCateg
       [section]: { ...current[section], ...newSectionData }
     };
     const newCount = countActiveFilters(updated);
-    // Over the free limit an extra filter is refused with an explanation; removing one always works.
-    const isRefused = isFree && newCount > FREE_LIMITS.filters && newCount >= countActiveFilters(current);
+    // Over the limit for guests an extra filter is refused with an explanation; removing one always works.
+    const isRefused = isGuest && newCount > GUEST_LIMITS.filters && newCount >= countActiveFilters(current);
     setIsLimitReached(isRefused);
     if (isRefused) return;
     latestFilters.current = updated;
     onFiltersChange(updated);
-  }, [onFiltersChange, isFree]);
+  }, [onFiltersChange, isGuest]);
 
   const clearFilters = useCallback(() => {
     setIsLimitReached(false);
@@ -45,11 +45,11 @@ export const useFiltersPanel = ({ onFiltersChange, selectedFilters, allowedCateg
   }, [onFiltersChange]);
 
   return {
-    isFree,
+    isGuest,
     isRealtor,
     isLoading: isLoading || isPlanLoading,
     activeCount,
-    isLimitReached: isLimitReached && isFree,
+    isLimitReached: isLimitReached && isGuest,
     visibleCategories,
     isMobileOpen,
     setIsMobileOpen,

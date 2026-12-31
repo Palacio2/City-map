@@ -45,7 +45,7 @@ delete globalThis.Deno;
 beforeEach(() => {
   rows = [
     { user_id: userId, payment_id: 'SUB_sub_paid', status: 'active', plan_name: 'realtor' },
-    { user_id: userId, payment_id: `GIFT_MANUAL_${userId}`, status: 'active', plan_name: 'premium' },
+    { user_id: userId, payment_id: `GIFT_MANUAL_${userId}`, status: 'active', plan_name: 'realtor' },
     { user_id: userId, payment_id: 'GIFTXnotagift', status: 'active' },
     { user_id: 'another-user', payment_id: 'GIFT_OTHER', status: 'active' },
   ];
@@ -86,15 +86,15 @@ test('failed target lookup fails closed', async () => {
 });
 test('invalid plan, duration, identity and conflicting aliases cannot write', async () => {
   for (const days of [0, -1, 366, 1.5, '30', null]) {
-    assert.equal((await request('grant_subscription', { userId, plan_name: 'premium', days })).status, 400);
+    assert.equal((await request('grant_subscription', { userId, plan_name: 'realtor', days })).status, 400);
   }
-  for (const patch of [{ plan_name: 'free' }, { userId: 'invalid' }, { targetUserId: 'different' }, { planName: 'realtor' }]) {
-    assert.equal((await request('grant_subscription', { userId, plan_name: 'premium', days: 30, ...patch })).status, 400);
+  for (const patch of [{ plan_name: 'free' }, { plan_name: 'premium' }, { userId: 'invalid' }, { targetUserId: 'different' }, { planName: 'premium' }]) {
+    assert.equal((await request('grant_subscription', { userId, plan_name: 'realtor', days: 30, ...patch })).status, 400);
   }
   assert.deepEqual(operations, []);
 });
 test('gift replacement uses one atomic RPC and never cancels paid access', async () => {
-  assert.equal((await request('grant_subscription', { userId, plan_name: 'premium', days: 30 })).status, 200);
+  assert.equal((await request('grant_subscription', { userId, plan_name: 'realtor', days: 30 })).status, 200);
   assert.deepEqual(operations.map(item => item.type), ['transaction']);
   assert.equal(rows[0].payment_id, 'SUB_sub_paid');
   assert.equal(rows[0].status, 'active');
@@ -103,7 +103,7 @@ test('gift replacement uses one atomic RPC and never cancels paid access', async
 });
 test('failed writes preserve existing gift and never report success', async () => {
   writeError = new Error('write failed');
-  assert.equal((await request('grant_subscription', { userId, plan_name: 'premium', days: 30 })).status, 503);
+  assert.equal((await request('grant_subscription', { userId, plan_name: 'realtor', days: 30 })).status, 503);
   assert.equal(rows[1].status, 'active');
   assert.equal((await request('revoke_gift')).status, 503);
   assert.equal(rows[1].status, 'active');
@@ -126,7 +126,7 @@ test('invalid and oversized bodies are rejected before gift writes', async () =>
 });
 
 test('missing request identity and receipt conflicts cannot silently repeat a gift', async () => {
- assert.equal((await request('grant_subscription', { userId, plan_name: 'premium', days: 30, requestId: undefined })).status, 400);
+ assert.equal((await request('grant_subscription', { userId, plan_name: 'realtor', days: 30, requestId: undefined })).status, 400);
  assert.deepEqual(operations, []);
  writeError = { code: 'CM409' };
  assert.equal((await request('revoke_gift')).status, 409);

@@ -6,11 +6,11 @@ afterEach(() => { sessionStorage.clear(); vi.restoreAllMocks(); });
 it('keeps the operation identity across a lost response and page reload', async () => {
   const send = vi.fn().mockRejectedValueOnce(new Error('lost response')).mockResolvedValue({ success: true });
   const first = createGiftCommands('admin', send);
-  await expect(first('grant_subscription', 'target', 'premium', 30)).rejects.toThrow('lost response');
+  await expect(first('grant_subscription', 'target', 30)).rejects.toThrow('lost response');
   const reloaded = createGiftCommands('admin', send);
-  await reloaded('grant_subscription', 'target', 'premium', 30);
+  await reloaded('grant_subscription', 'target', 30);
   expect(send.mock.calls[1][1].requestId).toBe(send.mock.calls[0][1].requestId);
-  await reloaded('grant_subscription', 'target', 'premium', 30);
+  await reloaded('grant_subscription', 'target', 30);
   expect(send.mock.calls[2][1].requestId).not.toBe(send.mock.calls[1][1].requestId);
 });
 
@@ -18,8 +18,8 @@ it('coalesces duplicate clicks and blocks conflicting operations for the same re
   let finish!: (value: unknown) => void;
   const send = vi.fn(() => new Promise(resolve => { finish = resolve; }));
   const run = createGiftCommands('admin', send);
-  const first = run('grant_subscription', 'target', 'premium', 30);
-  const second = run('grant_subscription', 'target', 'premium', 30);
+  const first = run('grant_subscription', 'target', 30);
+  const second = run('grant_subscription', 'target', 30);
   expect(second).toBe(first);
   await expect(run('revoke_gift', 'target')).rejects.toThrow('in progress');
   expect(send).toHaveBeenCalledTimes(1);
@@ -29,9 +29,9 @@ it('coalesces duplicate clicks and blocks conflicting operations for the same re
 
 it('isolates identities between administrators and changed gift parameters', async () => {
   const send = vi.fn().mockRejectedValue(new Error('offline'));
-  await createGiftCommands('first', send)('grant_subscription', 'target', 'premium', 30).catch(() => {});
-  await createGiftCommands('second', send)('grant_subscription', 'target', 'premium', 30).catch(() => {});
-  await createGiftCommands('first', send)('grant_subscription', 'target', 'premium', 60).catch(() => {});
+  await createGiftCommands('first', send)('grant_subscription', 'target', 30).catch(() => {});
+  await createGiftCommands('second', send)('grant_subscription', 'target', 30).catch(() => {});
+  await createGiftCommands('first', send)('grant_subscription', 'target', 60).catch(() => {});
   expect(new Set(send.mock.calls.map(([, payload]) => payload.requestId)).size).toBe(3);
 });
 
@@ -46,9 +46,9 @@ it('retains in-memory retry identity when browser storage is unavailable', async
 
 it('starts a new grant after a lost grant was followed by an acknowledged revoke', async () => {
   const send = vi.fn().mockRejectedValueOnce(new Error('lost response')).mockResolvedValue({ success: true });
-  await createGiftCommands('admin', send)('grant_subscription', 'target', 'premium', 30).catch(() => {});
+  await createGiftCommands('admin', send)('grant_subscription', 'target', 30).catch(() => {});
   const run = createGiftCommands('admin', send);
   await run('revoke_gift', 'target');
-  await run('grant_subscription', 'target', 'premium', 30);
+  await run('grant_subscription', 'target', 30);
   expect(send.mock.calls[2][1].requestId).not.toBe(send.mock.calls[0][1].requestId);
 });

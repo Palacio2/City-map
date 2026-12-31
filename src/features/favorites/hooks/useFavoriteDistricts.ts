@@ -10,11 +10,11 @@ import { useFavorites } from '../context/useFavorites';
 export function useFavoriteDistricts() {
   const { favoriteIds, isLoading: isListLoading, hasError: listFailed, reload: reloadList } = useFavorites();
   const { config, error: configError } = useFiltersConfig();
-  const { isFree, isRealtor, isLoading: isPlanLoading } = useSubscription();
+  const { isGuest, isRealtor, isLoading: isPlanLoading } = useSubscription();
   const queryClient = useQueryClient();
 
   const { data, error, refetch } = useQuery({
-    queryKey: ['favoriteDistricts', isFree, isRealtor, favoriteIds],
+    queryKey: ['favoriteDistricts', isGuest, isRealtor, favoriteIds],
     queryFn: () => fetchDistrictsByIds(favoriteIds),
     enabled: favoriteIds.length > 0 && !isPlanLoading,
     placeholderData: keepPreviousData,
@@ -22,10 +22,10 @@ export function useFavoriteDistricts() {
   });
 
   const favorites = useMemo(() => {
-    const byId = new Map(transformDistrictsForDisplay(data ?? [], config, { isFree, isRealtor }).map(item => [String(item.id), item]));
+    const byId = new Map(transformDistrictsForDisplay(data ?? [], config, { isGuest, isRealtor }).map(item => [String(item.id), item]));
     // A removed district disappears at once, before the shorter list is loaded. A hidden one has no data.
     return favoriteIds.flatMap(id => byId.get(id) ?? []);
-  }, [data, config, favoriteIds, isFree, isRealtor]);
+  }, [data, config, favoriteIds, isGuest, isRealtor]);
 
   const hasError = listFailed || (favoriteIds.length > 0 && ((!data && !!error) || (!config && !!configError)));
   const reload = () => {

@@ -9,13 +9,13 @@ import { getAverageRating, getCardStats } from './districtRatings';
 vi.mock('@shared/siteConfig', async original => ({ ...await original<object>(), HIDDEN_RATINGS: ['security'] }));
 
 const category = (key: string, ratingDbKey: string, field: string): DistrictCategory => ({
-  key, ratingDbKey, labelKey: key, icon: '', isPremium: false, fields: [{ key: field, dbKey: field, type: 'number' }],
+  key, ratingDbKey, labelKey: key, icon: '', fields: [{ key: field, dbKey: field, type: 'number' }],
 });
 const config = { security: category('security', 'safety_rating', 'cctv_count'), transport: category('transport', 'transport_rating', 'bus_stops_count') };
 
 it('a hidden rating is left out of the card, its average and the comparison, while the counts stay', () => {
   const district = { id: 'd', name: 'D', filterData: { safety_rating: 2.7, transport_rating: 9, cctv_count: 30, bus_stops_count: 12 } } as unknown as DistrictData;
-  const [shown] = transformDistrictsForDisplay([district], config, { isFree: false, isRealtor: true });
+  const [shown] = transformDistrictsForDisplay([district], config, { isGuest: false, isRealtor: true });
   const stats = getCardStats(shown.filterData);
   expect(stats.map(stat => stat.key)).toEqual(['transport']);
   expect(getAverageRating(stats)).toBe('9.0');

@@ -1,4 +1,4 @@
-import { Link, Navigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FaArrowLeft } from 'react-icons/fa';
 import { ROUTES } from '@shared/routes';
@@ -9,7 +9,7 @@ import { useStatsData } from '../hooks/useStatsData';
 
 export default function StatsPage() {
   const { t } = useTranslation('db');
-  const { isPremium, isRealtor } = useSubscription();
+  const { isRealtor } = useSubscription();
   
   const { 
     stats, 
@@ -18,11 +18,7 @@ export default function StatsPage() {
     loading, 
     error, 
     reload 
-  } = useStatsData(isPremium, isRealtor);
-
-  if (!isPremium) {
-    return <Navigate to={ROUTES.subscription} replace />;
-  }
+  } = useStatsData(isRealtor);
 
   if (error) {
     return (

@@ -100,7 +100,7 @@ globalThis.Deno = {
       name === 'APP_URL'
         ? 'https://city-map-alpha.vercel.app'
         : name.startsWith('STRIPE_PRICE_')
-        ? 'price_' + name.slice(13)
+        ? 'price_' + name.slice(13).replace('_', '')
         : 'fixture',
   },
   serve: (value) => {
@@ -152,44 +152,49 @@ async function request(body, token = 'valid', method = 'POST') {
 test('payment handler rejects unsupported methods and missing/invalid authentication', async () => {
   assert.equal((await request({}, 'valid', 'GET')).status, 405);
   for (const token of ['', 'invalid']) {
-    assert.equal((await request({ action: 'checkout', planKey: 'weekly' }, token)).status, 401);
+    assert.equal((await request({ action: 'checkout', interval: 'month' }, token)).status, 401);
   }
   assert.deepEqual(writes, []);
 });
 test('checkout persists the verified promo ID and sends only that discount to Stripe', async () => {
   checkoutEnabled = true;
-  assert.equal((await request({ action: 'checkout', planKey: 'weekly', promoCode: 'CITY100' })).status, 200);
+  assert.equal((await request({ action: 'checkout', interval: 'month', promoCode: 'CITY100' })).status, 200);
   assert.equal(checkoutRow.promotion_id, 'promo_city');
   const created = writes.find(item => item.type === 'session-create');
   assert.deepEqual(created.params.discounts, [{ promotion_code: 'promo_city' }]);
   assert.notEqual(created.params.allow_promotion_codes, true);
   assert.equal(created.options.idempotencyKey, 'city-map:checkout:attempt');
-  assert.equal((await request({ action: 'checkout', planKey: 'weekly', promoCode: 'CITY100' })).status, 200);
+  assert.equal((await request({ action: 'checkout', interval: 'month', promoCode: 'CITY100' })).status, 200);
   assert.equal(writes.some(item => item.type === 'session-create'), false);
 });
 test('undiscounted checkout disables account-wide promotion entry', async () => {
   checkoutEnabled = true;
-  assert.equal((await request({ action: 'checkout', planKey: 'weekly' })).status, 200);
+  assert.equal((await request({ action: 'checkout', interval: 'month' })).status, 200);
   const created = writes.find(item => item.type === 'session-create');
   assert.equal(created.params.allow_promotion_codes, false);
   assert.equal(created.params.discounts, undefined);
   assert.equal(checkoutRow.promotion_id, null);
+  assert.equal(checkoutRow.plan_key, 'realtor');
+  assert.equal(created.params.line_items[0].price, 'price_REALTORMONTH');
+  checkoutRow = null;
+  assert.equal((await request({ action: 'checkout', interval: 'year' })).status, 200);
+  assert.equal(writes.find(item => item.type === 'session-create').params.line_items[0].price, 'price_REALTORYEAR');
 });
 test('foreign codes and client-supplied Stripe discount IDs cannot create checkout state', async () => {
   checkoutEnabled = true; promotionApp = 'other';
   for (const patch of [{ promoCode: 'CITY100' }, { promoCode: [] }, { promotionId: 'promo_city' },
     { coupon: 'coupon_city' }, { discounts: [{ promotion_code: 'promo_city' }] }]) {
-    assert.equal((await request({ action: 'checkout', planKey: 'weekly', ...patch })).status, 400);
+    assert.equal((await request({ action: 'checkout', interval: 'month', ...patch })).status, 400);
     assert.equal(checkoutRow, null);
     assert.deepEqual(writes, []);
   }
 });
 test('retired automatic contract and malformed input cannot create Stripe objects', async () => {
   for (
-    const body of ['{', 'null', '[]', { planKey: 'weekly' }, {
+    const body of ['{', 'null', '[]', { interval: 'month' }, {
       action: 'checkout',
-      planKey: 'constructor',
-    }, { action: 'unknown' }]
+      interval: 'constructor',
+    }, { action: 'checkout', planKey: 'realtor' }, { action: 'unknown' }]
   ) {
     assert.equal((await request(body)).status, 400);
     assert.deepEqual(writes, []);
@@ -213,7 +218,7 @@ const cancellation = { action: 'cancel', subscriptionId: '11111111-1111-4111-811
 function ownedSubscription() {
   cancelRow = { payment_id: 'SUB_sub_owned' };
   stripeSubscription = { id: 'sub_owned', status: 'active', latest_invoice: 'in_last', metadata: { user_id: 'user', app: 'city-map' },
-    items: { has_more: false, data: [{ price: { id: 'price_WEEKLY' } }] } };
+    items: { has_more: false, data: [{ price: { id: 'price_REALTORMONTH' } }] } };
 }
 test('paid cancellation schedules Stripe renewal stop and preserves current entitlement', async () => {
   ownedSubscription();

@@ -94,7 +94,7 @@ test('locations: only public columns, decoded names, no error details', async ()
 
 test('subscription status: an overdue paid plan is checked with Stripe, and an outage opens nothing', async () => {
   const old = '2026-01-01T00:00:00Z', future = '2099-01-01T00:00:00Z';
-  const row = { id: 'a', plan_name: 'premium', starts_at: old, ends_at: old, status: 'active', payment_id: 'SUB_sub_1', cancel_at: null };
+  const row = { id: 'a', plan_name: 'realtor', starts_at: old, ends_at: old, status: 'active', payment_id: 'SUB_sub_1', cancel_at: null };
   let rows = [row];
   const fixture = globalThis.statusFixture = { db: queryLog(() => ({ data: rows, error: null })).db, synced: [], fail: false };
   const call = await loadHandler('get-subscription-status', {

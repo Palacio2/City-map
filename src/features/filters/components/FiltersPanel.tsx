@@ -3,16 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { FaFilter, FaChevronDown, FaTrash } from 'react-icons/fa';
 import { useDialog } from '@/shared/hooks/useDialog';
 import { useScrollingDown } from '@/shared/hooks/useScrollingDown';
-import { FREE_LIMITS } from '@shared/planRules';
+import { GUEST_LIMITS } from '@shared/planRules';
 import { useFiltersPanel } from '../hooks/useFiltersPanel';
 import type { FiltersPanelProps } from '../types';
-import FiltersUpgradeBanner from './FiltersUpgradeBanner';
+import GuestBanner from './GuestBanner';
 import GenericCategoryFilter from './GenericCategoryFilter';
 
 const FiltersPanel = memo((props: FiltersPanelProps) => {
   const { t } = useTranslation('db');
   const {
-    isFree,
+    isGuest,
     isRealtor,
     isLoading,
     activeCount,
@@ -99,16 +99,16 @@ const FiltersPanel = memo((props: FiltersPanelProps) => {
               categoryConfig={category}
               values={props.selectedFilters[category.key] || {}}
               onChange={updateFilters}
-              isFree={isFree}
+              isGuest={isGuest}
               isRealtor={isRealtor}
             />
           ))}
 
-          {isFree && <FiltersUpgradeBanner />}
+          {isGuest && <GuestBanner />}
         </div>
 
         <div role="status" className={isLimitReached ? 'shrink-0 px-4 py-3 bg-warning/10 text-warning text-sm font-medium' : undefined}>
-          {isLimitReached && t('filter.panel.limit_reached', { count: FREE_LIMITS.filters })}
+          {isLimitReached && t('filter.panel.limit_reached', { count: GUEST_LIMITS.filters })}
         </div>
 
         <div className="shrink-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-borderClient bg-surface flex gap-3 z-10 shadow-[0_-4px_15px_-5px_rgba(0,0,0,0.05)]">

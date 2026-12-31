@@ -3,13 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchDashboardData } from '../api/statsApi';
 import { parseFavoriteDistrict } from '../utils/statsData';
 
-export function useStatsData(isPremium: boolean, isRealtor: boolean) {
+export function useStatsData(isRealtor: boolean) {
   const { t } = useTranslation('db');
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['userStatsDashboard'],
     queryFn: fetchDashboardData,
-    enabled: isPremium,
     // Views, favourites and comparisons on other pages change these counters.
     staleTime: 0,
     select: ({ stats, weeklyActivity, trackedDistricts }) => ({

@@ -2,7 +2,7 @@ import { it, expect } from 'vitest';
 import { normalizeSubscription } from './subscriptionAccess';
 const now = Date.parse('2026-10-05T00:00:00Z');
 const valid = { plan: 'realtor', status: 'active', expiresAt: '2026-10-06T00:00:00Z' };
-const paid = { id: '11111111-1111-4111-8111-111111111111', plan: 'premium', status: 'past_due',
+const paid = { id: '11111111-1111-4111-8111-111111111111', plan: 'realtor', status: 'past_due',
   expiresAt: '2026-10-01T00:00:00Z', cancel_at: null };
 it('preserves paid billing independently of free or gift access through repeated normalization', () => {
   for (const access of [{ plan: 'free' }, { ...valid, source: 'gift' }]) {
@@ -23,15 +23,9 @@ it.each(['canceled', 'past_due', 'unpaid', 'incomplete', 'incomplete_expired', '
 it.each([null, '', 'invalid', '2026-10-04T00:00:00Z', '2026-10-05T00:00:00Z'])('denies invalid or elapsed expiry %s', expiresAt => {
   expect(normalizeSubscription({ ...valid, expiresAt }, now).plan).toBe('free');
 });
-it.each([null, {}, { ...valid, plan: 'constructor' }, { ...valid, plan: 'unknown' }, { ...valid, isExpired: true }])('fails closed for malformed/unrecognized records %#', value => {
+it.each([null, {}, { ...valid, plan: 'constructor' }, { ...valid, plan: 'weekly' }, { ...valid, plan: 'premium' }, { ...valid, isExpired: true }])('fails closed for malformed/unrecognized records %#', value => {
   expect(normalizeSubscription(value, now).plan).toBe('free');
 });
-it('accepts active/trialing plans and includes inherited features without duplicates', () => {
-  for (const status of ['active', 'trialing']) {
-    const data = normalizeSubscription({ ...valid, status }, now);
-    expect(data.plan).toBe('realtor');
-    expect(data.features).toContain('save_favorites'); expect(data.features).toContain('roi_calculator');
-    expect(new Set(data.features).size).toBe(data.features?.length);
-  }
-  expect(normalizeSubscription({ ...valid, plan: 'weekly' }, now).features).not.toContain('roi_calculator');
+it.each(['active', 'trialing'])('accepts the realtor plan with status %s', status => {
+  expect(normalizeSubscription({ ...valid, status }, now)).toMatchObject({ plan: 'realtor', status });
 });

@@ -23,7 +23,7 @@ export const DistrictsMap = ({
 }: DistrictsMapProps) => {
   const { t } = useTranslation('db');
   const { country, city } = useParams<{ country: string; city: string }>();
-  const { isFree } = useSubscription();
+  const { isGuest } = useSubscription();
   const totalPages = Math.ceil(districts.length / ITEMS_PER_PAGE);
   // The page comes from the address and may be out of range.
   const currentPage = Math.min(page, Math.max(totalPages, 1));
@@ -69,8 +69,8 @@ export const DistrictsMap = ({
         {districts.length > 0 && (
           <div className="self-start sm:self-auto">
             <span className="inline-flex items-center bg-body py-0.5 sm:py-1 px-2.5 sm:px-3 rounded-full text-xs text-textSecondary border border-borderClient font-medium">
-              {t('district.status.stats_shown', { shown: isFree ? shownCount : filteredTotal, total: dbTotal })}
-              {isFree && filteredTotal > shownCount && (
+              {t('district.status.stats_shown', { shown: isGuest ? shownCount : filteredTotal, total: dbTotal })}
+              {isGuest && filteredTotal > shownCount && (
                 <span className="ml-1 text-accent font-semibold">
                   (+{filteredTotal - shownCount})
                 </span>

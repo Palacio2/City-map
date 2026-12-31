@@ -56,8 +56,8 @@ test('a visitor leaves an email for the paid plans', async ({ page }) => {
   const { requests } = await serve(page);
   await page.goto('/subscription');
   await page.locator('main input[type=email]').first().fill('visitor@example.invalid');
-  const consent = page.locator('main input[type=checkbox]');
-  if (await consent.count()) await consent.first().check();
+  const consent = page.locator('#early-consent');
+  await consent.check();
   await page.locator('main form button[type=submit]').first().click();
   await expect.poll(() => requests.find(({ path }) => path.endsWith('/join-early-access'))?.body.email).toBe('visitor@example.invalid');
 });
@@ -89,7 +89,7 @@ test('a data field created in the admin panel appears on the district card in ev
     return reply(route, { data: action === 'get_groups' ? [{ id: 'culture_leisure', label_key: 'groups.culture_leisure', sort_order: 1 }] : fields });
   }));
   await page.route('**/functions/v1/get-filters-config', onPost(route => reply(route, { culture_leisure: {
-    key: 'culture_leisure', labelKey: 'groups.culture_leisure', icon: '', ratingDbKey: 'culture_leisure_rating', isPremium: false,
+    key: 'culture_leisure', labelKey: 'groups.culture_leisure', icon: '', ratingDbKey: 'culture_leisure_rating',
     fields: fields.map(({ field_code, labels }) => ({ key: field_code, dbKey: field_code, type: 'number', icon: null, isPremiumField: false, isRealtorOnly: false, labels })),
   } })));
   await page.route('**/functions/v1/get-districts*', onPost(route => reply(route, {

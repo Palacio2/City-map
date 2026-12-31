@@ -5,12 +5,12 @@ import { updateUserTime } from '../api/statsApi';
 const SEND_INTERVAL = 5 * 60 * 1000; // 5 хвилин
 
 export const useTimeTracker = (): void => {
-  const { isFree } = useSubscription();
+  const { isGuest } = useSubscription();
   const lastSentTimeRef = useRef<number>(Date.now());
   const intervalRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (isFree) return;
+    if (isGuest) return;
 
     // Оновлюємо час при старті
     lastSentTimeRef.current = Date.now();
@@ -47,5 +47,5 @@ export const useTimeTracker = (): void => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       // Auth changes unmount this tree; do not bill old elapsed time to a new session.
     };
-  }, [isFree]);
+  }, [isGuest]);
 };

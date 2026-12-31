@@ -12,6 +12,8 @@ export default function Subscription() {
     isLoading,
     selectedPlan,
     setSelectedPlan,
+    interval,
+    setInterval,
     isThisPlanActive,
     hasActivePaidSubscription,
     handlePlanSelection
@@ -44,6 +46,8 @@ export default function Subscription() {
         
         <PlanDetailsCard 
           selectedPlan={selectedPlan}
+          interval={interval}
+          onIntervalChange={setInterval}
           isThisPlanActive={isThisPlanActive}
           hasActivePaidSubscription={hasActivePaidSubscription}
           onPlanSelection={handlePlanSelection}
