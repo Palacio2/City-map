@@ -16,7 +16,7 @@ export function districtPhotoPath(value: unknown, districtId: string): string | 
 }
 
 /** A copy for cards lies beside the photo under the same name. */
-export const smallPhotoPath = (path: string) => `small/${path}`;
+const smallPhotoPath = (path: string) => `small/${path}`;
 /** Files to remove together with the photos. */
 export const withSmallCopies = (paths: string[]) => paths.flatMap(path => [path, smallPhotoPath(path)]);
 
