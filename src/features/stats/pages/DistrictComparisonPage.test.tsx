@@ -10,7 +10,7 @@ const t = (key: string) => key;
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t, i18n: { language: 'en' } }) }));
 vi.mock('@/shared/hooks/useGoBack', () => ({ useGoBack: () => vi.fn() }));
 vi.mock('@/shared/ui/Loader', () => ({ default: () => null }));
-vi.mock('../components/DistrictComparison/ExportSettingsModal', () => ({ default: () => null }));
+vi.mock('@/features/reportBrand/components/ExportSettingsModal', () => ({ default: () => null }));
 vi.mock('../hooks/useDistrictComparison', () => ({
   PDF_CONTAINER_ID: 'report',
   useDistrictComparison: () => ({

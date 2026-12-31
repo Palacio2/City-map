@@ -1,4 +1,4 @@
-import type { ExportCustomData, ExportProfileData } from '../types/comparison';
+import type { ExportCustomData, ExportProfileData } from '../types';
 import { STORAGE_KEYS } from '@/shared/config/constants';
 
 const EMPTY_SETTINGS: ExportCustomData = { agencyName: '', phone: '', website: '', comments: '', logo: null };

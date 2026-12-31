@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { FaTimes, FaFilePdf, FaCloudUploadAlt } from 'react-icons/fa';
 import { useDialog } from '@/shared/hooks/useDialog';
 import Loader from '@/shared/ui/Loader';
-import { useExportSettings } from '../../hooks/useExportSettings';
-import type { ExportSettingsModalProps } from '../../types/comparison';
+import { useExportSettings } from '../hooks/useExportSettings';
+import type { ExportSettingsModalProps } from '../types';
 
 export default function ExportSettingsModal({ isOpen, onClose, onConfirm }: ExportSettingsModalProps) {
   const { t } = useTranslation('db');
@@ -60,11 +60,11 @@ export default function ExportSettingsModal({ isOpen, onClose, onConfirm }: Expo
                 <div className="flex-1 flex flex-col gap-4 w-full">
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor={`${fieldId}-agencyName`} className="text-[0.85rem] font-semibold text-textMain">{t('stats.export.agency_name')}</label>
-                    <input type="text" id={`${fieldId}-agencyName`} value={formData.agencyName} onChange={e => setField('agencyName', e.target.value)} className="w-full py-3 px-4 bg-black/5 border border-borderClient rounded-lg text-textMain font-body text-[0.95rem] transition-all outline-hidden hover:border-accent/50 focus:bg-surface focus:border-accent focus:ring-[4px] focus:ring-accent/15" placeholder="NextHome Real Estate" />
+                    <input type="text" maxLength={80} id={`${fieldId}-agencyName`} value={formData.agencyName} onChange={e => setField('agencyName', e.target.value)} className="w-full py-3 px-4 bg-black/5 border border-borderClient rounded-lg text-textMain font-body text-[0.95rem] transition-all outline-hidden hover:border-accent/50 focus:bg-surface focus:border-accent focus:ring-[4px] focus:ring-accent/15" placeholder="NextHome Real Estate" />
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <label htmlFor={`${fieldId}-phone`} className="text-[0.85rem] font-semibold text-textMain">{t('stats.labels.phone')}</label>
-                    <input type="text" id={`${fieldId}-phone`} value={formData.phone} onChange={e => setField('phone', e.target.value)} className="w-full py-3 px-4 bg-black/5 border border-borderClient rounded-lg text-textMain font-body text-[0.95rem] transition-all outline-hidden hover:border-accent/50 focus:bg-surface focus:border-accent focus:ring-[4px] focus:ring-accent/15" placeholder="+380 50 123 4567" />
+                    <input type="text" maxLength={80} id={`${fieldId}-phone`} value={formData.phone} onChange={e => setField('phone', e.target.value)} className="w-full py-3 px-4 bg-black/5 border border-borderClient rounded-lg text-textMain font-body text-[0.95rem] transition-all outline-hidden hover:border-accent/50 focus:bg-surface focus:border-accent focus:ring-[4px] focus:ring-accent/15" placeholder="+380 50 123 4567" />
                   </div>
                 </div>
               </div>
@@ -73,11 +73,11 @@ export default function ExportSettingsModal({ isOpen, onClose, onConfirm }: Expo
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={`${fieldId}-website`} className="text-[0.85rem] font-semibold text-textMain">{t('stats.export.website')}</label>
-                <input type="text" id={`${fieldId}-website`} value={formData.website} onChange={e => setField('website', e.target.value)} className="w-full py-3 px-4 bg-black/5 border border-borderClient rounded-lg text-textMain font-body text-[0.95rem] transition-all outline-hidden hover:border-accent/50 focus:bg-surface focus:border-accent focus:ring-[4px] focus:ring-accent/15" placeholder="www.agency.com" />
+                <input type="text" maxLength={80} id={`${fieldId}-website`} value={formData.website} onChange={e => setField('website', e.target.value)} className="w-full py-3 px-4 bg-black/5 border border-borderClient rounded-lg text-textMain font-body text-[0.95rem] transition-all outline-hidden hover:border-accent/50 focus:bg-surface focus:border-accent focus:ring-[4px] focus:ring-accent/15" placeholder="www.agency.com" />
               </div>
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={`${fieldId}-comments`} className="text-[0.85rem] font-semibold text-textMain">{t('stats.export.comments')} <span className="text-textSecondary font-normal">({t('stats.labels.optional')})</span></label>
-                <textarea rows={3} placeholder={t('stats.placeholders.comments')} id={`${fieldId}-comments`} value={formData.comments} onChange={e => setField('comments', e.target.value)} className="w-full py-3 px-4 bg-black/5 border border-borderClient rounded-lg text-textMain font-body text-[0.95rem] transition-all outline-hidden resize-none hover:border-accent/50 focus:bg-surface focus:border-accent focus:ring-[4px] focus:ring-accent/15" />
+                <textarea rows={3} maxLength={600} placeholder={t('stats.placeholders.comments')} id={`${fieldId}-comments`} value={formData.comments} onChange={e => setField('comments', e.target.value)} className="w-full py-3 px-4 bg-black/5 border border-borderClient rounded-lg text-textMain font-body text-[0.95rem] transition-all outline-hidden resize-none hover:border-accent/50 focus:bg-surface focus:border-accent focus:ring-[4px] focus:ring-accent/15" />
               </div>
             </div>
 

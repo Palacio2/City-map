@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { ExportCustomData } from '@/features/reportBrand/types';
 import type { TransformedDistrict, TransformedFilterData } from '@/shared/types/district.types';
 
 export interface DistrictDetailsModalProps {
@@ -16,6 +17,7 @@ export interface HeaderSectionProps {
   readonly onClose: () => void;
   readonly isRealtor?: boolean;
   readonly onDownloadPdf: () => void;
+  readonly onBrandedPdf: () => void;
   readonly isDownloading?: boolean;
   readonly isGuest?: boolean;
   readonly onOpenMap: () => void;
@@ -42,6 +44,8 @@ export interface DistrictPdfTemplateProps {
   readonly district?: TransformedDistrict | null;
   /** Data URL of the photo; without it the address of the photo is used. */
   readonly photoOverride?: string | null;
+  /** The realtor's agency instead of the Kvartal name. */
+  readonly brand?: ExportCustomData | null;
   /** The report shows the same as the window it was made from. */
   readonly view?: DistrictView;
 }

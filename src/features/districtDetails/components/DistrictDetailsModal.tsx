@@ -12,6 +12,7 @@ import { HeaderSection } from './HeaderSection';
 import { ModalFooter } from './ModalFooter';
 
 const DistrictGeoMapModal = lazy(() => import('./DistrictGeoMapModal'));
+const ExportSettingsModal = lazy(() => import('@/features/reportBrand/components/ExportSettingsModal'));
 const DistrictPdfTemplate = lazy(() => import('./DistrictPdfTemplate'));
 
 /** Inside Suspense it appears together with the loaded content, and reports that once. */
@@ -50,6 +51,9 @@ export default function DistrictDetailsModal({
     startPdf,
     isPdfMounted,
     pdfPhoto,
+    pdfBrand,
+    isBrandOpen,
+    setIsBrandOpen,
     handlePdfReady,
   } = useDistrictDetailsModal({ district, isOpen, onClose });
 
@@ -89,7 +93,8 @@ export default function DistrictDetailsModal({
             onClose={onClose}
             isRealtor={isRealtor}
             isGuest={isGuest}
-            onDownloadPdf={startPdf}
+            onDownloadPdf={() => void startPdf()}
+            onBrandedPdf={() => setIsBrandOpen(true)}
             isDownloading={isDownloading}
             onOpenMap={() => setIsMapOpen(true)}
             onOpenComments={() => setIsCommentsOpen(true)}
@@ -143,10 +148,16 @@ export default function DistrictDetailsModal({
         )}
       </Suspense>
 
+      {isRealtor && isBrandOpen && (
+        <Suspense fallback={null}>
+          <ExportSettingsModal isOpen onClose={() => setIsBrandOpen(false)} onConfirm={settings => void startPdf(settings)} />
+        </Suspense>
+      )}
+
       {!isGuest && isPdfMounted && (
         <Suspense fallback={null}>
           <div id={PDF_CONTAINER_ID} className="fixed -left-[10000px] top-0 -z-10 w-[794px]">
-            <DistrictPdfTemplate district={district} photoOverride={pdfPhoto} view={selectedCategory ? 'figures' : view} />
+            <DistrictPdfTemplate district={district} photoOverride={pdfPhoto} brand={pdfBrand} view={selectedCategory ? 'figures' : view} />
           </div>
           <WhenShown onShown={handlePdfReady} />
         </Suspense>

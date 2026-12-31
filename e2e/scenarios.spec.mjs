@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { copyFile, readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { ROUTES } from '../shared/routes.ts';
 import { DISTRICTS, MFA_CODE, PASSWORD, serve, session, USER } from './server.mjs';
@@ -49,6 +49,18 @@ test('a person signs in, gets back to the page they wanted and saves a PDF', asy
   expect(pdf).toMatch(/^%PDF-/);
   expect(pdf).toContain('/Subtype /Image');
   expect(photos()).toBeGreaterThan(before);
+
+  await page.getByRole('button', { name: 'PDF з вашим логотипом' }).click();
+  await page.getByLabel('Назва компанії').fill('NextHome Nieruchomości');
+  await page.getByLabel('Телефон').fill('+48 600 700 800');
+  await page.getByLabel('Веб-сайт').fill('nexthome.pl');
+  await page.getByLabel(/Коментарі до звіту/).fill('Тихий район біля парку, до метро 7 хвилин пішки.');
+  await page.getByLabel('Логотип агенції').setInputFiles('public/preview.jpg');
+  const branded = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Згенерувати звіт' }).click();
+  const brandedFile = await (await branded).path();
+  expect(await readFile(brandedFile, 'latin1')).toMatch(/^%PDF-/);
+  if (process.env.E2E_SAVE_PDF) await copyFile(brandedFile, process.env.E2E_SAVE_PDF);
   expect(unknown).toEqual([]);
 });
 

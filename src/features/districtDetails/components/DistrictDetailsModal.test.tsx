@@ -16,7 +16,10 @@ vi.mock('./DistrictGeoMapModal', async () => {
   const { useDialog } = await import('@/shared/hooks/useDialog');
   return { default: function GeoMap({ onClose }: { onClose: () => void }) { return <div ref={useDialog<HTMLDivElement>(true, onClose)}>geo map</div>; } };
 });
-vi.mock('./DistrictPdfTemplate', () => ({ default: ({ photoOverride }: { photoOverride: string }) => <div>report with {photoOverride}</div> }));
+vi.mock('./DistrictPdfTemplate', () => ({ default: ({ photoOverride, brand }: { photoOverride: string; brand?: { agencyName: string; logo: string } | null }) => <div>report with {photoOverride} {brand?.agencyName} {brand?.logo}</div> }));
+vi.mock('@/features/reportBrand/components/ExportSettingsModal', () => ({ default: ({ onConfirm }: { onConfirm: (data: object) => void }) => (
+  <button onClick={() => onConfirm({ agencyName: 'Agency', phone: '', website: '', comments: '', logo: 'https://signed.invalid/logo' })}>generate</button>
+) }));
 vi.mock('@/features/comments/components/DistrictComments', () => ({ DistrictComments: () => <div>comments of the district</div> }));
 
 const makeDistrict = (id: string) => ({
@@ -68,4 +71,18 @@ it('loads the photo and builds the report only when a PDF is requested, once', a
   await waitFor(() => expect(pdf.downloadPdf).toHaveBeenCalledExactlyOnceWith('district-pdf-container'));
   await act(async () => finish());
   expect(screen.queryByText(/report with/)).toBeNull();
+});
+
+it('gives a realtor a report with the agency and its logo, and nobody else', async () => {
+  pdf.plan = { isGuest: false, isRealtor: false };
+  pdf.downloadPdf.mockReset().mockReturnValue(new Promise<void>(() => {}));
+  pdf.readAsDataUrl.mockImplementation(async (url: string) => url ? 'data:' + url : null);
+  const { rerender } = render(modal(makeDistrict('1')));
+  expect(screen.queryByTitle('district.actions.branded_pdf')).toBeNull();
+  pdf.plan = { isGuest: false, isRealtor: true };
+  rerender(modal(makeDistrict('1')));
+  fireEvent.click(screen.getByTitle('district.actions.branded_pdf'));
+  fireEvent.click(await screen.findByText('generate'));
+  expect(await screen.findByText(/report with.*Agency data:https:\/\/signed\.invalid\/logo/)).toBeInTheDocument();
+  expect(screen.queryByText('generate')).toBeNull();
 });

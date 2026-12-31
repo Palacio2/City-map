@@ -5,6 +5,7 @@ import type { DistrictScore, TransformedCategory } from '@/shared/types/district
 import type { DistrictPdfTemplateProps } from '../types';
 import { usePdfPages } from '../hooks/usePdfPages';
 import { findDistrictNumber, getReportCategories, PDF_COLUMNS, PDF_GAP_PX, PDF_SCORES_GAP_PX } from '../utils/pdfReport';
+import { PdfBrand } from './PdfBrand';
 import { PdfCategoryCard } from './PdfCategoryCard';
 import { PdfPage } from './PdfPage';
 import { PdfScoreCard } from './PdfScoreCard';
@@ -14,7 +15,7 @@ const cardsStyle = (gap: number) => ({ display: 'grid', gridTemplateColumns: `re
 
 type ReportCard = { key: string; score: DistrictScore } | { key: string; category: TransformedCategory };
 
-export default function DistrictPdfTemplate({ district, photoOverride, view = 'figures' }: DistrictPdfTemplateProps) {
+export default function DistrictPdfTemplate({ district, photoOverride, brand, view = 'figures' }: DistrictPdfTemplateProps) {
   const { t } = useTranslation('db');
   const { formatNumber, formatPrice, formatDate, getCurrencyInfo } = useFormat();
 
@@ -53,7 +54,7 @@ export default function DistrictPdfTemplate({ district, photoOverride, view = 'f
 
   return (
     <div ref={reportRef} style={{ backgroundColor: '#ffffff', color: '#1a202c', fontFamily: FONT, width: '794px' }}>
-      <PdfPage pageNumber={1}>
+      <PdfPage pageNumber={1} brand={brand}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '3px solid #c5a47e', paddingBottom: '16px', marginBottom: '24px' }}>
           <div>
             <h1 style={{ fontSize: '32px', fontWeight: 800, margin: 0, textTransform: 'uppercase', letterSpacing: '-0.5px', fontFamily: FONT }}>{name}</h1>
@@ -66,9 +67,7 @@ export default function DistrictPdfTemplate({ district, photoOverride, view = 'f
               </p>
             )}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: 800, padding: '10px 20px', border: '2px solid #1a202c', borderRadius: '8px', textTransform: 'uppercase', letterSpacing: '2px', backgroundColor: '#f8fafc', fontFamily: FONT }}>
-            <span style={{ lineHeight: 1 }}>Kvartal</span>
-          </div>
+          <PdfBrand brand={brand} />
         </div>
 
         <div style={{ display: 'flex', gap: '24px', height: '210px', marginBottom: '24px', flexShrink: 0 }}>
@@ -104,6 +103,13 @@ export default function DistrictPdfTemplate({ district, photoOverride, view = 'f
           </div>
         </div>
 
+        {brand?.comments && (
+          <div style={{ marginBottom: '16px', padding: '12px 16px', borderRadius: '8px', border: '1px solid #e2e8f0', backgroundColor: '#f8fafc', fontSize: '11px', lineHeight: 1.5, color: '#4a5568', whiteSpace: 'pre-line', overflowWrap: 'anywhere', flexShrink: 0, fontFamily: FONT }}>
+            <strong style={{ display: 'block', marginBottom: '4px', color: '#1a202c' }}>{t('stats.export.agent_comments')}:</strong>
+            {brand.comments}
+          </div>
+        )}
+
         {isScores && (
           <div style={{ marginBottom: '14px', flexShrink: 0 }}>
             <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: '#1a202c', fontFamily: FONT }}>{t('district.views.scores')}</h2>
@@ -116,7 +122,7 @@ export default function DistrictPdfTemplate({ district, photoOverride, view = 'f
       </PdfPage>
 
       {extraPages.map((pageCards, index) => (
-        <PdfPage key={index} pageNumber={index + 2}>
+        <PdfPage key={index} pageNumber={index + 2} brand={brand}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '3px solid #c5a47e', paddingBottom: '16px', marginBottom: '24px' }}>
              <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, textTransform: 'uppercase', color: '#1a202c', fontFamily: FONT }}>
                {name} - {t('district.pdf.details_continued', { defaultValue: 'SZCZEGÓŁY (Ciąg dalszy)' })}

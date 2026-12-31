@@ -54,3 +54,13 @@ it('prints a rating only where there is one', () => {
   rerender(<DistrictPdfTemplate district={unrated} />);
   expect(screen.getByText('groups.a').parentElement?.nextElementSibling).toBeNull();
 });
+
+it('carries the agency of the realtor instead of the site name, with its contacts on every page', () => {
+  const brand = { agencyName: 'NextHome', phone: '+48 1', website: 'nexthome.pl', comments: 'Quiet street', logo: null };
+  const { container, rerender } = render(<DistrictPdfTemplate district={district} brand={brand} />);
+  expect(screen.getByText('NextHome')).toBeInTheDocument();
+  expect(screen.getByText('Quiet street')).toBeInTheDocument();
+  expect(screen.getAllByText('NextHome · +48 1 · nexthome.pl')).toHaveLength(container.querySelectorAll('.pdf-page').length);
+  rerender(<DistrictPdfTemplate district={district} brand={{ ...brand, logo: 'data:image/png;base64,AA' }} />);
+  expect(screen.getByAltText('NextHome')).toHaveAttribute('src', 'data:image/png;base64,AA');
+});

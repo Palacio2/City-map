@@ -9,7 +9,7 @@ import { transformDistrictsForDisplay } from '@/shared/utils/dataTransformers';
 import { type TransformedDistrict } from '@/shared/types/district.types';
 import { useSubscription } from '@/features/subscription/context/useSubscription';
 import { registerComparisonEvent } from '@/shared/api/activityApi';
-import type { ExportCustomData } from '../types/comparison';
+import type { ExportCustomData } from '@/features/reportBrand/types';
 import type { DistrictSelection } from '../types/locationSelector';
 
 export const PDF_CONTAINER_ID = 'pdf-export-container';

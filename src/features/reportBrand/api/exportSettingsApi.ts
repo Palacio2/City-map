@@ -1,6 +1,6 @@
 import { loadSupabaseExtras, supabase } from '@/shared/api/supabaseClient';
 import { accountAvatar, accountName } from '@/shared/utils/accountProfile';
-import type { ExportProfileData } from '../types/comparison';
+import type { ExportProfileData } from '../types';
 
 export const LOGO_URL_TTL_SECONDS = 3600;
 

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { FiDownload, FiMap } from 'react-icons/fi';
+import { FiBriefcase, FiDownload, FiMap } from 'react-icons/fi';
 import { AiOutlineLoading3Quarters } from 'react-icons/ai';
 import { useFavorites } from '@/features/favorites/context/useFavorites';
 import { useFormat } from '@/shared/hooks/useFormat';
@@ -19,6 +19,7 @@ export const HeaderSection = ({
   onClose,
   isRealtor,
   onDownloadPdf,
+  onBrandedPdf,
   isDownloading,
   isGuest,
   onOpenMap,
@@ -77,6 +78,17 @@ export const HeaderSection = ({
                   >
                     {isDownloading ? <AiOutlineLoading3Quarters className="animate-spin text-[16px] md:text-xl" /> : <FiDownload />}
                   </button>
+                  {isRealtor && (
+                    <button
+                      type="button"
+                      className={ACTION_BUTTON_CLASSES}
+                      onClick={onBrandedPdf}
+                      disabled={isDownloading}
+                      title={t('district.actions.branded_pdf')}
+                    >
+                      <FiBriefcase />
+                    </button>
+                  )}
                   <FavoriteButton
                     isFavorite={id ? isFavorite(String(id)) : false}
                     onToggle={handleHeartClick}

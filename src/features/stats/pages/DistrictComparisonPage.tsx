@@ -6,7 +6,7 @@ import { ROUTES } from '@shared/routes';
 import { useGoBack } from '@/shared/hooks/useGoBack';
 import Loader from '@/shared/ui/Loader';
 import ComparisonTable from '../components/DistrictComparison/ComparisonTable';
-import ExportSettingsModal from '../components/DistrictComparison/ExportSettingsModal';
+import ExportSettingsModal from '@/features/reportBrand/components/ExportSettingsModal';
 import PdfReportTemplate from '../components/DistrictComparison/PdfReportTemplate';
 import LocationSelectorModal from '../components/PopularDistricts/LocationSelectorModal';
 import { PDF_CONTAINER_ID, useDistrictComparison } from '../hooks/useDistrictComparison';

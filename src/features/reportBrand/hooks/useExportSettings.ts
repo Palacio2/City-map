@@ -1,7 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchExportProfile, LOGO_URL_TTL_SECONDS } from '../api/exportSettingsApi';
-import type { ExportCustomData, ExportSettingsModalProps } from '../types/comparison';
+import type { ExportCustomData, ExportSettingsModalProps } from '../types';
 import { loadExportSettings, mergeProfileSettings, saveExportSettings } from '../utils/exportSettings';
 
 export function useExportSettings({ isOpen, onConfirm }: Pick<ExportSettingsModalProps, 'isOpen' | 'onConfirm'>) {
