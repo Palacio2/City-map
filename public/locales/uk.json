@@ -717,7 +717,7 @@
   "billing.page_title": "Керування підпискою",
   "billing.paid_subscriptions": "Оплачені підписки",
   "billing.pay_invoice": "Сплатити рахунок",
-  "billing.payment_failed": "Останній платіж не пройшов, тому доступ призупинено. Сплатіть рахунок, щоб відновити його.",
+  "billing.payment_failed": "Останній платіж не пройшов. Сплатіть рахунок, щоб зберегти або відновити доступ.",
   "billing.period_end": "Поточний період до {{date}}",
   "billing.plan_label": "Ваш тариф",
   "billing.plans.free.name": "Безкоштовний",

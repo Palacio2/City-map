@@ -17,6 +17,10 @@ export const isPaidPlan = (plan: unknown): plan is PaidPlan => PAID_PLANS.includ
 
 /** Subscription statuses that open paid content. */
 export const ACTIVE_STATUSES: readonly string[] = ['active', 'trialing'];
+/** After a declined renewal the access stays open this long, so that the person can pay the invoice. */
+export const PAYMENT_GRACE_DAYS = 3;
+/** Statuses that can open paid content; `past_due` does it only for PAYMENT_GRACE_DAYS. */
+export const ACCESS_STATUSES: readonly string[] = [...ACTIVE_STATUSES, 'past_due'];
 /** Statuses of a paid subscription that Stripe can still charge for. */
 export const RENEWABLE_STATUSES: readonly string[] = [...ACTIVE_STATUSES, 'past_due', 'unpaid', 'paused', 'incomplete'];
 

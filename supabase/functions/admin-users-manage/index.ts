@@ -1,6 +1,6 @@
 import { AccessError, requireAction, requireSuperAdmin } from '../../../shared/authorization.ts';
 import { canManageAccount, isUserRole } from '../../../shared/permissions.ts';
-import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
+import { ACCESS_STATUSES } from '../../../shared/planRules.ts';
 import { rows, serveAdmin, type AdminAccess } from '../_shared/admin.ts';
 import type { TablesUpdate } from '../_shared/dbTypes.ts';
 import { collectPages } from '../_shared/pagination.ts';
@@ -32,7 +32,7 @@ async function listUsers({ supabaseAdmin }: AdminAccess) {
     }),
     readAll((from, to) => supabaseAdmin.from('user_stats').select('user_id, last_active, is_terms_accepted').order('user_id').range(from, to)),
     readAll((from, to) => supabaseAdmin.from('user_subscriptions').select('id, user_id, plan_name, status, payment_id, starts_at, ends_at, cancel_at')
-      .in('status', ACTIVE_STATUSES).order('id').range(from, to)),
+      .in('status', ACCESS_STATUSES).order('id').range(from, to)),
     readAll((from, to) => supabaseAdmin.from('admin_profiles').select('user_id, role, assigned_cities, allowed_tabs').order('user_id').range(from, to)),
     readAll((from, to) => supabaseAdmin.from('billing_account_deletions').select('user_id').order('user_id').range(from, to)),
   ]);

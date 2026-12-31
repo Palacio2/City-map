@@ -4,7 +4,7 @@ import type { Database } from '../../../shared/database.types.ts';
 import { subscriptionState } from './subscriptionState.ts';
 import { RequestError } from './request.ts';
 import { HIDDEN_FIELDS, PAYMENTS_ENABLED } from '../../../shared/siteConfig.ts';
-import { ACTIVE_STATUSES } from '../../../shared/planRules.ts';
+import { ACCESS_STATUSES } from '../../../shared/planRules.ts';
 import type { FieldRule, UserAccess } from './fieldAccess.ts';
 export { stripRestrictedFields } from './fieldAccess.ts';
 export { corsHeaders } from './http.ts';
@@ -36,7 +36,7 @@ export async function getUserAccess(req: Request): Promise<UserAccess> {
   if (!PAYMENTS_ENABLED) return { isGuest: false, isRealtor: true };
   const { data, error } = await db.from('user_subscriptions')
     .select('id, plan_name, status, payment_id, starts_at, ends_at, cancel_at')
-    .eq('user_id', user.id).in('status', ACTIVE_STATUSES).limit(501);
+    .eq('user_id', user.id).in('status', ACCESS_STATUSES).limit(501);
   if (error || !data || data.length > 500) throw new Error('Subscription verification unavailable');
   return { isGuest: false, isRealtor: subscriptionState(data).plan === 'realtor' };
 }

@@ -717,7 +717,7 @@
   "billing.page_title": "Zarządzanie subskrypcją",
   "billing.paid_subscriptions": "Płatne subskrypcje",
   "billing.pay_invoice": "Opłać fakturę",
-  "billing.payment_failed": "Ostatnia płatność nie powiodła się, dlatego dostęp jest wstrzymany. Opłać fakturę, aby go przywrócić.",
+  "billing.payment_failed": "Ostatnia płatność nie powiodła się. Opłać rachunek, aby zachować lub przywrócić dostęp.",
   "billing.period_end": "Bieżący okres kończy się {{date}}",
   "billing.plan_label": "Twój plan",
   "billing.plans.free.name": "Darmowy",

@@ -3,7 +3,7 @@ import { ACTIVE_STATUSES } from '@shared/planRules';
 import { formatDate } from '@/shared/utils/formatters';
 import type { SubscriptionCardProps } from '../types';
 
-/** The renewal failed: access is closed until the invoice is paid. */
+/** The renewal failed: access closes after PAYMENT_GRACE_DAYS until the invoice is paid. */
 const UNPAID_STATUSES = ['past_due', 'unpaid', 'incomplete'];
 
 export const SubscriptionCard = ({ subscription, onManage, onCancel, onResume, onPay, isCancelling, error }: SubscriptionCardProps) => {

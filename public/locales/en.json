@@ -717,7 +717,7 @@
   "billing.page_title": "Subscription Management",
   "billing.paid_subscriptions": "Paid subscriptions",
   "billing.pay_invoice": "Pay the invoice",
-  "billing.payment_failed": "The last payment failed, so access is paused. Pay the invoice to restore it.",
+  "billing.payment_failed": "The last payment failed. Pay the invoice to keep or restore your access.",
   "billing.period_end": "Current period ends {{date}}",
   "billing.plan_label": "Your plan",
   "billing.plans.free.name": "Free",
