@@ -107,6 +107,20 @@ test('in winter the tables of the year before are used, and stored tables are no
     }
 });
 
+test('a silent GUS does not stop the night while the tables of the year before are stored', async () => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'autopilot-test-'));
+    const tables = { cities: [unit('030210564011', 'Wrocław', 672.6)], salary: [unit('030210564000', 'Powiat m. Wrocław', 9800.4)], unemployment: [unit('030210564000', 'Powiat m. Wrocław', 1.9)] };
+    const silent = async () => { throw new Error('timeout'); };
+    try {
+        await assert.rejects(loadCities(directory, 2026, 1000, silent), /cities.*timeout/);
+        await loadCities(directory, 2025, 1000, async (table) => tables[table]);
+        const [city] = await loadCities(directory, 2026, 1000, silent);
+        assert.deepEqual([city.name, city.salary, city.unemployment], ['Wrocław', 9800, 1.9]);
+    } finally {
+        await fs.rm(directory, { recursive: true });
+    }
+});
+
 test('one layer is found in a zip directory and its outlines are read from the national projection', () => {
     const name = Buffer.from('PL.0463__OT_ADMS_A.gpkg');
     const entry = Buffer.alloc(46);

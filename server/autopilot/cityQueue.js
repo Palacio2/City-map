@@ -69,18 +69,20 @@ async function requestUnits(table, year) {
  * and asking city by city left Warsaw without salary. Figures of a year appear during the next one, until then the previous are used.
  */
 async function loadTable(dataDirectory, table, year, request) {
+    let failure = null;
     for (const candidate of [year, year - 1]) {
         const file = path.join(dataDirectory, `gus-${table}-${candidate}.json`);
         try {
             return JSON.parse(await fs.readFile(file, 'utf8'));
         } catch {
-            const units = await request(table, candidate);
+            // In January the new year is asked for every night; when GUS does not answer, the stored tables of the last one still serve.
+            const units = await request(table, candidate).catch(error => { failure ??= error; return []; });
             if (units.length === 0) continue;
             await fs.writeFile(file, JSON.stringify(units));
             return units;
         }
     }
-    throw new Error(`GUS не має свіжих даних (${table})`);
+    throw new Error(`GUS не має свіжих даних (${table})${failure ? `: ${failure.message}` : ''}`);
 }
 
 const valuesByUnit = (units) => new Map(units.map(unit => [unit.id, Number(unit.values?.at(-1)?.val) || null]));
