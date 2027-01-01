@@ -52,6 +52,8 @@ ssh СЕРВЕР "cd /opt/kvartal/releases/$SHA/server && sudo env PATH=/opt/kva
 
 Подивитися, що зміниться, без запису в базу: `server/scripts/trial-refresh.mjs`.
 
+Дозібрати лише порожні ціни, не чіпаючи наявних чисел: `server/scripts/fill-prices.mjs` (`trial` показує, `save` записує).
+
 Наприкінці ночі робот шукає фото районів нових міст (`server/autopilot/districtPhotos.js`): бере знімок зі статті польської Вікіпедії про район, якщо в нього є автор і вільна ліцензія. На сайт фото потрапляє лише після «Підтвердити» в адмінці (вкладка парсера, «Фото на перевірку»). Відхилене видаляється, і вдруге для цього району робот фото не пропонує.
 
 Перед першим увімкненням у `/var/lib/kvartal/data` треба покласти `population-grid-2021.csv`, його робить `server/scripts/build-population-grid.mjs`. Перевірити місто без запису в базу: `server/scripts/trial-city.mjs`.

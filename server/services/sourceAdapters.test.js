@@ -134,6 +134,31 @@ test('RCN prices come from market sales of whole flats inside the district', asy
     assert.ok(dropped > 1);
 });
 
+test('counties write a whole share in their own words', async () => {
+    const shares = ['1/1 - własność,89/10000 - współwłasność', 'Własność : 1/1Udział związany : 1/2'];
+    const parts = ['1/12', '1/2 - własność', 'Własność : 1/2Udział związany : 1/1'];
+    const rows = [...Array.from({ length: 10 }, (_, i) => flat(`w${i}`, 1000000, 50, { NIER_UDZIAL: shares[i % 2] })), ...Array.from({ length: 30 }, (_, i) => flat(`p${i}`, 250000, 50, { NIER_UDZIAL: parts[i % 3] }))];
+    io.get = async url => ({ data: url.includes('resultType=hits') ? '<wfs:FeatureCollection numberMatched="40">' : '<wfs:FeatureCollection>' + rows.join('') });
+    const districtsData = [{ district_id: 'd', name: 'D', geojson: { type: 'Polygon', coordinates: [[[19.9, 50], [20.1, 50], [20.1, 50.1], [19.9, 50.1], [19.9, 50]]] } }];
+    assert.deepEqual(await rcnAdapter.fetchData({ bdlUnit: { id: '011212161011' }, districtsData }, [], logger), { d: { average_sale_price_sqm: 20000 } });
+
+    io.get = async () => { throw new Error('register is down'); };
+    assert.deepEqual(await rcnAdapter.fetchData({ bdlUnit: { id: '011212161011' }, districtsData }, [], logger), {});
+    await assert.rejects(rcnAdapter.fetchData({ bdlUnit: { id: '011212161011' }, districtsData, needsSales: true }, [], logger), /is down/);
+});
+
+test('a busy state map service is asked again with a pause, and its answer is named when it stays busy', async () => {
+    const { askGeoportal } = await load('./geoportal.js');
+    const pauses = [];
+    const pause = async ms => { pauses.push(ms); };
+    const answers = ['<ServiceException>busy</ServiceException>', '<wfs:FeatureCollection>'];
+    io.get = async () => ({ data: answers.shift() });
+    assert.equal(await askGeoportal('x', pause), '<wfs:FeatureCollection>');
+    assert.deepEqual(pauses, [3000]);
+    io.get = async () => ({ data: '<html>busy</html>' });
+    await assert.rejects(askGeoportal('x', pause), /html>busy/);
+});
+
 test('Overpass runtime errors and non-JSON answers fall through to the next mirror', async () => {
     const answers = [{ remark: 'runtime error: Query timed out', elements: [] }, '<html>busy</html>',
         { elements: [{ tags: { name: 'B', admin_level: '9' } }, { tags: { name: 'A', admin_level: '9' } }, { tags: { name: 'Other', admin_level: '10' } }] }];

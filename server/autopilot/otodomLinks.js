@@ -13,11 +13,14 @@ const FIRST_CITY_POWIAT = 61;
 export const slug = (name) => name.toLowerCase().replaceAll('ł', 'l').normalize('NFD').replace(/\p{M}/gu, '')
     .replace(/\s*-\s*/g, '--').replace(/[.']/g, '').trim().replace(/\s+/g, '-');
 
-/** Rent search of a city or its district; null when the county is unknown. */
-export function rentLink({ name, powiat }, district) {
+/**
+ * Rent search of a city or its district; null when the county is unknown.
+ * Where the gmina around the city has the same name, Otodom calls the city's own one "gmina miejska - Ełk".
+ */
+export function rentLink({ name, powiat, hasRuralNamesake }, district) {
     const city = slug(name);
     const county = Number(powiat.slice(2)) < FIRST_CITY_POWIAT ? POWIATS[powiat] : city;
     if (!county) return null;
-    const path = [VOIVODESHIPS[powiat.slice(0, 2)], county, city, city, ...(district ? [slug(district)] : [])];
+    const path = [VOIVODESHIPS[powiat.slice(0, 2)], county, hasRuralNamesake ? `gmina-miejska--${city}` : city, city, ...(district ? [slug(district)] : [])];
     return `https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/${path.join('/')}`;
 }

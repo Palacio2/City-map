@@ -71,6 +71,9 @@ test('rent links follow the addresses of Otodom in cities and in smaller towns',
     assert.equal(rentLink({ name: 'Łódź', powiat: '1061' }, 'Bałuty'), 'https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/lodzkie/lodz/lodz/lodz/baluty');
     assert.equal(rentLink({ name: 'Piaseczno', powiat: '1418' }), 'https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/mazowieckie/piaseczynski/piaseczno/piaseczno');
     assert.equal(rentLink({ name: 'Nowe', powiat: '0455' }), null);
+    const cities = citiesFromUnits([unit('042815005011', 'Ełk', 58.9), unit('042815005022', 'Ełk', 12), unit('071427618044', 'Piaseczno - miasto', 51.4)], 20_000);
+    assert.deepEqual(cities.map(city => city.hasRuralNamesake), [true, false]);
+    assert.equal(rentLink({ ...cities[0], powiat: '2805' }), 'https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/warminsko--mazurskie/elcki/gmina-miejska--elk/elk');
 });
 
 const row = (values) => ({ district_name: 'A', district_area_sqm: 2e6, population_estimate: 10_000, average_sale_price_sqm: 10_000, bus_stops_count: 3, ...values });

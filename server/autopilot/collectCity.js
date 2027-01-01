@@ -21,7 +21,7 @@ function withUniqueNames(districts) {
 }
 
 /** Prices and places of the given districts, { id, name, geojson }, from all sources: one row per district in the same order. */
-export async function collectFigures({ city, districts, isWhole, fields, pbfFileName, sources }, logger) {
+export async function collectFigures({ city, districts, isWhole, fields, pbfFileName, sources, needsSales }, logger) {
     const officialParts = isWhole ? [] : await loadCityParts(city).catch(error => { logger.log(`BDOT10k: ${error.message}`, 'WARNING'); return []; });
     return collectDistrictRows({
         cityName: city.name,
@@ -29,6 +29,7 @@ export async function collectFigures({ city, districts, isWhole, fields, pbfFile
         bdlUnit: { id: city.unitId, parentId: city.parentId },
         pbfFileName,
         enabledSources: sources,
+        needsSales,
         districts: districts.map(({ id, name }) => ({ id, name })),
         districtsData: districts.map(({ id, name, geojson }) => ({ district_id: id, name, geojson })),
         ...(isWhole ? { propertyUrls: { [districts[0].id]: rentLink(city) ?? '' } } : { cityRentUrl: rentLink(city), districtAliases: partsInside(districts, officialParts) }),
@@ -45,7 +46,8 @@ export async function collectCity({ city, fields, grid, pbfFileName, sources }, 
     logger.log(divided ? `Районів: ${parts.length} (джерело меж: ${chosen.level}, відомі райони охоплюють ${Math.round(chosen.coverage * 100)} % мешканців)` : `Повного поділу на райони немає (${Math.round(chosen.coverage * 100)} % мешканців), місто зібрано цілим`, 'INFO');
 
     const districts = parts.map(part => ({ id: randomUUID(), ...part }));
-    const rows = await collectFigures({ city, districts, isWhole: !divided, fields, pbfFileName, sources }, logger);
+    // A silent register of prices fails the city, so it is collected the next night and not stored without prices.
+    const rows = await collectFigures({ city, districts, isWhole: !divided, fields, pbfFileName, sources, needsSales: true }, logger);
 
     const estimates = divided
         ? scaleToCity(await residentsByHomes(path.join(PARSER_CONFIG.PATHS.DATA_DIR, pbfFileName), parts.map(part => part.geojson), grid), city.population)

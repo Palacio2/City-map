@@ -7,6 +7,7 @@ import { parserHttp } from '../services/parserHttp.js';
 const PAGE_SIZE = 100;
 const PAGE_DELAY_MS = 3000;
 const URBAN = '1';
+const RURAL = '2';
 const TOWN_OF_MIXED_GMINA = '4';
 const DISTRICT = '8';
 
@@ -34,9 +35,11 @@ const populationOf = (unit) => {
 
 /** Every city of Poland from the register of GUS, largest first; Warsaw also carries its official districts. */
 export function citiesFromUnits(units, minPopulation) {
+    const rural = new Set(units.filter(({ id, name }) => id.at(-1) === RURAL && cityName(name)).map(({ id, name }) => `${terytOf(id).powiat} ${cityName(name)}`));
     const cities = units
         .filter(({ id, name }) => [URBAN, TOWN_OF_MIXED_GMINA].includes(id.at(-1)) && cityName(name))
         .map(unit => ({ unitId: unit.id, name: cityName(unit.name), population: populationOf(unit), parentId: powiatUnit(unit.id), ...terytOf(unit.id), districts: [] }))
+        .map(city => ({ ...city, hasRuralNamesake: city.unitId.at(-1) === URBAN && rural.has(`${city.powiat} ${city.name}`) }))
         .filter(city => city.population >= minPopulation)
         .sort((a, b) => b.population - a.population);
     for (const unit of units) {

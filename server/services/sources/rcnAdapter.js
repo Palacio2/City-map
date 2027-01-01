@@ -40,6 +40,7 @@ export const rcnAdapter = {
             }
         } catch (e) {
             logger.log(`[RCN] Помилка: ${e.message}`, 'ERROR');
+            if (config.needsSales) throw e;
         }
         return results;
     }

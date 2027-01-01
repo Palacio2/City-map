@@ -28,13 +28,16 @@ function readFlat(xml) {
     };
 }
 
+/** The whole flat was sold. Counties write it as "1/1", "1/1 - własność,89/10000 - współwłasność" or "Własność : 1/1Udział związany : 1/2". */
+export const isWholeShare = (share) => /^(?:własność\s*:\s*)?1\/1(?!\d)/i.test(share);
+
 /** Market sales of whole flats as { coord: [lon, lat], sqmPrice, date }. */
 function flatSales(records) {
     const rowsPerTransaction = new Map();
     for (const { transaction } of records) rowsPerTransaction.set(transaction, (rowsPerTransaction.get(transaction) ?? 0) + 1);
 
     return records.flatMap(flat => {
-        if (flat.kind !== 'wolnyRynek' || flat.use !== 'mieszkalna' || flat.share !== '1/1') return [];
+        if (flat.kind !== 'wolnyRynek' || flat.use !== 'mieszkalna' || !isWholeShare(flat.share)) return [];
         if (flat.area < MIN_AREA_SQM || !Number.isFinite(flat.northing) || !Number.isFinite(flat.easting)) return [];
         // The total of a contract is the price of the flat only when nothing else was sold with it.
         const price = flat.price || (rowsPerTransaction.get(flat.transaction) === 1 ? flat.transactionPrice : 0);
@@ -72,7 +75,7 @@ export function houseSales(xml) {
         const id = text('TRAN_LOKALNY_ID_IIP');
         const [northing, easting] = (row.match(/<gml:lowerCorner>([^<]*)/)?.[1] ?? '').trim().split(/\s+/).map(Number);
         if (text('BUD_RODZAJ') !== 'mieszkalny') continue;
-        const house = { easting, northing, price: Number(text('NIER_CENA_BRUTTO') || text('TRAN_CENA_BRUTTO')), isMarket: text('TRAN_RODZAJ_TRANS') === 'wolnyRynek' && text('NIER_UDZIAL') === '1/1' };
+        const house = { easting, northing, price: Number(text('NIER_CENA_BRUTTO') || text('TRAN_CENA_BRUTTO')), isMarket: text('TRAN_RODZAJ_TRANS') === 'wolnyRynek' && isWholeShare(text('NIER_UDZIAL')) };
         contracts.set(id, [...(contracts.get(id) ?? []), house]);
     }
     return [...contracts.values()].filter(houses => houses.length === 1).flat()
