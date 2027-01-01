@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { citiesFromUnits, cityName, loadCities } from './cityQueue.js';
+import { findOutlines } from './mapBoundaries.js';
 import { chooseLevel, districtName, relationFeature } from './boundaries.js';
 import { residentsIn, scaleToCity } from './populationGrid.js';
 import { shareCells } from './residents.js';
@@ -52,6 +53,27 @@ test('OSM relations become closed polygons with holes, broken outlines are refus
     assert.equal(geometry.coordinates.length, 2);
     assert.equal(relationFeature({ members: members.slice(0, 1) }), null);
     assert.equal(districtName('Dzielnica IV Prądnik Biały'), 'Prądnik Biały');
+});
+
+test('outlines are found in the map of the voivodeship when Overpass is silent', async () => {
+    const items = [];
+    const add = (id, tags, [x, y, size]) => {
+        [[x, y], [x + size, y], [x + size, y + size], [x, y + size]].forEach(([lon, lat], i) => items.push({ type: 'node', id: id * 10 + i, lon, lat }));
+        items.push({ type: 'way', id, refs: [0, 1, 2, 3, 0].map(i => id * 10 + i) });
+        items.push({ type: 'relation', id, tags: { boundary: 'administrative', ...tags }, members: [{ type: 'way', id, role: 'outer' }, { type: 'node', id: 1, role: 'label' }] });
+    };
+    add(1, { admin_level: '7', name: 'gmina Piaseczno', 'teryt:terc': '1418043' }, [20, 52, 1]);
+    add(2, { admin_level: '8', name: 'Piaseczno' }, [30, 52, 0.2]);
+    add(3, { admin_level: '8', name: 'Piaseczno' }, [20.2, 52.2, 0.2]);
+    add(4, { admin_level: '9', name: 'Zalesie' }, [20.2, 52.2, 0.1]);
+    add(5, { admin_level: '7', name: 'Ełk', 'teryt:terc': '2805011' }, [22, 53, 0.1]);
+    const read = async visit => items.forEach(visit);
+    const mixed = await findOutlines(read, { terc: '1418044', name: 'Piaseczno' }, relationFeature);
+    assert.equal(mixed.city.id, 3);
+    assert.deepEqual(mixed.districts.map(({ tags }) => tags.name), ['Zalesie']);
+    assert.ok(Math.abs(turf.area(relationFeature(mixed.districts[0])) / turf.area(square(20.2, 52.2, 0.1)) - 1) < 1e-9);
+    assert.equal((await findOutlines(read, { terc: '2805011', name: 'Ełk' }, relationFeature)).city.id, 5);
+    assert.equal((await findOutlines(read, { terc: '9999011', name: 'Ніде' }, relationFeature)).city, null);
 });
 
 test('census cells are divided between districts and scaled to the current population', () => {

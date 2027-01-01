@@ -4,7 +4,7 @@ import OsmPbfParser from 'osm-pbf-parser';
 import through from 'through2';
 import { matchedMetricCodes } from './osmMetrics.js';
 
-async function forEachItem(filePath, visit) {
+export async function forEachItem(filePath, visit) {
     await pipeline(fs.createReadStream(filePath), new OsmPbfParser(), through.obj((items, _encoding, next) => {
         try {
             for (const item of items) visit(item);

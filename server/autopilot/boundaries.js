@@ -2,6 +2,8 @@ import * as turf from '@turf/turf';
 import { PARSER_CONFIG } from '../config/parserConfig.js';
 import { queryOverpass } from '../services/sources/overpassClient.js';
 import { assembleRings } from '../services/osm/geometry.js';
+import { forEachItem } from '../services/osm/pbfPasses.js';
+import { findOutlines } from './mapBoundaries.js';
 
 const LEVELS = ['9', '10', '11'];
 // With fewer units than this a finer level is preferred: Łódź has 5 former boroughs and 57 osiedla.
@@ -47,13 +49,22 @@ export function chooseLevel(candidates, residentsOf) {
 /** Removes "Dzielnica IV " and "Osiedle " style prefixes that only repeat what the list already says. */
 export const districtName = (name) => name.replace(/^dzielnica (?:[IVXLC]+|\d+)\s*[-–]?\s*/i, '').trim() || name;
 
-export async function loadBoundaries({ terc, name }) {
-    const relation = (await queryOverpass(PARSER_CONFIG.QUERIES.CITY_BOUNDARY(terc, name)))
-        .find(element => element.type === 'relation');
-    const city = relation && relationFeature(relation);
+async function askOverpass({ terc, name }) {
+    const city = (await queryOverpass(PARSER_CONFIG.QUERIES.CITY_BOUNDARY(terc, name))).find(element => element.type === 'relation');
+    return { city, districts: city ? await queryOverpass(PARSER_CONFIG.QUERIES.CITY_DISTRICTS(city.id)) : [] };
+}
+
+/** Outlines come from Overpass; when it is overloaded or refuses the server, from the map of the voivodeship, which takes minutes. */
+export async function loadBoundaries({ terc, name }, mapFile, log = () => {}) {
+    const outlines = await askOverpass({ terc, name }).catch(error => {
+        if (!mapFile) throw error;
+        log(`Overpass не відповів (${error.message}), межі беру з карти воєводства`, 'WARNING');
+        return findOutlines(visit => forEachItem(mapFile, visit), { terc, name }, relationFeature);
+    });
+    const city = outlines.city && relationFeature(outlines.city);
     if (!city) throw new Error(`в OSM немає межі міста "${name}"`);
     const area = turf.area(city);
-    const districts = (await queryOverpass(PARSER_CONFIG.QUERIES.CITY_DISTRICTS(relation.id))).flatMap(element => {
+    const districts = outlines.districts.flatMap(element => {
         const geojson = relationFeature(element);
         // The area query also returns neighbours that share a border with the city.
         if (!geojson || turf.area(geojson) > area * 0.95 || !turf.booleanPointInPolygon(turf.pointOnFeature(geojson), city)) return [];

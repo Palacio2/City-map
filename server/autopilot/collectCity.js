@@ -38,7 +38,8 @@ export async function collectFigures({ city, districts, isWhole, fields, pbfFile
 
 /** Collects one city from all sources and checks it. Stores nothing. */
 export async function collectCity({ city, fields, grid, pbfFileName, sources }, logger) {
-    const boundaries = await loadBoundaries(city);
+    const mapFile = path.join(PARSER_CONFIG.PATHS.DATA_DIR, pbfFileName);
+    const boundaries = await loadBoundaries(city, mapFile, (message, status) => logger.log(message, status));
     const chosen = await divideCity(city, boundaries, polygons => residentsIn(grid, polygons), (message, status) => logger.log(message, status));
     // Without a usable division the city is kept whole: invented borders would look like real districts.
     const divided = chosen.level !== null;
@@ -50,7 +51,7 @@ export async function collectCity({ city, fields, grid, pbfFileName, sources }, 
     const rows = await collectFigures({ city, districts, isWhole: !divided, fields, pbfFileName, sources, needsSales: true }, logger);
 
     const estimates = divided
-        ? scaleToCity(await residentsByHomes(path.join(PARSER_CONFIG.PATHS.DATA_DIR, pbfFileName), parts.map(part => part.geojson), grid), city.population)
+        ? scaleToCity(await residentsByHomes(mapFile, parts.map(part => part.geojson), grid), city.population)
         : [city.population];
     rows.forEach((row, index) => {
         const official = city.districts.find(({ name }) => name === row.district_name)?.population;
