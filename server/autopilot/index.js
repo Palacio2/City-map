@@ -13,7 +13,7 @@ import { calculateScores } from './scoreNextCity.js';
 
 // Smaller towns have too few sales for a price.
 const MIN_POPULATION = 10_000;
-const CITIES_PER_NIGHT = 15;
+const CITIES_PER_NIGHT = 30;
 // Cities collected in one night become old together too.
 const REFRESHED_PER_NIGHT = 15;
 /** Far more than are ever due: it only stops an endless loop. */
@@ -50,7 +50,7 @@ function nightOf(now) {
 const withoutGaps = (metrics) => Object.fromEntries(Object.entries(metrics).filter(([, value]) => value != null));
 
 /** Results of collectCity → rows for save_collected_city: metrics apart from the geometry. */
-const toCityRows = ({ rows, geojson }) => rows.map(({ district_id, district_name, is_available, poi_data, ...metrics }, index) => ({
+export const toCityRows = ({ rows, geojson }) => rows.map(({ district_id, district_name, is_available, poi_data, ...metrics }, index) => ({
     name: district_name, metrics: withoutGaps(metrics), geo: { geojson: geojson[index], poi_data: poi_data ?? [] },
 }));
 

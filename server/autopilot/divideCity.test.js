@@ -12,6 +12,11 @@ test('numbered pieces of the land register get the name of their area, bare numb
         ['Majków', 'Cieplice', null, null, null, null, 'Charzewice', null, 'Jastrzębie Dolne', null, 'Tyniec', '25-Lecia', 'Majków Kolonia', 'Piwonice Kolonia Wschodnia']);
 });
 
+test('a number written in words is not a name', () => {
+    for (const name of ['CZWARTY', 'Dwudziesty Drugi', 'Ósmy', 'Trzeci']) assert.equal(areaName(name, 'Zduńska Wola'), null);
+    for (const name of ['Trzeciewiec', 'Osiemnastka', 'Drugi Dwór']) assert.ok(areaName(name, 'Zduńska Wola'));
+});
+
 test('outlines of the register are read with northing first', () => {
     const xml = '<wfs:member><ms:x><gml:Polygon gml:id="1"><gml:exterior><gml:posList>500000 500000 501000 500000 501000 501000 500000 500000</gml:posList></gml:exterior></gml:Polygon><ms:JPT_NAZWA_>Góry</ms:JPT_NAZWA_></ms:x></wfs:member>';
     const [unit] = readUnits(xml);

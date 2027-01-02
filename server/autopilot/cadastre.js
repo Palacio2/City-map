@@ -10,6 +10,10 @@ const capitalized = (text) => text.toLowerCase().replace(/(^|[\s-])(\p{L})/gu, (
 
 const FULL_WORDS = [[/\bkol\.\s*wsch\./i, 'Kolonia Wschodnia'], [/\bkol\.\s*zach\./i, 'Kolonia Zachodnia'], [/\bkol\./i, 'Kolonia']];
 
+// "Dwudziesty Czwarty" is the number 24 in words (Zduńska Wola) and says nothing to a resident.
+const ORDINAL = '(?:pierwsz|drug|trzec|czwart|piąt|szóst|siódm|ósm|dziewiąt|dziesiąt|jedenast|dwunast|trzynast|czternast|piętnast|szesnast|siedemnast|osiemnast|dziewiętnast|dwudziest|trzydziest|czterdziest|pięćdziesiąt)[yi]';
+const NUMBER_IN_WORDS = new RegExp(`^${ORDINAL}(?:\\s+${ORDINAL})?$`, 'iu');
+
 /**
  * Units are often numbered pieces of one area: "138 Majków", "026A Tyniec" and "CIEPLICE - II" become "Majków", "Tyniec" and "Cieplice".
  * A number inside a name stays: "81 Os.25-Lecia" is "25-Lecia".
@@ -24,7 +28,7 @@ export function areaName(unitName, cityName) {
         .replace(/[-–\s]+[IVX]+\s*$/, '')
         .replace(/\b\d+[A-Z]?\b(?!-lecia)/gi, ' ')
         .replace(/^[\s.,–-]+|[\s.,–-]+$/g, '').replace(/\s+/g, ' ');
-    return /\p{L}{3}/u.test(name) ? capitalized(name) : null;
+    return /\p{L}{3}/u.test(name) && !NUMBER_IN_WORDS.test(name) ? capitalized(name) : null;
 }
 
 const ringsOf = (xml) => [...xml.matchAll(/<gml:posList[^>]*>([^<]*)</g)].map(([, list]) => {

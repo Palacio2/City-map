@@ -36,11 +36,11 @@ export async function collectFigures({ city, districts, isWhole, fields, pbfFile
     }, fields, logger);
 }
 
-/** Collects one city from all sources and checks it. Stores nothing. */
-export async function collectCity({ city, fields, grid, pbfFileName, sources }, logger) {
+/** Collects one city from all sources and checks it. Stores nothing. `keepWhole` skips the search for districts. */
+export async function collectCity({ city, fields, grid, pbfFileName, sources, keepWhole = false }, logger) {
     const mapFile = path.join(PARSER_CONFIG.PATHS.DATA_DIR, pbfFileName);
     const boundaries = await loadBoundaries(city, mapFile, (message, status) => logger.log(message, status));
-    const chosen = await divideCity(city, boundaries, polygons => residentsIn(grid, polygons), (message, status) => logger.log(message, status));
+    const chosen = keepWhole ? { level: null, coverage: 0, districts: [] } : await divideCity(city, boundaries, polygons => residentsIn(grid, polygons), (message, status) => logger.log(message, status));
     // Without a usable division the city is kept whole: invented borders would look like real districts.
     const divided = chosen.level !== null;
     const parts = divided ? withUniqueNames(chosen.districts) : [{ name: city.name, geojson: boundaries.city }];
