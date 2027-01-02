@@ -7,6 +7,7 @@ Urban analytics: React/Vite site, Supabase (PostgreSQL, Auth, Edge Functions) an
 | [`shared/siteConfig.ts`](shared/siteConfig.ts) | Free or paid mode, contacts, seller, site address |
 | [docs/ARCHITECTURE.uk.md](docs/ARCHITECTURE.uk.md) | Code layout, layer rules, where each rule lives |
 | [docs/DATABASE-ROLLOUT.uk.md](docs/DATABASE-ROLLOUT.uk.md) | How to release and roll back |
+| [docs/CITIES-STATE.uk.md](docs/CITIES-STATE.uk.md) | Which cities are checked, which have problems, what is left to collect |
 | [docs/POSTPONED.uk.md](docs/POSTPONED.uk.md) | What was left for later, including switching payments on |
 
 ## Development
